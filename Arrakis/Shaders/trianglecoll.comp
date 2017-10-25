@@ -1,0 +1,127 @@
+#version 450
+#extension GL_ARB_separate_shader_objects : enable
+
+/*
+
+This will be the first collision test -> the collision buffer has to be reset only here
+
+*/
+
+struct RayData {
+	vec4 origin;
+	vec4 dir;
+	vec4 color;
+
+	vec4 surface_normal;
+	vec4 diffuse;
+	vec4 specular;
+	vec4 transparency;
+	vec4 emission;
+	vec4 material;
+
+	vec4 inlight;
+	vec4 indiffuse;
+	vec4 inspecular;
+	vec4 intransparency;
+};
+
+struct Bvh {
+	ivec4 indexes;
+	vec4 x_y_z_size;
+};
+
+struct Obj {
+	vec4 v1;
+	vec4 v2;
+	vec4 v3;
+};
+
+layout(binding = 0) buffer raybuffer {
+	 RayData data[];
+} rays;
+
+layout(set = 1, binding = 0) buffer bvhbuffer {
+	Bvh data[];
+} bvhs;
+
+layout(set = 1, binding = 1) buffer objbuffer {
+	Obj data[];
+} objs;
+
+float triangle_intersection(const vec3 orig,
+                      const vec3 dir,
+                      const vec3 v0,
+                      const vec3 v1,
+                      const vec3 v2) {
+    vec3 e1 = v1 - v0;
+    vec3 e2 = v2 - v0;
+    // Calculate planes normal vector
+    vec3 pvec = cross(dir, e2);
+    float det = dot(e1, pvec);
+
+    // Ray is parallel to plane
+    if (det < 1e-8 && det > -1e-8) {
+        return 0;
+    }
+
+    float inv_det = 1 / det;
+    vec3 tvec = orig - v0;
+    float u = dot(tvec, pvec) * inv_det;
+    if (u < 0 || u > 1) {
+        return 0;
+    }
+
+    vec3 qvec = cross(tvec, e1);
+    float v = dot(dir, qvec) * inv_det;
+    if (v < 0 || u + v > 1) {
+        return 0;
+    }
+    return dot(e2, qvec) * inv_det;
+}
+
+void main() {
+	uint id = gl_GlobalInvocationID.x;
+	int obj = 0;
+
+	float dist = -1;
+	int target = -1;
+	while (obj >= 0) {
+		bool intersect;
+		float d = dot(bvhs.data[obj].x_y_z_size.xyz - rays.data[id].origin.xyz, rays.data[id].dir.xyz);
+		vec3 p = rays.data[id].origin.xyz + d*rays.data[id].dir.xyz;
+		vec3 v;
+		if (d >= 0) v = bvhs.data[obj].x_y_z_size.xyz - p;
+		else v = bvhs.data[obj].x_y_z_size.xyz - rays.data[id].origin.xyz;
+		float d2 = dot(v,v);
+		intersect = d2 <= bvhs.data[obj].x_y_z_size.w * bvhs.data[obj].x_y_z_size.w;
+		if (intersect) {
+			int o = bvhs.data[obj].indexes.x;			//obj
+			if (o != -1) {
+
+
+				float dst = triangle_intersection(rays.data[id].origin.xyz, rays.data[id].dir.xyz, objs.data[o].v1.xyz, objs.data[o].v2.xyz, objs.data[o].v3.xyz);
+				//float dst = 0;
+
+				if ((dist > dst || dist < 0) && dst > 0) {
+					target = o;
+					dist = dst;
+				}
+			}
+			if (bvhs.data[obj].indexes.y >= 0) obj = bvhs.data[obj].indexes.y;	//child
+			else obj = bvhs.data[obj].indexes.z;						//next
+		} else {
+			obj = bvhs.data[obj].indexes.z;						//next
+		}
+	}
+	if (target != -1) {
+		if (rays.data[id].surface_normal.w < 0 || rays.data[id].surface_normal.w > dist) {
+			vec3 n = cross(objs.data[target].v2.xyz - objs.data[target].v1.xyz, objs.data[target].v3.xyz - objs.data[target].v1.xyz);
+			n = normalize(n);
+			if (dot(n, rays.data[id].dir.xyz) > 0) n = -n;
+			rays.data[id].surface_normal = vec4(n,dist);
+
+			float c = target;
+			rays.data[id].diffuse = vec4(0, (c+1)/2, 0, 1);
+		}
+	}
+}

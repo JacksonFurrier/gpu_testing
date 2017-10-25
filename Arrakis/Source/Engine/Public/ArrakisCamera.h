@@ -1,0 +1,38 @@
+#pragma once 
+
+#include <memory>
+#include <glm/glm.hpp>
+
+//should do an abstract singleton later in the universe
+
+struct ArrakisCamera{
+    typedef std::shared_ptr<ArrakisCamera> tPtr;
+    typedef std::shared_ptr<const ArrakisCamera> tConstPtr;
+
+    static ArrakisCamera& GetInstance()
+    {
+        static ArrakisCamera vInstance;
+        return vInstance;
+    }
+
+    ArrakisCamera(ArrakisCamera const&) = delete; //dont implement
+    void operator=(ArrakisCamera const&) = delete; //dont implement
+
+    glm::vec3 mEyePos;
+    glm::vec3 mCenter;
+    glm::vec3 mUp;
+
+    glm::mat4 mViewProjection;
+    glm::vec3 mRotate;
+
+    float mZoom, mZoomSpeed, mRotateSpeed;
+
+private:
+    ArrakisCamera()
+        : mEyePos(2.5f), mCenter(0.0f, 0.0f, 0.0f), mUp(0.0f, 0.0f, 1.0f),
+        mZoom(0.0f), mZoomSpeed(1.0), mRotateSpeed(0.05f), mViewProjection(),
+        mRotate(0.0f) //beware
+    {        
+    }
+
+};

@@ -1,0 +1,40 @@
+#pragma once
+#include "ArrakisFrameGraphResource.h"
+#include <memory>
+
+enum class ArrakisShaderStage
+{
+    VERTEX,
+    TESSELATION_CONTROL,
+    TESSELATION_EVALUATION,
+    GEOMETRY,
+    FRAGMENT,
+    COMPUTE
+};
+
+struct spirv_cross_shader;
+class ArrakisShaderTransformed : public ArrakisFrameGraphResource
+{
+public:
+    using tCrossShader = spirv_cross_shader;    
+
+    using tPCrossShader = std::shared_ptr<tCrossShader>;
+    using tConstPCrossShader = std::shared_ptr<const tCrossShader>;
+
+    ArrakisShaderTransformed(ArrakisShaderStage& aShaderStage);
+    ArrakisShaderTransformed() = delete;
+
+    virtual void Execute() = 0;
+    virtual ArrakisFrameGraphResource* GetInput() const = 0;
+    virtual ArrakisFrameGraphResource* GetOutput() const = 0;
+
+    //virtual void SetInput(ArrakisFrameGraphResource* aResource) = 0;
+    //virtual void SetOutput(ArrakisFrameGraphResource* aResource) = 0;
+
+    ArrakisShaderStage GetStage() const;
+    tConstPCrossShader GetShader() const;
+
+private:
+    tPCrossShader mShader;
+    const ArrakisShaderStage mStage;
+};

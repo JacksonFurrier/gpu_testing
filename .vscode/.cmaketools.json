@@ -1,0 +1,469 @@
+{
+  "variant": {
+    "label": "Debug",
+    "keywordSettings": {
+      "buildType": "debug"
+    },
+    "description": "Emit debug information without performing optimizations"
+  },
+  "activeEnvironments": [],
+  "codeModel": {
+    "configurations": [
+      {
+        "name": "Debug",
+        "projects": [
+          {
+            "buildDirectory": "D:/Adam/Arrakis/build",
+            "name": "Arrakis",
+            "sourceDirectory": "D:/Adam/Arrakis",
+            "targets": [
+              {
+                "artifacts": [
+                  "D:/Adam/Arrakis/build/Arrakis/Arrakis.exe",
+                  "D:/Adam/Arrakis/build/Arrakis/Arrakis.lib",
+                  "D:/Adam/Arrakis/build/Arrakis/Arrakis.pdb"
+                ],
+                "buildDirectory": "D:/Adam/Arrakis/build/Arrakis",
+                "crossReferences": {
+                  "backtrace": [
+                    {
+                      "line": 155,
+                      "name": "add_executable",
+                      "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                    },
+                    {
+                      "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                    }
+                  ],
+                  "relatedStatements": [
+                    {
+                      "backtrace": [
+                        {
+                          "line": 20,
+                          "name": "add_definitions",
+                          "path": "D:/Adam/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_compile_definitions"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 211,
+                          "name": "target_include_directories",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_include_directories"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 192,
+                          "name": "target_link_libraries",
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    }
+                  ]
+                },
+                "fileGroups": [
+                  {
+                    "isGenerated": false,
+                    "sources": [
+                      "Shaders/cube.frag",
+                      "Shaders/imgui.frag",
+                      "Shaders/mandelbulb.frag",
+                      "Shaders/cube.vert",
+                      "Shaders/imgui.vert",
+                      "Shaders/foo.comp",
+                      "Shaders/trianglecoll.comp",
+                      "Source/RHIVulkan/Private/ArrakisRHIVulkanPrivate.h",
+                      "Source/Engine/Public/ArrakisAsyncUploadVulkan.h",
+                      "Source/Engine/Public/Classes/ArrakisComponent.h",
+                      "Source/Engine/Public/Classes/ArrakisEntity.h",
+                      "Source/Engine/Public/Classes/ArrakisDelegate.inl",
+                      "Source/Engine/Public/Classes/ArrakisDelegate.h",
+                      "Source/Engine/Public/Classes/ArrakisDelegateMacros.h",
+                      "Source/Engine/Public/Classes/ArrakisMemPool.h",
+                      "Source/Engine/Public/ArrakisDataStreamManager.h",
+                      "Source/Engine/Public/ArrakisEntityTable.h",
+                      "Source/Engine/Public/Components/ArrakisCNSPolynomialComponent.h",
+                      "Source/Engine/Public/Entities/ArrakisCExpansionEntity.h",
+                      "Source/Engine/Public/ArrakisBackbuffer.h",
+                      "Source/Engine/Public/ArrakisCamera.h",
+                      "Source/Engine/Public/ArrakisComputeObject.h",
+                      "Source/Engine/Public/ArrakisComputeObjectVulkan.h",
+                      "Source/Engine/Public/ArrakisComputePrimitive.h",
+                      "Source/Engine/Public/ArrakisComputePrimitiveVulkan.h",
+                      "Source/Engine/Public/ArrakisDataTable.h",
+                      "Source/Engine/Public/ArrakisDebugVulkan.h",
+                      "Source/Engine/Public/ArrakisFactory.h",
+                      "Source/Engine/Public/ArrakisFileTypes.h",
+                      "Source/Engine/Public/ArrakisFramebuffer.h",
+                      "Source/Engine/Public/ArrakisGUI.h",
+                      "Source/Engine/Public/ArrakisImGui.h",
+                      "Source/Engine/Public/ArrakisImGuiRendererVulkan.h",
+                      "Source/Engine/Public/ArrakisInputHandler.h",
+                      "Source/Engine/Public/ArrakisModelLoader.h",
+                      "Source/Engine/Public/ArrakisObject.h",
+                      "Source/Engine/Public/ArrakisPyramid.h",
+                      "Source/Engine/Public/ArrakisReflection.h",
+                      "Source/Engine/Public/ArrakisRenderConnection.h",
+                      "Source/Engine/Public/ArrakisRenderContext.h",
+                      "Source/Engine/Public/ArrakisRenderContextVulkan.h",
+                      "Source/Engine/Public/ArrakisRenderCore.h",
+                      "Source/Engine/Public/ArrakisRenderImagesVulkan.h",
+                      "Source/Engine/Public/ArrakisRenderInfo.h",
+                      "Source/Engine/Public/ArrakisRenderInfoImpl.h",
+                      "Source/Engine/Public/ArrakisRenderingPrimitive.h",
+                      "Source/Engine/Public/ArrakisRenderingPrimitiveVulkan.h",
+                      "Source/Engine/Public/ArrakisRenderingSimulation.h",
+                      "Source/Engine/Public/ArrakisRenderObject.h",
+                      "Source/Engine/Public/ArrakisRenderObjectVulkan.h",
+                      "Source/Engine/Public/ArrakisShaderManagerVulkan.h",
+                      "Source/Engine/Public/ArrakisShaderParamBlock.h",
+                      "Source/Engine/Public/ArrakisShaderSourceImpl.h",
+                      "Source/Engine/Public/ArrakisShaderSourceVulkan.h",
+                      "Source/Engine/Public/ArrakisShell.h",
+                      "Source/Engine/Public/ArrakisShellW32.h",
+                      "Source/Engine/Public/ArrakisThreadingBase.h",
+                      "Source/Engine/Public/ArrakisWindowHandler.h",
+                      "Source/Engine/Public/ArrakisWindowHandlerW32.h",
+                      "Source/Engine/Public/ArrakisVulkanCommon.h",
+                      "Source/RHI/Public/ArrakisFrameGraph.h",
+                      "Source/RHI/Public/ArrakisFrameGraphBlackBoard.h",
+                      "Source/RHI/Public/ArrakisFrameGraphBuilder.h",
+                      "Source/RHI/Public/ArrakisFrameGraphMutableResource.h",
+                      "Source/RHI/Public/ArrakisFrameGraphResource.h",
+                      "Source/RHI/Public/ArrakisImGuiRenderModule.h",
+                      "Source/RHI/Public/ArrakisPipelineReflection.h",
+                      "Source/RHI/Public/ArrakisRenderPassResource.h",
+                      "Source/RHI/Public/ArrakisShaderTransformed.h",
+                      "Source/RHI/Public/ArrakisFrameGraphAssembler.h",
+                      "Source/RHI/Public/ArrakisGPUDefragAllocator.h",
+                      "Source/RHI/Public/ArrakisRHI.h",
+                      "Source/RHI/Public/ArrakisDynamicRHI.h",
+                      "Source/RHIVulkan/Public/ArrakisDynamicRHIVulkan.h",
+                      "Source/RHIVulkan/Public/ArrakisRHIVulkan.h"
+                    ]
+                  },
+                  {
+                    "compileFlags": "/DWIN32 /D_WINDOWS /W3 /GR /EHsc /MDd /Zi /Ob0 /Od /RTC1  ",
+                    "defines": [
+                      "AMD_EXTENSIONS"
+                    ],
+                    "includePath": [
+                      {
+                        "path": "C:/Program Files (x86)/Microsoft Visual Studio/2017/Community/VC/Tools/MSVC/14.11.25503/include"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/if"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/("
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/WIN32"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/)"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/shared"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/ucrt"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/um"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/winrt"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Lib/10.0.15063.0/um/x64"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/endif"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Classes"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Components"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Entities"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHI/Public"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHIVulkan/Public"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/ThirdParty"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Test"
+                      }
+                    ],
+                    "isGenerated": false,
+                    "language": "CXX",
+                    "sources": [
+                      "Source/Engine/Private/ArrakisAsyncUploadVulkan.cxx",
+                      "Source/Engine/Private/ArrakisMemPool.cxx",
+                      "Source/Engine/Private/ArrakisDataStreamManager.cxx",
+                      "Source/Engine/Private/ArrakisEntityTable.cxx",
+                      "Source/Engine/Private/Components/ArrakisCNSPolynomialComponent.cxx",
+                      "Source/Engine/Private/Entities/ArrakisCExpansionEntity.cxx",
+                      "Source/Engine/Private/Entities/ArrakisEntity.cxx",
+                      "Source/Engine/Private/ArrakisComponent.cxx",
+                      "Source/Engine/Private/ArrakisComputeObject.cxx",
+                      "Source/Engine/Private/ArrakisComputeObjectVulkan.cxx",
+                      "Source/Engine/Private/ArrakisComputePrimitive.cxx",
+                      "Source/Engine/Private/ArrakisComputePrimitiveVulkan.cxx",
+                      "Source/Engine/Private/ArrakisDataTable.cxx",
+                      "Source/Engine/Private/ArrakisDebugVulkan.cxx",
+                      "Source/Engine/Private/ArrakisFactory.cxx",
+                      "Source/Engine/Private/ArrakisGUI.cxx",
+                      "Source/Engine/Private/ArrakisImGui.cxx",
+                      "Source/Engine/Private/ArrakisImGuiRendererVulkan.cxx",
+                      "Source/Engine/Private/ArrakisModelLoader.cxx",
+                      "Source/Engine/Private/ArrakisRenderCore.cxx",
+                      "Source/Engine/Private/ArrakisRenderer.cxx",
+                      "Source/Engine/Private/ArrakisRenderInfo.cxx",
+                      "Source/Engine/Private/ArrakisRenderingPrimitiveVulkan.cxx",
+                      "Source/Engine/Private/ArrakisRenderingSimulation.cxx",
+                      "Source/Engine/Private/ArrakisRenderObjectVulkan.cxx",
+                      "Source/Engine/Private/ArrakisRenderThreadPool.cxx",
+                      "Source/Engine/Private/ArrakisShaderManagerVulkan.cxx",
+                      "Source/Engine/Private/ArrakisShellW32.cxx",
+                      "Source/Engine/Private/ArrakisThreadingBase.cxx",
+                      "Source/Engine/Private/ArrakisWindowHandlerW32.cxx",
+                      "Source/RHI/Private/ArrakisFrameGraph.cxx",
+                      "Source/RHI/Private/ArrakisFrameGraphBlackBoard.cxx",
+                      "Source/RHI/Private/ArrakisFrameGraphResource.cxx",
+                      "Source/RHI/Private/ArrakisImGuiRenderModule.cxx",
+                      "Source/RHI/Private/ArrakisShaderTransformed.cxx",
+                      "Source/RHI/Private/ArrakisFrameGraphBuilder.cxx",
+                      "Source/RHI/Private/ArrakisFrameGraphAssembler.cxx",
+                      "Source/RHI/Private/ArrakisGPUDefragAllocator.cxx",
+                      "Source/RHI/Private/ArrakisRHI.cxx",
+                      "Source/RHI/Private/ArrakisDynamicRHI.cxx",
+                      "Source/RHI/Private/TestAPI.cxx",
+                      "Source/RHIVulkan/Private/ArrakisDynamicRHIVulkan.cxx",
+                      "Source/RHIVulkan/Private/ArrakisRHIVulkan.cxx",
+                      "Source/ThirdParty/imGui/imgui.cpp",
+                      "Source/ThirdParty/imGui/imgui_demo.cpp",
+                      "Source/ThirdParty/imGui/imgui_draw.cpp"
+                    ]
+                  },
+                  {
+                    "compileFlags": "/DWIN32 /D_WINDOWS /W3 /MDd /Zi /Ob0 /Od /RTC1  ",
+                    "defines": [
+                      "AMD_EXTENSIONS"
+                    ],
+                    "includePath": [
+                      {
+                        "path": "C:/Program Files (x86)/Microsoft Visual Studio/2017/Community/VC/Tools/MSVC/14.11.25503/include"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/if"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/("
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/WIN32"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/)"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/shared"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/ucrt"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/um"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/winrt"
+                      },
+                      {
+                        "path": "C:/Program Files (x86)/Windows Kits/10/Lib/10.0.15063.0/um/x64"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/endif"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Classes"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Components"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Entities"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHI/Public"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHIVulkan/Public"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Source/ThirdParty"
+                      },
+                      {
+                        "path": "D:/Adam/Arrakis/Arrakis/Test"
+                      }
+                    ],
+                    "isGenerated": false,
+                    "language": "C",
+                    "sources": [
+                      "Source/ThirdParty/tinyfiledialogs/tinyfiledialogs.c"
+                    ]
+                  }
+                ],
+                "fullName": "Arrakis.exe",
+                "linkFlags": "/machine:x64 /debug /INCREMENTAL /subsystem:console",
+                "linkLanguageFlags": "/DWIN32 /D_WINDOWS /W3 /GR /EHsc /MDd /Zi /Ob0 /Od /RTC1",
+                "linkLibraries": "..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\vulkan-1.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\SPIRV-Tools.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\SPIRVd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\OSDependentd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\OGLCompilerd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\HLSLd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\glslangd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\assimp\\lib\\assimp-vc120-mt.lib ..\\..\\Arrakis\\Source\\ThirdParty\\assimp\\lib\\zlibstaticd.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib",
+                "linkerLanguage": "CXX",
+                "name": "Arrakis",
+                "sourceDirectory": "D:/Adam/Arrakis/Arrakis",
+                "type": "EXECUTABLE"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cookie": "0.35274895284281693",
+    "inReplyTo": "codemodel",
+    "type": "reply"
+  }
+}
