@@ -1,4 +1,28 @@
 cmake_minimum_required(VERSION 3.7)
+
+#if(WIN32)	
+	set(vcvarsall "vcvarsall.bat")	
+	set (vcvars_param "amd64")
+	execute_process(COMMAND ${vcvarsall} ${vcvarsparam} WORKING_DIRECTORY
+					"${CMAKE_CURRENT_SOURCE_DIR}" RESULT_VARIABLE vcvarshallres OUTPUT_VARIABLE
+					vcvarshallsource)
+	MESSAGE(STATUS "vcvarshall.bat: " ${vcvarshallsource})
+	MESSAGE(STATUS "vcvarshall.bat: " ${vcvarshallres})
+	
+	set(listvars "set")
+	add_custom_target(COMMAND cmd /c ${vcvarsall.bat})
+	MESSAGE(STATUS "listvars: " ${vcvarshallsource})
+	MESSAGE(STATUS "listvars: " ${vcvarshallres})
+	
+#endif()
+
+set(CMAKE_C_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
+set(CMAKE_C_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
+
+set(CMAKE_CXX_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
+set(CMAKE_CXX_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
+
+
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 option(ENABLE_AMD_EXTENSIONS "Enables support of AMD-specific extensions" ON)
