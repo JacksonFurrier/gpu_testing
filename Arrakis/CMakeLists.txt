@@ -148,10 +148,10 @@ set(HEADERS
     )
 
 if(CMAKE_DEBUG)
-	MESSAGE( STATUS "SHADER_FILES:         " ${SHADER_FILES_GLOBAL} )
+	MESSAGE( STATUS "SHADER_FILES: " ${SHADER_FILES_GLOBAL} )
 ENDIF(CMAKE_DEBUG)
 
-if(WIN32)    
+if(WIN32)  	
 	add_executable(Arrakis ${SHADER_FILES_GLOBAL} ${SOURCES} ${HEADERS})	
 endif(WIN32)
 
@@ -179,19 +179,16 @@ set_target_properties(SPIRV-Tools PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT
 add_library(vulkan-1 STATIC IMPORTED)
 set_target_properties(vulkan-1 PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/vulkan/vulkan-1.lib")
 
-add_library(assimp-vc120-mt STATIC IMPORTED)
-set_target_properties(assimp-vc120-mt PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/assimp/lib/assimp-vc120-mt.lib")
+add_library(assimp-vc140-mtd STATIC IMPORTED)
+set_target_properties(assimp-vc140-mtd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/assimp/lib/assimp-vc140-mtd.lib")
 
 add_library(zlibstaticd STATIC IMPORTED)
 set_target_properties(zlibstaticd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/assimp/lib/zlibstaticd.lib")
 
-#target_link_libraries(Arrakis vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc120-mt zlibstaticd)
-
 if(WIN32)
-	#find_library(WIN_32 kernel32 HINTS "C:/Program Files (x86)/Windows Kits/10/Lib/10.0.15063.0/um/x86")
-	target_link_libraries(Arrakis vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc120-mt zlibstaticd)
+	target_link_libraries(Arrakis vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc140-mtd zlibstaticd)
 else(UNIX)
-	target_link_libraries(Arrakis vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc120-mt zlibstaticd)
+	target_link_libraries(Arrakis vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc140-mtd zlibstaticd)
 endif()
 
 if(WIN32)
