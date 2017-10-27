@@ -38,14 +38,14 @@ void ArrakisShellW32::InitRenderingEnvironment()
     mRenderVulkan->AllocateMemory(); //questionable
     mRenderVulkan->InitPipeline();
 
-	mComputeVulkan->Init();
+	//mComputeVulkan->Init();
 
 	//wire in window handler
 	mGUIRenderer->Init();
 	mWindowHandlerW32->ConfigureRenderConnection(mGUI->mRenderConnection);//ugly change it later
 
 	mGUI->Initialize();
-    mGUI->AddCompute(mComputeVulkan);
+    //mGUI->AddCompute(mComputeVulkan);
 }
 
 void ArrakisShellW32::Run()

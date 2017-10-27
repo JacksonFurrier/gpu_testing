@@ -199,7 +199,7 @@ ArrakisRenderObjectVulkan::ArrakisRenderObjectVulkan(const uint32_t aThreadCount
     : mFrameData(aFramebufferCount), mFrameIndex(0), mRenderInfo(aInfoPtr), mRenderContext(*aRenderContext),
       mPrimaryCmdBeginInfo(), mUsePushConstants(false), mFrameDataMemory(0), mRenderPassBeginInfo(), mRenderPassClearValue({ { 0.0f, 0.1f, 0.2f, 1.0f } }),
       mPrimaryCmdSubmitInfo(), mRenderingPrimitive(ArrakisRenderingPrimitiveVulkan(ArrakisRenderingPrimitive::PRIMITIVE::PYRAMID)), //error
-      mRenderingEntity(), mThreadCount(aThreadCount), mRenderingSimulation(8)
+      mRenderingEntity(), mThreadCount(aThreadCount), mRenderingSimulation(std::thread::hardware_concurrency())
 {
     mPrimaryCmdBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
     mPrimaryCmdBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
@@ -419,7 +419,7 @@ void ArrakisRenderObjectVulkan::CreateCommandBuffers()
     vCmdInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     vCmdInfo.commandBufferCount = static_cast<uint32_t>(mFrameData.size());
 
-    uint32_t vNumberOfThreads = 8;
+    uint32_t vNumberOfThreads = std::thread::hardware_concurrency();
     //the total method is relying on the values in ArrakisRenderInfoImpl
     std::vector<VkCommandPool> vCommandPools(mThreadCount + 1, VK_NULL_HANDLE); //why is it + 1? check consistency -> now I know
 
