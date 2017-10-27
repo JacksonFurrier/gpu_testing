@@ -13,23 +13,52 @@
 
 
 
+<<<<<<< .mine
 void Foo()
 {
     // ArrakisFrameGraph vFrameGraph;
+=======
+// void Foo()
+// {
+//     ArrakisFrameGraph vFrameGraph;
+>>>>>>> .theirs
 
+<<<<<<< .mine
     // std::vector<ArrakisShaderTransformed*> vCubeShaders;
+=======
+//     std::vector<ArrakisShaderTransformed*> vCubeShaders;
+>>>>>>> .theirs
 
+<<<<<<< .mine
     // ArrakisShaderStage vVertexStage = ArrakisShaderStage::VERTEX;
     // ArrakisShaderStage vFragmentStage = ArrakisShaderStage::FRAGMENT;
+=======
+//     ArrakisShaderStage vVertexStage = ArrakisShaderStage::VERTEX;
+//     ArrakisShaderStage vFragmentStage = ArrakisShaderStage::FRAGMENT;
+>>>>>>> .theirs
 
+<<<<<<< .mine
     // vCubeShaders = { new CubeVert(vVertexStage), new CubeFrag(vFragmentStage) }; //Renderpass / Subpass
+=======
+//     vCubeShaders = { new CubeVert(vVertexStage), new CubeFrag(vFragmentStage) }; //Renderpass / Subpass
+>>>>>>> .theirs
 
+<<<<<<< .mine
     // std::vector<ArrakisShaderTransformed*> vGuiShaders;
     // vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
+=======
+//     std::vector<ArrakisShaderTransformed*> vGuiShaders;
+//     vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
+>>>>>>> .theirs
 
+<<<<<<< .mine
     // ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
     // //add another module too
+=======
+//     ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
+//     //add another module too
+>>>>>>> .theirs
 
-}
+// }
 
 
