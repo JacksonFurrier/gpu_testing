@@ -12,7 +12,6 @@
 #include <vector>
 
 
-
 void Foo()
 {
     ArrakisFrameGraph vFrameGraph;
@@ -27,8 +26,8 @@ void Foo()
     std::vector<ArrakisShaderTransformed*> vGuiShaders;
     vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
 
-    ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
-    //add another module too
+    ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders); 
+//     //add another module too
 }
 
 

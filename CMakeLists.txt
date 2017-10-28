@@ -6,6 +6,7 @@ set(CMAKE_C_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
 set(CMAKE_CXX_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
 set(CMAKE_CXX_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
 
+set(CMAKE_CXX_FLAGS "/std:c++14")
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
@@ -163,10 +164,6 @@ set(unit_test_files ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/cube_tes
 
 add_executable(ArrakisTest ${converted_shader_files_relative} ${unit_test_files} ${pipeline_files})
 
-target_include_directories(ArrakisTest PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty>
-											  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/>
-											  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/RHI/Public>)
-
 set_property(TARGET ArrakisTest PROPERTY FOLDER ArrakisTest)
 
 add_library(spirv_cross_cored STATIC IMPORTED)
@@ -182,24 +179,30 @@ add_library(spirv_cross_msl STATIC IMPORTED)
 set_target_properties(spirv_cross_msl PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-msl.lib")
 
 add_library(gmockd STATIC IMPORTED)
-set_target_properties(gmockd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmock.lib")
+set_target_properties(gmockd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmockd.lib")
 
-add_library(gmockd_main STATIC IMPORTED)
-set_target_properties(gmockd_main PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmock_main.lib")
+add_library(gmock_maind STATIC IMPORTED)
+set_target_properties(gmock_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmock_maind.lib")
 
 add_library(gtestd STATIC IMPORTED)
-set_target_properties(gtestd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtest.lib")
+set_target_properties(gtestd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtestd.lib")
 
-add_library(gtestd_main STATIC IMPORTED)
-set_target_properties(gtestd_main PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtest_main.lib")
+add_library(gtest_maind STATIC IMPORTED)
+set_target_properties(gtest_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtest_maind.lib")
 
-target_link_libraries(ArrakisTest spirv_cross_cored spirv_cross_cpp spirv_cross_glsl spirv_cross_msl gmockd gmockd_main gtestd gtestd_main)
+target_link_libraries(ArrakisTest spirv_cross_cored spirv_cross_cpp spirv_cross_glsl spirv_cross_msl gtestd gtest_maind gmockd gmock_maind)
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/)
 source_group("Pipeline" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Pipeline/*")
 source_group("Shaders" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/*")
 source_group("Tests" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/*")
 
+target_include_directories(
+ArrakisTest PUBLIC 
+$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty>
+$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/>
+$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/RHI/Public>
+)
 
 
 
