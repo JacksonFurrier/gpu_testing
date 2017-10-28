@@ -95,7 +95,7 @@ include(GetShaderName.cmake)
 
 if(WIN32)		
 	set(glslang_validator_cmd "glslangValidator.exe") #Add function for checking this
-	set(spirv_cross_cmd "SPIRV-Cross.exe")
+	set(spirv_cross_cmd "spirv-cross.exe")
 	
 	foreach (SHADER_FILE ${SHADER_FILES_GLOBAL})
 		GetShaderName(${SHADER_FILE} SHADER_NAME)
