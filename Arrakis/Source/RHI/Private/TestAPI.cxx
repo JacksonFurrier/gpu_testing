@@ -1,64 +1,34 @@
-// #include "ArrakisFrameGraph.h"
+#include "ArrakisFrameGraph.h"
 
-// //#include "ArrakisShaderTransformed.h" TODO later on use this way so decouple generated shdaers and transformed ones
-// #include "Generated/CubeVert.h" //using directives need to be unset or deleted from generated shaders
-// #include "Generated/CubeFrag.h"
+#include "ArrakisShaderTransformed.h" //TODO later on use this way so decouple generated shdaers and transformed ones
+#include "Generated/CubeVert.h" //using directives need to be unset or deleted from generated shaders
+#include "Generated/CubeFrag.h"
 
-// #include "Generated/ImguiVert.h"
-// #include "Generated/ImguiFrag.h"
+#include "Generated/ImguiVert.h"
+#include "Generated/ImguiFrag.h"
 
-// #include "ArrakisImGuiRenderModule.h"
+#include "ArrakisImGuiRenderModule.h"
 
-// #include <vector>
+#include <vector>
 
 
 
-<<<<<<< .mine
 void Foo()
 {
-    // ArrakisFrameGraph vFrameGraph;
-=======
-// void Foo()
-// {
-//     ArrakisFrameGraph vFrameGraph;
->>>>>>> .theirs
+    ArrakisFrameGraph vFrameGraph;
 
-<<<<<<< .mine
-    // std::vector<ArrakisShaderTransformed*> vCubeShaders;
-=======
-//     std::vector<ArrakisShaderTransformed*> vCubeShaders;
->>>>>>> .theirs
+    std::vector<ArrakisShaderTransformed*> vCubeShaders;
 
-<<<<<<< .mine
-    // ArrakisShaderStage vVertexStage = ArrakisShaderStage::VERTEX;
-    // ArrakisShaderStage vFragmentStage = ArrakisShaderStage::FRAGMENT;
-=======
-//     ArrakisShaderStage vVertexStage = ArrakisShaderStage::VERTEX;
-//     ArrakisShaderStage vFragmentStage = ArrakisShaderStage::FRAGMENT;
->>>>>>> .theirs
+    ArrakisShaderStage vVertexStage = ArrakisShaderStage::VERTEX;
+    ArrakisShaderStage vFragmentStage = ArrakisShaderStage::FRAGMENT;
 
-<<<<<<< .mine
-    // vCubeShaders = { new CubeVert(vVertexStage), new CubeFrag(vFragmentStage) }; //Renderpass / Subpass
-=======
-//     vCubeShaders = { new CubeVert(vVertexStage), new CubeFrag(vFragmentStage) }; //Renderpass / Subpass
->>>>>>> .theirs
+    vCubeShaders = { new CubeVert(vVertexStage), new CubeFrag(vFragmentStage) }; //Renderpass / Subpass
 
-<<<<<<< .mine
-    // std::vector<ArrakisShaderTransformed*> vGuiShaders;
-    // vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
-=======
-//     std::vector<ArrakisShaderTransformed*> vGuiShaders;
-//     vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
->>>>>>> .theirs
+    std::vector<ArrakisShaderTransformed*> vGuiShaders;
+    vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
 
-<<<<<<< .mine
-    // ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
-    // //add another module too
-=======
-//     ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
-//     //add another module too
->>>>>>> .theirs
-
-// }
+    ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
+    //add another module too
+}
 
 
