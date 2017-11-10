@@ -28,9 +28,39 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::LoadMeshFromFile()
 {
-    mModelLoader.LoadAsset("D:/Adam/ArrakisRenderer/Arrakis/Assets/Models/skull_model.obj");
+    mModelLoader.LoadAsset("D:/Models/owl.stl");
     mModelLoader.GenerateMesh();
     mPrimitive = mModelLoader.GetPrimitve();//copy it for now
+}
+void ArrakisRenderingPrimitiveVulkan::FillScreenWithMesh()
+{
+
+    mPrimitive.mPosition.resize(3);
+    mPrimitive.mNormal.resize(3);
+    mPrimitive.mFace.resize(1);
+
+    mPrimitive.mPosition[0].x = -2;
+    mPrimitive.mPosition[0].y = -2;
+    mPrimitive.mPosition[0].z = 0;
+
+    mPrimitive.mPosition[1].x = 10;
+    mPrimitive.mPosition[1].y = -2;
+    mPrimitive.mPosition[1].z = 0;
+
+    mPrimitive.mPosition[2].x = -2;
+    mPrimitive.mPosition[2].y = 10;
+    mPrimitive.mPosition[2].z = 0;
+
+    for (int i = 0; i < 3; ++i) {
+
+        mPrimitive.mNormal[i].x = mPrimitive.mNormal[i].y = 0;
+        mPrimitive.mNormal[i].z = 1;
+
+    }
+
+    mPrimitive.mFace[0].v0 = 0;
+    mPrimitive.mFace[0].v1 = 1;
+    mPrimitive.mFace[0].v2 = 2;
 }
 
 const VkPipelineVertexInputStateCreateInfo& ArrakisRenderingPrimitiveVulkan::GetVertexInputState() const

@@ -21,6 +21,7 @@ public:
 
     explicit ArrakisRenderingPrimitiveVulkan(MESH aPrimitive);
     void LoadMeshFromFile();
+    void FillScreenWithMesh();
 
     const VkPipelineVertexInputStateCreateInfo& GetVertexInputState() const;
     const VkPipelineInputAssemblyStateCreateInfo& GetInputAssemblyState() const;

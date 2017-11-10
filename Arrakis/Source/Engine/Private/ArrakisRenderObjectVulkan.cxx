@@ -215,7 +215,8 @@ ArrakisRenderObjectVulkan::ArrakisRenderObjectVulkan(const uint32_t aThreadCount
     mRenderingEntity = new ArrakisRenderThreadPoolVulkan(*this);
     mRenderingEntity->Create(aThreadCount); //should be a global static Singleton TODO: Implement it like in the UNREAL engine 
 
-    mRenderingPrimitive.LoadMeshFromFile();
+    //mRenderingPrimitive.LoadMeshFromFile();
+    mRenderingPrimitive.FillScreenWithMesh();       //Only a triangle
 }
 
 void ArrakisRenderObjectVulkan::AcquireBackBuffer()
@@ -321,6 +322,7 @@ void ArrakisRenderObjectVulkan::Present()
 
 void ArrakisRenderObjectVulkan::Draw(const uint32_t aThreadIndex, VkFramebuffer aFramebuffer)
 {
+    
     VkResult U_ASSERT_ONLY vResult;
 
     auto &vData = mFrameData[mFrameIndex];
@@ -339,16 +341,21 @@ void ArrakisRenderObjectVulkan::Draw(const uint32_t aThreadIndex, VkFramebuffer 
     vResult = vkBeginCommandBuffer(vCommandbuffer, &vBeginInfo);
     assert(vResult == VK_SUCCESS);
 
-    vkCmdSetViewport(vCommandbuffer, 0, 1, &mRenderContext.mViewPort);
-    vkCmdSetScissor(vCommandbuffer, 0, 1, &mRenderContext.mScissors);
 
-    vkCmdBindPipeline(vCommandbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mRenderContext.mPipeline);
+    if (aThreadIndex == 0) {                //temporar solution
 
-    mRenderingPrimitive.BindBuffers(vCommandbuffer);
 
-    auto& vObject = mRenderingSimulation.GetObjects()[aThreadIndex];
-    DrawObject(vObject, vData, vCommandbuffer);
-    
+        vkCmdSetViewport(vCommandbuffer, 0, 1, &mRenderContext.mViewPort);
+        vkCmdSetScissor(vCommandbuffer, 0, 1, &mRenderContext.mScissors);
+
+        vkCmdBindPipeline(vCommandbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mRenderContext.mPipeline);
+
+        mRenderingPrimitive.BindBuffers(vCommandbuffer);
+
+        auto& vObject = mRenderingSimulation.GetObjects()[aThreadIndex];
+        DrawObject(vObject, vData, vCommandbuffer);
+    }
+
     vResult = vkEndCommandBuffer(vCommandbuffer);
     assert(vResult == VK_SUCCESS);
 }

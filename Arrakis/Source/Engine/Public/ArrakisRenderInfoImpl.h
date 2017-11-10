@@ -842,10 +842,10 @@ public:
 
 		std::array< VkPipelineShaderStageCreateInfo, 2 > vShaderStages;
 
-		std::string vVertShaderSourceDst = "D:/Adam/ArrakisRenderer/Arrakis/ArrakisRenderer/cube.vert";//hard code for now       
+		std::string vVertShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/cube.vert";//hard code for now       
 		mShaderManager->Compile(vVertShaderSourceDst, vShaderStages[0], mRenderContext->mDevice);
 
-		std::string vFragShaderSourceDst = "D:/Adam/ArrakisRenderer/Arrakis/ArrakisRenderer/cube.frag";
+		std::string vFragShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/basic_raycaster.frag";
 		mShaderManager->Compile(vFragShaderSourceDst, vShaderStages[1], mRenderContext->mDevice);
 
         VkGraphicsPipelineCreateInfo vPipelineInfo = {};
