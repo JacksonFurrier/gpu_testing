@@ -7,9 +7,9 @@
 //why to wrap them in another class?
 //Vulkan handles here
 
-class ArrkisVulkanViewport;
-class ArrakisVulkanDevice;
-class ArrakisVulkanQueue;
+class ArrkisViewportVulkan;
+class ArrakisDeviceVulkan;
+class ArrakisQueueVulkan;
 
 class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 {
@@ -65,10 +65,10 @@ protected:
     std::vector<std::string> mInstanceExtensions;
     std::vector<std::string> mInstanceLayers;
 
-    std::vector<ArrkisVulkanViewport*> mViewports;
+    std::vector<ArrkisViewportVulkan*> mViewports;
 
-    std::vector<ArrakisVulkanDevice*> mDevices; //god save us all of vector.
-    ArrakisVulkanDevice* mDevice;
+    std::vector<ArrakisDeviceVulkan*> mDevices; //god save us all of vector.
+    ArrakisDeviceVulkan* mDevice;
     
     void CreateInstance();
     // void InitGPU(VkDevice aDevice);

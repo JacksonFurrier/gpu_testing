@@ -92,11 +92,6 @@ void ArrakisDynamicRHIVulkan::CreateInstance()
 // {
 // }
 
-void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<std::string>& aInstanceExtensions,
-    std::vector<std::string>& aInstanceLayers)
-{
-}
-
 void ArrakisDynamicRHIVulkan::RHICreateSmaplerState()
 {
 }

@@ -16,6 +16,8 @@
 
 extern bool gIsRHIInitialized;
 
+extern bool gIsHardwareHomogeneous;
+
 extern void ArrakisRHIInit();
 
 extern void ArrakisRHIPostInit();
