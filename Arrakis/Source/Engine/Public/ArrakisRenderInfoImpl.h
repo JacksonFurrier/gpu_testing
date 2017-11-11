@@ -76,7 +76,7 @@ public:
     {
 #ifdef U_ASSERT_ONLY
         mEnabledLayerNames.push_back("VK_LAYER_LUNARG_standard_validation");
-		//mEnabledLayerNames.push_back("VK_LAYER_RENDERDOC_Capture");
+		mEnabledLayerNames.push_back("VK_LAYER_RENDERDOC_Capture");
 #else
 #endif
     }
@@ -842,7 +842,7 @@ public:
 
 		std::array< VkPipelineShaderStageCreateInfo, 2 > vShaderStages;
 
-		std::string vVertShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/cube.vert";//hard code for now       
+		std::string vVertShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/basic_raycaster.vert";//hard code for now       
 		mShaderManager->Compile(vVertShaderSourceDst, vShaderStages[0], mRenderContext->mDevice);
 
 		std::string vFragShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/basic_raycaster.frag";

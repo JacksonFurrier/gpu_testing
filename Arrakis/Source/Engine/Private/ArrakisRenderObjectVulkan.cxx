@@ -342,7 +342,7 @@ void ArrakisRenderObjectVulkan::Draw(const uint32_t aThreadIndex, VkFramebuffer 
     assert(vResult == VK_SUCCESS);
 
 
-    if (aThreadIndex == 0) {                //temporar solution
+    if (aThreadIndex == 0) {                //temporal solution
 
 
         vkCmdSetViewport(vCommandbuffer, 0, 1, &mRenderContext.mViewPort);
