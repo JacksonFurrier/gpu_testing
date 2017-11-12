@@ -234,6 +234,7 @@ void ArrakisRenderObjectVulkan::AttachRenderPass()
 
 void ArrakisRenderObjectVulkan::CreateFrameData()
 {
+    
     CreateFences(); //create synchronization primitives for the cmd buffers
     CreateCommandBuffers(); //creating worker thread commandbuffers
 
@@ -372,8 +373,10 @@ void ArrakisRenderObjectVulkan::DrawObject(const ArrakisRenderingSimulation::Obj
     memcpy(vParams->mModel, glm::value_ptr(aObject.mModel), sizeof(aObject.mModel));
     memcpy(vParams->mViewProjection, glm::value_ptr(vArrakisCamera.mViewProjection), sizeof(vArrakisCamera.mViewProjection));
 
+    std::array<uint32_t, 2> pDesc = {aObject.mFrameDataOffset, 0};
+
     vkCmdBindDescriptorSets(aCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                            mRenderContext.mPipelineLayout, 0, 1, &aFrameData.mDescriptorSet, 1, &aObject.mFrameDataOffset);    
+                            mRenderContext.mPipelineLayout, 0, 1, &aFrameData.mDescriptorSet, pDesc.size(), pDesc.data());
 
     mRenderingPrimitive.CommandbufferDraw(aCommandBuffer, mRenderingPrimitive.GetMeshType());
 }
@@ -567,11 +570,13 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
 
     VkDescriptorPoolSize vDescriptorPoolSize = {};
     vDescriptorPoolSize.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-    vDescriptorPoolSize.descriptorCount = mFrameData.size();
+    vDescriptorPoolSize.descriptorCount = mFrameData.size()*2;
+
+    //std::array<VkDescriptorPoolSize, 2> pools = {vDescriptorPoolSize, vDescriptorPoolSize_Volume};
 
     VkDescriptorPoolCreateInfo vDescriptorPoolInfo = {};
     vDescriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    vDescriptorPoolInfo.maxSets = mFrameData.size();
+    vDescriptorPoolInfo.maxSets = mFrameData.size()*2;
     vDescriptorPoolInfo.poolSizeCount = 1;
     vDescriptorPoolInfo.pPoolSizes = &vDescriptorPoolSize;
 
@@ -593,8 +598,8 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
     vResult = vkAllocateDescriptorSets(mRenderContext.mDevice, &vSetInfo, vDescriptorSets.data());
     assert(vResult == VK_SUCCESS);
 
-    std::vector<VkDescriptorBufferInfo> vDescriptorBufferInfo(mFrameData.size());
-    std::vector<VkWriteDescriptorSet> vDesctiptorWrites(mFrameData.size());
+    std::vector<VkDescriptorBufferInfo> vDescriptorBufferInfo(mFrameData.size() * 2);
+    std::vector<VkWriteDescriptorSet> vDesctiptorWrites(mFrameData.size() * 2);
 
     for (size_t vIndex = 0; vIndex < mFrameData.size(); vIndex++) {
         auto &vData = mFrameData[vIndex];
@@ -604,7 +609,7 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
         vDescriptorBuffer.buffer = vData.mBuffer;
         vDescriptorBuffer.offset = 0;
         vDescriptorBuffer.range = VK_WHOLE_SIZE;
-        vDescriptorBufferInfo[vIndex] = vDescriptorBuffer;
+        vDescriptorBufferInfo[vIndex*2] = vDescriptorBuffer;
 
         VkWriteDescriptorSet vDesctiptorWrite = {};
         vDesctiptorWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -613,8 +618,23 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
         vDesctiptorWrite.dstArrayElement = 0;
         vDesctiptorWrite.descriptorCount = 1;
         vDesctiptorWrite.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-        vDesctiptorWrite.pBufferInfo = &vDescriptorBufferInfo[vIndex];
-        vDesctiptorWrites[vIndex] = vDesctiptorWrite;
+        vDesctiptorWrite.pBufferInfo = &vDescriptorBufferInfo[vIndex*2];
+
+        VkDescriptorBufferInfo vDescriptorBuffer_Volume = {};
+        mRenderingPrimitive.GetVolumeBuffer(vDescriptorBuffer_Volume.buffer, vDescriptorBuffer_Volume.offset, vDescriptorBuffer_Volume.range);
+        vDescriptorBufferInfo[vIndex*2 + 1] = vDescriptorBuffer_Volume;
+
+        VkWriteDescriptorSet vDesctiptorWrite_Volume = {};
+        vDesctiptorWrite_Volume.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        vDesctiptorWrite_Volume.dstSet = vData.mDescriptorSet;
+        vDesctiptorWrite_Volume.dstBinding = 1;
+        vDesctiptorWrite_Volume.dstArrayElement = 0;
+        vDesctiptorWrite_Volume.descriptorCount = 1;
+        vDesctiptorWrite_Volume.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        vDesctiptorWrite_Volume.pBufferInfo = &vDescriptorBufferInfo[vIndex*2+1];
+
+        vDesctiptorWrites[vIndex*2] = vDesctiptorWrite;
+        vDesctiptorWrites[vIndex*2 + 1] = vDesctiptorWrite_Volume;
     }
 
     vkUpdateDescriptorSets(mRenderContext.mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, nullptr);

@@ -749,12 +749,20 @@ public:
         vLayoutBindings.binding = 0;
         vLayoutBindings.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         vLayoutBindings.descriptorCount = 1;
-        vLayoutBindings.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+        vLayoutBindings.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+        VkDescriptorSetLayoutBinding vLayoutBindings_Volume = {};
+        vLayoutBindings_Volume.binding = 1;
+        vLayoutBindings_Volume.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        vLayoutBindings_Volume.descriptorCount = 1;
+        vLayoutBindings_Volume.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+        std::array<VkDescriptorSetLayoutBinding, 2> bidings = {vLayoutBindings, vLayoutBindings_Volume};
 
         VkDescriptorSetLayoutCreateInfo vLayoutInfo = {};
         vLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-        vLayoutInfo.bindingCount = 1;
-        vLayoutInfo.pBindings = &vLayoutBindings;
+        vLayoutInfo.bindingCount = bidings.size();
+        vLayoutInfo.pBindings = bidings.data();
 
         vResult = vkCreateDescriptorSetLayout(mRenderContext->mDevice, &vLayoutInfo, nullptr, &mRenderContext->mDescSetLayout);
         assert(vResult == VK_SUCCESS);				
@@ -770,7 +778,7 @@ public:
         vPipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
 
         if (mUsePushConstants) {
-            vPushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+            vPushConstantRange.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
             vPushConstantRange.offset = 0;
             vPushConstantRange.size = 16; // sizeof(ShaderParamBlock); ERROR NOT CORRECT VALUE  
 
