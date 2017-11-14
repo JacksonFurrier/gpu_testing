@@ -217,6 +217,7 @@ ArrakisRenderObjectVulkan::ArrakisRenderObjectVulkan(const uint32_t aThreadCount
 
     //mRenderingPrimitive.LoadMeshFromFile();
     mRenderingPrimitive.FillScreenWithMesh();       //Only a triangle
+    //mRenderingPrimitive.LoadCornellBox();
 }
 
 void ArrakisRenderObjectVulkan::AcquireBackBuffer()

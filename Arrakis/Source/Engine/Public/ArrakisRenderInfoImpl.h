@@ -749,7 +749,7 @@ public:
         vLayoutBindings.binding = 0;
         vLayoutBindings.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         vLayoutBindings.descriptorCount = 1;
-        vLayoutBindings.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+        vLayoutBindings.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_VERTEX_BIT;
 
         VkDescriptorSetLayoutBinding vLayoutBindings_Volume = {};
         vLayoutBindings_Volume.binding = 1;

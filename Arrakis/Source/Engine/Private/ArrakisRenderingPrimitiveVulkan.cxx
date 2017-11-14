@@ -32,24 +32,45 @@ void ArrakisRenderingPrimitiveVulkan::LoadMeshFromFile()
     mModelLoader.GenerateMesh();
     mPrimitive = mModelLoader.GetPrimitve();//copy it for now
 }
+
+void ArrakisRenderingPrimitiveVulkan::LoadCornellBox()
+{
+    mModelLoader.LoadAsset("D:/Models/CornellBox-Original.obj");
+    mModelLoader.GenerateMesh();
+    mPrimitive = mModelLoader.GetPrimitve();//copy it for now
+}
+
 void ArrakisRenderingPrimitiveVulkan::FillScreenWithMesh()
 {
 
     mPrimitive.mPosition.resize(3);
     mPrimitive.mNormal.resize(3);
+    mPrimitive.mColor.resize(3);
     mPrimitive.mFace.resize(1);
 
     mPrimitive.mPosition[0].x = -2;
     mPrimitive.mPosition[0].y = -2;
-    mPrimitive.mPosition[0].z = 0;
+    mPrimitive.mPosition[0].z = 2;
 
     mPrimitive.mPosition[1].x = 10;
     mPrimitive.mPosition[1].y = -2;
-    mPrimitive.mPosition[1].z = 0;
+    mPrimitive.mPosition[1].z = 2;
 
     mPrimitive.mPosition[2].x = -2;
     mPrimitive.mPosition[2].y = 10;
-    mPrimitive.mPosition[2].z = 0;
+    mPrimitive.mPosition[2].z = 2;
+
+    mPrimitive.mColor[0].r = 1;
+    mPrimitive.mColor[0].g = 0;
+    mPrimitive.mColor[0].b = 0;
+
+    mPrimitive.mColor[1].r = 0;
+    mPrimitive.mColor[1].g = 1;
+    mPrimitive.mColor[1].b = 0;
+
+    mPrimitive.mColor[2].r = 0;
+    mPrimitive.mColor[2].g = 0;
+    mPrimitive.mColor[2].b = 1;
 
     for (int i = 0; i < 3; ++i) {
 
@@ -128,13 +149,17 @@ void ArrakisRenderingPrimitiveVulkan::VertexBufferWrite(uint8_t* aVertexBufferDa
     for (size_t i = 0; i < mPrimitive.mPosition.size(); i++) {
         const Position &vPosition = mPrimitive.mPosition[i];
         const Normal &vNormal = mPrimitive.mNormal[i];
+        const ArrakisRenderingPrimitive::Color &vColor = mPrimitive.mColor[i];
         vDst[0] = vPosition.x;
         vDst[1] = vPosition.y;
         vDst[2] = vPosition.z;
         vDst[3] = vNormal.x;
         vDst[4] = vNormal.y;
         vDst[5] = vNormal.z;
-        vDst += 6;
+        vDst[6] = vColor.r;
+        vDst[7] = vColor.g;
+        vDst[8] = vColor.b;
+        vDst += 9;
     }
 }
 
@@ -151,13 +176,18 @@ void ArrakisRenderingPrimitiveVulkan::IndexBufferWrite(uint8_t* aIndexBufferData
 
 void ArrakisRenderingPrimitiveVulkan::VolumeBufferWrite(uint8_t* aVolumeBufferData)
 {
-    glm::uvec4* vDst = reinterpret_cast<glm::uvec4 *>(aVolumeBufferData);
+    uint32_t* vDst = reinterpret_cast<uint32_t *>(aVolumeBufferData);
     for (uint32_t i = 0; i < BUNNYSIZE; ++i) {
-        //vDst[i] = PACKEDBUNNY[i];
+        vDst[i] = PACKEDBUNNY[i];
         //vDst[i] = 0b11111111111111111111111111111111u;
-        vDst[i] = glm::uvec4(PACKEDBUNNY[i], 0, 0, 0);
+        //vDst[i] = glm::uvec4(PACKEDBUNNY[i], 0, 0, 0);
         //for (int j = 0; j < 31 - i/32;++j) vDst[i] |= 1<<j;
     }
+}
+
+VkDeviceSize ArrakisRenderingPrimitiveVulkan::VolumeBufferSize() const
+{
+    return sizeof(uint32_t) * BUNNYSIZE;
 }
 
 void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
@@ -267,11 +297,6 @@ VkDeviceSize ArrakisRenderingPrimitiveVulkan::IndexBufferSize() const
     return sizeof(uint32_t) * mPrimitive.mFace.size() * 3;
 }
 
-VkDeviceSize ArrakisRenderingPrimitiveVulkan::VolumeBufferSize() const
-{
-    return sizeof(glm::uvec4) * BUNNYSIZE;
-}
-
 ArrakisRenderingPrimitiveVulkan::MESH ArrakisRenderingPrimitiveVulkan::GetMeshType() const
 {
     return mPrimitive.mPrimitive;
@@ -279,13 +304,13 @@ ArrakisRenderingPrimitiveVulkan::MESH ArrakisRenderingPrimitiveVulkan::GetMeshTy
 
 uint32_t ArrakisRenderingPrimitiveVulkan::VertexStride()
 {
-    const int vCompCount = 6;
+    const int vCompCount = 9;
     return (sizeof(float) * vCompCount);
 }
 
 std::vector<VkVertexInputAttributeDescription> ArrakisRenderingPrimitiveVulkan::VertexInputAttributes()
 {
-    std::vector<VkVertexInputAttributeDescription> vVertexInputAttributes(2);
+    std::vector<VkVertexInputAttributeDescription> vVertexInputAttributes(3);
     
     vVertexInputAttributes[0].location = 0;
     vVertexInputAttributes[0].binding = 0;
@@ -296,6 +321,11 @@ std::vector<VkVertexInputAttributeDescription> ArrakisRenderingPrimitiveVulkan::
     vVertexInputAttributes[1].binding = 0;
     vVertexInputAttributes[1].format = VK_FORMAT_R32G32B32_SFLOAT;
     vVertexInputAttributes[1].offset = sizeof(float) * 3;
+
+    vVertexInputAttributes[2].location = 2;
+    vVertexInputAttributes[2].binding = 0;
+    vVertexInputAttributes[2].format = VK_FORMAT_R32G32B32_SFLOAT;
+    vVertexInputAttributes[2].offset = sizeof(float) * 6;
 
     return vVertexInputAttributes;
 }

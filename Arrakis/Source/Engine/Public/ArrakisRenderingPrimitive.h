@@ -34,9 +34,16 @@ public:
         int v2;
     };
 
+    struct Color {
+        float r;
+        float g;
+        float b;
+    };
+
 	PRIMITIVE mPrimitive;
 	
     std::vector<Position> mPosition;
     std::vector<Normal> mNormal;
+    std::vector<Color> mColor;
     std::vector<Face> mFace;
 };

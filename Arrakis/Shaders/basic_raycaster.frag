@@ -1,15 +1,15 @@
 #version 450
 
-precision highp float;
+const float SCALE = 10;
 
-const float STEPSIZE = 0.01;
-const float STEPSIZE_SHADOW = 0.01;
-const float SHADOWRANGE = 1;
-const vec2 VIEW = vec2(0.1, 3);
+const float STEPSIZE = 0.01*SCALE;
+const float STEPSIZE_SHADOW = 0.02*SCALE;
+const float SHADOWRANGE = 3*SCALE;
+const vec2 VIEW = vec2(0.1, 30)*SCALE;
 const vec3 BGCOLOR = vec3(0.05f, 0.02f, 1.0f);
 const float erosionStrength = 1.0;
-const float GROUND_Y = -0.5;
-const vec3 GROUND_COLOR = vec3(1,1,1);
+//const float GROUND_Y = -0.5;
+//const vec3 GROUND_COLOR = vec3(1,1,1);
 
 const int NUMLIGHTS = 1;
 const vec3 LIGHTS_POS[1] = vec3[]( vec3(-0.5, -1, 1.5) );
@@ -22,18 +22,21 @@ const vec3 LIGHTS_COLOR[] = vec3[]( vec3(1, 1, 1) * 4 );
 in vec4 gl_FragCoord;
 
 layout(std140, set = 0, binding = 0) readonly buffer param_block {
-	vec3 light_pos;
-	vec3 light_color;
+	vec4 light_pos;
+	vec4 light_color;
 	mat4 model;
 	mat4 view_projection;
 } params;
 
 //layout(std140, set = 0, binding = 1) uniform sampler3D volume;
-layout(std140, set = 0, binding = 1) readonly buffer BunnyBlock {
-	uvec4 data[1024];
+layout(std430, set = 0, binding = 1) readonly buffer BunnyBlock {
+	uint data[];
 } bun;
 
 layout(location = 0) out vec4 fragcolor;
+
+layout(location = 0) in vec3 vertcolor;
+layout(location = 1) in vec3 worldpos;
 
 
 
@@ -52,6 +55,7 @@ const vec3 bunnieslation = vec3(0.5, 0.4, -0.5);
 float sampleBunny(vec3 uvs) 
 {
 		uvs.y *= -1;
+		uvs /= SCALE;
 		uvs += bunnieslation;
     vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(BUNNY_VOLUME_SIZE), vec3(BUNNY_VOLUME_SIZE)-1.0));
 		voxelUvs = uvec3(BUNNY_VOLUME_SIZE-voxelUvs.z-1, voxelUvs.y, BUNNY_VOLUME_SIZE-voxelUvs.x-1);
@@ -68,7 +72,7 @@ float sampleBunny(vec3 uvs)
     // 1 to use nearest instead
 #if VOLUME_FILTERING_NEAREST
     // sample the uint representing a packed volume data of 32 voxel (1 or 0)
-    uint bunnyDepthData = bun.data[arrayCoord].x;
+    uint bunnyDepthData = bun.data[arrayCoord];
 		//bunnyDepthData = bunnyDepthData | 1 ;
     float voxel = (bunnyDepthData & (1u<<intCoord.y)) > 0u ? 1.0 : 0.0;
 #else
@@ -150,62 +154,18 @@ vec3 getExtinction(vec3 pos) {
 	return getScattering(pos) + getAbsorption(pos);
 }
 
-float rand(vec3 co)
-{
-    return -1.0 + fract(sin(dot(co.xy,vec2(12.9898 + co.z,78.233))) * 43758.5453) * 2.0;
-}
-
-float linearRand(vec3 uv)
-{
-	vec3 iuv = floor(uv);
-	vec3 fuv = fract(uv);
-	
-	float v1 = rand(iuv + vec3(0,0,0));
-	float v2 = rand(iuv + vec3(1,0,0));
-	float v3 = rand(iuv + vec3(0,1,0));
-	float v4 = rand(iuv + vec3(1,1,0));
-	
-	float d1 = rand(iuv + vec3(0,0,1));
-	float d2 = rand(iuv + vec3(1,0,1));
-	float d3 = rand(iuv + vec3(0,1,1));
-	float d4 = rand(iuv + vec3(1,1,1));
-	
-	return mix(mix(mix(v1,v2,fuv.x),mix(v3,v4,fuv.x),fuv.y),
-		       mix(mix(d1,d2,fuv.x),mix(d3,d4,fuv.x),fuv.y),
-			   fuv.z);
-}
-
-float linearRandFBM(vec3 uv)
-{
-	float c = (linearRand(uv * 1.0) * 32.0 +
-			   linearRand(uv * 2.0) * 16.0 + 
-			   linearRand(uv * 4.0) * 8.0 + 
-			   linearRand(uv * 8.0) * 4.0) / 32.0;
-	return c * 0.5 + 0.5;
-}
-
 float getDensity(vec3 cubePos)
 {
-    float density = sampleBunny(cubePos);
+	//float density = sampleBunny(cubePos);
+
+	//float density = sin(cubePos.x / SCALE) * sin(cubePos.y / SCALE) * sin(cubePos.z / SCALE) > 0.8 ? 1 : 0;
 	
-	//No noise
+	//vec3 d = cubePos - vec3(1, 1, 2);
+	//float density = length(d) < 2 ? 1 : 0;
 	
-	/*
-    if(density==0.0) return 0.0;	// makes things a tad bit faster
-#if FBM_NOISE
-    vec3 noiseUV = cubePos*12.0;
-	#if BASIC_ANIMATED_NOISE
-    noiseUV += iTime * vec3(1.0,0.0,0.0);
-	#endif
-    density = density * max(0.0, 1.25*erosionStrength*linearRandFBM(noiseUV)*4.0-2.0); // more complex FBM noise
-#else
-    vec3 noiseUV = cubePos*16.0;
-	#if BASIC_ANIMATED_NOISE
-    noiseUV += iTime * float3(1.0,0.0,0.0);
-	#endif
-    density = density * max(0.0, 0.5 + 0.5*erosionStrength*linearRand(noiseUV));
-#endif*/
-    return density;
+	float density = 0;
+	
+	return density;
 }
 
 
@@ -243,44 +203,50 @@ bool cube(vec3 org, vec3 dir, out float near, out float far)
 	return near < far && far > 0.0;
 }
 
+vec3 lerp(vec3 a, vec3 b, float f) {
+	return (b-a)*f + a;
+}
+
 void main()
 {
 	vec2 s = gl_FragCoord.xy / vec2(1280.0f, 1024.0f);
 	
+	mat4 trans = inverse(params.view_projection);
+	
 	Ray r;
+	//r.o = vec3(0,0,0);
+	r.o = vec3(trans * vec4(0,0,0,1));
 	//r.o = (params.model * vec4(0,0,0,1)).xyz;
-	r.o = (params.view_projection * vec4(0,0,-1,1)).xyz * 0.01;
-	r.d = normalize(vec3(lerp(-1,1,s.x),lerp(-1,1,s.y),1));
+	//r.d = normalize(vec3(lerp(-1,1,s.x),lerp(-1,1,s.y),1));
+	r.d = normalize(worldpos-r.o);
+	
+	//fragcolor = vec4(r.o * 0.001, 1);
+	
+	//fragcolor = vec4((normalize(worldpos-r.o)-r.d) / 2 + vec3(0.5, 0.5, 0.5), 1);
+	
+	//vec3 o = r.o;
+	
+	//r.o = lerp(r.o, (trans * vec4(r.o,1)).xyz, 0.01f);
+	//r.d = lerp(r.d, normalize(vec3(trans * vec4(o + r.d, 1.0)) - r.o), 0.01f);
 
 	
+	vec3 intersection = worldpos;
 	
 	vec3 color = vec3(0.0, 0.0, 0.0);
 	
-	
-	
-	
-	//////////////////////////////////////////////////////////////////////////////////////////
-	//// Render the flat ground with lighting and volumetric shadows
-	float gd = (r.o.y-GROUND_Y/r.d.y);
-	vec3 groundIntersection = r.o + r.d * gd;
-	vec2 groundUv = groundIntersection.xz;
 	float near = VIEW.x;
-	float far = VIEW.y;
-	if(gd > 0)
-	{
-		far = min(far, gd);
-		
-		for (int i = 0; i < NUMLIGHTS; ++i) {
-			vec3 shadow = getTransmittance(groundIntersection, normalize(LIGHTS_POS[i]-groundIntersection), SHADOWRANGE, STEPSIZE_SHADOW);
-			float Ldist = length(LIGHTS_POS[i] - groundIntersection);
-			float Lattenuation = distanceAttenuation(Ldist);
-			
-			
-			color += LIGHTS_COLOR[i] * Lattenuation * shadow;
+	float far = min(VIEW.y, length(worldpos-r.o));
+	
+	for (int i = 0; i < NUMLIGHTS; ++i) {
+		vec3 shadow = getTransmittance(intersection, normalize(LIGHTS_POS[i]-intersection), SHADOWRANGE, STEPSIZE_SHADOW);
+		float Ldist = length(LIGHTS_POS[i] - intersection);
+		float Lattenuation = distanceAttenuation(Ldist);
 
-		}
-		color *= GROUND_COLOR;
+		color += LIGHTS_COLOR[i] * Lattenuation * shadow;
+
 	}
+	
+	color *= vertcolor;
     
     //////////////////////////////////////////////////////////////////////////////////////////
     //// Compute intersection with cube containing the bunny
@@ -318,7 +284,7 @@ void main()
 	color = transmittance*color + scatteredLuminance;
 	//}
 
-
-
+	
 	fragcolor = vec4(pow(color, vec3(1.0/2.2)),1.0); // simple linera to gamma
+
 }
