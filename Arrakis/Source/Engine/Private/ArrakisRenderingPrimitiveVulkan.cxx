@@ -82,6 +82,9 @@ void ArrakisRenderingPrimitiveVulkan::FillScreenWithMesh()
     mPrimitive.mFace[0].v0 = 0;
     mPrimitive.mFace[0].v1 = 1;
     mPrimitive.mFace[0].v2 = 2;
+
+    mVolumeData.LoadBunny(); //TODO: move this line to somewhere else
+    mLightManager.LoadTestSceneLighting();
 }
 
 const VkPipelineVertexInputStateCreateInfo& ArrakisRenderingPrimitiveVulkan::GetVertexInputState() const
@@ -176,18 +179,24 @@ void ArrakisRenderingPrimitiveVulkan::IndexBufferWrite(uint8_t* aIndexBufferData
 
 void ArrakisRenderingPrimitiveVulkan::VolumeBufferWrite(uint8_t* aVolumeBufferData)
 {
-    uint32_t* vDst = reinterpret_cast<uint32_t *>(aVolumeBufferData);
-    for (uint32_t i = 0; i < BUNNYSIZE; ++i) {
-        vDst[i] = PACKEDBUNNY[i];
-        //vDst[i] = 0b11111111111111111111111111111111u;
-        //vDst[i] = glm::uvec4(PACKEDBUNNY[i], 0, 0, 0);
-        //for (int j = 0; j < 31 - i/32;++j) vDst[i] |= 1<<j;
-    }
+    mVolumeData.Write(aVolumeBufferData);
 }
 
 VkDeviceSize ArrakisRenderingPrimitiveVulkan::VolumeBufferSize() const
 {
-    return sizeof(uint32_t) * BUNNYSIZE;
+    VkDeviceSize vSize = mVolumeData.GetBufferSize();
+    return vSize;
+}
+
+void ArrakisRenderingPrimitiveVulkan::LightBufferWrite(uint8_t* aIndexBufferData)
+{
+    mLightManager.Write(aIndexBufferData);
+}
+
+VkDeviceSize ArrakisRenderingPrimitiveVulkan::LightBufferSize() const
+{
+    VkDeviceSize vSize = mLightManager.GetBufferSize();
+    return vSize;
 }
 
 void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
@@ -224,10 +233,16 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vResult = vkCreateBuffer(aDevice, &vBufferInfo, nullptr, &mVolumeBuffer);
     assert(vResult == VK_SUCCESS);
 
-    VkMemoryRequirements vVertexBufMemReqs, vIndexBufMemReqs, vVolumeBufMemReqs;
+    vBufferInfo.size = LightBufferSize();
+    vBufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    vResult = vkCreateBuffer(aDevice, &vBufferInfo, nullptr, &mLightBuffer);
+    assert(vResult == VK_SUCCESS);
+
+    VkMemoryRequirements vVertexBufMemReqs, vIndexBufMemReqs, vVolumeBufMemReqs, vLightBufMemReqs;
     vkGetBufferMemoryRequirements(aDevice, mVertexBuffer, &vVertexBufMemReqs);
     vkGetBufferMemoryRequirements(aDevice, mIndexBuffer, &vIndexBufMemReqs);
     vkGetBufferMemoryRequirements(aDevice, mVolumeBuffer, &vVolumeBufMemReqs);
+    vkGetBufferMemoryRequirements(aDevice, mLightBuffer, &vLightBufMemReqs);
 
     // indices follow vertices
     mIndexBufferMemOffset = vVertexBufMemReqs.size +
@@ -236,13 +251,16 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     mVolumeBufferMemOffset = mIndexBufferMemOffset + vIndexBufMemReqs.size +
         (vVolumeBufMemReqs.alignment - (vIndexBufMemReqs.size % vVolumeBufMemReqs.alignment));
 
+    mLightBufferMemOffset = mVolumeBufferMemOffset + vVolumeBufMemReqs.size +
+        (vLightBufMemReqs.alignment - (vVolumeBufMemReqs.size % vLightBufMemReqs.alignment));
+
     VkMemoryAllocateInfo vMemoryInfo = {};
     vMemoryInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     //vMemoryInfo.allocationSize = mIndexBufferMemOffset + vIndexBufMemReqs.size; <- original without volume data
-    vMemoryInfo.allocationSize = mVolumeBufferMemOffset + vVolumeBufMemReqs.size;
+    vMemoryInfo.allocationSize = mLightBufferMemOffset + vLightBufMemReqs.size;
 
     // find any supported and mappable memory type
-    uint32_t vMemoryTypes = (vVertexBufMemReqs.memoryTypeBits & vIndexBufMemReqs.memoryTypeBits & vVolumeBufMemReqs.memoryTypeBits);
+    uint32_t vMemoryTypes = (vVertexBufMemReqs.memoryTypeBits & vIndexBufMemReqs.memoryTypeBits & vVolumeBufMemReqs.memoryTypeBits & vLightBufMemReqs.memoryTypeBits);
     for (uint32_t vIndex = 0; vIndex < aMemoryFlags.size(); vIndex++) {
         if ((vMemoryTypes & (1 << vIndex)) &&
             (aMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) &&
@@ -265,17 +283,22 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vResult = vkBindBufferMemory(aDevice, mVolumeBuffer, mMemory, mVolumeBufferMemOffset);
     assert(vResult == VK_SUCCESS);
 
+    vResult = vkBindBufferMemory(aDevice, mLightBuffer, mMemory, mLightBufferMemOffset);
+    assert(vResult == VK_SUCCESS);
 
-    uint8_t *vVertexBufferData, *vIndexBufferData, *vVolumeBufferData;
+
+    uint8_t *vVertexBufferData, *vIndexBufferData, *vVolumeBufferData, *vLightBufferData;
     vResult = vkMapMemory(aDevice, mMemory, 0, VK_WHOLE_SIZE, 0, reinterpret_cast<void **>(&vVertexBufferData));
     assert(vResult == VK_SUCCESS);
      
     vIndexBufferData = vVertexBufferData + mIndexBufferMemOffset;
     vVolumeBufferData = vVertexBufferData + mVolumeBufferMemOffset;
+    vLightBufferData = vVertexBufferData + mLightBufferMemOffset;
 
     VertexBufferWrite(vVertexBufferData); //later it will be more meshes
     IndexBufferWrite(vIndexBufferData);
     VolumeBufferWrite(vVolumeBufferData);
+    LightBufferWrite(vLightBufferData);
 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 }
@@ -338,6 +361,13 @@ VkIndexType ArrakisRenderingPrimitiveVulkan::IndexType()
 void ArrakisRenderingPrimitiveVulkan::GetVolumeBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
 {
     buffer = mVolumeBuffer;
+    offset = 0;
+    memsize = VK_WHOLE_SIZE;
+}
+
+void ArrakisRenderingPrimitiveVulkan::GetLightBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
+{
+    buffer = mLightBuffer;
     offset = 0;
     memsize = VK_WHOLE_SIZE;
 }

@@ -757,7 +757,13 @@ public:
         vLayoutBindings_Volume.descriptorCount = 1;
         vLayoutBindings_Volume.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
-        std::array<VkDescriptorSetLayoutBinding, 2> bidings = {vLayoutBindings, vLayoutBindings_Volume};
+        VkDescriptorSetLayoutBinding vLayoutBindings_Light = {};
+        vLayoutBindings_Light.binding = 2;
+        vLayoutBindings_Light.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        vLayoutBindings_Light.descriptorCount = 1;
+        vLayoutBindings_Light.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+        std::array<VkDescriptorSetLayoutBinding, 3> bidings = {vLayoutBindings, vLayoutBindings_Volume, vLayoutBindings_Light};
 
         VkDescriptorSetLayoutCreateInfo vLayoutInfo = {};
         vLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
