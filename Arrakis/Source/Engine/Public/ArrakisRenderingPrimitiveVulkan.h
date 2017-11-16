@@ -6,9 +6,9 @@
 #include <vulkan/vulkan.h>
 
 #include "ArrakisRenderingPrimitive.h"
-#include "ArrakisModelLoader.h"
 #include "ArrakisVolumeData.h"
 #include "ArrakisLightManager.h"
+#include "ArrakisMeshManager.h"
 
 class ArrakisRenderingPrimitiveVulkan{
 public:
@@ -22,10 +22,7 @@ public:
     
 
     explicit ArrakisRenderingPrimitiveVulkan(MESH aPrimitive);
-    void LoadMeshFromFile();
-    void LoadCornellBox();
-    void FillScreenWithMesh();
-    void GenerateBoundingBox(float aSize, bool aAdditive, const glm::vec3 &aColor);
+    void SetUpScene();
 
     const VkPipelineVertexInputStateCreateInfo& GetVertexInputState() const;
     const VkPipelineInputAssemblyStateCreateInfo& GetInputAssemblyState() const;
@@ -60,7 +57,7 @@ private:
     static std::vector<VkVertexInputAttributeDescription> VertexInputAttributes();
     static VkIndexType IndexType();
 
-    ArrakisRenderingPrimitive mPrimitive;
+    ArrakisMeshManager mMeshManager;
 
     VkVertexInputBindingDescription mVertexInputBinding;
 
@@ -86,7 +83,6 @@ private:
     VkDeviceMemory mMemory;
 
     std::vector<VkDrawIndexedIndirectCommand> mDrawCommands;
-    ArrakisModelLoader mModelLoader;
 
     ArrakisVolumeData mVolumeData;
     ArrakisLightManager mLightManager;

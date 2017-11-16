@@ -1,14 +1,11 @@
 #version 450
 
-const float SCALE = 3;
+const float SCALE = 1;
 
 const float STEPSIZE = 0.01*SCALE;
-const float STEPSIZE_SHADOW = 0.1*SCALE;
+const float STEPSIZE_SHADOW = 0.05*SCALE;
 const float SHADOWRANGE = 3*SCALE;
 const float erosionStrength = 1.0;
-
-#define FBM_NOISE 1
-#define VOLUME_FILTERING_NEAREST 1
 
 in vec4 gl_FragCoord;
 

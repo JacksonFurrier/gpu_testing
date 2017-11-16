@@ -218,7 +218,8 @@ ArrakisRenderObjectVulkan::ArrakisRenderObjectVulkan(const uint32_t aThreadCount
     //mRenderingPrimitive.LoadMeshFromFile();
     //mRenderingPrimitive.FillScreenWithMesh();       //Only a triangle
     //mRenderingPrimitive.LoadCornellBox();
-    mRenderingPrimitive.GenerateBoundingBox(100, true, glm::vec3(0.7f));
+    //mRenderingPrimitive.GenerateBoundingBox(100, true, glm::vec3(0.7f));
+    mRenderingPrimitive.SetUpScene();
 }
 
 void ArrakisRenderObjectVulkan::AcquireBackBuffer()

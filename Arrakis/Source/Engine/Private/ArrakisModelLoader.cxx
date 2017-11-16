@@ -12,7 +12,7 @@ ArrakisModelLoader::ArrakisModelLoader() :
 
 void ArrakisModelLoader::LoadAsset(const char* aPath)
 {
-    mScene = aiImportFile(aPath, aiProcess_Triangulate | aiProcess_FindDegenerates | aiProcess_FixInfacingNormals | aiProcessPreset_TargetRealtime_MaxQuality);
+    mScene = aiImportFile(aPath, aiProcess_Triangulate );
     assert(mScene != nullptr);   
 }
 

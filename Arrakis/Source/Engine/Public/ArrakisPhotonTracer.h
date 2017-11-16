@@ -6,11 +6,11 @@ class ArrakisPhotonTracer {
 public:
     
     struct EmissionData {
-        //TODO
+        uint32_t lightSourceId;
     };
 
     struct TraceData {
-        //TODO
+        uint32_t emissionId;
     };
 
     ArrakisPhotonTracer(uint32_t aMaxPhotonCount, bool aVolumeOnly) : mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}

@@ -10,7 +10,7 @@
 
 
 ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive)
-    : mPrimitive(aPrimitive),
+    : mMeshManager(aPrimitive),
       mVertexInputBinding(ArrakisRenderingPrimitiveVulkan::VertexInputBinding()),
       mVertexInputAttrs(ArrakisRenderingPrimitiveVulkan::VertexInputAttributes()),
       mVertexInputState(),
@@ -26,103 +26,14 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
     ArrakisPyramid<ArrakisRenderingPrimitiveVulkan> vArrakisPyramid(*this);//omg    
 }
 
-void ArrakisRenderingPrimitiveVulkan::LoadMeshFromFile()
-{
-    mModelLoader.LoadAsset("D:/Models/owl.stl");
-    mModelLoader.GenerateMesh();
-    mPrimitive = mModelLoader.GetPrimitve();//copy it for now
-}
+void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
+    mMeshManager.Clear();
+    //mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
+    mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
-void ArrakisRenderingPrimitiveVulkan::LoadCornellBox()
-{
-    mModelLoader.LoadAsset("D:/Models/CornellBox-Original.obj");
-    mModelLoader.GenerateMesh();
-    mPrimitive = mModelLoader.GetPrimitve();//copy it for now
-}
-
-void ArrakisRenderingPrimitiveVulkan::GenerateBoundingBox(float aSize, bool aAdditive, const glm::vec3 &aColor)
-{
-    if (!aAdditive) {
-        mPrimitive.mPosition.resize(0);
-        mPrimitive.mNormal.resize(0);
-        mPrimitive.mColor.resize(0);
-        mPrimitive.mFace.resize(0);
-    }
-    int vIndex = mPrimitive.mPosition.size();
-    mPrimitive.mPosition.resize(vIndex+8);
-    mPrimitive.mNormal.resize(vIndex+8);
-    mPrimitive.mColor.resize(vIndex+8);
-    for (uint32_t i = 0; i < 8; ++i) {
-        glm::vec3 vPos = 2.f * aSize * (glm::vec3(i % 2, (i/2) % 2, (i/4) % 2) - glm::vec3(0.5f));
-        mPrimitive.mPosition[vIndex+i] = vPos;
-        mPrimitive.mNormal[vIndex+i] = glm::normalize(-vPos);
-        mPrimitive.mColor[vIndex+i] = aColor;
-    }
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2)); //front
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+3,vIndex+1,vIndex+2));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+4,vIndex+5,vIndex+6)); //back
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+5,vIndex+6));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+4)); //top
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+5,vIndex+1,vIndex+4));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+2,vIndex+3,vIndex+6)); //bottom
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+6));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+2,vIndex+4)); //left
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+6,vIndex+2,vIndex+4));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+3,vIndex+5)); //right
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+5));
-
-    mVolumeData.LoadBunny(); //TODO: move this line to somewhere else
+    mVolumeData.LoadBunny();
     //mVolumeData.LoadTest(glm::uvec3(32));
     mLightManager.LoadTestSceneLighting();
-}
-
-void ArrakisRenderingPrimitiveVulkan::FillScreenWithMesh()
-{
-
-    mPrimitive.mPosition.resize(3);
-    mPrimitive.mNormal.resize(3);
-    mPrimitive.mColor.resize(3);
-    mPrimitive.mFace.resize(1);
-
-    mPrimitive.mPosition[0].x = -2;
-    mPrimitive.mPosition[0].y = -2;
-    mPrimitive.mPosition[0].z = 2;
-
-    mPrimitive.mPosition[1].x = 10;
-    mPrimitive.mPosition[1].y = -2;
-    mPrimitive.mPosition[1].z = 2;
-
-    mPrimitive.mPosition[2].x = -2;
-    mPrimitive.mPosition[2].y = 10;
-    mPrimitive.mPosition[2].z = 2;
-
-    mPrimitive.mColor[0].r = 1;
-    mPrimitive.mColor[0].g = 0;
-    mPrimitive.mColor[0].b = 0;
-
-    mPrimitive.mColor[1].r = 0;
-    mPrimitive.mColor[1].g = 1;
-    mPrimitive.mColor[1].b = 0;
-
-    mPrimitive.mColor[2].r = 0;
-    mPrimitive.mColor[2].g = 0;
-    mPrimitive.mColor[2].b = 1;
-
-    for (int i = 0; i < 3; ++i) {
-
-        mPrimitive.mNormal[i].x = mPrimitive.mNormal[i].y = 0;
-        mPrimitive.mNormal[i].z = 1;
-
-    }
-
-    mPrimitive.mFace[0].v0 = 0;
-    mPrimitive.mFace[0].v1 = 1;
-    mPrimitive.mFace[0].v2 = 2;
 }
 
 const VkPipelineVertexInputStateCreateInfo& ArrakisRenderingPrimitiveVulkan::GetVertexInputState() const
@@ -171,26 +82,26 @@ VkPipelineInputAssemblyStateCreateInfo& ArrakisRenderingPrimitiveVulkan::InputAs
 
 void ArrakisRenderingPrimitiveVulkan::Build(const std::vector<std::array<float, 6>>& aVertices, const std::vector< std::array<int, 3> >& aFaces)
 {
-    mPrimitive.mPosition.reserve(aVertices.size());
-    mPrimitive.mNormal.reserve(aVertices.size());
+    mMeshManager.GetPrimitives().mPosition.reserve(aVertices.size());
+    mMeshManager.GetPrimitives().mNormal.reserve(aVertices.size());
     for (const auto &vVertex : aVertices) {
-        mPrimitive.mPosition.emplace_back(Position{ vVertex[0], vVertex[1], vVertex[2] });
-        mPrimitive.mNormal.emplace_back(Normal{ vVertex[3], vVertex[4], vVertex[5] });
+        mMeshManager.GetPrimitives().mPosition.emplace_back(Position{ vVertex[0], vVertex[1], vVertex[2] });
+        mMeshManager.GetPrimitives().mNormal.emplace_back(Normal{ vVertex[3], vVertex[4], vVertex[5] });
     }
 
 
-    mPrimitive.mFace.reserve(aFaces.size());
+    mMeshManager.GetPrimitives().mFace.reserve(aFaces.size());
     for (const auto &vFace : aFaces)
-        mPrimitive.mFace.emplace_back(Face{ vFace[0], vFace[1], vFace[2] });
+        mMeshManager.GetPrimitives().mFace.emplace_back(Face{ vFace[0], vFace[1], vFace[2] });
 }
 
 void ArrakisRenderingPrimitiveVulkan::VertexBufferWrite(uint8_t* aVertexBufferData)
 {
     float *vDst = reinterpret_cast<float *>(aVertexBufferData);
-    for (size_t i = 0; i < mPrimitive.mPosition.size(); i++) {
-        const Position &vPosition = mPrimitive.mPosition[i];
-        const Normal &vNormal = mPrimitive.mNormal[i];
-        const ArrakisRenderingPrimitive::Color &vColor = mPrimitive.mColor[i];
+    for (size_t i = 0; i < mMeshManager.GetPrimitives().mPosition.size(); i++) {
+        const Position &vPosition = mMeshManager.GetPrimitives().mPosition[i];
+        const Normal &vNormal = mMeshManager.GetPrimitives().mNormal[i];
+        const ArrakisRenderingPrimitive::Color &vColor = mMeshManager.GetPrimitives().mColor[i];
         vDst[0] = vPosition.x;
         vDst[1] = vPosition.y;
         vDst[2] = vPosition.z;
@@ -207,7 +118,7 @@ void ArrakisRenderingPrimitiveVulkan::VertexBufferWrite(uint8_t* aVertexBufferDa
 void ArrakisRenderingPrimitiveVulkan::IndexBufferWrite(uint8_t* aIndexBufferData)
 {
     uint32_t *vDst = reinterpret_cast<uint32_t *>(aIndexBufferData);
-    for (const auto &vFace : mPrimitive.mFace) {
+    for (const auto &vFace : mMeshManager.GetPrimitives().mFace) {
         vDst[0] = vFace.v0;
         vDst[1] = vFace.v1;
         vDst[2] = vFace.v2;
@@ -243,7 +154,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     int32_t vVertexOffset = 0;
 
     VkDrawIndexedIndirectCommand vDraw = {};
-    vDraw.indexCount = mPrimitive.mFace.size() * 3;
+    vDraw.indexCount = mMeshManager.GetPrimitives().mFace.size() * 3;
     vDraw.instanceCount = 1;
     vDraw.firstIndex = vFirstIndex;
     vDraw.vertexOffset = vVertexOffset;
@@ -350,17 +261,17 @@ void ArrakisRenderingPrimitiveVulkan::BindBuffers(VkCommandBuffer aCommandBuffer
 
 VkDeviceSize ArrakisRenderingPrimitiveVulkan::VertexBufferSize() const
 {
-    return mPrimitive.mPosition.size() * VertexStride();
+    return mMeshManager.GetPrimitives().mPosition.size() * VertexStride();
 }
 
 VkDeviceSize ArrakisRenderingPrimitiveVulkan::IndexBufferSize() const
 {
-    return sizeof(uint32_t) * mPrimitive.mFace.size() * 3;
+    return sizeof(uint32_t) * mMeshManager.GetPrimitives().mFace.size() * 3;
 }
 
 ArrakisRenderingPrimitiveVulkan::MESH ArrakisRenderingPrimitiveVulkan::GetMeshType() const
 {
-    return mPrimitive.mPrimitive;
+    return mMeshManager.GetPrimitives().mPrimitive;
 }
 
 uint32_t ArrakisRenderingPrimitiveVulkan::VertexStride()

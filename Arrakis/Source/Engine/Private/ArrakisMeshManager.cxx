@@ -1,0 +1,161 @@
+#include "ArrakisMeshManager.h"
+
+#if defined(NDEBUG) && defined(__GNUC__)
+#define U_ASSERT_ONLY __attribute__((unused))
+#else
+#define U_ASSERT_ONLY
+#endif
+
+void ArrakisMeshManager::LoadMeshFromFile()
+{
+    mModelLoader.LoadAsset("D:/Models/owl.stl");
+    mModelLoader.GenerateMesh();
+    mPrimitive = mModelLoader.GetPrimitve();//copy it for now
+}
+
+void ArrakisMeshManager::GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aColor, const glm::vec3 &aNormal)
+{
+    uint32_t vIndex = mPrimitive.mPosition.size();
+    Normal vNormal;
+    vNormal = aNormal;
+    Color vColor;
+    vColor = aColor;
+    Position vPos;
+    vPos = aP1;
+    mPrimitive.mPosition.push_back(vPos);
+    mPrimitive.mColor.push_back(vColor);
+    mPrimitive.mNormal.push_back(vNormal);
+    vPos = aP2;
+    mPrimitive.mPosition.push_back(vPos);
+    mPrimitive.mColor.push_back(vColor);
+    mPrimitive.mNormal.push_back(vNormal);
+    vPos = aP3;
+    mPrimitive.mPosition.push_back(vPos);
+    mPrimitive.mColor.push_back(vColor);
+    mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2));
+}
+
+void ArrakisMeshManager::GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aP4, const glm::vec3 &aColor, const glm::vec3 &aNormal)
+{
+    uint32_t vIndex = mPrimitive.mPosition.size();
+    Normal vNormal;
+    vNormal = aNormal;
+    Color vColor;
+    vColor = aColor;
+    Position vPos;
+    vPos = aP1;
+    mPrimitive.mPosition.push_back(vPos);
+    mPrimitive.mColor.push_back(vColor);
+    mPrimitive.mNormal.push_back(vNormal);
+    vPos = aP2;
+    mPrimitive.mPosition.push_back(vPos);
+    mPrimitive.mColor.push_back(vColor);
+    mPrimitive.mNormal.push_back(vNormal);
+    vPos = aP3;
+    mPrimitive.mPosition.push_back(vPos);
+    mPrimitive.mColor.push_back(vColor);
+    mPrimitive.mNormal.push_back(vNormal);
+    vPos = aP4;
+    mPrimitive.mPosition.push_back(vPos);
+    mPrimitive.mColor.push_back(vColor);
+    mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2));
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+2,vIndex+3));
+}
+
+void ArrakisMeshManager::GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin)
+{
+    glm::vec3 vDim = aDim*0.5f;
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,0,0), glm::vec3(1,0,0));   //left
+    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(0,0,1), glm::vec3(-1,0,0));  //right
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(0,1,0), glm::vec3(0,1,0));   //bottom
+    GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,-1,0));   //top
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,0,-1));   //back
+}
+
+void ArrakisMeshManager::Clear()
+{
+    mPrimitive.mPosition.resize(0);
+    mPrimitive.mNormal.resize(0);
+    mPrimitive.mColor.resize(0);
+    mPrimitive.mFace.resize(0);
+}
+
+void ArrakisMeshManager::GenerateBoundingBox(float aSize, const glm::vec3 &aColor)
+{
+    int vIndex = mPrimitive.mPosition.size();
+    mPrimitive.mPosition.resize(vIndex+8);
+    mPrimitive.mNormal.resize(vIndex+8);
+    mPrimitive.mColor.resize(vIndex+8);
+    for (uint32_t i = 0; i < 8; ++i) {
+        glm::vec3 vPos = 2.f * aSize * (glm::vec3(i % 2, (i/2) % 2, (i/4) % 2) - glm::vec3(0.5f));
+        mPrimitive.mPosition[vIndex+i] = vPos;
+        mPrimitive.mNormal[vIndex+i] = glm::normalize(-vPos);
+        mPrimitive.mColor[vIndex+i] = aColor;
+    }
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2)); //front
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+3,vIndex+1,vIndex+2));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+4,vIndex+5,vIndex+6)); //back
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+5,vIndex+6));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+4)); //top
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+5,vIndex+1,vIndex+4));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+2,vIndex+3,vIndex+6)); //bottom
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+6));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+2,vIndex+4)); //left
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+6,vIndex+2,vIndex+4));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+3,vIndex+5)); //right
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+5));
+}
+
+void ArrakisMeshManager::FillScreenWithMesh()
+{
+
+    uint32_t vIndex = mPrimitive.mPosition.size();
+    uint32_t vFaceIndex = mPrimitive.mFace.size();
+
+    mPrimitive.mPosition.resize(3+vIndex);
+    mPrimitive.mNormal.resize(3+vIndex);
+    mPrimitive.mColor.resize(3+vIndex);
+    mPrimitive.mFace.resize(1+vFaceIndex);
+
+    mPrimitive.mPosition[0+vIndex].x = -2;
+    mPrimitive.mPosition[0+vIndex].y = -2;
+    mPrimitive.mPosition[0+vIndex].z = 2;
+
+    mPrimitive.mPosition[1+vIndex].x = 10;
+    mPrimitive.mPosition[1+vIndex].y = -2;
+    mPrimitive.mPosition[1+vIndex].z = 2;
+
+    mPrimitive.mPosition[2+vIndex].x = -2;
+    mPrimitive.mPosition[2+vIndex].y = 10;
+    mPrimitive.mPosition[2+vIndex].z = 2;
+
+    mPrimitive.mColor[0+vIndex].r = 1;
+    mPrimitive.mColor[0+vIndex].g = 0;
+    mPrimitive.mColor[0+vIndex].b = 0;
+
+    mPrimitive.mColor[1+vIndex].r = 0;
+    mPrimitive.mColor[1+vIndex].g = 1;
+    mPrimitive.mColor[1+vIndex].b = 0;
+
+    mPrimitive.mColor[2+vIndex].r = 0;
+    mPrimitive.mColor[2+vIndex].g = 0;
+    mPrimitive.mColor[2+vIndex].b = 1;
+
+    for (int i = 0; i < 3; ++i) {
+
+        mPrimitive.mNormal[i+vIndex].x = mPrimitive.mNormal[i+vIndex].y = 0;
+        mPrimitive.mNormal[i+vIndex].z = 1;
+
+    }
+
+    mPrimitive.mFace[vFaceIndex].v0 = 0;
+    mPrimitive.mFace[vFaceIndex].v1 = 1;
+    mPrimitive.mFace[vFaceIndex].v2 = 2;
+}
