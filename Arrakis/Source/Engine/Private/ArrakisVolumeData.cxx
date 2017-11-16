@@ -1,5 +1,12 @@
 #include "ArrakisVolumeData.h"
 
+#define _USE_MATH_DEFINES
+#include <cmath> 
+
+#ifndef M_PI
+    #define M_PI 3.14159265358979323846
+#endif
+
 #if defined(NDEBUG) && defined(__GNUC__)
 #define U_ASSERT_ONLY __attribute__((unused))
 #else
@@ -13,6 +20,20 @@ void ArrakisVolumeData::ResizeVolume()
         mVolume[i].resize(mDim.y);
         for (uint32_t j = 0; j < mDim.y; ++j) {
             mVolume[i][j].resize(mDim.z);
+        }
+    }
+}
+
+void ArrakisVolumeData::LoadTest(const glm::uvec3 &aDim)
+{
+    SetDimensions(aDim);
+    for (uint32_t i = 0; i < mDim.x; ++i) {
+        for (uint32_t j = 0; j < mDim.y; ++j) {
+            for (uint32_t k = 0; k < mDim.z; ++k) {
+                glm::vec3 vPos((float)i/mDim.x,(float)j/mDim.x,(float)k/mDim.x);
+                vPos *= M_PI;
+                mVolume[i][j][k] = sin(vPos.x) * sin(vPos.y) * sin(vPos.z) > 0.5 ? 1 : 0;
+            }
         }
     }
 }

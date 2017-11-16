@@ -216,8 +216,9 @@ ArrakisRenderObjectVulkan::ArrakisRenderObjectVulkan(const uint32_t aThreadCount
     mRenderingEntity->Create(aThreadCount); //should be a global static Singleton TODO: Implement it like in the UNREAL engine 
 
     //mRenderingPrimitive.LoadMeshFromFile();
-    mRenderingPrimitive.FillScreenWithMesh();       //Only a triangle
+    //mRenderingPrimitive.FillScreenWithMesh();       //Only a triangle
     //mRenderingPrimitive.LoadCornellBox();
+    mRenderingPrimitive.GenerateBoundingBox(100, true, glm::vec3(0.7f));
 }
 
 void ArrakisRenderObjectVulkan::AcquireBackBuffer()
@@ -374,7 +375,7 @@ void ArrakisRenderObjectVulkan::DrawObject(const ArrakisRenderingSimulation::Obj
     memcpy(vParams->mModel, glm::value_ptr(aObject.mModel), sizeof(aObject.mModel));
     memcpy(vParams->mViewProjection, glm::value_ptr(vArrakisCamera.mViewProjection), sizeof(vArrakisCamera.mViewProjection));
 
-    std::array<uint32_t, 2> pDesc = {aObject.mFrameDataOffset, 0};
+    std::array<uint32_t, 3> pDesc = {aObject.mFrameDataOffset, 0, 0};
 
     vkCmdBindDescriptorSets(aCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
                             mRenderContext.mPipelineLayout, 0, 1, &aFrameData.mDescriptorSet, pDesc.size(), pDesc.data());

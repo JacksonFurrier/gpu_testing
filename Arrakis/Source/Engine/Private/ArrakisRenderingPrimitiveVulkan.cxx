@@ -40,6 +40,47 @@ void ArrakisRenderingPrimitiveVulkan::LoadCornellBox()
     mPrimitive = mModelLoader.GetPrimitve();//copy it for now
 }
 
+void ArrakisRenderingPrimitiveVulkan::GenerateBoundingBox(float aSize, bool aAdditive, const glm::vec3 &aColor)
+{
+    if (!aAdditive) {
+        mPrimitive.mPosition.resize(0);
+        mPrimitive.mNormal.resize(0);
+        mPrimitive.mColor.resize(0);
+        mPrimitive.mFace.resize(0);
+    }
+    int vIndex = mPrimitive.mPosition.size();
+    mPrimitive.mPosition.resize(vIndex+8);
+    mPrimitive.mNormal.resize(vIndex+8);
+    mPrimitive.mColor.resize(vIndex+8);
+    for (uint32_t i = 0; i < 8; ++i) {
+        glm::vec3 vPos = 2.f * aSize * (glm::vec3(i % 2, (i/2) % 2, (i/4) % 2) - glm::vec3(0.5f));
+        mPrimitive.mPosition[vIndex+i] = vPos;
+        mPrimitive.mNormal[vIndex+i] = glm::normalize(-vPos);
+        mPrimitive.mColor[vIndex+i] = aColor;
+    }
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2)); //front
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+3,vIndex+1,vIndex+2));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+4,vIndex+5,vIndex+6)); //back
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+5,vIndex+6));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+4)); //top
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+5,vIndex+1,vIndex+4));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+2,vIndex+3,vIndex+6)); //bottom
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+6));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+2,vIndex+4)); //left
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+6,vIndex+2,vIndex+4));
+
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+3,vIndex+5)); //right
+    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+5));
+
+    mVolumeData.LoadBunny(); //TODO: move this line to somewhere else
+    //mVolumeData.LoadTest(glm::uvec3(32));
+    mLightManager.LoadTestSceneLighting();
+}
+
 void ArrakisRenderingPrimitiveVulkan::FillScreenWithMesh()
 {
 
@@ -82,9 +123,6 @@ void ArrakisRenderingPrimitiveVulkan::FillScreenWithMesh()
     mPrimitive.mFace[0].v0 = 0;
     mPrimitive.mFace[0].v1 = 1;
     mPrimitive.mFace[0].v2 = 2;
-
-    mVolumeData.LoadBunny(); //TODO: move this line to somewhere else
-    mLightManager.LoadTestSceneLighting();
 }
 
 const VkPipelineVertexInputStateCreateInfo& ArrakisRenderingPrimitiveVulkan::GetVertexInputState() const

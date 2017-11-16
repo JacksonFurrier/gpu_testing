@@ -67,6 +67,7 @@ set(SOURCES
 	Source/RHIVulkan/Private/ArrakisRHIVulkan.cxx
 	Source/Engine/Private/ArrakisVolumeData.cxx
 	Source/Engine/Private/ArrakisLightManager.cxx
+	Source/Engine/Private/ArrakisPhotonTracer.cxx
 	)
 	
 set(SOURCES_GLOBAL ${SOURCES} PARENT_SCOPE)
@@ -149,6 +150,7 @@ set(HEADERS
 	Source/RHIVulkan/Public/ArrakisRHIVulkan.h
 	Source/Engine/Public/ArrakisVolumeData.h
 	Source/Engine/Public/ArrakisLightManager.h
+	Source/Engine/Public/ArrakisPhotonTracer.h
     )
 
 if(CMAKE_DEBUG)

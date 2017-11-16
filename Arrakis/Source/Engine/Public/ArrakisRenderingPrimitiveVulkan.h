@@ -25,6 +25,7 @@ public:
     void LoadMeshFromFile();
     void LoadCornellBox();
     void FillScreenWithMesh();
+    void GenerateBoundingBox(float aSize, bool aAdditive, const glm::vec3 &aColor);
 
     const VkPipelineVertexInputStateCreateInfo& GetVertexInputState() const;
     const VkPipelineInputAssemblyStateCreateInfo& GetInputAssemblyState() const;

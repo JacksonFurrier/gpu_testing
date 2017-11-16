@@ -13,23 +13,25 @@ void ArrakisLightManager::AddLight(const PointLight &aLight)
 
 void ArrakisLightManager::LoadTestSceneLighting()
 {
-    mLights.resize(1);
-    mLights[0] = PointLight(glm::vec3(0.5, 0.5, -0.5), glm::vec3(4));
+    mLights.resize(2);
+    float vScale = 3;
+    mLights[0] = PointLight(vScale * glm::vec3(0.5f, 0.5f, -0.5f), vScale * vScale * glm::vec3(4.f));
+    mLights[1] = PointLight(vScale * glm::vec3(0.5f, 0.5f, 0.5f), vScale * vScale * glm::vec3(4.f));
 }
 
 void ArrakisLightManager::Write(uint8_t *aPtr) const
 {
-    uint32_t *vNumLights = reinterpret_cast<uint32_t *>(aPtr);
-    *vNumLights = mLights.size();
-    glm::vec3 *vData = reinterpret_cast<glm::vec3 *>(aPtr + sizeof(uint32_t) / sizeof(uint8_t));
+    glm::uvec4 *vLightConfig = reinterpret_cast<glm::uvec4 *>(aPtr);
+    *vLightConfig = glm::uvec4(mLights.size(), 0, 0, 0);
+    glm::vec4 *vData = reinterpret_cast<glm::vec4 *>(aPtr + sizeof(glm::uvec4) / sizeof(uint8_t));
     for (uint32_t i = 0; i < mLights.size(); ++i) {
-        vData[0] = mLights[i].mPos;
-        vData[1] = mLights[i].mColor;
+        vData[0] = glm::vec4(mLights[i].mPos, 1);
+        vData[1] = glm::vec4(mLights[i].mColor, 1);
         vData += 2;
     }
 }
 
 VkDeviceSize ArrakisLightManager::GetBufferSize() const
 {
-    return sizeof(uint32_t) + mLights.size() * 2 * sizeof(glm::vec3);
+    return sizeof(glm::uvec4) + mLights.size() * 2 * sizeof(glm::vec4);
 }
