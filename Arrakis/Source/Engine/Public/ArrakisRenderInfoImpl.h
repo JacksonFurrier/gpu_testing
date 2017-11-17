@@ -1,6 +1,7 @@
 #pragma once
 
 #define GLM_FORCE_RADIANS
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include "glm/glm.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -218,12 +219,15 @@ public:
         }
 
         vkGetPhysicalDeviceProperties(mGPUs[0], &mRenderContext->mGPUProperties);
+        mRenderContext->mPhysicalDevice = mGPUs[0];
 
 		if(mComputeEnabled)
 			InitCompute();
 
         if (mTransferQueueEnabled)
             InitTransferQueue();
+
+        InitGraphics();
 
         return vResult;
     }
@@ -261,6 +265,24 @@ private:
 		}
 		
 		assert(vDedicatedComputeQueueFound); //compute is mandatory
+	}
+
+    void InitGraphics() //looking for compute caps
+	{
+		const VkFlags vGraphicsQueueFlags = VK_QUEUE_GRAPHICS_BIT;	
+
+		int vGraphicsQueueIndex = -1;
+        for (uint32_t vIndex = 0; vIndex < mQueueCount; ++vIndex) {
+
+            const VkQueueFamilyProperties& vQueue = mQueueProperties[vIndex];
+
+            if (vGraphicsQueueIndex < 0 && ((vQueue.queueFlags & vGraphicsQueueFlags) == vGraphicsQueueFlags)) {
+                vGraphicsQueueIndex = mRenderContext->mGraphicsQueueFamily = vIndex;
+                break;
+            }
+        }
+		
+		assert(vGraphicsQueueIndex >= 0);
 	}
 
     void InitTransferQueue() /// TODO : test new function
@@ -428,6 +450,7 @@ public:
     {
         vkGetDeviceQueue(mRenderContext->mDevice, mRenderContext->mTransferQueueFamily, 0, &mRenderContext->mTransferQueue);
 		vkGetDeviceQueue(mRenderContext->mDevice, mRenderContext->mComputeQueueFamily, 0, &mRenderContext->mComputeQueue);
+        vkGetDeviceQueue(mRenderContext->mDevice, mRenderContext->mGraphicsQueueFamily, 0, &mRenderContext->mGraphicsQueue);
         vkGetDeviceQueue(mRenderContext->mDevice, mGraphicsQueueFamilyIndex, 0, &mRenderContext->mPresentQueue);
         vkGetDeviceQueue(mRenderContext->mDevice, mSimulateQueueFamily, 0, &mSimulateQueue);
     }
@@ -679,6 +702,12 @@ public:
         //attach new swapchain
     }
 
+    /*static 
+
+    static 
+
+    static */
+
     void InitRenderPass()
     {
         VkResult U_ASSERT_ONLY vResult;
@@ -695,10 +724,28 @@ public:
         vAttachmentRef.attachment = 0;
         vAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
+
+
+        VkAttachmentDescription vDepthAttachment = {};
+        vDepthAttachment.format = mRenderContext->FindDepthFormat();
+        vDepthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        vDepthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        vDepthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        vDepthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        vDepthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        vDepthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        vDepthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+        VkAttachmentReference vDepthAttachmentRef = {};
+        vDepthAttachmentRef.attachment = 1;
+        vDepthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+
         VkSubpassDescription vSubPass = {};
         vSubPass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
         vSubPass.colorAttachmentCount = 1;
         vSubPass.pColorAttachments = &vAttachmentRef;
+        vSubPass.pDepthStencilAttachment = &vDepthAttachmentRef;
 
         std::array<VkSubpassDependency, 2> vSubPassDependencies;
         vSubPassDependencies[0].srcSubpass = VK_SUBPASS_EXTERNAL;
@@ -719,10 +766,11 @@ public:
         vSubPassDependencies[1].dstAccessMask = VK_ACCESS_MEMORY_READ_BIT;
         vSubPassDependencies[1].dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
 
+        std::array<VkAttachmentDescription, 2> vAttachments = {vAttachment, vDepthAttachment};
         VkRenderPassCreateInfo vRenderPassInfo = {};
         vRenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-        vRenderPassInfo.attachmentCount = 1;
-        vRenderPassInfo.pAttachments = &vAttachment;
+        vRenderPassInfo.attachmentCount = vAttachments.size();
+        vRenderPassInfo.pAttachments = vAttachments.data();
         vRenderPassInfo.subpassCount = 1;
         vRenderPassInfo.pSubpasses = &vSubPass;
         vRenderPassInfo.dependencyCount = static_cast<uint32_t>(vSubPassDependencies.size());
@@ -862,6 +910,15 @@ public:
 		std::string vFragShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/basic_raycaster.frag";
 		mShaderManager->Compile(vFragShaderSourceDst, vShaderStages[1], mRenderContext->mDevice);
 
+
+        VkPipelineDepthStencilStateCreateInfo vDepthStencil = {};
+        vDepthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+        vDepthStencil.depthTestEnable = VK_TRUE;
+        vDepthStencil.depthWriteEnable = VK_TRUE;
+        vDepthStencil.depthCompareOp = VK_COMPARE_OP_LESS;
+        vDepthStencil.depthBoundsTestEnable = VK_FALSE;
+        vDepthStencil.stencilTestEnable = VK_FALSE;
+
         VkGraphicsPipelineCreateInfo vPipelineInfo = {};
         vPipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
         vPipelineInfo.stageCount = 2; 
@@ -872,7 +929,7 @@ public:
         vPipelineInfo.pViewportState = &vViewportInfo;
         vPipelineInfo.pRasterizationState = &vRasterInfo;
         vPipelineInfo.pMultisampleState = &vMultisampleInfo;
-        vPipelineInfo.pDepthStencilState = nullptr;
+        vPipelineInfo.pDepthStencilState = &vDepthStencil;
         vPipelineInfo.pColorBlendState = &vBlendingInfo;
         vPipelineInfo.pDynamicState = &vDynamicInfo;
         vPipelineInfo.layout = mRenderContext->mPipelineLayout;

@@ -197,10 +197,12 @@ protected:
 ArrakisRenderObjectVulkan::ArrakisRenderObjectVulkan(const uint32_t aThreadCount, ArrakisRenderInfo::tPtr& aInfoPtr,
                                                      const uint32_t aFramebufferCount, ArrakisRenderContextVulkan::tPtr aRenderContext)
     : mFrameData(aFramebufferCount), mFrameIndex(0), mRenderInfo(aInfoPtr), mRenderContext(*aRenderContext),
-      mPrimaryCmdBeginInfo(), mUsePushConstants(false), mFrameDataMemory(0), mRenderPassBeginInfo(), mRenderPassClearValue({ { 0.0f, 0.1f, 0.2f, 1.0f } }),
+      mPrimaryCmdBeginInfo(), mUsePushConstants(false), mFrameDataMemory(0), mRenderPassBeginInfo(),
       mPrimaryCmdSubmitInfo(), mRenderingPrimitive(ArrakisRenderingPrimitiveVulkan(ArrakisRenderingPrimitive::PRIMITIVE::PYRAMID)), //error
       mRenderingEntity(), mThreadCount(aThreadCount), mRenderingSimulation(std::thread::hardware_concurrency())
 {
+    
+
     mPrimaryCmdBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
     mPrimaryCmdBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 
@@ -231,8 +233,8 @@ void ArrakisRenderObjectVulkan::AttachRenderPass()
 {
     mRenderPassBeginInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     mRenderPassBeginInfo.renderPass = mRenderContext.mRenderPass;
-    mRenderPassBeginInfo.clearValueCount = 1;
-    mRenderPassBeginInfo.pClearValues = &mRenderPassClearValue;
+    mRenderPassBeginInfo.clearValueCount = mRenderContext.mRenderPassClearValues.size();
+    mRenderPassBeginInfo.pClearValues = mRenderContext.mRenderPassClearValues.data();
 }
 
 void ArrakisRenderObjectVulkan::CreateFrameData()
@@ -662,6 +664,7 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
 
 void ArrakisRenderObjectVulkan::PrepareFrameBuffers()
 {
+    CreateDepthBuffer();
     VkResult U_ASSERT_ONLY vResult;
     
     mRenderInfo->GetSwapchainImages(mRenderImages);
@@ -689,11 +692,14 @@ void ArrakisRenderObjectVulkan::PrepareFrameBuffers()
         assert(vResult == VK_SUCCESS);
         mRenderImages.mImageViews.push_back(vView);
 
+
+        std::array<VkImageView, 2> vAttachments = {vView,mDepthImageView};
+
         VkFramebufferCreateInfo vFrameBufferInfo = {};
         vFrameBufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
         vFrameBufferInfo.renderPass = mRenderContext.mRenderPass;
-        vFrameBufferInfo.attachmentCount = 1;
-        vFrameBufferInfo.pAttachments = &vView;
+        vFrameBufferInfo.attachmentCount = vAttachments.size();
+        vFrameBufferInfo.pAttachments = vAttachments.data();
         vFrameBufferInfo.width = mRenderContext.mExtent.width;
         vFrameBufferInfo.height = mRenderContext.mExtent.height;
         vFrameBufferInfo.layers = 1;
@@ -704,4 +710,22 @@ void ArrakisRenderObjectVulkan::PrepareFrameBuffers()
 
         vFramebuffers.push_back(vFrameBuffer);             
     }
+}
+
+void ArrakisRenderObjectVulkan::CreateDepthBuffer()
+{
+    VkFormat vDepthFormat = mRenderContext.FindDepthFormat();
+
+    mRenderContext.CreateImage(mRenderContext.mExtent.width, mRenderContext.mExtent.height, vDepthFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, mDepthImage, mDepthImageMemory);
+    mRenderContext.CreateImageView(mDepthImage, vDepthFormat, VK_IMAGE_ASPECT_DEPTH_BIT, mDepthImageView);
+
+    mRenderContext.TransitionImageLayout(mDepthImage, vDepthFormat, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
+}
+
+void ArrakisRenderObjectVulkan::FreeDepthBuffer()
+{
+    //TODO
+    //vkDestroyImageView(device, mDepthImageView);
+    //vkFreeMemory(device, mDepthImageMemory);
+    //vkDestroyImage(device, mDepthImage);
 }

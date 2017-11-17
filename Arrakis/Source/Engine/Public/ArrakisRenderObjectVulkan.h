@@ -75,12 +75,14 @@ private:
 
     void AttachRenderPass();
 
+    void CreateDepthBuffer();
+    void FreeDepthBuffer();
+
     std::vector<FrameData> mFrameData;
     uint32_t mFrameIndex;
     VkDevice mDevice;
     VkQueue mQueue;
 
-    VkClearValue mRenderPassClearValue;
     VkRenderPassBeginInfo mRenderPassBeginInfo;
 
     VkCommandBufferBeginInfo mPrimaryCmdBeginInfo;
@@ -125,4 +127,9 @@ private:
     /*3rd redesign -> might add development story */
     class ArrakisRenderThreadPoolVulkan* mRenderingEntity;//here comes the trick
     const uint32_t mThreadCount;
+
+
+    VkImage mDepthImage;
+    VkDeviceMemory mDepthImageMemory;
+    VkImageView mDepthImageView;
 };

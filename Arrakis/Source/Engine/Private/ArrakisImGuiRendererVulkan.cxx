@@ -51,10 +51,10 @@ void ArrakisImGuiRendererVulkan::InitPipeline()
 
 	ArrakisShaderManagerVulkan vArrakisShaderManager;
 
-	std::string vVertShaderSourceDst = "D:/Adam/ArrakisRenderer/Arrakis/ArrakisRenderer/imgui.vert";
+	std::string vVertShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/imgui.vert";
 	vArrakisShaderManager.Compile(vVertShaderSourceDst, vShaderStages[0], mRenderContext->mDevice);
 
-	std::string vFragShaderSourceDst = "D:/Adam/ArrakisRenderer/Arrakis/ArrakisRenderer/imgui.frag";
+	std::string vFragShaderSourceDst = "D:/Arrakis/Arrakis/Shaders/imgui.frag";
 	vArrakisShaderManager.Compile(vFragShaderSourceDst, vShaderStages[1], mRenderContext->mDevice);
 
 	VkVertexInputBindingDescription vVertexInputBinding = {};
@@ -280,18 +280,39 @@ void ArrakisImGuiRendererVulkan::InitRenderPass()
 	vAttachmentReference.attachment = 0;
 	vAttachmentReference.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
+
+	VkAttachmentDescription vDepthAttachment = {};
+	vDepthAttachment.format = mRenderContext->FindDepthFormat();
+	vDepthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+	vDepthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+	vDepthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+	vDepthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+	vDepthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+	vDepthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+	vDepthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+	VkAttachmentReference vDepthAttachmentRef = {};
+	vDepthAttachmentRef.attachment = 1;
+	vDepthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+
+
 	VkSubpassDescription vSubPassDescription = {};
 	vSubPassDescription.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
 	vSubPassDescription.colorAttachmentCount = 1;
 	vSubPassDescription.pColorAttachments = &vAttachmentReference;
+	vSubPassDescription.pDepthStencilAttachment = &vDepthAttachmentRef;
+
+	std::array<VkAttachmentDescription, 2> vAttachments = {vAttachmentDescription, vDepthAttachment};
 
 	VkRenderPassCreateInfo vRenderPassInfo = {};
 	vRenderPassInfo.pNext = nullptr;
 	vRenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
 	vRenderPassInfo.subpassCount = 1;
 	vRenderPassInfo.pSubpasses = &vSubPassDescription;
-	vRenderPassInfo.attachmentCount = 1;
-	vRenderPassInfo.pAttachments = &vAttachmentDescription;
+	vRenderPassInfo.attachmentCount = vAttachments.size();
+	vRenderPassInfo.pAttachments = vAttachments.data();
+
 
 	vResult = vkCreateRenderPass(mRenderContext->mDevice, &vRenderPassInfo, nullptr, &mRenderContext->mGuiRenderPass);
 	assert(vResult == VK_SUCCESS);
@@ -518,8 +539,8 @@ void ArrakisImGuiRendererVulkan::Render(ImDrawData* aDrawData)
 	vRenderPassBeginInfo.renderArea.offset.y = 0;
 	vRenderPassBeginInfo.renderArea.extent.width = width;
 	vRenderPassBeginInfo.renderArea.extent.height = height;
-	vRenderPassBeginInfo.clearValueCount = 0;
-	vRenderPassBeginInfo.pClearValues = nullptr;
+	vRenderPassBeginInfo.clearValueCount = vRenderer.mRenderPassClearValues.size();
+    vRenderPassBeginInfo.pClearValues = vRenderer.mRenderPassClearValues.data();
 
 	vkCmdBeginRenderPass(vRenderer.mGuiCommandBuffer, &vRenderPassBeginInfo, VK_SUBPASS_CONTENTS_INLINE);
 
