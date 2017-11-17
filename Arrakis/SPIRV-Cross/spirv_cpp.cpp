@@ -272,7 +272,7 @@ void CompilerCPP::check_emit_includes()
 			{
 				if (!emitted)
 				{
-					mHeaders.push_back("#include \"ArrakisBuffer.h\" ");
+					mHeaders.push_back("#include \"RHI/Public/ArrakisBuffer.h\" ");
 					emitted = true;
 					break;
 				}
@@ -326,7 +326,7 @@ void CompilerCPP::check_emit_includes()
 			{
 				if (!emitted)
 				{
-					mHeaders.push_back("#include \"ArrakisBuffer.h\" ");
+					mHeaders.push_back("#include \"RHI/Public/ArrakisBuffer.h\" ");
 					emitted = true;
 					break;
 				}
@@ -677,7 +677,7 @@ void CompilerCPP::emit_header()
 	// Needed to properly implement GLSL-style arrays.
 	statement("#include <array>");
 	statement("#include <stdint.h>");
-    statement("#include \"ArrakisShaderTransformed.h\" ");
+    statement("#include \"RHI/Public/ArrakisShaderTransformed.h\" ");
 	check_emit_includes();
 
 	statement("");	

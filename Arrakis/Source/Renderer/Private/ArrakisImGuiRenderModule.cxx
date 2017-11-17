@@ -3,8 +3,8 @@
 #include "ArrakisImGuiRenderModule.h"
 #include "ArrakisFrameGraph.h"
 #include "ArrakisFrameGraphBlackBoard.h"
-#include "ArrakisFrameGraphResource.h"
-#include "ArrakisFrameGraphMutableResource.h"
+#include "RHI/Public/ArrakisFrameGraphResource.h"
+#include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 #include "ArrakisFrameGraphBuilder.h"
 
 namespace ArrakisImGuiRenderModule

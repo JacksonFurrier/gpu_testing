@@ -69,13 +69,14 @@ protected:
 
     std::vector<ArrakisDeviceVulkan*> mDevices; //god save us all of vector.
     ArrakisDeviceVulkan* mDevice;
+
+    std::string mApplicationName;
     
     void CreateInstance();
     // void InitGPU(VkDevice aDevice);
     // void InitDevice(VkDevice aDevice);
     
-    static void GetInstanceLayersAndExtensions(std::vector<std::string>& aInstanceExtensions, std::vector<std::string>& aInstanceLayers);
-
+    static void GetInstanceLayersAndExtensions(std::vector<std::string>& aInstanceExtensions, std::vector<std::string>& aInstanceLayers);    
 //do we want to use pipeline cache
 
 #if VULKAN_HAS_DEBUGGING_ENABLED

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <arrakisrhi_export.h>
 //Lots of vendor independent query for the engine
 //Set up multiple devices if necessary
 //Set up profiling
@@ -14,12 +15,14 @@
 //Include all Resources
 #include "ArrakisDynamicRHI.h"
 
-extern bool gIsRHIInitialized;
+extern ARRAKISRHI_EXPORT bool gIsRHIInitialized;
 
-extern bool gIsHardwareHomogeneous;
+extern ARRAKISRHI_EXPORT bool gIsHardwareHomogeneous;
 
-extern void ArrakisRHIInit();
+extern ARRAKISRHI_EXPORT bool gHasMultiAdapter;
 
-extern void ArrakisRHIPostInit();
+extern ARRAKISRHI_EXPORT void ArrakisRHIInit();
 
-extern void ArrakisRHIExit();
+extern ARRAKISRHI_EXPORT void ArrakisRHIPostInit();
+
+extern ARRAKISRHI_EXPORT void ArrakisRHIExit();

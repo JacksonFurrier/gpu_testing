@@ -4,8 +4,6 @@
 #include <typeindex>
 #include <memory>
 
-#include "ArrakisFrameGraph.h"
-
 class ArrakisFrameGraphResource;
 class ArrakisFrameGraphMutableResource;
 

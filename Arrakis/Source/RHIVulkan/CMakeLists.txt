@@ -1,0 +1,30 @@
+add_library(ArrakisRHIVulkan SHARED 
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDeviceVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDeviceVulkan.h
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDynamicRHIVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisLayersVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHIVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHiVulkanPrivate.h
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDebugVulkan.cxx
+)
+
+include(GenerateExportHeader)
+generate_export_header(ArrakisRHIVulkan)
+
+target_include_directories(ArrakisRHIVulkan PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/Public
+            ${PROJECT_SOURCE_DIR}/Arrakis/Source/RHI/Public
+                                            PRIVATE
+            ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty
+            ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI
+)
+
+set_target_properties(ArrakisRHIVulkan PROPERTIES
+          DEFINE_SYMBOL "ArrakisRHIVulkan_EXPORTS"
+)
+
+find_library(ArrakisRHI_Static NAMES
+             ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
+)
+
+target_link_libraries(ArrakisRHIVulkan LINK_INTERFACE_LIBRARIES ArrakisRHI)

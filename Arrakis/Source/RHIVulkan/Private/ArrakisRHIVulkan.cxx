@@ -1,5 +1,5 @@
 #include "ArrakisRHIVulkan.h"
-#include "ArrakisDynamicRHIVulkan.h"
+#include <cassert>
 
 #ifdef _WIN32 // _WIN32 ugly but works for now
     //add optimization for this part to slice header functionality
@@ -41,7 +41,7 @@ void ArrakisDynamicRHIVulkan::RHIInit()
 
 void ArrakisDynamicRHIVulkan::InitInstance()
 {
-    VkResult U_ASSERT_ONLY vResult;
+    VkResult vResult;
 
     VkApplicationInfo vApplicationInfo = {};
     vApplicationInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
@@ -50,7 +50,7 @@ void ArrakisDynamicRHIVulkan::InitInstance()
     vApplicationInfo.applicationVersion = 1;
     vApplicationInfo.pEngineName = mApplicationName.c_str();
     vApplicationInfo.engineVersion = 1;
-    vApplicationInfo.apiVersion = VK_API_VERSION;
+    vApplicationInfo.apiVersion = VK_HEADER_VERSION;
 
     VkInstanceCreateInfo vInstanceInfo = {};
     vInstanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -64,10 +64,10 @@ void ArrakisDynamicRHIVulkan::InitInstance()
     GetInstanceLayersAndExtensions(vInstanceExtensions, vInstanceLayers);
 
     vInstanceInfo.enabledLayerCount = vInstanceLayers.size();
-    vInstanceInfo.ppEnabledLayerNames = !vInstanceLayers.empty() ? vInstanceLayers.data() : nullptr;
+    vInstanceInfo.ppEnabledLayerNames = !vInstanceLayers.empty() ? reinterpret_cast<const char* const*>(vInstanceLayers.data()) : nullptr;
 
     vInstanceInfo.enabledExtensionCount = vInstanceExtensions.size();
-    vInstanceInfo.ppEnabledExtensionNames = !vInstanceExtensions.empty() ? vInstanceExtensions.data() : nullptr;
+    vInstanceInfo.ppEnabledExtensionNames = !vInstanceExtensions.empty() ? reinterpret_cast<const char* const*>(vInstanceExtensions.data()) : nullptr;
     
     mInstance = VK_NULL_HANDLE;
     vResult = vkCreateInstance(&vInstanceInfo, NULL, &mInstance);

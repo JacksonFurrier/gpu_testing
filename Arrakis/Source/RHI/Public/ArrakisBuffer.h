@@ -8,7 +8,7 @@ public:
     using tDataType = T;
 
     ArrakisBuffer();
-
+    
     void AddType(const T& aType)
     {
         mData = aType;
@@ -16,6 +16,7 @@ public:
 
     void UploadData();
     void DownloadData();
+
 
 private:
     T mData;

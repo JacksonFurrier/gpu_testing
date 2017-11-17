@@ -1,10 +1,5 @@
 #include "ArrakisFrameGraphResource.h"
 
-ArrakisFrameGraphResource::ArrakisFrameGraphResource() : mAlignment(0) //later on optimize with union
-{
+ArrakisFrameGraphResource::ArrakisFrameGraphResource()  : mAlignment(0) {}; 
 
-}
-
-ArrakisFrameGraphResource::ArrakisFrameGraphResource(const unsigned& aSize) : mAlignment(aSize) 
-{
-}
+ArrakisFrameGraphResource::ArrakisFrameGraphResource(const unsigned int& aSize)  : mAlignment(aSize) {};

@@ -6,9 +6,8 @@
 #if _WIN32
     #define VK_USE_PLATFORM_WIN32_KHR 1
     //allow platform types...
-
 #else
-
+    //Support Nix and mOS
 #endif
 
 #if VULKAN_DYNAMICALLYLOADED

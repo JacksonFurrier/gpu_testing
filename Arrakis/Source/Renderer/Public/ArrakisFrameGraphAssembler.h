@@ -1,4 +1,4 @@
-#include "ArrakisShaderTransformed.h"
+#include "RHI/Public/ArrakisShaderTransformed.h"
 #include <vector>
 
 class ArrakisFrameGraphAssembler

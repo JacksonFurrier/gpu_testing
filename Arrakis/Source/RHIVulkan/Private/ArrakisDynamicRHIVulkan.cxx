@@ -31,12 +31,23 @@ void ArrakisDynamicRHIVulkan::InitInstance()
         vResult = vkEnumeratePhysicalDevices(mInstance, &vGPUCount, vPhysicalDevices.data());
         assert(vResult == VK_SUCCESS);
 
+#ifdef VULKAN_DEVICE_GROUP_ENABLED
+        vGPUCount = 1;
+        gHasMultiAdapter = true;
+
+        mDevice = new ArrakisDeviceVulkan(gHasMultiAdapter);
+        mDevice->CreateDeviceGroup();
+#else
+        uint32_t vIndex = 0;
         for(const auto& vPhysDevice : vPhysicalDevices)
         {
-                       
+            ArrakisDeviceVulkan* vDevice = new ArrakisDeviceVulkan(vPhysDevice);
+            vDevice->CreateDevice();
+            mDevices.push_back(vDevice);
+            vIndex++;
         }
-
     }
+#endif
 
 }
 
@@ -50,7 +61,7 @@ void ArrakisDynamicRHIVulkan::CreateInstance()
     vApplicationInfo.pApplicationName = "Arrakis";
     vApplicationInfo.applicationVersion = 0;
     vApplicationInfo.pEngineName = "Arrakis";
-    vApplicationInfo.engineVersion = 0.8f;
+    vApplicationInfo.engineVersion = static_cast<uint32_t>(1.0f);
 
     VkInstanceCreateInfo vInstanceInfo = {};
     vInstanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -74,8 +85,6 @@ void ArrakisDynamicRHIVulkan::CreateInstance()
     vResult = vkCreateInstance(&vInstanceInfo, nullptr, &mInstance);
     //TODO: add more information to this later
     assert(vResult == VK_SUCCESS);
-
-
 
     VkDebugReportFlagsEXT vDebugReportFlags = VK_DEBUG_REPORT_ERROR_BIT_EXT |
                                               VK_DEBUG_REPORT_WARNING_BIT_EXT |

@@ -21,7 +21,7 @@ public:
     using tPCrossShader = std::shared_ptr<tCrossShader>;
     using tConstPCrossShader = std::shared_ptr<const tCrossShader>;
 
-    ArrakisShaderTransformed(ArrakisShaderStage& aShaderStage);
+    ArrakisShaderTransformed(ArrakisShaderStage& aShaderStage) : mStage(aShaderStage) {};
     ArrakisShaderTransformed() = delete;
 
     virtual void Execute() = 0;
@@ -31,8 +31,8 @@ public:
     //virtual void SetInput(ArrakisFrameGraphResource* aResource) = 0;
     //virtual void SetOutput(ArrakisFrameGraphResource* aResource) = 0;
 
-    ArrakisShaderStage GetStage() const;
-    tConstPCrossShader GetShader() const;
+    ArrakisShaderStage GetStage() const { return mStage; };
+    tConstPCrossShader GetShader() const { return mShader; };
 
 private:
     tPCrossShader mShader;

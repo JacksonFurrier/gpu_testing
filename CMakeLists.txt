@@ -1,5 +1,6 @@
-cmake_minimum_required(VERSION 3.7)
+cmake_minimum_required(VERSION 3.9)
 
+#prebaked compiler settings bad
 set(CMAKE_C_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
 set(CMAKE_C_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
 
@@ -8,91 +9,52 @@ set(CMAKE_CXX_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
 
 set(CMAKE_CXX_FLAGS "/std:c++14")
 
+#Global settings for optimization 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
-option(ENABLE_AMD_EXTENSIONS "Enables support of AMD-specific extensions" ON)
-option(ENABLE_AMD_RYZEN_OPT "Enable Ryzen optimiziation" OFF) # add compiler flags for CLANG/LLVM
+option(vEnableAMDExtenesions "Enables support of AMD-specific extensions" OFF)
+option(vEnableAMDOptimization "Enable Ryzen optimiziation" OFF) # add compiler flags for CLANG/LLVM
 
-option(ENABLE_NV_EXTENSIONS "Enables support of Nvidia-specific extensions" OFF) # TODO ADD GPU INFORMATION UP FRONT
+option(vEnableNVExtensions "Enables support of Nvidia-specific extensions" OFF) # TODO ADD GPU INFORMATION UP FRONT
 
-option(ENABLE_INTEL_OPT "Enable Intel CPU optimiziation " OFF) # add compiler flags for CLANG/LLVM
+option(vEnableIntelOptimization "Enable Intel CPU optimiziation " OFF) # add compiler flags for CLANG/LLVM
 
 option(CMAKE_DEBUG "Enable CMake debugging" OFF)
 
+#enable testing
 enable_testing()
 
-set(CMAKE_INSTALL_PREFIX "install" CACHE STRING "prefix")
+if(vEnableAMDExtenesions)
+	add_definitions(-DAMD_EXTENSIONS)
+endif(vEnableAMDExtenesions)
 
-project(Arrakis)
+if(vEnableNVExtensions)
+	add_definitions(-DNV_EXTENSIONS)
+endif(vEnableNVExtensions)
 
-if(ENABLE_AMD_EXTENSIONS)
-    add_definitions(-DAMD_EXTENSIONS)
-endif(ENABLE_AMD_EXTENSIONS)
-
-if(ENABLE_NV_EXTENSIONS)
-    add_definitions(-DNV_EXTENSIONS)
-endif(ENABLE_NV_EXTENSIONS)
-
-if(ENABLE_AMD_RYZEN_OPT)
-    add_definitions(-DENABLE_RYZEN_OPT)
-endif(ENABLE_AMD_RYZEN_OPT)
+if(vEnableAMDOptimization)
+	add_definitions(-DENABLE_RYZEN_OPT)
+endif(vEnableAMDOptimization)
 
 if(WIN32)
-    set(CMAKE_DEBUG_POSTFIX "d")
-    #include(ChooseMSVCCRT.cmake) #LLVM-vs2014
+	set(CMAKE_DEBUG_POSTFIX "d")
 elseif(UNIX)    
 else(WIN32)
-    message("unknown platform")
+	message("unknown platform")
 endif(WIN32)
 
 message("unknown platform")
 if(${CMAKE_CXX_COMPILER_ID} MATCHES "Clang")	
-	#do something about LLVM/Clang
+#do something about LLVM/Clang
 endif()
 
-# We depend on these for later projects, so they should come first.
+project(Arrakis)
 add_subdirectory(Arrakis)
 
-MESSAGE(STATUS "*Adding custom build types...")
-
-if(CMAKE_CONFIGURATION_TYPES)
-   set(CMAKE_CONFIGURATION_TYPES Debug Release UnityDebug)
-   set(CMAKE_CONFIGURATION_TYPES "${CMAKE_CONFIGURATION_TYPES}" CACHE STRING
-     "Reset the configurations to what we need"
-     FORCE)
-endif()
-
-SET( CMAKE_CXX_FLAGS_UNITYDEBUG ${CMAKE_CXX_FLAGS_UNITYDEBUG} "" CACHE STRING
-    "Flags used by the C++ compiler during maintainer builds."
-    FORCE )
-SET( CMAKE_C_FLAGS_UNITYDEBUG ${CMAKE_C_FLAGS_UNITYDEBUG} "" CACHE STRING
-    "Flags used by the C compiler during maintainer builds."
-    FORCE )
-SET( CMAKE_EXE_LINKER_FLAGS_UNITYDEBUG ${CMAKE_EXE_LINKER_FLAGS_UNITYDEBUG}
-    "" CACHE STRING
-    "Flags used for linking binaries during maintainer builds."
-    FORCE )
-SET( CMAKE_SHARED_LINKER_FLAGS_UNITYDEBUG ${CMAKE_SHARED_LINKER_FLAGS_UNITYDEBUG}
-    "" CACHE STRING
-    "Flags used by the shared libraries linker during maintainer builds."
-    FORCE )
-MARK_AS_ADVANCED(
-    CMAKE_CXX_FLAGS_UNITYDEBUG
-    CMAKE_C_FLAGS_UNITYDEBUG
-    CMAKE_EXE_LINKER_FLAGS_UNITYDEBUG
-    CMAKE_SHARED_LINKER_FLAGS_UNITYDEBUG)
-
-if(CMAKE_DEBUG)
-	MESSAGE(STATUS "CMAKE_CONFIGURATION_TYPE:" ${CMAKE_CONFIGURATION_TYPES})
-endif()
-
-#INCLUDE(UnityBuild.cmake)
-
-#ENABLE_UNITY_BUILD(ArrakisUnity SOURCES_GLOBAL 11 cxx)
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/CMake/")
 
 #Add here code to generate C++ code from GLSL/HLSL
-
-include(GetShaderName.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/CMake/GetShaderName.cmake)
 
 if(WIN32)		
 	set(glslang_validator_cmd "glslangValidator.exe") #Add function for checking this
@@ -129,6 +91,8 @@ if(WIN32)
 		WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated
 		RESULT_VARIABLE spirv_cross_result
 		OUTPUT_VARIABLE spirv_cross_ver)
+
+		configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/${SHADER_NAME_FINAL}.h ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/Renderer/Generated/${SHADER_NAME_FINAL}.h COPYONLY)
 		
 		if(CMAKE_DEBUG)
 			MESSAGE(STATUS "shader_conv:" ${shader_conv})
@@ -160,49 +124,49 @@ if(CMAKE_DEBUG)
 			MESSAGE(STATUS "converted_shader_files_relative: " ${converted_shader_files_relative})
 endif()
 
-set(unit_test_files ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/cube_test.cxx)
+# set(unit_test_files ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/cube_test.cxx)
 
-add_executable(ArrakisTest ${converted_shader_files_relative} ${unit_test_files} ${pipeline_files})
+# add_executable(ArrakisTest ${converted_shader_files_relative} ${unit_test_files} ${pipeline_files})
 
-set_property(TARGET ArrakisTest PROPERTY FOLDER ArrakisTest)
+# set_property(TARGET ArrakisTest PROPERTY FOLDER ArrakisTest)
 
-add_library(spirv_cross_cored STATIC IMPORTED)
-set_target_properties(spirv_cross_cored PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-core.lib")
+# add_library(spirv_cross_cored STATIC IMPORTED)
+# set_target_properties(spirv_cross_cored PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-core.lib")
 
-add_library(spirv_cross_cpp STATIC IMPORTED)
-set_target_properties(spirv_cross_cpp PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-cpp.lib")
+# add_library(spirv_cross_cpp STATIC IMPORTED)
+# set_target_properties(spirv_cross_cpp PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-cpp.lib")
 	
-add_library(spirv_cross_glsl STATIC IMPORTED)
-set_target_properties(spirv_cross_glsl PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-glsl.lib")
+# add_library(spirv_cross_glsl STATIC IMPORTED)
+# set_target_properties(spirv_cross_glsl PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-glsl.lib")
 
-add_library(spirv_cross_msl STATIC IMPORTED)
-set_target_properties(spirv_cross_msl PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-msl.lib")
+# add_library(spirv_cross_msl STATIC IMPORTED)
+# set_target_properties(spirv_cross_msl PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-msl.lib")
 
-add_library(gmockd STATIC IMPORTED)
-set_target_properties(gmockd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmockd.lib")
+# add_library(gmockd STATIC IMPORTED)
+# set_target_properties(gmockd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmockd.lib")
 
-add_library(gmock_maind STATIC IMPORTED)
-set_target_properties(gmock_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmock_maind.lib")
+# add_library(gmock_maind STATIC IMPORTED)
+# set_target_properties(gmock_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmock_maind.lib")
 
-add_library(gtestd STATIC IMPORTED)
-set_target_properties(gtestd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtestd.lib")
+# add_library(gtestd STATIC IMPORTED)
+# set_target_properties(gtestd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtestd.lib")
 
-add_library(gtest_maind STATIC IMPORTED)
-set_target_properties(gtest_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtest_maind.lib")
+# add_library(gtest_maind STATIC IMPORTED)
+# set_target_properties(gtest_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtest_maind.lib")
 
-target_link_libraries(ArrakisTest spirv_cross_cored spirv_cross_cpp spirv_cross_glsl spirv_cross_msl gtestd gtest_maind gmockd gmock_maind)
+# target_link_libraries(ArrakisTest spirv_cross_cored spirv_cross_cpp spirv_cross_glsl spirv_cross_msl gtestd gtest_maind gmockd gmock_maind)
 
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/)
-source_group("Pipeline" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Pipeline/*")
-source_group("Shaders" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/*")
-source_group("Tests" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/*")
+# add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/)
+# source_group("Pipeline" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Pipeline/*")
+# source_group("Shaders" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/*")
+# source_group("Tests" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/*")
 
-target_include_directories(
-ArrakisTest PUBLIC 
-$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty>
-$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/>
-$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/RHI/Public>
-)
+# target_include_directories(
+# ArrakisTest PUBLIC 
+# $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty>
+# $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/>
+# $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/RHI/Public>
+# )
 
 
 

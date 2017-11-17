@@ -1,8 +1,7 @@
 #include "ArrakisFrameGraphBuilder.h"
 
-#include "ArrakisShaderTransformed.h"
-#include "ArrakisFrameGraphMutableResource.h"
-#include "ArrakisRenderingPrimitive.h"
+#include "RHI/Public/ArrakisShaderTransformed.h"
+#include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 
 class ArrakisFrameGraphBuilderImpl
 {
@@ -87,7 +86,7 @@ ArrakisFrameGraphResource* ArrakisFrameGraphBuilder::ReadInput(ArrakisFrameGraph
     return nullptr;
 }
 
-ArrakisFrameGraphMutableResource* ArrakisFrameGraphBuilder::UseRenderTarget(ArrakisFrameGraphMutableResource* aRenderTarget)
+ArrakisFrameGraphMutableResource* ArrakisFrameGraphBuilder::UseRenderTarget(ArrakisFrameGraphMutableResource * aRenderTarget )
 {
     //TODO
     return nullptr;

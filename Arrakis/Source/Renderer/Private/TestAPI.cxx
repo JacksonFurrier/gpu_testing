@@ -1,11 +1,11 @@
 #include "ArrakisFrameGraph.h"
 
-#include "ArrakisShaderTransformed.h" //TODO later on use this way so decouple generated shdaers and transformed ones
-#include "Generated/CubeVert.h" //using directives need to be unset or deleted from generated shaders
-#include "Generated/CubeFrag.h"
+#include "RHI/Public/ArrakisShaderTransformed.h" //TODO later on use this way so decouple generated shdaers and transformed ones
+#include "CubeVert.h" //using directives need to be unset or deleted from generated shaders
+#include "CubeFrag.h"
 
-#include "Generated/ImguiVert.h"
-#include "Generated/ImguiFrag.h"
+#include "ImguiVert.h"
+#include "ImguiFrag.h"
 
 #include "ArrakisImGuiRenderModule.h"
 
@@ -26,7 +26,7 @@ void Foo()
     std::vector<ArrakisShaderTransformed*> vGuiShaders;
     vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
 
-    ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders); 
+    ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
 //     //add another module too
 }
 

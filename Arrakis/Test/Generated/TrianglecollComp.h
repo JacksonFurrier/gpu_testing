@@ -4,10 +4,10 @@
 #include "spirv_cross/external_interface.h"
 #include <array>
 #include <stdint.h>
-#include "ArrakisShaderTransformed.h" 
-#include "ArrakisBuffer.h" 
+#include "RHI/Public/ArrakisShaderTransformed.h" 
+#include "RHI/Public/ArrakisBuffer.h" 
 
-#include "ArrakisBuffer.h" 
+#include "RHI/Public/ArrakisBuffer.h" 
 
 
 using namespace spirv_cross;

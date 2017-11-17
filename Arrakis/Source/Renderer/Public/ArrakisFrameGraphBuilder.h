@@ -17,11 +17,7 @@ public:
     ArrakisFrameGraphBuilder();
     ArrakisFrameGraphBuilder & operator=(const ArrakisFrameGraphBuilder&) = delete;
     ArrakisFrameGraphBuilder(const ArrakisFrameGraphBuilder&) = delete;
-
-    //set dependencies in FrameGraph
-    //ArrakisFrameGraphResource Read(const ArrakisFrameGraphResource& aResource);
-    //ArrakisFrameGraphMutableResource UseRenderTarget(const ArrakisFrameGraphMutableResource& aResource);
-
+    
     //support manual setup
     ArrakisFrameGraphResource* ReadInput(ArrakisFrameGraphResource* aInput);
     ArrakisFrameGraphMutableResource* UseRenderTarget(ArrakisFrameGraphMutableResource* aRenderTarget);

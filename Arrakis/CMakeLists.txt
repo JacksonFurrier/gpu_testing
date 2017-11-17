@@ -1,14 +1,5 @@
-set(API_NAME "Vulkan" CACHE STRING "API name to use when building")
-#Set LunarG VulkanSDK directory
-#Set shader support both CL and GL 
-
 add_subdirectory(Shaders)
-add_subdirectory(Source/Engine/Public)
-add_subdirectory(Source/Engine/Private)
-add_subdirectory(Source/Thirdparty/imGui)
-add_subdirectory(Source/Thirdparty/tinyfiledialogs)
-add_subdirectory(Source/RHI/Public)
-add_subdirectory(Source/RHI/Private)
+add_subdirectory(Source)
 
 if(WIN32)
     #TODO add_subdirectory(Components)
@@ -50,21 +41,7 @@ set(SOURCES
 	Source/Engine/Private/ArrakisShaderManagerVulkan.cxx
 	Source/Engine/Private/ArrakisShellW32.cxx
 	Source/Engine/Private/ArrakisThreadingBase.cxx
-	Source/Engine/Private/ArrakisWindowHandlerW32.cxx
-	Source/RHI/Private/ArrakisFrameGraph.cxx
-	Source/RHI/Private/ArrakisFrameGraphBlackBoard.cxx
-	Source/RHI/Private/ArrakisFrameGraphResource.cxx
-	Source/RHI/Private/ArrakisImGuiRenderModule.cxx	
-	Source/RHI/Private/ArrakisShaderTransformed.cxx
-	Source/RHI/Private/ArrakisFrameGraphBuilder.cxx	
-	Source/RHI/Private/ArrakisFrameGraphAssembler.cxx
-	Source/RHI/Private/ArrakisGPUDefragAllocator.cxx
-	Source/RHI/Private/ArrakisRHI.cxx
-	Source/RHI/Private/ArrakisDynamicRHI.cxx
-	Source/RHI/Private/TestAPI.cxx	
-	Source/RHIVulkan/Private/ArrakisDynamicRHIVulkan.cxx
-	Source/RHIVulkan/Private/ArrakisRHIVulkanPrivate.h
-	Source/RHIVulkan/Private/ArrakisRHIVulkan.cxx
+	Source/Engine/Private/ArrakisWindowHandlerW32.cxx	
 	)
 	
 set(SOURCES_GLOBAL ${SOURCES} PARENT_SCOPE)
@@ -130,21 +107,6 @@ set(HEADERS
 	Source/ThirdParty/imGui/imgui_demo.cpp
 	Source/ThirdParty/imGui/imgui_draw.cpp
 	Source/ThirdParty/tinyfiledialogs/tinyfiledialogs.c
-	Source/RHI/Public/ArrakisFrameGraph.h
-	Source/RHI/Public/ArrakisFrameGraphBlackBoard.h
-	Source/RHI/Public/ArrakisFrameGraphBuilder.h
-	Source/RHI/Public/ArrakisFrameGraphMutableResource.h
-	Source/RHI/Public/ArrakisFrameGraphResource.h
-	Source/RHI/Public/ArrakisImGuiRenderModule.h
-	Source/RHI/Public/ArrakisPipelineReflection.h
-	Source/RHI/Public/ArrakisRenderPassResource.h
-	Source/RHI/Public/ArrakisShaderTransformed.h
-	Source/RHI/Public/ArrakisFrameGraphAssembler.h
-	Source/RHI/Public/ArrakisGPUDefragAllocator.h
-	Source/RHI/Public/ArrakisRHI.h
-	Source/RHI/Public/ArrakisDynamicRHI.h
-	Source/RHIVulkan/Public/ArrakisDynamicRHIVulkan.h
-	Source/RHIVulkan/Public/ArrakisRHIVulkan.h
     )
 
 if(CMAKE_DEBUG)

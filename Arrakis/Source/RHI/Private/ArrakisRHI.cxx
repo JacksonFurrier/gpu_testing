@@ -3,3 +3,4 @@
 
 bool gIsRHIInitialized = false;
 bool gIsHardwareHomogene = true;
+bool gHasMultiAdapter = false;

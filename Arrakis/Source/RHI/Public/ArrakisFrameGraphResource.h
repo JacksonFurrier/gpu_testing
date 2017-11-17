@@ -1,9 +1,10 @@
 #pragma once
+#include <arrakisrhi_export.h>
 
-class ArrakisFrameGraphResource
+class ARRAKISRHI_EXPORT ArrakisFrameGraphResource
 {
 public:    
-    ArrakisFrameGraphResource(); 
+    ArrakisFrameGraphResource();
     ArrakisFrameGraphResource(const unsigned int& aSize);
           
     ArrakisFrameGraphResource* mNext;
@@ -12,6 +13,5 @@ public:
 
     virtual ~ArrakisFrameGraphResource() = default;
 private:
-
 
 };

@@ -1,7 +1,6 @@
 #include "ArrakisShellW32.h"
 #include "ArrakisInputHandler.h"
 #include "ImGui/imgui.h"
-#include "ArrakisFrameGraph.h"
 
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName)
     : mRenderContext(std::make_shared<ArrakisRenderContextVulkan>()),

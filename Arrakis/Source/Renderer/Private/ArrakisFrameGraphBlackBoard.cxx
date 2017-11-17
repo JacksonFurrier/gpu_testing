@@ -1,6 +1,6 @@
 #include "ArrakisFrameGraphBlackBoard.h"
-#include "ArrakisFrameGraphResource.h"
-#include "ArrakisFrameGraphMutableResource.h"
+#include "RHI/Public/ArrakisFrameGraphResource.h"
+#include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 
 #include <unordered_map>
 #include <typeindex>

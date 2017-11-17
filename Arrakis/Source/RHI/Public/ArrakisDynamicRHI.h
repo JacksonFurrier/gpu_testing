@@ -1,7 +1,8 @@
 #pragma once
+#include <arrakisrhi_export.h>
 
 //Interface
-class ArrakisComputeContext
+class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
 {
 public:
     virtual ~ArrakisComputeContext() = default;
@@ -95,7 +96,7 @@ public:
 
 
 //Huge interface
-class ArrakisDynamicRHI
+class ARRAKISRHI_EXPORT ArrakisDynamicRHI
 {
 public:
     virtual ~ArrakisDynamicRHI() {}
@@ -160,7 +161,7 @@ public:
 };
 
 //Context based API....
-extern ArrakisDynamicRHI* gDynamicRHI;
+extern ARRAKISRHI_EXPORT ArrakisDynamicRHI* gDynamicRHI;
 
 
 __forceinline class ArrakisRenderContext* GetRenderContext()
