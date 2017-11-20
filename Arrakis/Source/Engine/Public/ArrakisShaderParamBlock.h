@@ -9,6 +9,7 @@ struct ArrakisShaderParamBlock {
     float mLightColor[4];
     float mModel[4 * 4];
     float mViewProjection[4 * 4];
+    float mCameraPos[4];
 };
 
 } // namespace

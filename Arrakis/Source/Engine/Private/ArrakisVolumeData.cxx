@@ -13,13 +13,14 @@
 #define U_ASSERT_ONLY
 #endif
 
-void ArrakisVolumeData::ResizeVolume()
+void ArrakisVolumeData::ResizeVolume(const glm::uvec3 &aDim)
 {
-    mVolume.resize(mDim.x);
-    for (uint32_t i = 0; i < mDim.x; ++i) {
-        mVolume[i].resize(mDim.y);
-        for (uint32_t j = 0; j < mDim.y; ++j) {
-            mVolume[i][j].resize(mDim.z);
+    //std::vector::resize keeps the original values with index lower than the new size
+    mVolume.resize(aDim.x);
+    for (uint32_t i = 0; i < aDim.x; ++i) {
+        mVolume[i].resize(aDim.y);
+        for (uint32_t j = 0; j < aDim.y; ++j) {
+            mVolume[i][j].resize(aDim.z);
         }
     }
 }
@@ -73,10 +74,38 @@ void ArrakisVolumeData::Write(uint8_t *aPtr) const
 void ArrakisVolumeData::SetDimensions(const glm::uvec3 &aDim)
 {
     mDim = aDim;
-    ResizeVolume();
+    ResizeVolume(mDim);
 }
 
 VkDeviceSize ArrakisVolumeData::GetBufferSize() const
 {
     return sizeof(glm::uvec3) + mDim.x*mDim.y*mDim.z*sizeof(float);
+}
+
+void ArrakisVolumeData::Rescale(const glm::uvec3 &aDim)
+{
+    std::vector<std::vector<std::vector<Density> > > vVolume = mVolume;
+    ResizeVolume(aDim);
+    glm::vec3 vRate = mDim;
+    vRate /= aDim;
+    for (uint32_t x = 0; x < aDim.x; ++x) {
+        for (uint32_t y = 0; y < aDim.y; ++y) {
+            for (uint32_t z = 0; z < aDim.z; ++z) {
+                glm::uvec3 vMinPos((float)x*vRate.x,(float)y*vRate.y,(float)z*vRate.z);
+                glm::uvec3 vMaxPos((float)(x+1)*vRate.x-1,(float)(y+1)*vRate.y-1,(float)(z+1)*vRate.z-1);
+                vMaxPos = max(vMaxPos, vMinPos);
+                mVolume[x][y][z] = 0;
+                for (uint32_t x2 = vMinPos.x; x2 <= vMaxPos.x; ++x2) {
+                    for (uint32_t y2 = vMinPos.y; y2 <= vMaxPos.y; ++y2) {
+                        for (uint32_t z2 = vMinPos.z; z2 <= vMaxPos.z; ++z2) {
+                            mVolume[x][y][z] += vVolume[x2][y2][z2];
+                        }
+                    }
+                }
+                glm::uvec3 vSize = glm::uvec3(1) + vMaxPos - vMinPos;
+                mVolume[x][y][z] /= (float)(vSize.x*vSize.y*vSize.z); //use the average
+            }
+        }
+    }
+    mDim = aDim;
 }

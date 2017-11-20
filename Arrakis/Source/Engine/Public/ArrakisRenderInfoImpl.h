@@ -554,6 +554,8 @@ public:
 
     void Present()
     {
+        UpdateCamera(); //don't do this later
+
         VkResult U_ASSERT_ONLY vResult;
         
         const auto &vBuffer = mRenderContext->mAcquiredBackbuffer;
@@ -1058,11 +1060,15 @@ private:
         // Vulkan clip space has inverted Y and half Z.
         const glm::mat4 clip(1.0f, 0.0f, 0.0f, 0.0f,
                              0.0f, -1.0f, 0.0f, 0.0f,
-                             0.0f, 0.0f, 0.5f, 0.0f,
-                             0.0f, 0.0f, 0.5f, 1.0f);
+                             0.0f, 0.0f, 1.0f, 0.0f,
+                             0.0f, 0.0f, 0.0f, 1.0f);
 
         
         vCamera.mViewProjection = clip * projection * vView;
+
+        //glm::vec4 test(0,0,0,1);
+        //glm::vec4 test2 = glm::vec4(vCamera.mEyePos,1) * vCamera.mViewProjection;
+        //test = test*glm::inverse(vCamera.mViewProjection);
     }
 
     std::string mApplicationName;

@@ -14,7 +14,7 @@ void ArrakisLightManager::AddLight(const PointLight &aLight)
 void ArrakisLightManager::LoadTestSceneLighting()
 {
     mLights.resize(1);
-    mLights[0] = PointLight(glm::vec3(0.5f, 1.f, 0.5f), 1.f * glm::vec3(1.f));
+    mLights[0] = PointLight(glm::vec3(0.5f, 1.f, 0.5f), 0.7f * glm::vec3(1.f));
 }
 
 void ArrakisLightManager::Write(uint8_t *aPtr) const

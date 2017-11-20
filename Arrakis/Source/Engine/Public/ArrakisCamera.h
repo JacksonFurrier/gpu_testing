@@ -27,10 +27,12 @@ struct ArrakisCamera{
 
     float mZoom, mZoomSpeed, mRotateSpeed;
 
+    
+
 private:
     ArrakisCamera()
-        : mEyePos(2.5f), mCenter(0.5f, 0.5f, 0.5f), mUp(0.0f, 0.0f, 1.0f),
-        mZoom(0.0f), mZoomSpeed(1.0), mRotateSpeed(0.05f), mViewProjection(),
+    : mEyePos(0.5, 0.5, -2), mCenter(0.5f, 0.5f, 0.5f), mUp(0.0f, 1.0f, 0.0f),
+        mZoom(0.0f), mZoomSpeed(1.0), mRotateSpeed(0.02f), mViewProjection(),
         mRotate(0.0f) //beware
     {        
     }

@@ -42,7 +42,7 @@ public:
     static void MoveCamera(ArrakisCamera& aCamera, ArrakisInput::Mouse aMouse, int32_t aPosX, int32_t aPosY, glm::vec2& aMousePos);    
     static void MoveCamera(ArrakisCamera& aCamera, ArrakisInput::Mouse aMouse, const short aWheelDelta);    
 
-    static void RotateCamera(glm::vec3& aViewVec, double aAngle, double aAxisX, double aAxisY, double aAxisZ);
+    static void RotateCamera(glm::vec3& aViewVec, const glm::vec3& aViewOrigin, double aAngle, double aAxisX, double aAxisY, double aAxisZ);
 private:
     //he will have smt, the white rabbit knows it
     //- (\(\
@@ -86,35 +86,36 @@ inline void ArrakisInputHandler::MoveCamera(ArrakisCamera& aCamera, ArrakisInput
     const float vShiftX = (aMousePos.x - static_cast<float>(aPosX)) * aCamera.mRotateSpeed;
     const float vShiftY = (aMousePos.y - static_cast<float>(aPosY)) * aCamera.mRotateSpeed;
 
-    //glm::vec3 vAxis = glm::cross(aCamera.mCenter - aCamera.mEyePos, aCamera.mUp);
-    //vAxis = glm::normalize(vAxis);
+    glm::vec3 vAxis = glm::cross(aCamera.mCenter - aCamera.mEyePos, aCamera.mUp);
+    vAxis = glm::normalize(vAxis);
 
-    RotateCamera(aCamera.mEyePos, vShiftY, 0.0f, 1.0f, 0.0f);
-    RotateCamera(aCamera.mEyePos, vShiftX, 0.0f, 0.0f, 1.0f);
+    glm::vec3 vSide(-(aCamera.mEyePos.z-aCamera.mCenter.z), 0, (aCamera.mEyePos.x-aCamera.mCenter.x));
+    if (glm::length(vSide) == 0) vSide = glm::vec3(1, 0, 0);
+    else vSide = glm::normalize(vSide);
+
+    RotateCamera(aCamera.mEyePos, aCamera.mCenter, -vShiftY, vSide.x, vSide.y, vSide.z);
+    RotateCamera(aCamera.mEyePos, aCamera.mCenter, vShiftX, 0.0f, 1.0f, 0.0f);
 }
 
 inline void ArrakisInputHandler::MoveCamera(ArrakisCamera& aCamera, ArrakisInput::Mouse aMouse, const short aWheelDelta)
 {
-    aCamera.mEyePos += glm::vec3(static_cast<float>(aWheelDelta) / 100.0f);    
+    glm::vec3 vDiff(aCamera.mEyePos - aCamera.mCenter);
+    float vZoom = static_cast<float>(aWheelDelta) / 100.0f * aCamera.mZoomSpeed;
+    float vLen = glm::length(vDiff);
+    vLen -= vZoom * pow(static_cast<float>(vLen+1), 1.0f/2.0f);
+    const float vLimit = 0.5f; //Harcoded limit for now
+    if (vLen < vLimit) vLen = vLimit;
+    aCamera.mEyePos = aCamera.mCenter + glm::normalize(vDiff) * vLen;
 }
 
-inline void ArrakisInputHandler::RotateCamera(glm::vec3& aViewVec, double aAngle, double aAxisX, double aAxisY, double aAxisZ)
+inline void ArrakisInputHandler::RotateCamera(glm::vec3& aViewVec, const glm::vec3& aViewOrigin, double aAngle, double aAxisX, double aAxisY, double aAxisZ)
 {
-    glm::quat vTemp, vQuatView, vResult;
 
-    vTemp.x = aAxisX * sin(aAngle / 2.0f);
-    vTemp.y = aAxisY * sin(aAngle / 2.0f);
-    vTemp.z = aAxisZ * sin(aAngle / 2.0f);
-    vTemp.w = cos(aAngle / 2.0f);
+    glm::quat vQuat;
+    vQuat.x = aAxisX * sin(aAngle / 2.0f);
+    vQuat.y = aAxisY * sin(aAngle / 2.0f);
+    vQuat.z = aAxisZ * sin(aAngle / 2.0f);
+    vQuat.w = cos(aAngle / 2.0f);
 
-    vQuatView.x = aViewVec.x;
-    vQuatView.y = aViewVec.y;
-    vQuatView.z = aViewVec.z;
-    vQuatView.w = 0;
-
-    vResult = vTemp * vQuatView * glm::conjugate(vTemp);
-
-    aViewVec.x = vResult.x;
-    aViewVec.y = vResult.y;
-    aViewVec.z = vResult.z;
+    aViewVec = aViewOrigin + (vQuat * (aViewVec-aViewOrigin));
 }

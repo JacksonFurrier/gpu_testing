@@ -5,6 +5,7 @@ layout(std140, set = 0, binding = 0) readonly buffer param_block {
 	vec4 light_color;
 	mat4 model;
 	mat4 view_projection;
+	vec4 campos;
 } params;
 
 layout(location = 0) in vec3 in_pos;
@@ -13,7 +14,7 @@ layout(location = 2) in vec3 in_color;
 
 //out vec3 color;
 layout(location = 0) out vec3 color;
-layout(location = 1) out vec3 worldpos;
+layout(location = 1) smooth out vec3 worldpos;
 
 void main()
 {
