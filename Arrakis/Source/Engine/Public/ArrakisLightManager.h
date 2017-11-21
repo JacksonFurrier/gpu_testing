@@ -24,6 +24,13 @@ public:
     void Write(uint8_t *aPtr) const;
     VkDeviceSize GetBufferSize() const;
 
+    uint32_t Size() const {return mLights.size();}
+    PointLight& Get(uint32_t aIndex) {return mLights[aIndex];}
+    const PointLight& Get(uint32_t aIndex) const {return mLights[aIndex];}
+
+    PointLight& operator[](uint32_t aIndex) {return mLights[aIndex];}
+    const PointLight& operator[](uint32_t aIndex) const {return mLights[aIndex];}
+
 private:
 
     std::vector<PointLight> mLights;

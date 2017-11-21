@@ -28,12 +28,14 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
-    //mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
+    mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
     mVolumeData.LoadBunny();
     //mVolumeData.LoadTest(glm::uvec3(32));
     mLightManager.LoadTestSceneLighting();
+
+
 }
 
 const VkPipelineVertexInputStateCreateInfo& ArrakisRenderingPrimitiveVulkan::GetVertexInputState() const
@@ -250,6 +252,9 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     LightBufferWrite(vLightBufferData);
 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
+
+
+    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(10, false, aDevice); //I don't like being here **mPhotonTracer cries**
 }
 
 void ArrakisRenderingPrimitiveVulkan::BindBuffers(VkCommandBuffer aCommandBuffer) const

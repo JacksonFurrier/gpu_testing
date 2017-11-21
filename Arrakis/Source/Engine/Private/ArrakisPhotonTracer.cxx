@@ -6,12 +6,20 @@
 #define U_ASSERT_ONLY
 #endif
 
-void ArrakisPhotonTracer::EmitPhotons(uint32_t aNumPhotons, const ArrakisLightManager &aLightManager, uint8_t *aEmissionBufferPtr) const
+void ArrakisPhotonTracer::CreatePhotonMap(uint32_t aNumPhotons, const ArrakisLightManager &aLightManager)
 {
-    //TODO
-}
+    //1. Density check
+    std::vector<uint32_t> vPhotonPerLightSource(aLightManager.Size());
+    uint32_t vPhotons = 0;
+    for (uint32_t i = 0; i < vPhotonPerLightSource.size(); ++i) {
+        vPhotonPerLightSource[i] = aNumPhotons/aLightManager.Size(); //temporaly solution
+        vPhotons = vPhotonPerLightSource[i];
+    }
 
-void ArrakisPhotonTracer::TracePhotons(uint32_t aNumPhotons, uint8_t *aEmissionBufferPtr, uint8_t *aTraceBufferPtr) const
-{
-    //TODO 
+
+    //2. Photon Emission
+    EmitPhotons(vPhotonPerLightSource, aLightManager);
+
+    //3. Trace photons
+    TracePhotons(vPhotons);
 }

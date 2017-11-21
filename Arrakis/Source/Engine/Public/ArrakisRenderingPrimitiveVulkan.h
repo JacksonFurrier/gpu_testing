@@ -9,6 +9,8 @@
 #include "ArrakisVolumeData.h"
 #include "ArrakisLightManager.h"
 #include "ArrakisMeshManager.h"
+#include "ArrakisPhotonTracer.h"
+#include "ArrakisPhotonTracerVulkan.h"
 
 class ArrakisRenderingPrimitiveVulkan{
 public:
@@ -86,5 +88,6 @@ private:
 
     ArrakisVolumeData mVolumeData;
     ArrakisLightManager mLightManager;
+    std::shared_ptr<ArrakisPhotonTracer> mPhotonTracer;
 
 };
