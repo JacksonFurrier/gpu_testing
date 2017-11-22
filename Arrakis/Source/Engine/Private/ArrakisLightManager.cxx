@@ -29,7 +29,7 @@ void ArrakisLightManager::Write(uint8_t *aPtr) const
     }
 }
 
-VkDeviceSize ArrakisLightManager::GetBufferSize() const
+size_t ArrakisLightManager::GetBufferSize() const
 {
     return sizeof(glm::uvec4) + mLights.size() * 2 * sizeof(glm::vec4);
 }

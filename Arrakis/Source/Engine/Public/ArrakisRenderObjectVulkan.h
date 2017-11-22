@@ -93,7 +93,7 @@ private:
     ArrakisFramebuffer mFramebuffers;//fix me
 
     ArrakisRenderInfo::tPtr mRenderInfo;
-    ArrakisRenderContextVulkan& mRenderContext;
+    ArrakisRenderContextVulkan::tPtr mRenderContext;
 
     //new stuff shall be in Info
     int mFrameDataIndex;

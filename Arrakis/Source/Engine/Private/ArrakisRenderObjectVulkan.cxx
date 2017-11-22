@@ -196,7 +196,7 @@ protected:
 
 ArrakisRenderObjectVulkan::ArrakisRenderObjectVulkan(const uint32_t aThreadCount, ArrakisRenderInfo::tPtr& aInfoPtr,
                                                      const uint32_t aFramebufferCount, ArrakisRenderContextVulkan::tPtr aRenderContext)
-    : mFrameData(aFramebufferCount), mFrameIndex(0), mRenderInfo(aInfoPtr), mRenderContext(*aRenderContext),
+    : mFrameData(aFramebufferCount), mFrameIndex(0), mRenderInfo(aInfoPtr), mRenderContext(aRenderContext),
       mPrimaryCmdBeginInfo(), mUsePushConstants(false), mFrameDataMemory(0), mRenderPassBeginInfo(),
       mPrimaryCmdSubmitInfo(), mRenderingPrimitive(ArrakisRenderingPrimitiveVulkan(ArrakisRenderingPrimitive::PRIMITIVE::PYRAMID)), //error
       mRenderingEntity(), mThreadCount(aThreadCount), mRenderingSimulation(std::thread::hardware_concurrency())
@@ -232,9 +232,9 @@ void ArrakisRenderObjectVulkan::AcquireBackBuffer()
 void ArrakisRenderObjectVulkan::AttachRenderPass()
 {
     mRenderPassBeginInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-    mRenderPassBeginInfo.renderPass = mRenderContext.mRenderPass;
-    mRenderPassBeginInfo.clearValueCount = mRenderContext.mRenderPassClearValues.size();
-    mRenderPassBeginInfo.pClearValues = mRenderContext.mRenderPassClearValues.data();
+    mRenderPassBeginInfo.renderPass = mRenderContext->mRenderPass;
+    mRenderPassBeginInfo.clearValueCount = mRenderContext->mRenderPassClearValues.size();
+    mRenderPassBeginInfo.pClearValues = mRenderContext->mRenderPassClearValues.data();
 }
 
 void ArrakisRenderObjectVulkan::CreateFrameData()
@@ -258,7 +258,7 @@ void ArrakisRenderObjectVulkan::CreateFrameData()
 
 void ArrakisRenderObjectVulkan::AllocateMemory()
 {
-    mRenderingPrimitive.AllocateResources(mRenderContext.mDevice, mRenderContext.mMemoryFlags);
+    mRenderingPrimitive.AllocateResources(mRenderContext->mDevice, mRenderContext->mMemoryFlags, mRenderContext);
 }
 
 void ArrakisRenderObjectVulkan::Render()
@@ -267,17 +267,17 @@ void ArrakisRenderObjectVulkan::Render()
 
     auto &vData = mFrameData[mFrameIndex];
 
-    vResult = vkWaitForFences(mRenderContext.mDevice, 1, &vData.mFence, true, UINT64_MAX);
+    vResult = vkWaitForFences(mRenderContext->mDevice, 1, &vData.mFence, true, UINT64_MAX);
     assert(vResult == VK_SUCCESS);
     
-    vResult = vkResetFences(mRenderContext.mDevice, 1, &vData.mFence);
+    vResult = vkResetFences(mRenderContext->mDevice, 1, &vData.mFence);
     assert(vResult == VK_SUCCESS);
 
-    const ArrakisBackbuffer& vBackbuffer = mRenderContext.mAcquiredBackbuffer;
+    const ArrakisBackbuffer& vBackbuffer = mRenderContext->mAcquiredBackbuffer;
     
     const uint32_t vFrameIndex = vBackbuffer.mImageIndex;
 
-    mRenderingEntity->Draw(mRenderContext.mFramebuffers[vFrameIndex]);
+    mRenderingEntity->Draw(mRenderContext->mFramebuffers[vFrameIndex]);
     
     vResult = vkBeginCommandBuffer(vData.mPrimaryCmd, &mPrimaryCmdBeginInfo);
     assert(vResult == VK_SUCCESS);
@@ -295,8 +295,8 @@ void ArrakisRenderObjectVulkan::Render()
                          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT, 0, 0, nullptr, 1, &vBufferBarrier, 0, nullptr);
 
      //fix me
-    mRenderPassBeginInfo.framebuffer = mRenderContext.mFramebuffers[vFrameIndex];
-    mRenderPassBeginInfo.renderArea.extent = mRenderContext.mExtent; //coming from ArrakisRenderInfoImpl.h -> fix
+    mRenderPassBeginInfo.framebuffer = mRenderContext->mFramebuffers[vFrameIndex];
+    mRenderPassBeginInfo.renderArea.extent = mRenderContext->mExtent; //coming from ArrakisRenderInfoImpl.h -> fix
     vkCmdBeginRenderPass(vData.mPrimaryCmd, &mRenderPassBeginInfo, VK_SUBPASS_CONTENTS_SECONDARY_COMMAND_BUFFERS);
 
     // record render pass commands
@@ -314,7 +314,7 @@ void ArrakisRenderObjectVulkan::Render()
     mPrimaryCmdSubmitInfo.pCommandBuffers = &vData.mPrimaryCmd;
     mPrimaryCmdSubmitInfo.pSignalSemaphores = &vBackbuffer.mRenderSemaphore;
 
-    vResult = vkQueueSubmit(mRenderContext.mPresentQueue, 1, &mPrimaryCmdSubmitInfo, vData.mFence);
+    vResult = vkQueueSubmit(mRenderContext->mPresentQueue, 1, &mPrimaryCmdSubmitInfo, vData.mFence);
     assert(vResult == VK_SUCCESS);
 
     mFrameIndex = (mFrameIndex + 1) % mFrameData.size();    
@@ -336,7 +336,7 @@ void ArrakisRenderObjectVulkan::Draw(const uint32_t aThreadIndex, VkFramebuffer 
 
     VkCommandBufferInheritanceInfo vInheritInfo = {};
     vInheritInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO;
-    vInheritInfo.renderPass = mRenderContext.mRenderPass;
+    vInheritInfo.renderPass = mRenderContext->mRenderPass;
     vInheritInfo.framebuffer = aFramebuffer;
 
     VkCommandBufferBeginInfo vBeginInfo = {};
@@ -351,10 +351,10 @@ void ArrakisRenderObjectVulkan::Draw(const uint32_t aThreadIndex, VkFramebuffer 
     if (aThreadIndex == 0) {                //temporal solution
 
 
-        vkCmdSetViewport(vCommandbuffer, 0, 1, &mRenderContext.mViewPort);
-        vkCmdSetScissor(vCommandbuffer, 0, 1, &mRenderContext.mScissors);
+        vkCmdSetViewport(vCommandbuffer, 0, 1, &mRenderContext->mViewPort);
+        vkCmdSetScissor(vCommandbuffer, 0, 1, &mRenderContext->mScissors);
 
-        vkCmdBindPipeline(vCommandbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mRenderContext.mPipeline);
+        vkCmdBindPipeline(vCommandbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mRenderContext->mPipeline);
 
         mRenderingPrimitive.BindBuffers(vCommandbuffer);
 
@@ -382,7 +382,7 @@ void ArrakisRenderObjectVulkan::DrawObject(const ArrakisRenderingSimulation::Obj
     std::array<uint32_t, 3> pDesc = {aObject.mFrameDataOffset, 0, 0};
 
     vkCmdBindDescriptorSets(aCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                            mRenderContext.mPipelineLayout, 0, 1, &aFrameData.mDescriptorSet, pDesc.size(), pDesc.data());
+                            mRenderContext->mPipelineLayout, 0, 1, &aFrameData.mDescriptorSet, pDesc.size(), pDesc.data());
 
     mRenderingPrimitive.CommandbufferDraw(aCommandBuffer, mRenderingPrimitive.GetMeshType());
 }
@@ -416,7 +416,7 @@ void ArrakisRenderObjectVulkan::CreateFences()
     vFenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
     for (auto &vData : mFrameData){
-        vResult = vkCreateFence(mRenderContext.mDevice, &vFenceInfo, nullptr, &vData.mFence);
+        vResult = vkCreateFence(mRenderContext->mDevice, &vFenceInfo, nullptr, &vData.mFence);
         assert(vResult == VK_SUCCESS);
     }
         
@@ -429,7 +429,7 @@ void ArrakisRenderObjectVulkan::CreateCommandBuffers()
     VkCommandPoolCreateInfo vCommandPoolInfo = {};
     vCommandPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
     vCommandPoolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-    vCommandPoolInfo.queueFamilyIndex = mRenderContext.mPresentQueueFamily; //inconsistency -> used in Info
+    vCommandPoolInfo.queueFamilyIndex = mRenderContext->mPresentQueueFamily; //inconsistency -> used in Info
 
     VkCommandBufferAllocateInfo vCmdInfo = {};
     vCmdInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
@@ -446,13 +446,13 @@ void ArrakisRenderObjectVulkan::CreateCommandBuffers()
         auto &vCmdPool = vCommandPools[i];
         auto &vCmds = vCmdVectors[i];
 
-        vResult = vkCreateCommandPool(mRenderContext.mDevice, &vCommandPoolInfo, nullptr, &vCmdPool);
+        vResult = vkCreateCommandPool(mRenderContext->mDevice, &vCommandPoolInfo, nullptr, &vCmdPool);
         assert(vResult == VK_SUCCESS);
 
         vCmdInfo.commandPool = vCmdPool;
         vCmdInfo.level = (vCmdPool == vCommandPools.back()) ? VK_COMMAND_BUFFER_LEVEL_PRIMARY : VK_COMMAND_BUFFER_LEVEL_SECONDARY;
 
-        vResult = vkAllocateCommandBuffers(mRenderContext.mDevice, &vCmdInfo, vCmds.data());
+        vResult = vkAllocateCommandBuffers(mRenderContext->mDevice, &vCmdInfo, vCmds.data());
         assert(vResult == VK_SUCCESS);
     }
     
@@ -480,7 +480,7 @@ void ArrakisRenderObjectVulkan::CreateBuffers()
     VkDeviceSize vObjectDataSize = sizeof(shaderparams::ArrakisShaderParamBlock);
 
     // align object data to device limit
-    const VkDeviceSize &vAlignment = mRenderContext.mGPUProperties.limits.minStorageBufferOffsetAlignment;
+    const VkDeviceSize &vAlignment = mRenderContext->mGPUProperties.limits.minStorageBufferOffsetAlignment;
 
     if (vObjectDataSize % vAlignment) {
         vObjectDataSize += vAlignment - (vObjectDataSize % vAlignment);
@@ -496,7 +496,7 @@ void ArrakisRenderObjectVulkan::CreateBuffers()
     vBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
     for (auto &vData : mFrameData) {
-        vResult = vkCreateBuffer(mRenderContext.mDevice, &vBufferInfo, nullptr, &vData.mBuffer);
+        vResult = vkCreateBuffer(mRenderContext->mDevice, &vBufferInfo, nullptr, &vData.mBuffer);
         assert(vResult == VK_SUCCESS);
     }
         
@@ -507,7 +507,7 @@ void ArrakisRenderObjectVulkan::CreateBufferMemory()
     VkResult U_ASSERT_ONLY vResult;
 
     VkMemoryRequirements vMemRequirements;
-    vkGetBufferMemoryRequirements(mRenderContext.mDevice, mFrameData[0].mBuffer, &vMemRequirements);
+    vkGetBufferMemoryRequirements(mRenderContext->mDevice, mFrameData[0].mBuffer, &vMemRequirements);
 
     VkDeviceSize vAlignedSize = vMemRequirements.size;
     if (vAlignedSize % vMemRequirements.alignment) {
@@ -519,10 +519,10 @@ void ArrakisRenderObjectVulkan::CreateBufferMemory()
     vMemInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     vMemInfo.allocationSize = vAlignedSize * (mFrameData.size() - 1) + vMemRequirements.size;
 
-    for (uint32_t vIndex = 0; vIndex < mRenderContext.mMemoryFlags.size(); vIndex++) {
+    for (uint32_t vIndex = 0; vIndex < mRenderContext->mMemoryFlags.size(); vIndex++) {
         if ((vMemRequirements.memoryTypeBits & (1 << vIndex)) &&
-            (mRenderContext.mMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) &&
-            (mRenderContext.mMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) { //this which will be changed in the end
+            (mRenderContext->mMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) &&
+            (mRenderContext->mMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) { //this which will be changed in the end
 
             //Todo is this this guaranteed to exist?
             vMemInfo.memoryTypeIndex = vIndex;
@@ -530,16 +530,16 @@ void ArrakisRenderObjectVulkan::CreateBufferMemory()
         }
     }
 
-    vResult = vkAllocateMemory(mRenderContext.mDevice, &vMemInfo, nullptr, &mFrameDataMemory);
+    vResult = vkAllocateMemory(mRenderContext->mDevice, &vMemInfo, nullptr, &mFrameDataMemory);
     assert(vResult == VK_SUCCESS);
 
     void* vPtr = nullptr;
-    vResult = vkMapMemory(mRenderContext.mDevice, mFrameDataMemory, 0, VK_WHOLE_SIZE, 0, &vPtr);
+    vResult = vkMapMemory(mRenderContext->mDevice, mFrameDataMemory, 0, VK_WHOLE_SIZE, 0, &vPtr);
     assert(vResult == VK_SUCCESS);
 
     VkDeviceSize vOffset = 0;
     for (auto &vData : mFrameData) {
-        vResult = vkBindBufferMemory(mRenderContext.mDevice, vData.mBuffer, mFrameDataMemory, vOffset);
+        vResult = vkBindBufferMemory(mRenderContext->mDevice, vData.mBuffer, mFrameDataMemory, vOffset);
         assert(vResult == VK_SUCCESS);        
 
         vData.mBase = reinterpret_cast<uint8_t *>(vPtr) + vOffset;
@@ -587,10 +587,10 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
     vDescriptorPoolInfo.pPoolSizes = &vDescriptorPoolSize;
 
     //Create descriptor pool
-    vResult = vkCreateDescriptorPool(mRenderContext.mDevice, &vDescriptorPoolInfo, nullptr, &mDescriptorPool);
+    vResult = vkCreateDescriptorPool(mRenderContext->mDevice, &vDescriptorPoolInfo, nullptr, &mDescriptorPool);
     assert(vResult == VK_SUCCESS);
 
-    std::vector<VkDescriptorSetLayout> vSetLayouts(mFrameData.size(), mRenderContext.mDescSetLayout);
+    std::vector<VkDescriptorSetLayout> vSetLayouts(mFrameData.size(), mRenderContext->mDescSetLayout);
 
     VkDescriptorSetAllocateInfo vSetInfo = {};
     vSetInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
@@ -601,7 +601,7 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
     //Create the descriptor sets
     std::vector<VkDescriptorSet> vDescriptorSets(mFrameData.size(), VK_NULL_HANDLE);
 
-    vResult = vkAllocateDescriptorSets(mRenderContext.mDevice, &vSetInfo, vDescriptorSets.data());
+    vResult = vkAllocateDescriptorSets(mRenderContext->mDevice, &vSetInfo, vDescriptorSets.data());
     assert(vResult == VK_SUCCESS);
 
     std::vector<VkDescriptorBufferInfo> vDescriptorBufferInfo(mFrameData.size() * 3);
@@ -659,7 +659,7 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
         vDesctiptorWrites[vIndex*3 + 2] = vDesctiptorWrite_Light;
     }
 
-    vkUpdateDescriptorSets(mRenderContext.mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, nullptr);
+    vkUpdateDescriptorSets(mRenderContext->mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, nullptr);
     //omfg
 }
 
@@ -670,7 +670,7 @@ void ArrakisRenderObjectVulkan::PrepareFrameBuffers()
     
     mRenderInfo->GetSwapchainImages(mRenderImages);
 
-	std::vector<VkFramebuffer>& vFramebuffers = mRenderContext.mFramebuffers;
+	std::vector<VkFramebuffer>& vFramebuffers = mRenderContext->mFramebuffers;
 
     assert(vFramebuffers.empty());
 
@@ -683,13 +683,13 @@ void ArrakisRenderObjectVulkan::PrepareFrameBuffers()
         vViewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
         vViewInfo.image = vImage;
         vViewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
-        vViewInfo.format = mRenderContext.mFormat;
+        vViewInfo.format = mRenderContext->mFormat;
         vViewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         vViewInfo.subresourceRange.levelCount = 1;
         vViewInfo.subresourceRange.layerCount = 1;
 
         VkImageView vView;
-        vResult = vkCreateImageView(mRenderContext.mDevice, &vViewInfo, nullptr, &vView);
+        vResult = vkCreateImageView(mRenderContext->mDevice, &vViewInfo, nullptr, &vView);
         assert(vResult == VK_SUCCESS);
         mRenderImages.mImageViews.push_back(vView);
 
@@ -698,15 +698,15 @@ void ArrakisRenderObjectVulkan::PrepareFrameBuffers()
 
         VkFramebufferCreateInfo vFrameBufferInfo = {};
         vFrameBufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-        vFrameBufferInfo.renderPass = mRenderContext.mRenderPass;
+        vFrameBufferInfo.renderPass = mRenderContext->mRenderPass;
         vFrameBufferInfo.attachmentCount = vAttachments.size();
         vFrameBufferInfo.pAttachments = vAttachments.data();
-        vFrameBufferInfo.width = mRenderContext.mExtent.width;
-        vFrameBufferInfo.height = mRenderContext.mExtent.height;
+        vFrameBufferInfo.width = mRenderContext->mExtent.width;
+        vFrameBufferInfo.height = mRenderContext->mExtent.height;
         vFrameBufferInfo.layers = 1;
 
         VkFramebuffer vFrameBuffer;
-        vResult = vkCreateFramebuffer(mRenderContext.mDevice, &vFrameBufferInfo, nullptr, &vFrameBuffer);
+        vResult = vkCreateFramebuffer(mRenderContext->mDevice, &vFrameBufferInfo, nullptr, &vFrameBuffer);
         assert(vResult == VK_SUCCESS);
 
         vFramebuffers.push_back(vFrameBuffer);             
@@ -715,12 +715,12 @@ void ArrakisRenderObjectVulkan::PrepareFrameBuffers()
 
 void ArrakisRenderObjectVulkan::CreateDepthBuffer()
 {
-    VkFormat vDepthFormat = mRenderContext.FindDepthFormat();
+    VkFormat vDepthFormat = mRenderContext->FindDepthFormat();
 
-    mRenderContext.CreateImage(mRenderContext.mExtent.width, mRenderContext.mExtent.height, vDepthFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, mDepthImage, mDepthImageMemory);
-    mRenderContext.CreateImageView(mDepthImage, vDepthFormat, VK_IMAGE_ASPECT_DEPTH_BIT, mDepthImageView);
+    mRenderContext->CreateImage(mRenderContext->mExtent.width, mRenderContext->mExtent.height, vDepthFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, mDepthImage, mDepthImageMemory);
+    mRenderContext->CreateImageView(mDepthImage, vDepthFormat, VK_IMAGE_ASPECT_DEPTH_BIT, mDepthImageView);
 
-    mRenderContext.TransitionImageLayout(mDepthImage, vDepthFormat, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
+    mRenderContext->TransitionImageLayout(mDepthImage, vDepthFormat, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
 }
 
 void ArrakisRenderObjectVulkan::FreeDepthBuffer()

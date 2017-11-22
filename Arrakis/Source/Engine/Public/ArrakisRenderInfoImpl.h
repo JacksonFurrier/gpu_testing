@@ -246,7 +246,7 @@ private:
 			const VkQueueFamilyProperties& vQueue = mQueueProperties[vIndex];
 
 			if (vComputeQueueIndex < 0 && ((vQueue.queueFlags & vGraphicsQueueFlags) == 0) && ((vQueue.queueFlags & vComputeQueueFlags) == vComputeQueueFlags) ) {
-				mRenderContext->mComputeQueueFamily = vIndex;
+				vComputeQueueIndex = mRenderContext->mComputeQueueFamily = vIndex;
 				vDedicatedComputeQueueFound = true;
 			}
 		}
@@ -257,7 +257,7 @@ private:
 				const VkQueueFamilyProperties& vQueue = mQueueProperties[vIndex];
 
 				if (vComputeQueueIndex < 0 && ((vQueue.queueFlags & vComputeQueueFlags) == vComputeQueueFlags)) {
-					mRenderContext->mComputeQueueFamily = vIndex;
+					vComputeQueueIndex = mRenderContext->mComputeQueueFamily = vIndex;
 					vDedicatedComputeQueueFound = true;
 					break;
 				}

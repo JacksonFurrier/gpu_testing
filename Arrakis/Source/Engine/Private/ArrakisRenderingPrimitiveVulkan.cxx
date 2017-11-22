@@ -50,6 +50,7 @@ const VkPipelineInputAssemblyStateCreateInfo& ArrakisRenderingPrimitiveVulkan::G
 
 void ArrakisRenderingPrimitiveVulkan::CommandbufferDraw(VkCommandBuffer aCommandBuffer, ArrakisRenderingPrimitive::PRIMITIVE aMesh)
 {
+    mPhotonTracer->CreatePhotonMap();
     if (aMesh == ArrakisRenderingPrimitive::PRIMITIVE::PYRAMID)
     {
         const auto &vDraw = mDrawCommands[0]; //hard coded not correct right now
@@ -150,7 +151,7 @@ VkDeviceSize ArrakisRenderingPrimitiveVulkan::LightBufferSize() const
     return vSize;
 }
 
-void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
+void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, ArrakisRenderContextVulkan::tPtr aRenderContext)
 {
     uint32_t vFirstIndex = 0;
     int32_t vVertexOffset = 0;
@@ -254,7 +255,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 
 
-    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(10, false, aDevice); //I don't like being here **mPhotonTracer cries**
+    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 10, false, aDevice, aRenderContext, &aMemoryFlags); //I don't like being here **mPhotonTracer cries**
 }
 
 void ArrakisRenderingPrimitiveVulkan::BindBuffers(VkCommandBuffer aCommandBuffer) const

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <vulkan/vulkan.h>
 #include <vector>
 #include "glm/glm.hpp"
 
@@ -22,7 +21,7 @@ public:
     void AddLight(const PointLight &aLight);
     void LoadTestSceneLighting();
     void Write(uint8_t *aPtr) const;
-    VkDeviceSize GetBufferSize() const;
+    size_t GetBufferSize() const;
 
     uint32_t Size() const {return mLights.size();}
     PointLight& Get(uint32_t aIndex) {return mLights[aIndex];}

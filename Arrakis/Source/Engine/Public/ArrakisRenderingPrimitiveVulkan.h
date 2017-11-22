@@ -40,7 +40,7 @@ public:
     void LightBufferWrite(uint8_t* aIndexBufferData);
 
     //wont compile on mac!
-    void AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
+    void AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, ArrakisRenderContextVulkan::tPtr aRenderContext);
     void BindBuffers(VkCommandBuffer aCommandBuffer) const;
 
     VkDeviceSize VertexBufferSize() const;
