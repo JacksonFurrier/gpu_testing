@@ -29,7 +29,7 @@ protected:
 
 private:
 
-    const uint32_t NUM_BLOCKS = 2;
+    const uint32_t NUM_BLOCKS = 3;
 
     void SetUpVulkan(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
@@ -49,6 +49,7 @@ private:
     void ComputeEmission(uint32_t aOffset, uint32_t aCount, uint32_t aLightIndex);
 
     void WriteLightSources();
+    void WritemEmissionParameters(const EmissionParameters &aParams);
 
 
     VkDevice mDevice;
@@ -64,12 +65,15 @@ private:
     VkDescriptorSetLayout mDescriptorSetLayout;
     VkDescriptorPool mDescriptorPool;
     VkDescriptorSet mDescriptorSet;
+    VkBuffer mEmissionParamBuffer;
     VkBuffer mPhotonBuffer;
     VkBuffer mLightSourceBuffer;
     VkDeviceMemory mMemory;
+    VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
     VkDeviceSize mLightSourceSize;
 
+    VkDeviceSize mEmissionParamMemOffset;
     VkDeviceSize mPhotonMemOffset;
     VkDeviceSize mLightSourceMemOffset;
 

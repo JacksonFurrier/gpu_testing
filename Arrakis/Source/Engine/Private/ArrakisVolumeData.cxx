@@ -3,14 +3,12 @@
 #define _USE_MATH_DEFINES
 #include <cmath> 
 
+#include "dcmtk/config/osconfig.h"
+#include "dcmtk/dcmdata/dctk.h"
+#include "dcmtk/dcmdata/dcpxitem.h"
+
 #ifndef M_PI
     #define M_PI 3.14159265358979323846
-#endif
-
-#if defined(NDEBUG) && defined(__GNUC__)
-#define U_ASSERT_ONLY __attribute__((unused))
-#else
-#define U_ASSERT_ONLY
 #endif
 
 void ArrakisVolumeData::ResizeVolume(const glm::uvec3 &aDim)
@@ -54,6 +52,10 @@ void ArrakisVolumeData::LoadBunny()
 void ArrakisVolumeData::LoadFromFile(const std::string &aFilename) 
 {
     //TODO
+    //OFCondition result = EC_Normal;
+    // Load file and get pixel data element
+    //DcmFileFormat dfile;
+    //result = dfile.loadFile("example.dcm");
 }
 
 void ArrakisVolumeData::Write(uint8_t *aPtr) const
@@ -83,7 +85,7 @@ VkDeviceSize ArrakisVolumeData::GetBufferSize() const
 }
 
 void ArrakisVolumeData::Rescale(const glm::uvec3 &aDim)
-{
+{    
     std::vector<std::vector<std::vector<Density> > > vVolume = mVolume;
     ResizeVolume(aDim);
     glm::vec3 vRate = mDim;
@@ -93,7 +95,7 @@ void ArrakisVolumeData::Rescale(const glm::uvec3 &aDim)
             for (uint32_t z = 0; z < aDim.z; ++z) {
                 glm::uvec3 vMinPos((float)x*vRate.x,(float)y*vRate.y,(float)z*vRate.z);
                 glm::uvec3 vMaxPos((float)(x+1)*vRate.x-1,(float)(y+1)*vRate.y-1,(float)(z+1)*vRate.z-1);
-                vMaxPos = max(vMaxPos, vMinPos);
+                vMaxPos = glm::vec3(max(vMaxPos.x, vMinPos.x), max(vMaxPos.y, vMinPos.y), max(vMaxPos.z, vMinPos.z));
                 mVolume[x][y][z] = 0;
                 for (uint32_t x2 = vMinPos.x; x2 <= vMaxPos.x; ++x2) {
                     for (uint32_t y2 = vMinPos.y; y2 <= vMaxPos.y; ++y2) {

@@ -1,14 +1,23 @@
 #version 450
 
+#define M_PI 3.1415926535897932384626433832795
+
+layout (local_size_x = 64) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer EmissionParameters {
+	uint offset;
+	uint count;
+	uint lightid;
+} param;
 
 layout(std430) struct Photon {
-	uint lightSourceId;
-	vec3 energy;
-	vec3 direction;
-	vec3 position;
+	//uint lightSourceId;
+	vec4 energy;
+	vec4 direction;
+	vec4 position;
 };
 
-layout(std430, set = 0, binding = 0) buffer PhotonBlock {
+layout(std430, set = 0, binding = 1) buffer PhotonBlock {
 	Photon data[];
 } photons;
 
@@ -17,12 +26,33 @@ layout(std430) struct PointLight {
 	vec4 color;
 };
 
-layout(std430, set = 0, binding = 1) readonly buffer LightBlock {
+layout(std430, set = 0, binding = 2) readonly buffer LightBlock {
 	uvec4 config;
 	PointLight data[];
 } lights;
 
 
+float rand(vec2 co) {
+  return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
+}
+
+vec2 rand2(float seed) {
+	return vec2(rand(vec2(seed, seed/7)), rand(vec2(seed/5, seed/13)));
+}
+
+vec3 Dir(vec2 r) {
+	float phi = r.x*M_PI*2;
+	float theta = acos(2.f*r.y-1.0);
+	return vec3(cos(theta)*sin(phi),
+							sin(theta)*sin(phi),
+							cos(phi));	
+}
+
 void main()
 {
+	uint photonIndex = gl_GlobalInvocationID.x + param.offset;
+	//photons.data[photonIndex].lightSourceId = param.lightid;
+	photons.data[photonIndex].energy = lights.data[param.lightid].color / param.count;
+	photons.data[photonIndex].direction = vec4(Dir(rand2(photonIndex)), 0.f);//noise3(vec3(gl_WorkGroupID));
+	photons.data[photonIndex].position = lights.data[param.lightid].pos;
 }

@@ -1,0 +1,26 @@
+#version 450
+
+#define M_PI 3.1415926535897932384626433832795
+
+layout (local_size_x = 64) in;
+
+layout(std430) struct Photon {
+	//uint lightSourceId;
+	vec4 energy;
+	vec4 direction;
+	vec4 position;
+};
+
+layout(std430, set = 0, binding = 1) buffer PhotonBlock {
+	Photon data[];
+} photons;
+
+
+layout(std430, set = 0, binding = 1) readonly buffer VolumeBlock {
+	uvec3 dim;
+	float data[];
+} volume;
+
+void main()
+{
+}

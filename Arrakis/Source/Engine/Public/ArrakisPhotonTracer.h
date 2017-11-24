@@ -11,15 +11,24 @@
 class ArrakisPhotonTracer {
 public:
     
+    struct EmissionParameters {
+        uint32_t offset;
+        uint32_t count;
+        uint32_t lightid;
+
+        EmissionParameters() {}
+        EmissionParameters(uint32_t aOffset, uint32_t aCount, uint32_t aLightid) : offset(aOffset), count(aCount), lightid(aLightid) {}
+    };
+
     struct EmissionData {
-        uint32_t lightSourceId;
-        glm::vec3 energy;
-        glm::vec3 direction;
-        glm::vec3 position; //we might need area lights later
+        //uint32_t lightSourceId;
+        glm::vec4 energy;
+        glm::vec4 direction;
+        glm::vec4 position; //we might need area lights later
 
         EmissionData() {}
-        EmissionData(uint32_t aLightSourceId, const glm::vec3 &aEnergy, const glm::vec3 &aDirection, const glm::vec3 &aPosition) :
-                lightSourceId(aLightSourceId),
+        EmissionData(/*uint32_t aLightSourceId,*/ const glm::vec4 &aEnergy, const glm::vec4 &aDirection, const glm::vec4 &aPosition) :
+                //lightSourceId(aLightSourceId),
                 energy(aEnergy),
                 direction(aDirection),
                 position(aPosition)

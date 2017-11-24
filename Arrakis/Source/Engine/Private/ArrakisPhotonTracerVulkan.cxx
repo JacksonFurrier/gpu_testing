@@ -17,11 +17,31 @@ ArrakisPhotonTracerVulkan::ArrakisPhotonTracerVulkan(const ArrakisLightManager &
 
 void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistribution)
 {
+    //just for now
+    WriteLightSources();
+
     uint32_t vOffset = 0;
     for (uint32_t i = 0; i < aDistribution.size(); ++i) {
         ComputeEmission(vOffset, aDistribution[i], i);
         vOffset += aDistribution[i];
     }
+
+
+
+    VkResult U_ASSERT_ONLY vResult;
+
+    std::vector<ArrakisPhotonTracer::EmissionData> vBuffer(vOffset);
+    ArrakisPhotonTracer::EmissionData *vBufferData;
+    vResult = vkMapMemory(mDevice, mMemory, mPhotonMemOffset, mPhotonSize, 0, reinterpret_cast<void **>(&vBufferData));
+    assert(vResult == VK_SUCCESS);
+
+    for (int i = 0; i < vOffset; ++i) {
+        vBuffer[i] = *vBufferData;
+        vBufferData++;
+    }
+
+
+    vkUnmapMemory(mDevice, mMemory);
 }
 
 void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons)
@@ -32,8 +52,7 @@ void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons)
 void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCount, uint32_t aLightIndex)
 {
 
-    //just for now
-    WriteLightSources();
+    WritemEmissionParameters(EmissionParameters(aOffset, aCount, aLightIndex));
 
     VkResult U_ASSERT_ONLY vResult;
     //for now use single time command buffers
@@ -96,6 +115,19 @@ void ArrakisPhotonTracerVulkan::WriteLightSources()
     vkUnmapMemory(mDevice, mMemory);
 }
 
+void ArrakisPhotonTracerVulkan::WritemEmissionParameters(const EmissionParameters &aParams)
+{
+    VkResult U_ASSERT_ONLY vResult;
+
+    EmissionParameters *vBufferData;
+    vResult = vkMapMemory(mDevice, mMemory, mEmissionParamMemOffset, mEmissionParamSize, 0, reinterpret_cast<void **>(&vBufferData));
+    assert(vResult == VK_SUCCESS);
+
+    *vBufferData = aParams;
+
+    vkUnmapMemory(mDevice, mMemory);
+}
+
 void ArrakisPhotonTracerVulkan::MakeDescriptorWriteInfo(uint32_t aBinding, VkBuffer aBuffer, VkDescriptorSet aDescriptorSet, VkDescriptorBufferInfo &aDescriptorBufferInfo, VkWriteDescriptorSet &aWriteDescriptorSet) const
 {
     aDescriptorBufferInfo.buffer = aBuffer;
@@ -116,8 +148,9 @@ void ArrakisPhotonTracerVulkan::WriteDescriptorSet()
     std::vector<VkDescriptorBufferInfo> vDescriptorBufferInfo(NUM_BLOCKS);
     std::vector<VkWriteDescriptorSet> vDesctiptorWrites(NUM_BLOCKS);
 
-    MakeDescriptorWriteInfo(0, mPhotonBuffer, mDescriptorSet, vDescriptorBufferInfo[0], vDesctiptorWrites[0]);
-    MakeDescriptorWriteInfo(1, mLightSourceBuffer, mDescriptorSet, vDescriptorBufferInfo[1], vDesctiptorWrites[1]);
+    MakeDescriptorWriteInfo(0, mEmissionParamBuffer, mDescriptorSet, vDescriptorBufferInfo[0], vDesctiptorWrites[0]);
+    MakeDescriptorWriteInfo(1, mPhotonBuffer, mDescriptorSet, vDescriptorBufferInfo[1], vDesctiptorWrites[1]);
+    MakeDescriptorWriteInfo(2, mLightSourceBuffer, mDescriptorSet, vDescriptorBufferInfo[2], vDesctiptorWrites[2]);
 
     vkUpdateDescriptorSets(mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, VK_NULL_HANDLE);
 }
@@ -141,11 +174,16 @@ void ArrakisPhotonTracerVulkan::CreateBufferMemory(const std::vector<VkMemoryPro
 {
     VkResult U_ASSERT_ONLY vResult;
 
-    VkMemoryRequirements vPhotonBufferMemReqs, vLightSourceMemReqs;
+    VkMemoryRequirements vEmissionParamBufferMemReqs, vPhotonBufferMemReqs, vLightSourceMemReqs;
+    vkGetBufferMemoryRequirements(mDevice, mEmissionParamBuffer, &vEmissionParamBufferMemReqs);
     vkGetBufferMemoryRequirements(mDevice, mPhotonBuffer, &vPhotonBufferMemReqs);
     vkGetBufferMemoryRequirements(mDevice, mLightSourceBuffer, &vLightSourceMemReqs);
 
-    mPhotonMemOffset = 0;
+    mEmissionParamMemOffset = 0;
+
+    mPhotonMemOffset = vEmissionParamBufferMemReqs.size +
+        (vPhotonBufferMemReqs.alignment - (vEmissionParamBufferMemReqs.size % vPhotonBufferMemReqs.alignment));
+
     mLightSourceMemOffset = vPhotonBufferMemReqs.size +
         (vLightSourceMemReqs.alignment - (vPhotonBufferMemReqs.size % vLightSourceMemReqs.alignment));
 
@@ -155,7 +193,7 @@ void ArrakisPhotonTracerVulkan::CreateBufferMemory(const std::vector<VkMemoryPro
 
     bool vMemoryFound = false;
 
-    uint32_t vMemoryTypes = (vPhotonBufferMemReqs.memoryTypeBits & vLightSourceMemReqs.memoryTypeBits);
+    uint32_t vMemoryTypes = (vEmissionParamBufferMemReqs.memoryTypeBits & vPhotonBufferMemReqs.memoryTypeBits & vLightSourceMemReqs.memoryTypeBits);
     for (uint32_t vIndex = 0; vIndex < aMemoryFlags.size(); vIndex++) {
         if ((vMemoryTypes & (1 << vIndex)) &&
             (aMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) &&
@@ -170,6 +208,9 @@ void ArrakisPhotonTracerVulkan::CreateBufferMemory(const std::vector<VkMemoryPro
     vResult = vkAllocateMemory(mDevice, &vMemoryInfo, nullptr, &mMemory);
     assert(vResult == VK_SUCCESS);
 
+    vResult = vkBindBufferMemory(mDevice, mEmissionParamBuffer, mMemory, mEmissionParamMemOffset);
+    assert(vResult == VK_SUCCESS);
+
     vResult = vkBindBufferMemory(mDevice, mPhotonBuffer, mMemory, mPhotonMemOffset);
     assert(vResult == VK_SUCCESS);
 
@@ -181,9 +222,22 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
 {
     VkResult U_ASSERT_ONLY vResult;
 
-    mPhotonSize = sizeof(ArrakisPhotonTracer::EmissionData) * mMaxPhotonCount;
+
+    mEmissionParamSize = sizeof(ArrakisPhotonTracer::EmissionParameters);
 
     VkBufferCreateInfo vBufferInfo = {};
+    vBufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    vBufferInfo.size = mEmissionParamSize;
+    vBufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    vBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+    vResult = vkCreateBuffer(mDevice, &vBufferInfo, nullptr, &mEmissionParamBuffer);
+    assert(vResult == VK_SUCCESS);
+
+
+    mPhotonSize = sizeof(ArrakisPhotonTracer::EmissionData) * mMaxPhotonCount;
+
+    vBufferInfo = {};
     vBufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
     vBufferInfo.size = mPhotonSize;
     vBufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
@@ -239,20 +293,26 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorPool()
 void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayout()
 {
      VkResult U_ASSERT_ONLY vResult;
-            
+
+    VkDescriptorSetLayoutBinding vEmissionParamLayoutBindings = {};
+    vEmissionParamLayoutBindings.binding = 0;
+    vEmissionParamLayoutBindings.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+    vEmissionParamLayoutBindings.descriptorCount = 1;
+    vEmissionParamLayoutBindings.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
+
     VkDescriptorSetLayoutBinding vLayoutBindings = {};
-    vLayoutBindings.binding = 0;
+    vLayoutBindings.binding = 1;
     vLayoutBindings.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
     vLayoutBindings.descriptorCount = 1;
     vLayoutBindings.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
 
     VkDescriptorSetLayoutBinding vLayoutBindings_Light = {};
-    vLayoutBindings_Light.binding = 1;
+    vLayoutBindings_Light.binding = 2;
     vLayoutBindings_Light.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
     vLayoutBindings_Light.descriptorCount = 1;
     vLayoutBindings_Light.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
 
-    std::vector<VkDescriptorSetLayoutBinding> bidings = {vLayoutBindings, vLayoutBindings_Light};
+    std::vector<VkDescriptorSetLayoutBinding> bidings = {vEmissionParamLayoutBindings, vLayoutBindings, vLayoutBindings_Light};
 
     VkDescriptorSetLayoutCreateInfo vLayoutInfo = {};
     vLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
