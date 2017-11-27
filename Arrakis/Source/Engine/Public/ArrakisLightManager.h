@@ -20,6 +20,7 @@ public:
 
     void AddLight(const PointLight &aLight);
     void LoadTestSceneLighting();
+    void LoadLights(const std::vector<PointLight> &aLights);
     void Write(uint8_t *aPtr) const;
     size_t GetBufferSize() const;
 

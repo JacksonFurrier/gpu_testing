@@ -195,6 +195,9 @@ set_target_properties(assimp-vc140-mtd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CU
 add_library(zlibstaticd STATIC IMPORTED)
 set_target_properties(zlibstaticd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/assimp/lib/zlibstaticd.lib")
 
+add_library(dcmimgle STATIC IMPORTED)
+set_target_properties(dcmimgle PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/dcmtk/dcmimgle.lib")
+
 add_library(dcmdata STATIC IMPORTED)
 set_target_properties(dcmdata PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/dcmtk/dcmdata.lib")
 
@@ -204,9 +207,11 @@ set_target_properties(oflog PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURC
 add_library(ofstd STATIC IMPORTED)
 set_target_properties(ofstd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Source/ThirdParty/dcmtk/ofstd.lib")
 
+
+
 if(WIN32)	
 	target_link_libraries(Arrakis vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc140-mtd zlibstaticd
-						  dcmdata oflog ofstd)
+				dcmimgle dcmdata oflog ofstd netapi32.lib wsock32.lib ws2_32.lib msvcprtd.lib Iphlpapi.lib)
 else(UNIX)
 	target_link_libraries(Arrakis vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc140-mtd zlibstaticd)
 endif()

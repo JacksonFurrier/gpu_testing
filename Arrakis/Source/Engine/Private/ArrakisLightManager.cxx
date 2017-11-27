@@ -33,3 +33,8 @@ size_t ArrakisLightManager::GetBufferSize() const
 {
     return sizeof(glm::uvec4) + mLights.size() * 2 * sizeof(glm::vec4);
 }
+
+void ArrakisLightManager::LoadLights(const std::vector<PointLight> &aLights)
+{
+    mLights = aLights;
+}

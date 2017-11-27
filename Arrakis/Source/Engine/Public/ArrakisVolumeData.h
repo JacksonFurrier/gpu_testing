@@ -16,11 +16,14 @@ public:
     void SetDimensions(const glm::uvec3 &aDim);
     void LoadBunny();
     void LoadTest(const glm::uvec3 &aDim);
-    void LoadFromFile(const std::string &aFilename);
+    void LoadFromFile(const std::vector<std::string> &aFilenames);
     void Write(uint8_t *aPtr) const;
     VkDeviceSize GetBufferSize() const;
 
     void Rescale(const glm::uvec3 &aDim);
+
+    void Save(const std::string aFilename) const;
+    void Load(const std::string aFilename);
 
 private:
 

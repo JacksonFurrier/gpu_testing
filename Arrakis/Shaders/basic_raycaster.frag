@@ -19,7 +19,8 @@ layout(std140, set = 0, binding = 0) readonly buffer param_block {
 
 //layout(std140, set = 0, binding = 1) uniform sampler3D volume;
 layout(std430, set = 0, binding = 1) readonly buffer VolumeBlock {
-	uvec3 dim;
+	uvec4 dim;
+	vec4 size;
 	float data[];
 } volume;
 
@@ -47,7 +48,7 @@ layout(location = 1) smooth in vec3 worldpos;
 
 float sampleVolume(vec3 uvs) 
 {
-	uvs /= SCALE;
+	uvs /= volume.size.xyz;
 	
 	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
       uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001)

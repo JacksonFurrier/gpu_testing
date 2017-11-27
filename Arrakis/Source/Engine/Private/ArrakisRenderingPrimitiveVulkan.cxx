@@ -1,6 +1,7 @@
 #include "ArrakisRenderingPrimitiveVulkan.h"
 #include "ArrakisPyramid.h" //for educational use
 #include <cassert>
+#include <sstream>
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #define U_ASSERT_ONLY __attribute__((unused))
@@ -29,11 +30,24 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
     mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
-    mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
+    //mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
-    mVolumeData.LoadBunny();
-    //mVolumeData.LoadTest(glm::uvec3(32));
-    mLightManager.LoadTestSceneLighting();
+    //mVolumeData.LoadBunny();
+    std::vector<std::string> vFilenames;
+    for (uint32_t i = 0; i < 392; ++i) {
+        std::stringstream vStringStream;
+        vStringStream<<i;
+        std::string vFilename = "D:/Models/CT Angiogram/Data/DICOM/PA0/ST0/SE1/IM" + vStringStream.str();
+        vFilenames.push_back(vFilename);
+    }
+    //mVolumeData.LoadFromFile(vFilenames);
+    //mVolumeData.LoadFromFile("D:/Models/Dicom test/CT-MONO2-16-ankle");
+    //mVolumeData.LoadTest(glm::uvec3(32, 32, 32));
+    //mVolumeData.Rescale(glm::uvec3(32, 32, 25));
+    //mVolumeData.Save("D:/Models/Generated/small_angiogram");
+    //mLightManager.LoadTestSceneLighting();
+    mVolumeData.Load("D:/Models/Generated/small_angiogram");
+    mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, 1.1f), 0.7f * glm::vec3(1.f))});
 
 
 }
