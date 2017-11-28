@@ -79,74 +79,6 @@ void ArrakisVolumeData::LoadFromFile(const std::vector<std::string> &aFilenames)
             assert(false);
         }
     }
-
-    /*
-    
-    if (vImage.isMonochrome())
-    {
-        vImage.setMinMaxWindow();
-        Uint8 *pixelData = (Uint8 *)(vImage.getOutputData(8 /* bits * /));
-        assert(pixelData != NULL);
-        uint32_t vHeight = vImage.getHeight();
-        uint32_t vWidth = vImage.getWidth();
-        assert("I'm gooooodd....." == "");
-    } else {
-        assert(false);
-    }*/
-
-
-
-    /*
-    OFCondition vResult = EC_Normal;
-    // Load file and get pixel data element
-    DcmFileFormat vFile;
-    vResult = vFile.loadFile(aFilename.c_str());
-
-    assert(!vResult.bad());
-
-    DcmDataset *vData = vFile.getDataset();
-
-    assert(vData != NULL);
-
-    DcmElement* vElement = NULL;
-
-    vResult = vData->findAndGetElement(DCM_PixelData, vElement);
-    assert(!(vResult.bad() || vElement == NULL));
-    DcmPixelData *vDpix = NULL;
-
-    vDpix = OFstatic_cast(DcmPixelData*, vElement);
-    /* Since we have compressed data, we must utilize DcmPixelSequence
-        in order to access it in raw format, e. g. for decompressing it
-        with an external library.
-    * /
-    DcmPixelSequence *vDseq = NULL;
-
-    E_TransferSyntax vXferSyntax = EXS_Unknown;
-    const DcmRepresentationParameter *vRep = NULL;
-    // Find the key that is needed to access the right representation of the data within DCMTK
-    vDpix->getOriginalRepresentationKey(vXferSyntax, vRep);
-    // Access original data representation and get result within pixel sequence
-    vResult = vDpix->getEncapsulatedRepresentation(vXferSyntax, vRep, vDseq);
-
-    if (vResult == EC_Normal) {
-
-        DcmPixelItem* vPixitem = NULL;
-        // Access first frame (skipping offset table)
-        vDseq->getItem(vPixitem, 1);
-        assert(vPixitem == NULL);
-        Uint8* VPixData = NULL;
-        // Get the length of this pixel item (i.e. fragment, i.e. most of the time, the lenght of the frame)
-        Uint32 length = vPixitem->getLength();
-        assert(length != 0);
-        // Finally, get the compressed data for this pixel item
-        vResult = vPixitem->getUint8Array(VPixData);
-    } else {
-    }
-
-    assert(!vResult.bad());
-
-    //https://stackoverflow.com/questions/28219632/dicom-accessing-compressed-data-dcmtk
-    */
 }
 
 void ArrakisVolumeData::Write(uint8_t *aPtr) const
@@ -213,7 +145,7 @@ void ArrakisVolumeData::Save(const std::string aFilename) const
             out.write(reinterpret_cast<char const *>(&data), sizeof(T));
             return out;
     }*/
-    std::ofstream vOut(aFilename.c_str());
+    std::ofstream vOut(aFilename.c_str(), std::ios::binary);
     assert(vOut.is_open());
     vOut.write(reinterpret_cast<char const *>(&mDim.x), sizeof(mDim.x));
     vOut.write(reinterpret_cast<char const *>(&mDim.y), sizeof(mDim.y));
@@ -225,11 +157,12 @@ void ArrakisVolumeData::Save(const std::string aFilename) const
             }
         }
     }
+    vOut.close();
 }
 
 void ArrakisVolumeData::Load(const std::string aFilename)
 {
-    std::ifstream vIn(aFilename.c_str());
+    std::ifstream vIn(aFilename.c_str(), std::ios::binary);
     assert(vIn.is_open());
     glm::uvec3 vDim;
     vIn.read(reinterpret_cast<char *>(&vDim.x), sizeof(vDim.x));
@@ -243,4 +176,5 @@ void ArrakisVolumeData::Load(const std::string aFilename)
             }
         }
     }
+    vIn.close();
 }

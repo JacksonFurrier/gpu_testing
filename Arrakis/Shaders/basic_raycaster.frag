@@ -126,6 +126,8 @@ vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize) {
 
 bool cube(vec3 org, vec3 dir, out float near, out float far)
 {
+	org /= volume.size.xyz;
+	dir /= volume.size.xyz;
 	org /= SCALE;
 	dir /= SCALE;
 	// compute intersection of ray with all six bbox planes

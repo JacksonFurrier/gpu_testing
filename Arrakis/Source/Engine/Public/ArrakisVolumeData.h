@@ -4,10 +4,10 @@
 #include <vector>
 #include "glm/glm.hpp"
 
-typedef double Density;
-
 class ArrakisVolumeData {
 public:
+
+    typedef double Density;
 
     ArrakisVolumeData() : mDim(glm::uvec3(1,1,1)), mVolume() {ResizeVolume(mDim);}
     ArrakisVolumeData(const glm::uvec3 &aDim) : mDim(aDim), mVolume() {ResizeVolume(mDim);}
@@ -24,6 +24,19 @@ public:
 
     void Save(const std::string aFilename) const;
     void Load(const std::string aFilename);
+
+    template <typename Functor>
+    void Map(Functor aFuctor)
+    {
+        //could be done in threads
+        for (uint32_t x = 0; x < mDim.x; ++x) {
+            for (uint32_t y = 0; y < mDim.y; ++y) {
+                for (uint32_t z = 0; z < mDim.z; ++z) {
+                    mVolume[x][y][z] = aFuctor(mVolume[x][y][z]);
+                }
+            }
+        }
+    }
 
 private:
 
