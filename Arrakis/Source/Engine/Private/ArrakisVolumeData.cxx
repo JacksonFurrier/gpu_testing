@@ -4,6 +4,12 @@
 #include <cmath> 
 #include <istream>
 #include <fstream>
+#include <string>
+
+#include <experimental/filesystem>
+
+namespace fs = std::experimental::filesystem;
+
 
 #include "dcmtk/config/osconfig.h"    /* make sure OS specific configuration is included first */
 #include "dcmtk/dcmdata/dctk.h" 
@@ -52,7 +58,48 @@ void ArrakisVolumeData::LoadBunny()
     }
 }
 
-void ArrakisVolumeData::LoadFromFile(const std::vector<std::string> &aFilenames) 
+void ArrakisVolumeData::LoadFromFolder(const std::string &aFoldername)
+{
+    std::vector<std::string> vFilenames;
+    for (auto & p : fs::directory_iterator(aFoldername)) {
+        std::stringstream vStringStream;
+        vStringStream<<p;
+        vFilenames.push_back(std::string(vStringStream.str()));
+    }
+    LoadFromFiles(vFilenames);
+}
+
+void ArrakisVolumeData::LoadFromFile(const std::string &aFoldername, const std::string &aFilename)
+{
+    std::ifstream vInFile(aFilename.c_str());
+    assert(vInFile.is_open());
+    std::string vLine;
+    std::vector<std::string> vFilenames;
+    while (getline(vInFile, vLine)) {
+        std::stringstream vLineStream(vLine);
+        uint32_t vIndex = -1;
+        std::string vFilename;
+        if (vLineStream>>vIndex) {
+            vLineStream>>vFilename;
+            vIndex--; //offset is 0 (1 in the file)
+            vFilename = aFoldername + vFilename; //WARNING: might not work on other platforms
+            if (vIndex == vFilenames.size()-1) { //this way we don't have to sort the array, but if one index is missing, it will fail
+                vFilenames.push_back(vFilename);
+            } else {
+                if (vFilenames.size() <= vIndex) vFilenames.resize(vIndex+1);
+                vFilenames[vIndex] = vFilename;
+            }
+
+        } else { //no index before filename
+            vFilename = aFoldername + vLine;
+            vFilenames.push_back(vFilename);
+        }
+    }
+    vInFile.close();
+    LoadFromFiles(vFilenames);
+}
+
+void ArrakisVolumeData::LoadFromFiles(const std::vector<std::string> &aFilenames) 
 {
     for (uint32_t z = 0; z < aFilenames.size(); ++z) {
         std::cout<<"Loading file: "<<aFilenames[z]<<std::endl;
@@ -68,11 +115,12 @@ void ArrakisVolumeData::LoadFromFile(const std::vector<std::string> &aFilenames)
             uint32_t vWidth = vImage.getWidth();
             std::cout<<vWidth<<"x"<<vHeight<<std::endl;
             if (z == 0) { //set size
-                SetDimensions(glm::uvec3(vWidth, vHeight, aFilenames.size()));
+                SetDimensions(glm::uvec3(vWidth, aFilenames.size(), vHeight));
+                std::cout<<"Volume size: "<<vWidth<<"x"<<vHeight<<"x"<<aFilenames.size()<<std::endl;
             }
             for (uint32_t x = 0; x < vWidth; ++x) {
                 for (uint32_t y = 0; y < vHeight; ++y) {
-                    mVolume[x][y][z] = static_cast<float>(pixelData[y*vWidth + x]) / 256.f;
+                    mVolume[x][mDim.y-z-1][y] = static_cast<float>(pixelData[y*vWidth + x]) / 256.f;
                 }
             }
         } else {
@@ -139,12 +187,6 @@ void ArrakisVolumeData::Rescale(const glm::uvec3 &aDim)
 
 void ArrakisVolumeData::Save(const std::string aFilename) const
 {
-    /*template <typename T, class... StreamArgs>
-    inline std::basic_ostream<StreamArgs...> &
-    operator << (std::basic_ostream<StreamArgs...> & out, T const & data) {
-            out.write(reinterpret_cast<char const *>(&data), sizeof(T));
-            return out;
-    }*/
     std::ofstream vOut(aFilename.c_str(), std::ios::binary);
     assert(vOut.is_open());
     vOut.write(reinterpret_cast<char const *>(&mDim.x), sizeof(mDim.x));

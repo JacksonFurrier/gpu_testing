@@ -16,7 +16,9 @@ public:
     void SetDimensions(const glm::uvec3 &aDim);
     void LoadBunny();
     void LoadTest(const glm::uvec3 &aDim);
-    void LoadFromFile(const std::vector<std::string> &aFilenames);
+    void LoadFromFiles(const std::vector<std::string> &aFilenames);
+    void LoadFromFile(const std::string &aFoldername, const std::string &aFilename);
+    void LoadFromFolder(const std::string &aFoldername);
     void Write(uint8_t *aPtr) const;
     VkDeviceSize GetBufferSize() const;
 

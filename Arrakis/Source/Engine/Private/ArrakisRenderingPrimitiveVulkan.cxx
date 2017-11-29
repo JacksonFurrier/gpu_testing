@@ -32,28 +32,21 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
     //mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
-    mVolumeData.LoadBunny();
-    std::vector<std::string> vFilenames;
-    for (uint32_t i = 0; i < 392; ++i) {
-        std::stringstream vStringStream;
-        vStringStream<<i;
-        std::string vFilename = "D:/Models/CT Angiogram/Data/DICOM/PA0/ST0/SE1/IM" + vStringStream.str();
-        vFilenames.push_back(vFilename);
-    }
-    //mVolumeData.LoadFromFile(vFilenames);
-    //mVolumeData.LoadFromFile("D:/Models/Dicom test/CT-MONO2-16-ankle");
+    //mVolumeData.LoadBunny();
+    //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
+    //mVolumeData.LoadFromFolder("D:/Models/Softneta/Anonymized20171129/series-000000");
     //mVolumeData.LoadTest(glm::uvec3(32, 32, 32));
-    //mVolumeData.Rescale(glm::uvec3(32, 32, 25));
+    //mVolumeData.Rescale(glm::uvec3(128, 128, 128));
     //mVolumeData.Rescale(glm::uvec3(16));
-    //mVolumeData.Save("D:/Models/Generated/small_angiogram");
+    //mVolumeData.Save("D:/Models/Generated/small_series-000000");
     //mLightManager.LoadTestSceneLighting();
-    //mVolumeData.Load("D:/Models/Generated/small_angiogram");
-    //mVolumeData.Map([](ArrakisVolumeData::Density x) { x=24.0f*(x - 0.7f); return exp(x)/(exp(x)+1.0f);});
-    //mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, -1.5f), 10.0f * glm::vec3(1.f))});
-    mLightManager.LoadLights({
+    mVolumeData.Load("D:/Models/Generated/small_series-000000");
+    mVolumeData.Map([](ArrakisVolumeData::Density x) { x=24.0f*(x - 0.4f); return exp(x)/(exp(x)+1.0f);});
+    mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, -1.5f), 10.0f * glm::vec3(1.f))});
+    /*mLightManager.LoadLights({
         ArrakisLightManager::PointLight(glm::vec3(-1.0f, 0.1f, -1.0f), 15.0f * glm::vec3(1.f)),
         ArrakisLightManager::PointLight(glm::vec3(1.2f, 0.5f, 3.0f), 4.0f * glm::vec3(1.f))
-    });
+    });*/
 
 
 }
