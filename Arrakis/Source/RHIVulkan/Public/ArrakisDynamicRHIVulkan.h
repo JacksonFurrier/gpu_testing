@@ -1,6 +1,6 @@
 #pragma once
 #include "ArrakisDynamicRHI.h"
-#include <vulkan/vulkan.h>
+#include "ArrakisRHIVulkanPrivate.h"
 
 #include <vector>
 

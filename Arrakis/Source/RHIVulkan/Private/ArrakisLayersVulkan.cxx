@@ -14,7 +14,7 @@
 
 // List of validation layers which we want to activate for the instance
 
-static const const char* gRequiredLayersInstance[] =
+static const char* gRequiredLayersInstance[] =
 {
     "VK_LAYER_LUNARG_api_dump"
 };

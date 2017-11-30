@@ -1,4 +1,4 @@
-add_library(ArrakisRHI SHARED 
+add_library(ArrakisRHI STATIC 
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDynamicRHI.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisGPUDefragAllocator.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHI.cxx

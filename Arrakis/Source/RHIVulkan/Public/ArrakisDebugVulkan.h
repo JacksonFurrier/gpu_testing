@@ -14,7 +14,7 @@
     #include <io.h>
 #endif
 
-#include <vulkan/vulkan.h>
+#include "ArrakisRHIVulkanPrivate.h"
 #include <iostream>
 
 #define GLM_FORCE_RADIANS

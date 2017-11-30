@@ -26,3 +26,6 @@ extern ARRAKISRHI_EXPORT void ArrakisRHIInit();
 extern ARRAKISRHI_EXPORT void ArrakisRHIPostInit();
 
 extern ARRAKISRHI_EXPORT void ArrakisRHIExit();
+
+//hacky but works!
+#define VULKAN_DYNAMICALLYLOADED

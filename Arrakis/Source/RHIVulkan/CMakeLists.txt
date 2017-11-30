@@ -6,6 +6,7 @@ add_library(ArrakisRHIVulkan SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHIVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHiVulkanPrivate.h
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDebugVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisLoaderVulkan.cxx
 )
 
 include(GenerateExportHeader)
@@ -27,4 +28,4 @@ find_library(ArrakisRHI_Static NAMES
              ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
 )
 
-target_link_libraries(ArrakisRHIVulkan LINK_INTERFACE_LIBRARIES ArrakisRHI)
+target_link_libraries(ArrakisRHIVulkan PUBLIC ArrakisRHI)

@@ -1,4 +1,7 @@
 #include "ArrakisRHIVulkan.h"
+#include "ArrakisRHIVulkanPrivate.h"
+#include "ArrakisDebugVulkan.h"
+
 #include <cassert>
 
 #ifdef _WIN32 // _WIN32 ugly but works for now
@@ -41,20 +44,59 @@ void ArrakisDynamicRHIVulkan::RHIInit()
 
 void ArrakisDynamicRHIVulkan::InitInstance()
 {
-    VkResult vResult;
+    //TODO: check if we are running now?
+    //if yes suspend all threads!
+    VkResult U_ASSERT_ONLY vResult;
+
+    if(!mDevice)
+    {
+        if (!gIsRHIInitialized)
+            assert(false);
+
+        CreateInstance();
+            
+        uint32_t vGPUCount = 0;
+        vResult = vkEnumeratePhysicalDevices(mInstance, &vGPUCount, nullptr);
+        assert(vResult == VK_SUCCESS);
+
+        std::vector<VkPhysicalDevice> vPhysicalDevices(vGPUCount);
+        vResult = vkEnumeratePhysicalDevices(mInstance, &vGPUCount, vPhysicalDevices.data());
+        assert(vResult == VK_SUCCESS);
+
+#ifdef VULKAN_DEVICE_GROUP_ENABLED
+        vGPUCount = 1;
+        gHasMultiAdapter = true;
+
+        mDevice = new ArrakisDeviceVulkan(gHasMultiAdapter);
+        mDevice->CreateDeviceGroup();
+#else
+        uint32_t vIndex = 0;
+        for(const auto& vPhysDevice : vPhysicalDevices)
+        {
+            ArrakisDeviceVulkan* vDevice = new ArrakisDeviceVulkan(vPhysDevice);
+            vDevice->CreateDevice();
+            mDevices.push_back(vDevice);
+            vIndex++;
+        }
+    }
+#endif
+}
+
+void ArrakisDynamicRHIVulkan::CreateInstance()
+{
+    VkResult U_ASSERT_ONLY vResult;
 
     VkApplicationInfo vApplicationInfo = {};
     vApplicationInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-    vApplicationInfo.pNext = NULL;
-    vApplicationInfo.pApplicationName = mApplicationName.c_str();
-    vApplicationInfo.applicationVersion = 1;
-    vApplicationInfo.pEngineName = mApplicationName.c_str();
-    vApplicationInfo.engineVersion = 1;
-    vApplicationInfo.apiVersion = VK_HEADER_VERSION;
+    vApplicationInfo.pNext = nullptr;
+    vApplicationInfo.pApplicationName = "Arrakis";
+    vApplicationInfo.applicationVersion = 0;
+    vApplicationInfo.pEngineName = "Arrakis";
+    vApplicationInfo.engineVersion = static_cast<uint32_t>(1.0f);
 
     VkInstanceCreateInfo vInstanceInfo = {};
     vInstanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-    vInstanceInfo.pNext = NULL;
+    vInstanceInfo.pNext = nullptr;
     vInstanceInfo.flags = 0;
     vInstanceInfo.pApplicationInfo = &vApplicationInfo;
 
@@ -63,24 +105,24 @@ void ArrakisDynamicRHIVulkan::InitInstance()
 
     GetInstanceLayersAndExtensions(vInstanceExtensions, vInstanceLayers);
 
-    vInstanceInfo.enabledLayerCount = vInstanceLayers.size();
-    vInstanceInfo.ppEnabledLayerNames = !vInstanceLayers.empty() ? reinterpret_cast<const char* const*>(vInstanceLayers.data()) : nullptr;
+    vInstanceInfo.enabledExtensionCount = vInstanceExtensions.size(); //not good                
+    vInstanceInfo.ppEnabledExtensionNames = vInstanceInfo.enabledExtensionCount > 0 ? (const char* const*)(vInstanceExtensions.data()) : nullptr; //TODO
 
-    vInstanceInfo.enabledExtensionCount = vInstanceExtensions.size();
-    vInstanceInfo.ppEnabledExtensionNames = !vInstanceExtensions.empty() ? reinterpret_cast<const char* const*>(vInstanceExtensions.data()) : nullptr;
-    
-    mInstance = VK_NULL_HANDLE;
-    vResult = vkCreateInstance(&vInstanceInfo, NULL, &mInstance);
+    #if VULKAN_HAS_DEBUGGING_ENABLED
+        vInstanceInfo.enabledLayerCount = static_cast<uint32_t>(vInstanceLayers.size());
+        vInstanceInfo.ppEnabledLayerNames = vInstanceInfo.enabledLayerCount > 0 ? vInstanceLayers.data() : nullptr;
+    #endif
+
+    vResult = vkCreateInstance(&vInstanceInfo, nullptr, &mInstance);
+    //TODO: add more information to this later
     assert(vResult == VK_SUCCESS);
 
     VkDebugReportFlagsEXT vDebugReportFlags = VK_DEBUG_REPORT_ERROR_BIT_EXT |
                                               VK_DEBUG_REPORT_WARNING_BIT_EXT |
                                               VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT;
 
-    vkdebug::vkSetupDebugging(mInstance, vDebugReportFlags, VK_NULL_HANDLE);
-
+    vkdebug::vkSetupDebugging(mInstance, vDebugReportFlags, VK_NULL_HANDLE); //TODO: later change naming
 }
-
 
 void ArrakisDynamicRHIVulkan::RHIShutdown()
 {

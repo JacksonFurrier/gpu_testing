@@ -1,5 +1,6 @@
 #pragma once
-#include <vulkan/vulkan.h> //Erase later it is just a placeholder to get rid of IDE warnings
+
+#include "ArrakisRHIVulkanPrivate.h"
 #include <vector>
 
 class ArrakisQueueVulkan;
