@@ -1,13 +1,8 @@
 cmake_minimum_required(VERSION 3.9)
 
-#prebaked compiler settings bad
-set(CMAKE_C_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
-set(CMAKE_C_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
+LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake") 
 
-set(CMAKE_CXX_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
-set(CMAKE_CXX_LINK_EXECUTABLE "C:/Program Files/LLVM/bin/lld-link.exe")
-
-set(CMAKE_CXX_FLAGS "/std:c++14")
+include(Toolchain)
 
 #Global settings for optimization 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
@@ -20,9 +15,6 @@ option(vEnableNVExtensions "Enables support of Nvidia-specific extensions" OFF) 
 option(vEnableIntelOptimization "Enable Intel CPU optimiziation " OFF) # add compiler flags for CLANG/LLVM
 
 option(CMAKE_DEBUG "Enable CMake debugging" OFF)
-
-#enable testing
-enable_testing()
 
 if(vEnableAMDExtenesions)
 	add_definitions(-DAMD_EXTENSIONS)
@@ -43,18 +35,11 @@ else(WIN32)
 	message("unknown platform")
 endif(WIN32)
 
-message("unknown platform")
-if(${CMAKE_CXX_COMPILER_ID} MATCHES "Clang")	
-#do something about LLVM/Clang
-endif()
-
 project(Arrakis)
 add_subdirectory(Arrakis)
 
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/CMake/")
-
 #Add here code to generate C++ code from GLSL/HLSL
-include(${CMAKE_CURRENT_SOURCE_DIR}/CMake/GetShaderName.cmake)
+include(GetShaderName)
 
 if(WIN32)		
 	set(glslang_validator_cmd "glslangValidator.exe") #Add function for checking this
