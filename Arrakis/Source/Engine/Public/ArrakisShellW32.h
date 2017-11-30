@@ -49,7 +49,7 @@ public:
 private:
 
     void AddGameTime(float aTime);
-    void InitRenderingEnvironment();//for later naming 
+    void InitRenderingEnvironment();
 
     tRenderContextPtr mRenderContext;
     tInfoPtr mRenderInfo;

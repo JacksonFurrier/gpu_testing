@@ -3,6 +3,7 @@ add_library(ArrakisRHI STATIC
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisGPUDefragAllocator.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHI.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphResource.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisW32DynamicRHI.cxx
 )
 
 include(GenerateExportHeader)

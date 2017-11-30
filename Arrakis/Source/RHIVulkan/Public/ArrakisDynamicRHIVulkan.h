@@ -15,7 +15,7 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 {
 public:
      ArrakisDynamicRHIVulkan();
-    ~ArrakisDynamicRHIVulkan(){}
+    ~ArrakisDynamicRHIVulkan();
 
     void RHIInit() override;
     void RHIPostInit() override {}
@@ -73,6 +73,7 @@ protected:
     std::string mApplicationName;
     
     void CreateInstance();
+    void LoadVulkanFunctions(VkInstance aInstance) const;
     // void InitGPU(VkDevice aDevice);
     // void InitDevice(VkDevice aDevice);
     
@@ -86,3 +87,5 @@ protected:
 
     uint32_t mPresentCount;
 };
+
+ARRAKISRHI_EXPORT ArrakisDynamicRHIVulkan* CreateRHI();

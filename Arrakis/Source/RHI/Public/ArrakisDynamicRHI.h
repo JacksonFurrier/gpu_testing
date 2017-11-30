@@ -180,5 +180,5 @@ inline void IsTextureDataInPool()
 }
 
 //Platform utilizing DynamicRHI must implement this function!
-ArrakisDynamicRHI* PlatformCreateDynamicRHI();
+extern ARRAKISRHI_EXPORT ArrakisDynamicRHI* PlatformCreateDynamicRHI();
 

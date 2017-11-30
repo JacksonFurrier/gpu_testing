@@ -21,31 +21,7 @@ void ArrakisShellW32::AddGameTime(float aTime)
 
 void ArrakisShellW32::InitRenderingEnvironment()
 {    
-    mWindowHandlerW32->InitWindow();
-    mWindowHandlerW32->InitSwapchainExtension();
 
-    
-    mRenderInfo->InitDevice();
-    mRenderInfo->InitSwapchain();
-    mRenderInfo->InitBackBuffer();
-    mRenderInfo->ResizeSwapchain();
-
-    mRenderInfo->InitRenderPass();
-
-    mRenderInfo->InitDescriptorSetLayout();
-    mRenderInfo->InitPipelineLayout();
-
-    mRenderVulkan->AllocateMemory(); //questionable
-    mRenderVulkan->InitPipeline();
-
-	//mComputeVulkan->Init();
-
-	//wire in window handler
-	mGUIRenderer->Init();
-	mWindowHandlerW32->ConfigureRenderConnection(mGUI->mRenderConnection);//ugly change it later
-
-	mGUI->Initialize();
-    //mGUI->AddCompute(mComputeVulkan);
 }
 
 void ArrakisShellW32::Run()
@@ -55,7 +31,7 @@ void ArrakisShellW32::Run()
 	//mComputeVulkan->Dispatch();
 	//mComputeVulkan->DownloadData(); //for testing purposes
     
-    mRenderVulkan->CreateFrameData();    
+    mRenderVulkan->CreateFrameData();
     mRenderVulkan->StartThreads();
     
     while (true) {
