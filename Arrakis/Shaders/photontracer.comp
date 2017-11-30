@@ -11,7 +11,7 @@ layout(std430) struct Photon {
 	vec4 position;
 };
 
-layout(std430, set = 0, binding = 1) buffer PhotonBlock {
+layout(std430, set = 0, binding = 0) readonly buffer PhotonBlock {
 	Photon data[];
 } photons;
 
@@ -21,6 +21,20 @@ layout(std430, set = 0, binding = 1) readonly buffer VolumeBlock {
 	float data[];
 } volume;
 
+layout(std430) struct TracedPhoton {
+	uvec4 data;
+	vec4 energy;
+	vec4 position;
+};
+
+layout(std430, set = 0, binding = 2) buffer TracedBlock {
+	TracedPhoton data[];
+} traced;
+
 void main()
 {
+	uint photonIndex = gl_GlobalInvocationID.x;
+	traced.data[photonIndex].data = uvec4(photonIndex, 0, 0, 0);
+	traced.data[photonIndex].energy = photons.data[photonIndex].energy;
+	traced.data[photonIndex].position = photons.data[photonIndex].position;
 }

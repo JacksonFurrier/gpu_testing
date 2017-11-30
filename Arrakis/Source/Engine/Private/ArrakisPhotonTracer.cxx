@@ -13,7 +13,7 @@ void ArrakisPhotonTracer::CreatePhotonMap()
     uint32_t vPhotons = 0;
     for (uint32_t i = 0; i < vPhotonPerLightSource.size(); ++i) {
         vPhotonPerLightSource[i] = mMaxPhotonCount/mLightManager.Size(); //temporaly solution
-        vPhotons = vPhotonPerLightSource[i];
+        vPhotons += vPhotonPerLightSource[i];
     }
 
 

@@ -32,7 +32,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
     //mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
-    //mVolumeData.LoadBunny();
+    mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
     //mVolumeData.LoadFromFolder("D:/Models/Softneta/Anonymized20171129/series-000000");
     //mVolumeData.LoadTest(glm::uvec3(32, 32, 32));
@@ -40,8 +40,8 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     //mVolumeData.Rescale(glm::uvec3(16));
     //mVolumeData.Save("D:/Models/Generated/small_series-000000");
     //mLightManager.LoadTestSceneLighting();
-    mVolumeData.Load("D:/Models/Generated/small_series-000000");
-    mVolumeData.Map([](ArrakisVolumeData::Density x) { x=24.0f*(x - 0.4f); return exp(x)/(exp(x)+1.0f);});
+    //mVolumeData.Load("D:/Models/Generated/small_series-000000");
+    //mVolumeData.Map([](ArrakisVolumeData::Density x) { x=24.0f*(x - 0.4f); return exp(x)/(exp(x)+1.0f);});
     mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, -1.5f), 10.0f * glm::vec3(1.f))});
     /*mLightManager.LoadLights({
         ArrakisLightManager::PointLight(glm::vec3(-1.0f, 0.1f, -1.0f), 15.0f * glm::vec3(1.f)),
@@ -268,7 +268,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 
 
-    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 128, false, aDevice, aRenderContext, &aMemoryFlags); //I don't like being here **mPhotonTracer cries**
+    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 128, false, aDevice, aRenderContext, &aMemoryFlags, mVolumeBuffer); //I don't like being here **mPhotonTracer cries**
 }
 
 void ArrakisRenderingPrimitiveVulkan::BindBuffers(VkCommandBuffer aCommandBuffer) const

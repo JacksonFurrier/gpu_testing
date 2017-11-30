@@ -20,7 +20,8 @@ public:
                                 bool aVolumeOnly,
                                 VkDevice &aDevice, 
                                 ArrakisRenderContextVulkan::tPtr aRenderContext,
-                                const std::vector<VkMemoryPropertyFlags> *aMemoryFlags);
+                                const std::vector<VkMemoryPropertyFlags> *aMemoryFlags,
+                                VkBuffer aVolumeBuffer);
     virtual ~ArrakisPhotonTracerVulkan();
 
 protected:
@@ -29,19 +30,20 @@ protected:
 
 private:
 
-    const uint32_t NUM_BLOCKS = 3;
+    const uint32_t NUM_BLOCKS_EMIT = 3;
+    const uint32_t NUM_BLOCKS_TRACE = 3;
 
     void SetUpVulkan(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
-    void CreatePipeline();
-    void CreatePipelineLayout();
-    void CreateShaderStage();
+    void CreatePipelines();
+    void CreatePipelineLayouts();
+    void CreateShaderStages();
     void CreateCommandPool();
-    void CreateDescriptorSetLayout();
+    void CreateDescriptorSetLayouts();
     void CreateDescriptorPool();
-    void CreateDescriptorSet();
+    void CreateDescriptorSets();
     void CreateBuffers();
-    void CreateBufferMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
+    void CreateBufferMemories(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
     void WriteDescriptorSet();
     void MakeDescriptorWriteInfo(uint32_t aBinding, VkBuffer aBuffer, VkDescriptorSet aDescriptorSet, VkDescriptorBufferInfo &aDescriptorBufferInfo, VkWriteDescriptorSet &aWriteDescriptorSet) const;
@@ -51,6 +53,16 @@ private:
     void WriteLightSources();
     void WritemEmissionParameters(const EmissionParameters &aParams);
 
+    void RunCumputeShader(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkDescriptorSet &aDescriptorSet, uint32_t aWorkgroupX, uint32_t aWorkgroupY, uint32_t aWorkgroupZ, uint32_t aNumblocks);
+
+    void CreatePipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkPipelineShaderStageCreateInfo &aShaderStage);
+    void CreatePipelineLayout(VkPipelineLayout &aPipelineLayout, const std::vector<VkDescriptorSetLayout> &aDescriptorSetLayouts);
+    void CreateShaderStage(std::string aEmissionShader, VkPipelineShaderStageCreateInfo &aShaderStage);
+    void CreateDescriptorSetLayout(VkDescriptorSetLayout &aDescriptorSetLayout, const std::vector<uint32_t> &aDescriptorCounts);
+    void CreateDescriptorSet(VkDescriptorSet &aDescriptorSet, VkDescriptorSetLayout &aDescriptorSetLayout, uint32_t aDescriptorScount);
+    void CreateBuffer(VkBuffer &aBuffer, VkDeviceSize aSize);
+    void CreateBufferMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkBuffer> &aBuffers, const std::vector<VkDeviceSize*> &aOffsets);
+
 
     VkDevice mDevice;
     ArrakisShaderManagerVulkan::tPtr mShaderManager;
@@ -59,22 +71,31 @@ private:
     VkCommandPool mCommandPool = VK_NULL_HANDLE;
     VkQueue mComputeQueue;
 
-    VkPipeline mPipeline;
-    VkPipelineLayout mPipelineLayout;
-    VkPipelineShaderStageCreateInfo mShaderStage;
-    VkDescriptorSetLayout mDescriptorSetLayout;
+    VkPipeline mEmitPipeline;
+    VkPipelineLayout mEmitPipelineLayout;
+    VkPipeline mTracePipeline;
+    VkPipelineLayout mTracePipelineLayout;
+    VkPipelineShaderStageCreateInfo mEmitShaderStage;
+    VkPipelineShaderStageCreateInfo mTraceShaderStage;
+    VkDescriptorSetLayout mEmitDescriptorSetLayout;
+    VkDescriptorSetLayout mTraceDescriptorSetLayout;
     VkDescriptorPool mDescriptorPool;
-    VkDescriptorSet mDescriptorSet;
+    VkDescriptorSet mEmitDescriptorSet;
+    VkDescriptorSet mTraceDescriptorSet;
     VkBuffer mEmissionParamBuffer;
     VkBuffer mPhotonBuffer;
     VkBuffer mLightSourceBuffer;
+    VkBuffer mVolumeBuffer;
+    VkBuffer mTraceBuffer;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
     VkDeviceSize mLightSourceSize;
+    VkDeviceSize mTraceSize;
 
     VkDeviceSize mEmissionParamMemOffset;
     VkDeviceSize mPhotonMemOffset;
     VkDeviceSize mLightSourceMemOffset;
+    VkDeviceSize mTraceMemOffset;
 
 };

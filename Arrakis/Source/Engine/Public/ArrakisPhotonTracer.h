@@ -36,7 +36,9 @@ public:
     };
 
     struct TraceData {
-        uint32_t emissionId;
+        glm::uvec4 data;
+        glm::vec4 energy;
+        glm::vec4 position;
     };
 
     ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(aLightManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
