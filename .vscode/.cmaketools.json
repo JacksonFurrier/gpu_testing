@@ -6,45 +6,47 @@
     },
     "description": "Emit debug information without performing optimizations"
   },
-  "activeEnvironments": [],
+  "activeEnvironments": [
+    "Visual C++ 14.0 - amd64"
+  ],
   "codeModel": {
     "configurations": [
       {
         "name": "Debug",
         "projects": [
           {
-            "buildDirectory": "D:/Adam/Arrakis/build",
+            "buildDirectory": "D:/Arrakis/build",
             "name": "Arrakis",
-            "sourceDirectory": "D:/Adam/Arrakis",
+            "sourceDirectory": "D:/Arrakis",
             "targets": [
               {
                 "artifacts": [
-                  "D:/Adam/Arrakis/build/Arrakis/Arrakis.exe",
-                  "D:/Adam/Arrakis/build/Arrakis/Arrakis.lib",
-                  "D:/Adam/Arrakis/build/Arrakis/Arrakis.pdb"
+                  "D:/Arrakis/build/ArrakisTest.exe",
+                  "D:/Arrakis/build/ArrakisTest.lib",
+                  "D:/Arrakis/build/ArrakisTest.pdb"
                 ],
-                "buildDirectory": "D:/Adam/Arrakis/build/Arrakis",
+                "buildDirectory": "D:/Arrakis/build",
                 "crossReferences": {
                   "backtrace": [
                     {
-                      "line": 155,
+                      "line": 165,
                       "name": "add_executable",
-                      "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                      "path": "D:/Arrakis/CMakeLists.txt"
                     },
                     {
-                      "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                      "path": "D:/Arrakis/CMakeLists.txt"
                     }
                   ],
                   "relatedStatements": [
                     {
                       "backtrace": [
                         {
-                          "line": 20,
+                          "line": 29,
                           "name": "add_definitions",
-                          "path": "D:/Adam/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_compile_definitions"
@@ -52,12 +54,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 211,
+                          "line": 200,
                           "name": "target_include_directories",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_include_directories"
@@ -65,12 +67,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -78,12 +80,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -91,12 +93,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -104,12 +106,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -117,12 +119,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -130,12 +132,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -143,12 +145,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -156,25 +158,12 @@
                     {
                       "backtrace": [
                         {
-                          "line": 192,
+                          "line": 193,
                           "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         },
                         {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
-                        }
-                      ],
-                      "type": "target_link_libraries"
-                    },
-                    {
-                      "backtrace": [
-                        {
-                          "line": 192,
-                          "name": "target_link_libraries",
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
-                        },
-                        {
-                          "path": "D:/Adam/Arrakis/Arrakis/CMakeLists.txt"
+                          "path": "D:/Arrakis/CMakeLists.txt"
                         }
                       ],
                       "type": "target_link_libraries"
@@ -185,12 +174,348 @@
                   {
                     "isGenerated": false,
                     "sources": [
+                      "Arrakis/Test/Generated/Basic_raycasterFrag.h",
+                      "Arrakis/Test/Generated/Basic_raycasterVert.h",
+                      "Arrakis/Test/Generated/CubeFrag.h",
+                      "Arrakis/Test/Generated/CubeVert.h",
+                      "Arrakis/Test/Generated/FooComp.h",
+                      "Arrakis/Test/Generated/ImguiFrag.h",
+                      "Arrakis/Test/Generated/ImguiVert.h",
+                      "Arrakis/Test/Generated/MandelbulbFrag.h",
+                      "Arrakis/Test/Generated/PhotonemissionComp.h",
+                      "Arrakis/Test/Generated/PhotontracerComp.h",
+                      "Arrakis/Test/Generated/TrianglecollComp.h",
+                      "Arrakis/Test/Generated/VisibilityVert.h"
+                    ]
+                  },
+                  {
+                    "compileFlags": "/std:c++14 /MDd /Zi /Ob0 /Od /RTC1  ",
+                    "defines": [
+                      "AMD_EXTENSIONS"
+                    ],
+                    "includePath": [
+                      {
+                        "path": "D:/Arrakis/Arrakis/Source/ThirdParty"
+                      },
+                      {
+                        "path": "D:/Arrakis/Arrakis/Test"
+                      },
+                      {
+                        "path": "D:/Arrakis/Arrakis/Source/RHI/Public"
+                      }
+                    ],
+                    "isGenerated": false,
+                    "language": "CXX",
+                    "sources": [
+                      "Arrakis/Test/Unit_Tests/cube_test.cxx"
+                    ]
+                  }
+                ],
+                "fullName": "ArrakisTest.exe",
+                "linkFlags": "/machine:x64 /debug /INCREMENTAL /subsystem:console",
+                "linkLanguageFlags": "/std:c++14 /MDd /Zi /Ob0 /Od /RTC1",
+                "linkLibraries": "..\\Arrakis\\Source\\ThirdParty\\vulkan\\spirv-cross-core.lib ..\\Arrakis\\Source\\ThirdParty\\vulkan\\spirv-cross-cpp.lib ..\\Arrakis\\Source\\ThirdParty\\vulkan\\spirv-cross-glsl.lib ..\\Arrakis\\Source\\ThirdParty\\vulkan\\spirv-cross-msl.lib ..\\Arrakis\\Source\\ThirdParty\\googletest\\gtestd.lib ..\\Arrakis\\Source\\ThirdParty\\googletest\\gtest_maind.lib ..\\Arrakis\\Source\\ThirdParty\\googletest\\gmockd.lib ..\\Arrakis\\Source\\ThirdParty\\googletest\\gmock_maind.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib",
+                "linkerLanguage": "CXX",
+                "name": "ArrakisTest",
+                "sourceDirectory": "D:/Arrakis",
+                "type": "EXECUTABLE"
+              },
+              {
+                "artifacts": [
+                  "D:/Arrakis/build/Arrakis/Arrakis.exe",
+                  "D:/Arrakis/build/Arrakis/Arrakis.lib",
+                  "D:/Arrakis/build/Arrakis/Arrakis.pdb"
+                ],
+                "buildDirectory": "D:/Arrakis/build/Arrakis",
+                "crossReferences": {
+                  "backtrace": [
+                    {
+                      "line": 165,
+                      "name": "add_executable",
+                      "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                    },
+                    {
+                      "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                    }
+                  ],
+                  "relatedStatements": [
+                    {
+                      "backtrace": [
+                        {
+                          "line": 29,
+                          "name": "add_definitions",
+                          "path": "D:/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_compile_definitions"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 233,
+                          "name": "target_include_directories",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_include_directories"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    },
+                    {
+                      "backtrace": [
+                        {
+                          "line": 213,
+                          "name": "target_link_libraries",
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        },
+                        {
+                          "path": "D:/Arrakis/Arrakis/CMakeLists.txt"
+                        }
+                      ],
+                      "type": "target_link_libraries"
+                    }
+                  ]
+                },
+                "fileGroups": [
+                  {
+                    "isGenerated": false,
+                    "sources": [
+                      "Shaders/basic_raycaster.frag",
                       "Shaders/cube.frag",
                       "Shaders/imgui.frag",
                       "Shaders/mandelbulb.frag",
+                      "Shaders/basic_raycaster.vert",
                       "Shaders/cube.vert",
                       "Shaders/imgui.vert",
+                      "Shaders/visibility.vert",
                       "Shaders/foo.comp",
+                      "Shaders/photonemission.comp",
+                      "Shaders/photontracer.comp",
                       "Shaders/trianglecoll.comp",
                       "Source/RHIVulkan/Private/ArrakisRHIVulkanPrivate.h",
                       "Source/Engine/Public/ArrakisAsyncUploadVulkan.h",
@@ -259,11 +584,16 @@
                       "Source/RHI/Public/ArrakisRHI.h",
                       "Source/RHI/Public/ArrakisDynamicRHI.h",
                       "Source/RHIVulkan/Public/ArrakisDynamicRHIVulkan.h",
-                      "Source/RHIVulkan/Public/ArrakisRHIVulkan.h"
+                      "Source/RHIVulkan/Public/ArrakisRHIVulkan.h",
+                      "Source/Engine/Public/ArrakisVolumeData.h",
+                      "Source/Engine/Public/ArrakisLightManager.h",
+                      "Source/Engine/Public/ArrakisPhotonTracer.h",
+                      "Source/Engine/Public/ArrakisMeshManager.h",
+                      "Source/Engine/Public/ArrakisPhotonTracerVulkan.h"
                     ]
                   },
                   {
-                    "compileFlags": "/DWIN32 /D_WINDOWS /W3 /GR /EHsc /MDd /Zi /Ob0 /Od /RTC1  ",
+                    "compileFlags": "/std:c++14 /MDd /Zi /Ob0 /Od /RTC1  ",
                     "defines": [
                       "AMD_EXTENSIONS"
                     ],
@@ -272,16 +602,16 @@
                         "path": "C:/Program Files (x86)/Microsoft Visual Studio/2017/Community/VC/Tools/MSVC/14.11.25503/include"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/if"
+                        "path": "D:/Arrakis/Arrakis/if"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/("
+                        "path": "D:/Arrakis/Arrakis/("
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/WIN32"
+                        "path": "D:/Arrakis/Arrakis/WIN32"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/)"
+                        "path": "D:/Arrakis/Arrakis/)"
                       },
                       {
                         "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/shared"
@@ -299,31 +629,31 @@
                         "path": "C:/Program Files (x86)/Windows Kits/10/Lib/10.0.15063.0/um/x64"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/endif"
+                        "path": "D:/Arrakis/Arrakis/endif"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Classes"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public/Classes"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Components"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public/Components"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Entities"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public/Entities"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHI/Public"
+                        "path": "D:/Arrakis/Arrakis/Source/RHI/Public"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHIVulkan/Public"
+                        "path": "D:/Arrakis/Arrakis/Source/RHIVulkan/Public"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/ThirdParty"
+                        "path": "D:/Arrakis/Arrakis/Source/ThirdParty"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Test"
+                        "path": "D:/Arrakis/Arrakis/Test"
                       }
                     ],
                     "isGenerated": false,
@@ -372,6 +702,11 @@
                       "Source/RHI/Private/TestAPI.cxx",
                       "Source/RHIVulkan/Private/ArrakisDynamicRHIVulkan.cxx",
                       "Source/RHIVulkan/Private/ArrakisRHIVulkan.cxx",
+                      "Source/Engine/Private/ArrakisVolumeData.cxx",
+                      "Source/Engine/Private/ArrakisLightManager.cxx",
+                      "Source/Engine/Private/ArrakisPhotonTracer.cxx",
+                      "Source/Engine/Private/ArrakisMeshManager.cxx",
+                      "Source/Engine/Private/ArrakisPhotonTracerVulkan.cxx",
                       "Source/ThirdParty/imGui/imgui.cpp",
                       "Source/ThirdParty/imGui/imgui_demo.cpp",
                       "Source/ThirdParty/imGui/imgui_draw.cpp"
@@ -387,16 +722,16 @@
                         "path": "C:/Program Files (x86)/Microsoft Visual Studio/2017/Community/VC/Tools/MSVC/14.11.25503/include"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/if"
+                        "path": "D:/Arrakis/Arrakis/if"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/("
+                        "path": "D:/Arrakis/Arrakis/("
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/WIN32"
+                        "path": "D:/Arrakis/Arrakis/WIN32"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/)"
+                        "path": "D:/Arrakis/Arrakis/)"
                       },
                       {
                         "path": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.15063.0/shared"
@@ -414,31 +749,31 @@
                         "path": "C:/Program Files (x86)/Windows Kits/10/Lib/10.0.15063.0/um/x64"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/endif"
+                        "path": "D:/Arrakis/Arrakis/endif"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Classes"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public/Classes"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Components"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public/Components"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/Engine/Public/Entities"
+                        "path": "D:/Arrakis/Arrakis/Source/Engine/Public/Entities"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHI/Public"
+                        "path": "D:/Arrakis/Arrakis/Source/RHI/Public"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/RHIVulkan/Public"
+                        "path": "D:/Arrakis/Arrakis/Source/RHIVulkan/Public"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Source/ThirdParty"
+                        "path": "D:/Arrakis/Arrakis/Source/ThirdParty"
                       },
                       {
-                        "path": "D:/Adam/Arrakis/Arrakis/Test"
+                        "path": "D:/Arrakis/Arrakis/Test"
                       }
                     ],
                     "isGenerated": false,
@@ -450,11 +785,11 @@
                 ],
                 "fullName": "Arrakis.exe",
                 "linkFlags": "/machine:x64 /debug /INCREMENTAL /subsystem:console",
-                "linkLanguageFlags": "/DWIN32 /D_WINDOWS /W3 /GR /EHsc /MDd /Zi /Ob0 /Od /RTC1",
-                "linkLibraries": "..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\vulkan-1.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\SPIRV-Tools.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\SPIRVd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\OSDependentd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\OGLCompilerd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\HLSLd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\glslangd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\assimp\\lib\\assimp-vc120-mt.lib ..\\..\\Arrakis\\Source\\ThirdParty\\assimp\\lib\\zlibstaticd.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib",
+                "linkLanguageFlags": "/std:c++14 /MDd /Zi /Ob0 /Od /RTC1",
+                "linkLibraries": "..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\vulkan-1.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\SPIRV-Tools.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\SPIRVd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\OSDependentd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\OGLCompilerd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\HLSLd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\vulkan\\glslangd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\assimp\\lib\\assimp-vc140-mtd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\assimp\\lib\\zlibstaticd.lib ..\\..\\Arrakis\\Source\\ThirdParty\\dcmtk\\dcmimgle.lib ..\\..\\Arrakis\\Source\\ThirdParty\\dcmtk\\dcmdata.lib ..\\..\\Arrakis\\Source\\ThirdParty\\dcmtk\\oflog.lib ..\\..\\Arrakis\\Source\\ThirdParty\\dcmtk\\ofstd.lib netapi32.lib wsock32.lib ws2_32.lib msvcprtd.lib Iphlpapi.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib",
                 "linkerLanguage": "CXX",
                 "name": "Arrakis",
-                "sourceDirectory": "D:/Adam/Arrakis/Arrakis",
+                "sourceDirectory": "D:/Arrakis/Arrakis",
                 "type": "EXECUTABLE"
               }
             ]
@@ -462,7 +797,7 @@
         ]
       }
     ],
-    "cookie": "0.35274895284281693",
+    "cookie": "0.5403472764701007",
     "inReplyTo": "codemodel",
     "type": "reply"
   }

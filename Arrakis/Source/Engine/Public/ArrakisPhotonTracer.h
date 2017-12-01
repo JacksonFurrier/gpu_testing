@@ -52,6 +52,7 @@ protected:
     const uint32_t mMaxPhotonCount;
     const bool mVolumeOnly; //Photons will only be sent towards the volume. Photons still collide with meshes, if they get through the volume
 
+    virtual void CreateVisibilityMap() = 0;
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution) = 0;
     virtual void TracePhotons(uint32_t aNumPhotons) = 0;
 };

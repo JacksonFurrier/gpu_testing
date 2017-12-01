@@ -49,7 +49,7 @@ void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons)
 {
     RunCumputeShader(mTracePipeline, mTracePipelineLayout, mTraceDescriptorSet, aNumPhotons, 1, 1, NUM_BLOCKS_TRACE);
 
-    VkResult U_ASSERT_ONLY vResult;
+    /*VkResult U_ASSERT_ONLY vResult;
 
     std::vector<ArrakisPhotonTracer::TraceData> vBuffer(aNumPhotons);
     ArrakisPhotonTracer::TraceData *vBufferData;
@@ -62,7 +62,12 @@ void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons)
     }
 
 
-    vkUnmapMemory(mDevice, mMemory);
+    vkUnmapMemory(mDevice, mMemory);*/
+}
+
+void ArrakisPhotonTracerVulkan::CreateVisibilityMap()
+{
+
 }
 
 void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCount, uint32_t aLightIndex)
@@ -125,16 +130,18 @@ void ArrakisPhotonTracerVulkan::SetUpVulkan(const std::vector<VkMemoryPropertyFl
     WriteDescriptorSet();
     CreatePipelineLayouts();
     CreateShaderStages();
+    CreateRenderPasses();
     CreatePipelines();
     CreateCommandPool();
-    vkGetDeviceQueue(mRenderContext->mDevice, mRenderContext->mComputeQueueFamily, 0, &mComputeQueue);
+    vkGetDeviceQueue(mDevice, mRenderContext->mComputeQueueFamily, 0, &mComputeQueue);
+    vkGetDeviceQueue(mDevice, mRenderContext->mGraphicsQueueFamily, 0, &mGraphicsQueue);
 }
 
 void ArrakisPhotonTracerVulkan::CreateBufferMemories(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
 {
     CreateBufferMemory(aMemoryFlags, 
-        {mEmissionParamBuffer, mPhotonBuffer, mLightSourceBuffer, mTraceBuffer},
-        {&mEmissionParamMemOffset, &mPhotonMemOffset, &mLightSourceMemOffset, &mTraceMemOffset}
+        {mEmissionParamBuffer, mPhotonBuffer, mLightSourceBuffer, mTraceBuffer, mVMapBuffer},
+        {&mEmissionParamMemOffset, &mPhotonMemOffset, &mLightSourceMemOffset, &mTraceMemOffset, &mVMapMemOffset}
     );
 }
 
@@ -148,36 +155,48 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mLightSourceBuffer, mLightSourceSize);
     mTraceSize = sizeof(ArrakisPhotonTracer::TraceData) * mMaxPhotonCount;
     CreateBuffer(mTraceBuffer, mTraceSize);
+    mVMapSize = sizeof(CameraData);
+    CreateBuffer(mVMapBuffer, mVMapSize);
 }
 
 void ArrakisPhotonTracerVulkan::CreateDescriptorSets()
 {
     CreateDescriptorSet(mEmitDescriptorSet, mEmitDescriptorSetLayout, 1);
     CreateDescriptorSet(mTraceDescriptorSet, mTraceDescriptorSetLayout, 1);
+    CreateDescriptorSet(mVisibilityMapDescriptorSet, mVisibilityMapDescriptorSetLayout, 1);
 }
 
 void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayouts()
 {
     CreateDescriptorSetLayout(mEmitDescriptorSetLayout, {1,1,1});
     CreateDescriptorSetLayout(mTraceDescriptorSetLayout, {1,1,1});
+    CreateDescriptorSetLayout(mVisibilityMapDescriptorSetLayout, {1});
 }
 
 void ArrakisPhotonTracerVulkan::CreatePipelineLayouts()
 {
     CreatePipelineLayout(mEmitPipelineLayout, {mEmitDescriptorSetLayout});
     CreatePipelineLayout(mTracePipelineLayout, {mTraceDescriptorSetLayout});
+    CreatePipelineLayout(mVisibilityMapPipelineLayout, {mVisibilityMapDescriptorSetLayout});
 }
 
 void ArrakisPhotonTracerVulkan::CreatePipelines()
 {
     CreatePipeline(mEmitPipeline, mEmitPipelineLayout, mEmitShaderStage);
     CreatePipeline(mTracePipeline, mTracePipelineLayout, mTraceShaderStage);
+    CreateGraphicsPipeline(mVisibilityMapPipeline, mVisibilityMapPipelineLayout, mLightCameraRenderPass, {mVMapShaderStage});
 }
 
 void ArrakisPhotonTracerVulkan::CreateShaderStages()
 {
     CreateShaderStage("D:/Arrakis/Arrakis/Shaders/photonemission.comp", mEmitShaderStage);
     CreateShaderStage("D:/Arrakis/Arrakis/Shaders/photontracer.comp", mTraceShaderStage);
+    CreateShaderStage("D:/Arrakis/Arrakis/Shaders/visibility.vert", mVMapShaderStage);
+}
+
+void ArrakisPhotonTracerVulkan::CreateRenderPasses()
+{
+    CreateRenderPass(mLightCameraRenderPass);
 }
 
 void ArrakisPhotonTracerVulkan::CreateShaderStage(std::string aEmissionShader, VkPipelineShaderStageCreateInfo &aShaderStage)
@@ -185,6 +204,103 @@ void ArrakisPhotonTracerVulkan::CreateShaderStage(std::string aEmissionShader, V
 	mShaderManager->Compile(aEmissionShader, aShaderStage, mDevice);
 }
 
+
+void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
+{
+    VkResult U_ASSERT_ONLY vResult;
+    //for now use single time command buffers
+
+    VkCommandBufferAllocateInfo vAllocInfo = {};
+    vAllocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    vAllocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    vAllocInfo.commandPool = mGraphicsCommandPool;
+    vAllocInfo.commandBufferCount = 1;
+
+    VkCommandBuffer vCommandBuffer;
+    vResult = vkAllocateCommandBuffers(mDevice, &vAllocInfo, &vCommandBuffer);
+    assert(vResult == VK_SUCCESS);
+
+
+    VkCommandBufferInheritanceInfo vInheritInfo = {};
+    vInheritInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO;
+    vInheritInfo.renderPass = mLightCameraRenderPass;
+    vInheritInfo.framebuffer = aFramebuffer;
+
+    VkCommandBufferBeginInfo vBeginInfo = {};
+    vBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    vBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
+    vBeginInfo.pInheritanceInfo = &vInheritInfo;
+
+    vResult = vkBeginCommandBuffer(vCommandBuffer, &vBeginInfo);
+    assert(vResult == VK_SUCCESS);
+
+
+
+    vkCmdSetViewport(vCommandBuffer, 0, 1, &mRenderContext->mViewPort);
+    vkCmdSetScissor(vCommandBuffer, 0, 1, &mRenderContext->mScissors);
+
+    vkCmdBindPipeline(vCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mVisibilityMapPipeline);
+
+    //draw stuff
+
+    vResult = vkEndCommandBuffer(vCommandBuffer);
+    assert(vResult == VK_SUCCESS);
+
+
+    VkSubmitInfo vSubmitInfo = {};
+    vSubmitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    vSubmitInfo.commandBufferCount = 1;
+    vSubmitInfo.pCommandBuffers = &vCommandBuffer;
+
+    vResult = vkQueueWaitIdle(mGraphicsQueue);
+    assert(vResult == VK_SUCCESS);
+    vResult = vkQueueSubmit(mGraphicsQueue, 1, &vSubmitInfo, VK_NULL_HANDLE);
+    assert(vResult == VK_SUCCESS);
+    vResult = vkQueueWaitIdle(mGraphicsQueue);
+    assert(vResult == VK_SUCCESS);
+
+    vkFreeCommandBuffers(mDevice, mGraphicsCommandPool, 1, &vCommandBuffer);
+}
+
+void ArrakisPhotonTracerVulkan::CreateRenderPass(VkRenderPass &aRenderPass)
+{
+
+    VkResult U_ASSERT_ONLY vResult;
+
+    VkAttachmentDescription vDepthAttachment = {};
+    vDepthAttachment.format = mRenderContext->FindDepthFormat();
+    vDepthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+    vDepthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    vDepthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    vDepthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    vDepthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    vDepthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    vDepthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+    VkAttachmentReference vDepthAttachmentRef = {};
+    vDepthAttachmentRef.attachment = 0;
+    vDepthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+
+    VkSubpassDescription vSubPass = {};
+    vSubPass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+    vSubPass.colorAttachmentCount = 0;
+    vSubPass.pDepthStencilAttachment = &vDepthAttachmentRef;
+
+    std::array<VkAttachmentDescription, 1> vAttachments = {vDepthAttachment};
+
+    VkRenderPassCreateInfo vRenderPassInfo = {};
+    vRenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+    vRenderPassInfo.attachmentCount = vAttachments.size();
+    vRenderPassInfo.pAttachments = vAttachments.data();
+    vRenderPassInfo.subpassCount = 1;
+    vRenderPassInfo.pSubpasses = &vSubPass;
+    vRenderPassInfo.dependencyCount = 0; //static_cast<uint32_t>(vSubPassDependencies.size());
+    //vRenderPassInfo.pDependencies = vSubPassDependencies.data();
+
+    vResult = vkCreateRenderPass(mDevice, &vRenderPassInfo, nullptr, &aRenderPass);
+    assert(vResult == VK_SUCCESS);
+}
 
 void ArrakisPhotonTracerVulkan::MakeDescriptorWriteInfo(uint32_t aBinding, VkBuffer aBuffer, VkDescriptorSet aDescriptorSet, VkDescriptorBufferInfo &aDescriptorBufferInfo, VkWriteDescriptorSet &aWriteDescriptorSet) const
 {
@@ -278,11 +394,11 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorPool()
 
     VkDescriptorPoolSize vDescriptorPoolSize = {};
     vDescriptorPoolSize.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-    vDescriptorPoolSize.descriptorCount = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE;
+    vDescriptorPoolSize.descriptorCount = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP;
 
     VkDescriptorPoolCreateInfo vDescriptorPoolInfo = {};
     vDescriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    vDescriptorPoolInfo.maxSets = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE;
+    vDescriptorPoolInfo.maxSets = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP;
     vDescriptorPoolInfo.poolSizeCount = 1;
     vDescriptorPoolInfo.pPoolSizes = &vDescriptorPoolSize;
 
@@ -314,11 +430,21 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayout(VkDescriptorSetLayout 
 }
 
 void ArrakisPhotonTracerVulkan::CreateCommandPool() {
+
+    VkResult vResult;
+
     VkCommandPoolCreateInfo vPoolInfo = {};
     vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
     vPoolInfo.queueFamilyIndex = mRenderContext->mComputeQueueFamily;
 
-    VkResult vResult = vkCreateCommandPool(mDevice, &vPoolInfo, nullptr, &mCommandPool);
+    vResult = vkCreateCommandPool(mDevice, &vPoolInfo, nullptr, &mCommandPool);
+    assert(vResult == VK_SUCCESS);
+
+    vPoolInfo = {};
+    vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+    vPoolInfo.queueFamilyIndex = mRenderContext->mGraphicsQueueFamily;
+
+    vResult = vkCreateCommandPool(mDevice, &vPoolInfo, nullptr, &mGraphicsCommandPool);
     assert(vResult == VK_SUCCESS);
 }
 
@@ -346,6 +472,99 @@ void ArrakisPhotonTracerVulkan::CreatePipeline(VkPipeline &aPipeline, VkPipeline
 
     vResult = vkCreateComputePipelines(mDevice, VK_NULL_HANDLE, 1, &vPipelineInfo, VK_NULL_HANDLE, &aPipeline);
     assert(vResult == VK_SUCCESS);
+}
+
+void ArrakisPhotonTracerVulkan::CreateGraphicsPipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkRenderPass &aRenderPass, const std::vector<VkPipelineShaderStageCreateInfo> &aShaderStages)
+{
+    VkResult U_ASSERT_ONLY vResult;
+
+    VkPipelineViewportStateCreateInfo vViewPortInfo = {};
+	vViewPortInfo.pNext = nullptr;
+	vViewPortInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+	vViewPortInfo.viewportCount = 1;
+	vViewPortInfo.scissorCount = 1;
+
+	VkPipelineRasterizationStateCreateInfo vRasterInfo = {};
+    vRasterInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    vRasterInfo.depthClampEnable = false;
+    vRasterInfo.rasterizerDiscardEnable = false;
+    vRasterInfo.polygonMode = VK_POLYGON_MODE_FILL;
+    vRasterInfo.cullMode = VK_CULL_MODE_NONE;
+    vRasterInfo.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
+    vRasterInfo.depthBiasEnable = false;
+    vRasterInfo.lineWidth = 1.0f;
+
+    VkPipelineMultisampleStateCreateInfo vMultisampleInfo = {};
+    vMultisampleInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+    vMultisampleInfo.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    vMultisampleInfo.sampleShadingEnable = false;
+    vMultisampleInfo.pSampleMask = nullptr;
+    vMultisampleInfo.alphaToCoverageEnable = false;
+    vMultisampleInfo.alphaToOneEnable = false;
+
+    VkPipelineDepthStencilStateCreateInfo vDepthStencil = {};
+    vDepthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    vDepthStencil.depthTestEnable = VK_TRUE;
+    vDepthStencil.depthWriteEnable = VK_TRUE;
+    vDepthStencil.depthCompareOp = VK_COMPARE_OP_LESS;
+    vDepthStencil.depthBoundsTestEnable = VK_FALSE;
+    vDepthStencil.stencilTestEnable = VK_FALSE;
+
+    VkPipelineColorBlendStateCreateInfo vBlendingInfo = {};
+    vBlendingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    vBlendingInfo.logicOpEnable = false;
+    vBlendingInfo.attachmentCount = 0;
+    //vBlendingInfo.pAttachments = &vBlendAttachment;
+
+    std::array<VkDynamicState, 2> vDynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+
+    struct VkPipelineDynamicStateCreateInfo vDynamicInfo = {};
+    vDynamicInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    vDynamicInfo.dynamicStateCount = static_cast<uint32_t>(vDynamicStates.size());
+    vDynamicInfo.pDynamicStates = vDynamicStates.data();
+
+
+    VkVertexInputBindingDescription vVertexInputBinding = {};
+	vVertexInputBinding.binding = 0;
+	vVertexInputBinding.stride = sizeof(Vertex);
+	vVertexInputBinding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+    std::array<VkVertexInputAttributeDescription, 1> vVertexInputAttributeDescriptions = {};
+	vVertexInputAttributeDescriptions[0].location = 0;
+	vVertexInputAttributeDescriptions[0].format = VK_FORMAT_R32G32_SFLOAT;
+	vVertexInputAttributeDescriptions[0].offset = offsetof(Vertex, pos);
+
+    VkPipelineVertexInputStateCreateInfo vVertexInputInfo = {};
+	vVertexInputInfo.pNext = nullptr;
+	vVertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+	vVertexInputInfo.vertexAttributeDescriptionCount = vVertexInputAttributeDescriptions.size();
+	vVertexInputInfo.pVertexAttributeDescriptions = vVertexInputAttributeDescriptions.data();
+	vVertexInputInfo.vertexBindingDescriptionCount = 1;
+	vVertexInputInfo.pVertexBindingDescriptions = &vVertexInputBinding;
+
+    VkPipelineInputAssemblyStateCreateInfo vInputAssemblyInfo = {};
+	vInputAssemblyInfo.pNext = nullptr;
+	vInputAssemblyInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+	vInputAssemblyInfo.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+
+    VkGraphicsPipelineCreateInfo vPipelineInfo = {};
+	vPipelineInfo.pNext = nullptr;
+	vPipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+	vPipelineInfo.stageCount = aShaderStages.size();
+	vPipelineInfo.pStages = aShaderStages.data();
+	vPipelineInfo.pVertexInputState = &vVertexInputInfo;
+	vPipelineInfo.pInputAssemblyState = &vInputAssemblyInfo;
+	vPipelineInfo.pViewportState = &vViewPortInfo;
+	vPipelineInfo.pRasterizationState = &vRasterInfo;
+	vPipelineInfo.pMultisampleState = &vMultisampleInfo;
+	vPipelineInfo.pDepthStencilState = &vDepthStencil;
+	vPipelineInfo.pColorBlendState = &vBlendingInfo;
+	vPipelineInfo.pDynamicState = &vDynamicInfo;
+	vPipelineInfo.renderPass = aRenderPass;
+	vPipelineInfo.layout = aPipelineLayout;
+
+	vResult = vkCreateGraphicsPipelines(mDevice, VK_NULL_HANDLE, 1, &vPipelineInfo, nullptr, &aPipeline);
+	assert(vResult == VK_SUCCESS);
 }
 
 void ArrakisPhotonTracerVulkan::RunCumputeShader(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkDescriptorSet &aDescriptorSet, uint32_t aWorkgroupX, uint32_t aWorkgroupY, uint32_t aWorkgroupZ, uint32_t aNumblocks)

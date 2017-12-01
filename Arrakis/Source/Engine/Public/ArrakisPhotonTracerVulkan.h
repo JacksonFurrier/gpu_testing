@@ -27,11 +27,23 @@ public:
 protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution);
     virtual void TracePhotons(uint32_t aNumPhotons);
+    virtual void CreateVisibilityMap();
 
 private:
 
+    struct CameraData {
+        glm::mat4 projection;
+        glm::mat4 model;
+        glm::vec4 campos;
+    };
+
+    struct Vertex {
+        glm::vec2 pos;
+    };
+
     const uint32_t NUM_BLOCKS_EMIT = 3;
     const uint32_t NUM_BLOCKS_TRACE = 3;
+    const uint32_t NUM_BLOCKS_VISMAP = 1;
 
     void SetUpVulkan(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
@@ -44,6 +56,7 @@ private:
     void CreateDescriptorSets();
     void CreateBuffers();
     void CreateBufferMemories(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
+    void CreateRenderPasses();
 
     void WriteDescriptorSet();
     void MakeDescriptorWriteInfo(uint32_t aBinding, VkBuffer aBuffer, VkDescriptorSet aDescriptorSet, VkDescriptorBufferInfo &aDescriptorBufferInfo, VkWriteDescriptorSet &aWriteDescriptorSet) const;
@@ -62,6 +75,9 @@ private:
     void CreateDescriptorSet(VkDescriptorSet &aDescriptorSet, VkDescriptorSetLayout &aDescriptorSetLayout, uint32_t aDescriptorScount);
     void CreateBuffer(VkBuffer &aBuffer, VkDeviceSize aSize);
     void CreateBufferMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkBuffer> &aBuffers, const std::vector<VkDeviceSize*> &aOffsets);
+    void CreateRenderPass(VkRenderPass &aRenderPass);
+    void RenderVisibilityMap(VkFramebuffer &aFramebuffer);
+    void CreateGraphicsPipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkRenderPass &aRenderPass, const std::vector<VkPipelineShaderStageCreateInfo> &aShaderStages);
 
 
     VkDevice mDevice;
@@ -69,33 +85,46 @@ private:
     ArrakisRenderContextVulkan::tPtr mRenderContext;
 
     VkCommandPool mCommandPool = VK_NULL_HANDLE;
+    VkCommandPool mGraphicsCommandPool = VK_NULL_HANDLE;
     VkQueue mComputeQueue;
+    VkQueue mGraphicsQueue;
 
     VkPipeline mEmitPipeline;
     VkPipelineLayout mEmitPipelineLayout;
     VkPipeline mTracePipeline;
     VkPipelineLayout mTracePipelineLayout;
+    VkPipeline mVisibilityMapPipeline;
+    VkPipelineLayout mVisibilityMapPipelineLayout;
     VkPipelineShaderStageCreateInfo mEmitShaderStage;
     VkPipelineShaderStageCreateInfo mTraceShaderStage;
+    VkPipelineShaderStageCreateInfo mVMapShaderStage;
     VkDescriptorSetLayout mEmitDescriptorSetLayout;
     VkDescriptorSetLayout mTraceDescriptorSetLayout;
+    VkDescriptorSetLayout mVisibilityMapDescriptorSetLayout;
     VkDescriptorPool mDescriptorPool;
     VkDescriptorSet mEmitDescriptorSet;
     VkDescriptorSet mTraceDescriptorSet;
+    VkDescriptorSet mVisibilityMapDescriptorSet;
     VkBuffer mEmissionParamBuffer;
     VkBuffer mPhotonBuffer;
     VkBuffer mLightSourceBuffer;
     VkBuffer mVolumeBuffer;
     VkBuffer mTraceBuffer;
+    VkBuffer mVMapBuffer;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
     VkDeviceSize mLightSourceSize;
     VkDeviceSize mTraceSize;
+    VkDeviceSize mVMapSize;
 
     VkDeviceSize mEmissionParamMemOffset;
     VkDeviceSize mPhotonMemOffset;
     VkDeviceSize mLightSourceMemOffset;
     VkDeviceSize mTraceMemOffset;
+    VkDeviceSize mVMapMemOffset;
+
+
+    VkRenderPass mLightCameraRenderPass;
 
 };

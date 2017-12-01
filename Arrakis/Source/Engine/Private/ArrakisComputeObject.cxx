@@ -8,5 +8,5 @@ ArrakisComputeObject::ArrakisComputeObject()
 
 ArrakisComputeObject::~ArrakisComputeObject()
 {
-	
+
 }
