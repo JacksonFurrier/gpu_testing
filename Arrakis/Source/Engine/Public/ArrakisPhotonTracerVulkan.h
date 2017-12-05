@@ -44,6 +44,8 @@ private:
     const uint32_t NUM_BLOCKS_EMIT = 3;
     const uint32_t NUM_BLOCKS_TRACE = 3;
     const uint32_t NUM_BLOCKS_VISMAP = 1;
+    const uint32_t mVMapWidth = 512;
+    const uint32_t mVMapHeight = 512;
 
     void SetUpVulkan(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
@@ -57,6 +59,7 @@ private:
     void CreateBuffers();
     void CreateBufferMemories(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
     void CreateRenderPasses();
+    void CreateFrameBuffers(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
     void WriteDescriptorSet();
     void MakeDescriptorWriteInfo(uint32_t aBinding, VkBuffer aBuffer, VkDescriptorSet aDescriptorSet, VkDescriptorBufferInfo &aDescriptorBufferInfo, VkWriteDescriptorSet &aWriteDescriptorSet) const;
@@ -75,9 +78,13 @@ private:
     void CreateDescriptorSet(VkDescriptorSet &aDescriptorSet, VkDescriptorSetLayout &aDescriptorSetLayout, uint32_t aDescriptorScount);
     void CreateBuffer(VkBuffer &aBuffer, VkDeviceSize aSize);
     void CreateBufferMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkBuffer> &aBuffers, const std::vector<VkDeviceSize*> &aOffsets);
+    void CreateImageMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkImage> &aImages, std::vector<VkDeviceSize> &aOffsets, VkDeviceMemory &aMemory);
     void CreateRenderPass(VkRenderPass &aRenderPass);
     void RenderVisibilityMap(VkFramebuffer &aFramebuffer);
     void CreateGraphicsPipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkRenderPass &aRenderPass, const std::vector<VkPipelineShaderStageCreateInfo> &aShaderStages);
+    void CreateFrameBuffer(VkRenderPass &aRenderPass, VkFramebuffer &aFrameBuffer, VkImageView &aImageView, uint32_t aWidth, uint32_t aHeight);
+    void CreateImageView(VkImage aImage, VkFormat aFormat, VkImageAspectFlags aAspectFlags, VkImageView &aImageView);
+    void CreateImage(uint32_t aWidth, uint32_t aHeight, VkFormat aFormat, VkImageTiling aTiling, VkImageUsageFlags aUsage, VkImage& aImage);
 
 
     VkDevice mDevice;
@@ -126,5 +133,10 @@ private:
 
 
     VkRenderPass mLightCameraRenderPass;
+    std::vector<VkFramebuffer> mLightFrameBuffers;
+    std::vector<VkImageView> mLightImageViews;
+    std::vector<VkImage> mLightImages;
+    std::vector<VkDeviceSize> mLightOffsets;
+    VkDeviceMemory mLightFrameMemory;
 
 };

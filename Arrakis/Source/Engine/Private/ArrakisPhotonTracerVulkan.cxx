@@ -133,6 +133,7 @@ void ArrakisPhotonTracerVulkan::SetUpVulkan(const std::vector<VkMemoryPropertyFl
     CreateRenderPasses();
     CreatePipelines();
     CreateCommandPool();
+    CreateFrameBuffers(aMemoryFlags);
     vkGetDeviceQueue(mDevice, mRenderContext->mComputeQueueFamily, 0, &mComputeQueue);
     vkGetDeviceQueue(mDevice, mRenderContext->mGraphicsQueueFamily, 0, &mGraphicsQueue);
 }
@@ -199,9 +200,85 @@ void ArrakisPhotonTracerVulkan::CreateRenderPasses()
     CreateRenderPass(mLightCameraRenderPass);
 }
 
+void ArrakisPhotonTracerVulkan::CreateFrameBuffers(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
+{
+    mLightFrameBuffers.resize(6);  //cube around light source
+    mLightImageViews.resize(6);
+    mLightImages.resize(6);
+    mLightOffsets.resize(6);
+    VkFormat vFormat = mRenderContext->FindDepthFormat();
+    for (uint32_t i = 0; i < mLightFrameBuffers.size(); ++i) {
+        CreateImage(mVMapWidth, mVMapHeight, vFormat, VK_IMAGE_TILING_LINEAR, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, mLightImages[i]);
+    }
+    CreateImageMemory(aMemoryFlags, mLightImages, mLightOffsets, mLightFrameMemory);
+    for (uint32_t i = 0; i < mLightFrameBuffers.size(); ++i) {
+        CreateImageView(mLightImages[i], vFormat, VK_IMAGE_ASPECT_DEPTH_BIT, mLightImageViews[i]);
+        CreateFrameBuffer(mLightCameraRenderPass, mLightFrameBuffers[i], mLightImageViews[i], mVMapWidth, mVMapHeight);
+    }
+}
+
 void ArrakisPhotonTracerVulkan::CreateShaderStage(std::string aEmissionShader, VkPipelineShaderStageCreateInfo &aShaderStage)
 {
 	mShaderManager->Compile(aEmissionShader, aShaderStage, mDevice);
+}
+
+void ArrakisPhotonTracerVulkan::CreateImage(uint32_t aWidth, uint32_t aHeight, VkFormat aFormat, VkImageTiling aTiling, VkImageUsageFlags aUsage, VkImage& aImage)
+{
+    VkResult vResult;
+
+    VkImageCreateInfo vImageInfo = {};
+    vImageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    vImageInfo.imageType = VK_IMAGE_TYPE_2D;
+    vImageInfo.extent.width = aWidth;
+    vImageInfo.extent.height = aHeight;
+    vImageInfo.extent.depth = 1;
+    vImageInfo.mipLevels = 1;
+    vImageInfo.arrayLayers = 1;
+    vImageInfo.format = aFormat;
+    vImageInfo.tiling = aTiling;
+    vImageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    vImageInfo.usage = aUsage;
+    vImageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    vImageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+    vResult = vkCreateImage(mDevice, &vImageInfo, nullptr, &aImage);
+    assert(vResult == VK_SUCCESS);
+}
+
+void ArrakisPhotonTracerVulkan::CreateImageView(VkImage aImage, VkFormat aFormat, VkImageAspectFlags aAspectFlags, VkImageView &aImageView)
+{
+    VkImageViewCreateInfo vViewInfo = {};
+    vViewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    vViewInfo.image = aImage;
+    vViewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    vViewInfo.format = aFormat;
+    vViewInfo.subresourceRange.aspectMask = aAspectFlags;
+    vViewInfo.subresourceRange.baseMipLevel = 0;
+    vViewInfo.subresourceRange.levelCount = 1;
+    vViewInfo.subresourceRange.baseArrayLayer = 0;
+    vViewInfo.subresourceRange.layerCount = 1;
+
+    VkResult vResult = vkCreateImageView(mDevice, &vViewInfo, nullptr, &aImageView);
+    assert(vResult == VK_SUCCESS);
+}
+
+void ArrakisPhotonTracerVulkan::CreateFrameBuffer(VkRenderPass &aRenderPass, VkFramebuffer &aFrameBuffer, VkImageView &aImageView, uint32_t aWidth, uint32_t aHeight)
+{
+    VkResult U_ASSERT_ONLY vResult;
+
+    std::array<VkImageView, 1> vAttachments = {aImageView};
+
+    VkFramebufferCreateInfo vFrameBufferInfo = {};
+    vFrameBufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+    vFrameBufferInfo.renderPass = aRenderPass;
+    vFrameBufferInfo.attachmentCount = vAttachments.size();
+    vFrameBufferInfo.pAttachments = vAttachments.data();
+    vFrameBufferInfo.width = aWidth;
+    vFrameBufferInfo.height = aHeight;
+    vFrameBufferInfo.layers = 1;
+
+    vResult = vkCreateFramebuffer(mDevice, &vFrameBufferInfo, nullptr, &aFrameBuffer);
+    assert(vResult == VK_SUCCESS);
 }
 
 
@@ -228,7 +305,7 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
 
     VkCommandBufferBeginInfo vBeginInfo = {};
     vBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-    vBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
+    vBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT; //VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
     vBeginInfo.pInheritanceInfo = &vInheritInfo;
 
     vResult = vkBeginCommandBuffer(vCommandBuffer, &vBeginInfo);
@@ -316,6 +393,50 @@ void ArrakisPhotonTracerVulkan::MakeDescriptorWriteInfo(uint32_t aBinding, VkBuf
     aWriteDescriptorSet.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
     aWriteDescriptorSet.pBufferInfo = &aDescriptorBufferInfo;
 }
+
+void ArrakisPhotonTracerVulkan::CreateImageMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkImage> &aImages, std::vector<VkDeviceSize> &aOffsets, VkDeviceMemory &aMemory)
+{   
+    VkResult U_ASSERT_ONLY vResult;
+
+
+    std::vector<VkMemoryRequirements> vMemReqs(aImages.size());
+    for (uint32_t i = 0; i < aImages.size(); ++i) {
+        vkGetImageMemoryRequirements(mDevice, aImages[i], &vMemReqs[i]);    
+    }
+
+    aOffsets[0] = 0;
+    for (uint32_t i = 1; i < aOffsets.size(); ++i) {
+        aOffsets[i] = aOffsets[i-1] + vMemReqs[i-1].size + (vMemReqs[i].alignment - (vMemReqs[i-1].size % vMemReqs[i].alignment));
+    }
+
+    VkMemoryAllocateInfo vMemoryInfo = {};
+    vMemoryInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    vMemoryInfo.allocationSize = aOffsets[aOffsets.size()-1] + vMemReqs[vMemReqs.size()-1].size;
+
+    bool vMemoryFound = false;
+
+    uint32_t vMemoryTypes = vMemReqs[0].memoryTypeBits;
+    for (uint32_t i = 1; i < vMemReqs.size(); ++i) vMemoryTypes &= vMemReqs[i].memoryTypeBits;
+    for (uint32_t vIndex = 0; vIndex < aMemoryFlags.size(); vIndex++) {
+        if ((vMemoryTypes & (1 << vIndex)) &&
+            (aMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) &&
+            (aMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
+            vMemoryFound = true;
+            vMemoryInfo.memoryTypeIndex = vIndex;
+            break;
+        }
+    }
+    assert(vMemoryFound);
+
+    vResult = vkAllocateMemory(mDevice, &vMemoryInfo, nullptr, &aMemory);
+    assert(vResult == VK_SUCCESS);
+
+    for (uint32_t i = 0; i < aImages.size(); ++i) {
+        vResult = vkBindImageMemory(mDevice, aImages[i], aMemory, aOffsets[i]);
+        assert(vResult == VK_SUCCESS);
+    }
+}
+
 
 void ArrakisPhotonTracerVulkan::CreateBufferMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkBuffer> &aBuffers, const std::vector<VkDeviceSize*> &aOffsets)
 {
