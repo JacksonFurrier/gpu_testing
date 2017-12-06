@@ -269,6 +269,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
 
 
     mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 128, false, aDevice, aRenderContext, &aMemoryFlags, mVolumeBuffer); //I don't like being here **mPhotonTracer cries**
+    (static_cast<ArrakisPhotonTracerVulkan*>(mPhotonTracer.get()))->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
 }
 
 void ArrakisRenderingPrimitiveVulkan::BindBuffers(VkCommandBuffer aCommandBuffer) const

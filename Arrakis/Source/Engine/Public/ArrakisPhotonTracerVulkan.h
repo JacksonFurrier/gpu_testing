@@ -24,6 +24,8 @@ public:
                                 VkBuffer aVolumeBuffer);
     virtual ~ArrakisPhotonTracerVulkan();
 
+    void SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, const VkBuffer &aVertexBuffer, const VkBuffer &aIndexBuffer, const VkIndexType &aIndexType);
+
 protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution);
     virtual void TracePhotons(uint32_t aNumPhotons);
@@ -85,6 +87,7 @@ private:
     void CreateFrameBuffer(VkRenderPass &aRenderPass, VkFramebuffer &aFrameBuffer, VkImageView &aImageView, uint32_t aWidth, uint32_t aHeight);
     void CreateImageView(VkImage aImage, VkFormat aFormat, VkImageAspectFlags aAspectFlags, VkImageView &aImageView);
     void CreateImage(uint32_t aWidth, uint32_t aHeight, VkFormat aFormat, VkImageTiling aTiling, VkImageUsageFlags aUsage, VkImage& aImage);
+    glm::vec3 GetLightDirection(const ArrakisLightManager::PointLight &aLight) const;
 
 
     VkDevice mDevice;
@@ -138,5 +141,10 @@ private:
     std::vector<VkImage> mLightImages;
     std::vector<VkDeviceSize> mLightOffsets;
     VkDeviceMemory mLightFrameMemory;
+
+    VkDeviceSize mVertexbufferOffset;
+    VkBuffer mVertexBuffer;
+    VkBuffer mIndexBuffer;
+    VkIndexType mIndexType;
 
 };

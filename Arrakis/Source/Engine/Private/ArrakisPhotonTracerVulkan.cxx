@@ -106,8 +106,8 @@ void ArrakisPhotonTracerVulkan::WritemEmissionParameters(const EmissionParameter
 
 void ArrakisPhotonTracerVulkan::WriteDescriptorSet()
 {
-    std::vector<VkDescriptorBufferInfo> vDescriptorBufferInfo(NUM_BLOCKS_EMIT + NUM_BLOCKS_TRACE);
-    std::vector<VkWriteDescriptorSet> vDesctiptorWrites(NUM_BLOCKS_EMIT + NUM_BLOCKS_TRACE);
+    std::vector<VkDescriptorBufferInfo> vDescriptorBufferInfo(NUM_BLOCKS_EMIT + NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP);
+    std::vector<VkWriteDescriptorSet> vDesctiptorWrites(NUM_BLOCKS_EMIT + NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP);
 
     uint32_t vIndex = 0;
     MakeDescriptorWriteInfo(0, mEmissionParamBuffer, mEmitDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
@@ -116,6 +116,7 @@ void ArrakisPhotonTracerVulkan::WriteDescriptorSet()
     MakeDescriptorWriteInfo(0, mPhotonBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(1, mVolumeBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(2, mTraceBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    MakeDescriptorWriteInfo(0, mVMapBuffer, mVisibilityMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
 
     vkUpdateDescriptorSets(mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, VK_NULL_HANDLE);
 }
@@ -281,6 +282,13 @@ void ArrakisPhotonTracerVulkan::CreateFrameBuffer(VkRenderPass &aRenderPass, VkF
     assert(vResult == VK_SUCCESS);
 }
 
+void ArrakisPhotonTracerVulkan::SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, const VkBuffer &aVertexBuffer, const VkBuffer &aIndexBuffer, const VkIndexType &aIndexType)
+{
+    mVertexbufferOffset = aVertexbufferOffset;
+    mVertexBuffer = aVertexBuffer;
+    mIndexBuffer = aIndexBuffer;
+    mIndexType = aIndexType;
+}
 
 void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
 {
@@ -317,8 +325,13 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
     vkCmdSetScissor(vCommandBuffer, 0, 1, &mRenderContext->mScissors);
 
     vkCmdBindPipeline(vCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mVisibilityMapPipeline);
+    vkCmdBindDescriptorSets(vCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mVisibilityMapPipelineLayout, 0, 1, &mVisibilityMapDescriptorSet, 0, nullptr);
 
-    //draw stuff
+    vkCmdBindVertexBuffers(vCommandBuffer, 0, 1, &mVertexBuffer, &mVertexbufferOffset);
+    vkCmdBindIndexBuffer(vCommandBuffer, mIndexBuffer, 0, mIndexType);
+
+    //TODO
+    //vkCmdDrawIndexed(...);
 
     vResult = vkEndCommandBuffer(vCommandBuffer);
     assert(vResult == VK_SUCCESS);
@@ -337,6 +350,11 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
     assert(vResult == VK_SUCCESS);
 
     vkFreeCommandBuffers(mDevice, mGraphicsCommandPool, 1, &vCommandBuffer);
+}
+
+glm::vec3 ArrakisPhotonTracerVulkan::GetLightDirection(const ArrakisLightManager::PointLight &aLight) const
+{
+    return glm::vec3(0, 0, 1); //for later optimization; looking at the object will reduce render time
 }
 
 void ArrakisPhotonTracerVulkan::CreateRenderPass(VkRenderPass &aRenderPass)
