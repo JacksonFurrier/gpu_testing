@@ -25,6 +25,7 @@ public:
     virtual ~ArrakisPhotonTracerVulkan();
 
     void SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, const VkBuffer &aVertexBuffer, const VkBuffer &aIndexBuffer, const VkIndexType &aIndexType);
+    void SetVertices(uint32_t aIndexCount, uint32_t aInstanceCount, uint32_t aFirstIndex, int32_t aVertexOffset, uint32_t aFirstInstance);
 
 protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution);
@@ -37,6 +38,12 @@ private:
         glm::mat4 projection;
         glm::mat4 model;
         glm::vec4 campos;
+
+        CameraData() {}
+        CameraData(const glm::mat4 &aProjection, const glm::mat4 &aModel, const glm::vec4 &aCampos) :
+            projection(aProjection),
+            model(aModel),
+            campos(aCampos) {}
     };
 
     struct Vertex {
@@ -70,6 +77,7 @@ private:
 
     void WriteLightSources();
     void WritemEmissionParameters(const EmissionParameters &aParams);
+    void WriteCameraParameters(const CameraData& aCamData);
 
     void RunCumputeShader(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkDescriptorSet &aDescriptorSet, uint32_t aWorkgroupX, uint32_t aWorkgroupY, uint32_t aWorkgroupZ, uint32_t aNumblocks);
 
@@ -146,5 +154,9 @@ private:
     VkBuffer mVertexBuffer;
     VkBuffer mIndexBuffer;
     VkIndexType mIndexType;
-
+    uint32_t mIndexCount;
+    uint32_t mInstanceCount;
+    uint32_t mFirstIndex;
+    int32_t mVertexOffset;
+    uint32_t mFirstInstance;
 };

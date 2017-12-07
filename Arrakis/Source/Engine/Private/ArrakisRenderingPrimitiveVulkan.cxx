@@ -63,18 +63,20 @@ const VkPipelineInputAssemblyStateCreateInfo& ArrakisRenderingPrimitiveVulkan::G
 
 void ArrakisRenderingPrimitiveVulkan::CommandbufferDraw(VkCommandBuffer aCommandBuffer, ArrakisRenderingPrimitive::PRIMITIVE aMesh)
 {
-    mPhotonTracer->CreatePhotonMap();
     if (aMesh == ArrakisRenderingPrimitive::PRIMITIVE::PYRAMID)
     {
         const auto &vDraw = mDrawCommands[0]; //hard coded not correct right now
         vkCmdDrawIndexed(aCommandBuffer, vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
+        (static_cast<ArrakisPhotonTracerVulkan*>(mPhotonTracer.get()))->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
 
     if (aMesh == ArrakisRenderingPrimitive::PRIMITIVE::ARRAKIS)
     {
         const auto &vDraw = mDrawCommands[0]; //hard coded not correct right now
         vkCmdDrawIndexed(aCommandBuffer, vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
+        (static_cast<ArrakisPhotonTracerVulkan*>(mPhotonTracer.get()))->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
+    mPhotonTracer->CreatePhotonMap();
 }
 
 VkVertexInputBindingDescription ArrakisRenderingPrimitiveVulkan::VertexInputBinding()

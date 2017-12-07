@@ -6,6 +6,10 @@
 #define U_ASSERT_ONLY
 #endif
 
+#ifndef M_PI
+    #define M_PI 3.14159265358979323846
+#endif
+
 ArrakisPhotonTracerVulkan::ArrakisPhotonTracerVulkan(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly, VkDevice &aDevice, ArrakisRenderContextVulkan::tPtr aRenderContext, const std::vector<VkMemoryPropertyFlags> *aMemoryFlags, VkBuffer aVolumeBuffer) : 
     ArrakisPhotonTracer(aLightManager, aMaxPhotonCount, aVolumeOnly),
     mDevice(aDevice),
@@ -72,6 +76,20 @@ void ArrakisPhotonTracerVulkan::CreateVisibilityMap()
 
 void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCount, uint32_t aLightIndex)
 {
+    //Render camera view
+
+    glm::vec3 vLightDir = GetLightDirection(mLightManager[aLightIndex]);
+    for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
+    }
+    const glm::mat4 vView = glm::lookAt(mLightManager[aLightIndex].mPos, mLightManager[aLightIndex].mPos+vLightDir, glm::vec3(0,1,0));
+    const glm::mat4 vProjection = glm::perspective(static_cast<float>(2.0f*M_PI/4), 1.0f, 0.01f, 1000.0f);
+
+    WriteCameraParameters(CameraData(vProjection*vView, glm::mat4(), glm::vec4(mLightManager[aLightIndex].mPos, 1)));
+
+
+    //RenderVisibilityMap(mLightFrameBuffers[0]);
+
+    //Emit photons
 
     WritemEmissionParameters(EmissionParameters(aOffset, aCount, aLightIndex));
 
@@ -87,6 +105,19 @@ void ArrakisPhotonTracerVulkan::WriteLightSources()
     assert(vResult == VK_SUCCESS);
 
     mLightManager.Write(vBufferData);
+
+    vkUnmapMemory(mDevice, mMemory);
+}
+
+void ArrakisPhotonTracerVulkan::WriteCameraParameters(const CameraData& aCamData)
+{
+    VkResult U_ASSERT_ONLY vResult;
+
+    CameraData *vBufferData;
+    vResult = vkMapMemory(mDevice, mMemory, mVMapMemOffset, mVMapSize, 0, reinterpret_cast<void **>(&vBufferData));
+    assert(vResult == VK_SUCCESS);
+
+    *vBufferData = aCamData;
 
     vkUnmapMemory(mDevice, mMemory);
 }
@@ -290,6 +321,15 @@ void ArrakisPhotonTracerVulkan::SetVertexInfo(const VkDeviceSize &aVertexbufferO
     mIndexType = aIndexType;
 }
 
+void ArrakisPhotonTracerVulkan::SetVertices(uint32_t aIndexCount, uint32_t aInstanceCount, uint32_t aFirstIndex, int32_t aVertexOffset, uint32_t aFirstInstance)
+{
+    mIndexCount = aIndexCount;
+    mInstanceCount = aInstanceCount;
+    mFirstIndex = aFirstIndex;
+    mVertexOffset = aVertexOffset;
+    mFirstInstance = aFirstInstance;
+}
+
 void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
 {
     VkResult U_ASSERT_ONLY vResult;
@@ -330,8 +370,7 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
     vkCmdBindVertexBuffers(vCommandBuffer, 0, 1, &mVertexBuffer, &mVertexbufferOffset);
     vkCmdBindIndexBuffer(vCommandBuffer, mIndexBuffer, 0, mIndexType);
 
-    //TODO
-    //vkCmdDrawIndexed(...);
+    vkCmdDrawIndexed(vCommandBuffer, mIndexCount, mInstanceCount, mFirstIndex, mVertexOffset, mFirstInstance);
 
     vResult = vkEndCommandBuffer(vCommandBuffer);
     assert(vResult == VK_SUCCESS);
