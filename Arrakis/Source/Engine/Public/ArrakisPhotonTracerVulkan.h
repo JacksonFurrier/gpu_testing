@@ -24,7 +24,7 @@ public:
                                 VkBuffer aVolumeBuffer);
     virtual ~ArrakisPhotonTracerVulkan();
 
-    void SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, const VkBuffer &aVertexBuffer, const VkBuffer &aIndexBuffer, const VkIndexType &aIndexType);
+    void SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, VkBuffer &aVertexBuffer, VkBuffer &aIndexBuffer, const VkIndexType &aIndexType);
     void SetVertices(uint32_t aIndexCount, uint32_t aInstanceCount, uint32_t aFirstIndex, int32_t aVertexOffset, uint32_t aFirstInstance);
 
 protected:
@@ -84,7 +84,7 @@ private:
     void CreatePipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkPipelineShaderStageCreateInfo &aShaderStage);
     void CreatePipelineLayout(VkPipelineLayout &aPipelineLayout, const std::vector<VkDescriptorSetLayout> &aDescriptorSetLayouts);
     void CreateShaderStage(std::string aEmissionShader, VkPipelineShaderStageCreateInfo &aShaderStage);
-    void CreateDescriptorSetLayout(VkDescriptorSetLayout &aDescriptorSetLayout, const std::vector<uint32_t> &aDescriptorCounts);
+    void CreateDescriptorSetLayout(VkDescriptorSetLayout &aDescriptorSetLayout, const std::vector<uint32_t> &aDescriptorCounts, VkShaderStageFlags aStageFlag);
     void CreateDescriptorSet(VkDescriptorSet &aDescriptorSet, VkDescriptorSetLayout &aDescriptorSetLayout, uint32_t aDescriptorScount);
     void CreateBuffer(VkBuffer &aBuffer, VkDeviceSize aSize);
     void CreateBufferMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkBuffer> &aBuffers, const std::vector<VkDeviceSize*> &aOffsets);
@@ -151,8 +151,8 @@ private:
     VkDeviceMemory mLightFrameMemory;
 
     VkDeviceSize mVertexbufferOffset;
-    VkBuffer mVertexBuffer;
-    VkBuffer mIndexBuffer;
+    VkBuffer *mVertexBuffer;
+    VkBuffer *mIndexBuffer;
     VkIndexType mIndexType;
     uint32_t mIndexCount;
     uint32_t mInstanceCount;

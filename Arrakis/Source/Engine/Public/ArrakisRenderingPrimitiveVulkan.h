@@ -88,6 +88,6 @@ private:
 
     ArrakisVolumeData mVolumeData;
     ArrakisLightManager mLightManager;
-    std::shared_ptr<ArrakisPhotonTracer> mPhotonTracer;
+    std::shared_ptr<ArrakisPhotonTracerVulkan> mPhotonTracer;
 
 };

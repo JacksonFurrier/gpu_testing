@@ -78,16 +78,28 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
 {
     //Render camera view
 
-    glm::vec3 vLightDir = GetLightDirection(mLightManager[aLightIndex]);
-    for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
-    }
-    const glm::mat4 vView = glm::lookAt(mLightManager[aLightIndex].mPos, mLightManager[aLightIndex].mPos+vLightDir, glm::vec3(0,1,0));
+    glm::vec3 vLightDir = glm::normalize(GetLightDirection((*mLightManager)[aLightIndex]));
+    glm::vec3 vUp(0,1,0);
+    std::vector<glm::vec3> vDirs(6);
+    vDirs[0] = vLightDir; //front
+    vDirs[1] =-vLightDir; //back
+    vDirs[2] = vUp - vDirs[0] * glm::dot(vDirs[0], vUp); //up
+    if (glm::length(vDirs[2]) > 0) vDirs[2] = glm::normalize(vDirs[2]);
+    else vDirs[2] = glm::vec3(0, 0, 1);
+    vDirs[3] =-vDirs[2]; //down
+    vDirs[4] = glm::cross(vDirs[0], vDirs[2]); //left
+    vDirs[5] = -vDirs[4]; //right
+    
+    
     const glm::mat4 vProjection = glm::perspective(static_cast<float>(2.0f*M_PI/4), 1.0f, 0.01f, 1000.0f);
 
-    WriteCameraParameters(CameraData(vProjection*vView, glm::mat4(), glm::vec4(mLightManager[aLightIndex].mPos, 1)));
 
 
-    //RenderVisibilityMap(mLightFrameBuffers[0]);
+    for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
+        const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUp);
+        WriteCameraParameters(CameraData(vProjection*vView, glm::mat4(), glm::vec4((*mLightManager)[aLightIndex].mPos, 1)));
+        RenderVisibilityMap(mLightFrameBuffers[i]);
+    }
 
     //Emit photons
 
@@ -104,7 +116,7 @@ void ArrakisPhotonTracerVulkan::WriteLightSources()
     vResult = vkMapMemory(mDevice, mMemory, mLightSourceMemOffset, mLightSourceSize, 0, reinterpret_cast<void **>(&vBufferData));
     assert(vResult == VK_SUCCESS);
 
-    mLightManager.Write(vBufferData);
+    mLightManager->Write(vBufferData);
 
     vkUnmapMemory(mDevice, mMemory);
 }
@@ -184,7 +196,7 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mEmissionParamBuffer, mEmissionParamSize);
     mPhotonSize = sizeof(ArrakisPhotonTracer::EmissionData) * mMaxPhotonCount;
     CreateBuffer(mPhotonBuffer, mPhotonSize);
-    mLightSourceSize = mLightManager.GetBufferSize();
+    mLightSourceSize = mLightManager->GetBufferSize();
     CreateBuffer(mLightSourceBuffer, mLightSourceSize);
     mTraceSize = sizeof(ArrakisPhotonTracer::TraceData) * mMaxPhotonCount;
     CreateBuffer(mTraceBuffer, mTraceSize);
@@ -201,9 +213,9 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorSets()
 
 void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayouts()
 {
-    CreateDescriptorSetLayout(mEmitDescriptorSetLayout, {1,1,1});
-    CreateDescriptorSetLayout(mTraceDescriptorSetLayout, {1,1,1});
-    CreateDescriptorSetLayout(mVisibilityMapDescriptorSetLayout, {1});
+    CreateDescriptorSetLayout(mEmitDescriptorSetLayout, {1,1,1}, VK_SHADER_STAGE_COMPUTE_BIT);
+    CreateDescriptorSetLayout(mTraceDescriptorSetLayout, {1,1,1}, VK_SHADER_STAGE_COMPUTE_BIT);
+    CreateDescriptorSetLayout(mVisibilityMapDescriptorSetLayout, {1}, VK_SHADER_STAGE_VERTEX_BIT);
 }
 
 void ArrakisPhotonTracerVulkan::CreatePipelineLayouts()
@@ -240,7 +252,7 @@ void ArrakisPhotonTracerVulkan::CreateFrameBuffers(const std::vector<VkMemoryPro
     mLightOffsets.resize(6);
     VkFormat vFormat = mRenderContext->FindDepthFormat();
     for (uint32_t i = 0; i < mLightFrameBuffers.size(); ++i) {
-        CreateImage(mVMapWidth, mVMapHeight, vFormat, VK_IMAGE_TILING_LINEAR, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, mLightImages[i]);
+        CreateImage(mVMapWidth, mVMapHeight, vFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, mLightImages[i]);
     }
     CreateImageMemory(aMemoryFlags, mLightImages, mLightOffsets, mLightFrameMemory);
     for (uint32_t i = 0; i < mLightFrameBuffers.size(); ++i) {
@@ -313,11 +325,11 @@ void ArrakisPhotonTracerVulkan::CreateFrameBuffer(VkRenderPass &aRenderPass, VkF
     assert(vResult == VK_SUCCESS);
 }
 
-void ArrakisPhotonTracerVulkan::SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, const VkBuffer &aVertexBuffer, const VkBuffer &aIndexBuffer, const VkIndexType &aIndexType)
+void ArrakisPhotonTracerVulkan::SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, VkBuffer &aVertexBuffer, VkBuffer &aIndexBuffer, const VkIndexType &aIndexType)
 {
     mVertexbufferOffset = aVertexbufferOffset;
-    mVertexBuffer = aVertexBuffer;
-    mIndexBuffer = aIndexBuffer;
+    mVertexBuffer = &aVertexBuffer;
+    mIndexBuffer = &aIndexBuffer;
     mIndexType = aIndexType;
 }
 
@@ -365,10 +377,11 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
     vkCmdSetScissor(vCommandBuffer, 0, 1, &mRenderContext->mScissors);
 
     vkCmdBindPipeline(vCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mVisibilityMapPipeline);
-    vkCmdBindDescriptorSets(vCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mVisibilityMapPipelineLayout, 0, 1, &mVisibilityMapDescriptorSet, 0, nullptr);
+    std::vector<uint32_t> vDynamicOffsets(NUM_BLOCKS_VISMAP, 0);
+    vkCmdBindDescriptorSets(vCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mVisibilityMapPipelineLayout, 0, 1, &mVisibilityMapDescriptorSet, vDynamicOffsets.size(), vDynamicOffsets.data());
 
-    vkCmdBindVertexBuffers(vCommandBuffer, 0, 1, &mVertexBuffer, &mVertexbufferOffset);
-    vkCmdBindIndexBuffer(vCommandBuffer, mIndexBuffer, 0, mIndexType);
+    vkCmdBindVertexBuffers(vCommandBuffer, 0, 1, mVertexBuffer, &mVertexbufferOffset);
+    vkCmdBindIndexBuffer(vCommandBuffer, *mIndexBuffer, 0, mIndexType);
 
     vkCmdDrawIndexed(vCommandBuffer, mIndexCount, mInstanceCount, mFirstIndex, mVertexOffset, mFirstInstance);
 
@@ -584,7 +597,7 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorPool()
     assert(vResult == VK_SUCCESS);
 }
 
-void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayout(VkDescriptorSetLayout &aDescriptorSetLayout, const std::vector<uint32_t> &aDescriptorCounts)
+void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayout(VkDescriptorSetLayout &aDescriptorSetLayout, const std::vector<uint32_t> &aDescriptorCounts, VkShaderStageFlags aStageFlag)
 {
      VkResult U_ASSERT_ONLY vResult;
 
@@ -594,7 +607,7 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayout(VkDescriptorSetLayout 
         vLayoutBindings.binding = i;
         vLayoutBindings.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         vLayoutBindings.descriptorCount = aDescriptorCounts[i];
-        vLayoutBindings.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
+        vLayoutBindings.stageFlags = aStageFlag;
     }
 
 

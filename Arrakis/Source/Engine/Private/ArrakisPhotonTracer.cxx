@@ -9,12 +9,14 @@
 void ArrakisPhotonTracer::CreatePhotonMap()
 {
     //1. Density check
-    std::vector<uint32_t> vPhotonPerLightSource(mLightManager.Size());
+    std::vector<uint32_t> vPhotonPerLightSource(mLightManager->Size());
     uint32_t vPhotons = 0;
     for (uint32_t i = 0; i < vPhotonPerLightSource.size(); ++i) {
-        vPhotonPerLightSource[i] = mMaxPhotonCount/mLightManager.Size(); //temporaly solution
+        vPhotonPerLightSource[i] = mMaxPhotonCount/mLightManager->Size(); //temporaly solution
         vPhotons += vPhotonPerLightSource[i];
     }
+
+    CreateVisibilityMap();
 
 
     //2. Photon Emission

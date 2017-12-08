@@ -29,8 +29,8 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
-    mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
-    //mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
+    //mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
+    mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
     mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
@@ -67,14 +67,14 @@ void ArrakisRenderingPrimitiveVulkan::CommandbufferDraw(VkCommandBuffer aCommand
     {
         const auto &vDraw = mDrawCommands[0]; //hard coded not correct right now
         vkCmdDrawIndexed(aCommandBuffer, vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
-        (static_cast<ArrakisPhotonTracerVulkan*>(mPhotonTracer.get()))->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
+        mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
 
     if (aMesh == ArrakisRenderingPrimitive::PRIMITIVE::ARRAKIS)
     {
         const auto &vDraw = mDrawCommands[0]; //hard coded not correct right now
         vkCmdDrawIndexed(aCommandBuffer, vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
-        (static_cast<ArrakisPhotonTracerVulkan*>(mPhotonTracer.get()))->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
+        mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
     mPhotonTracer->CreatePhotonMap();
 }
@@ -271,7 +271,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
 
 
     mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 128, false, aDevice, aRenderContext, &aMemoryFlags, mVolumeBuffer); //I don't like being here **mPhotonTracer cries**
-    (static_cast<ArrakisPhotonTracerVulkan*>(mPhotonTracer.get()))->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
+    mPhotonTracer->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
 }
 
 void ArrakisRenderingPrimitiveVulkan::BindBuffers(VkCommandBuffer aCommandBuffer) const

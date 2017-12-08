@@ -41,14 +41,14 @@ public:
         glm::vec4 position;
     };
 
-    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(aLightManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
+    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
     virtual ~ArrakisPhotonTracer() {}
 
     void CreatePhotonMap();
 
 protected:
 
-    const ArrakisLightManager &mLightManager;
+    const ArrakisLightManager *mLightManager;
     const uint32_t mMaxPhotonCount;
     const bool mVolumeOnly; //Photons will only be sent towards the volume. Photons still collide with meshes, if they get through the volume
 

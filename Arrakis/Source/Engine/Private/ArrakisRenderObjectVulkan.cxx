@@ -435,7 +435,7 @@ void ArrakisRenderObjectVulkan::CreateCommandBuffers()
     vCmdInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     vCmdInfo.commandBufferCount = static_cast<uint32_t>(mFrameData.size());
 
-    uint32_t vNumberOfThreads = std::thread::hardware_concurrency();
+    uint32_t vNumberOfThreads = 1; //std::thread::hardware_concurrency();
     //the total method is relying on the values in ArrakisRenderInfoImpl
     std::vector<VkCommandPool> vCommandPools(mThreadCount + 1, VK_NULL_HANDLE); //why is it + 1? check consistency -> now I know
 
