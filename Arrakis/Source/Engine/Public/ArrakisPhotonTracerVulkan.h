@@ -52,7 +52,7 @@ private:
 
     const uint32_t NUM_BLOCKS_EMIT = 3;
     const uint32_t NUM_BLOCKS_TRACE = 3;
-    const uint32_t NUM_BLOCKS_VISMAP = 1;
+    const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t mVMapWidth = 512;
     const uint32_t mVMapHeight = 512;
 
@@ -78,13 +78,14 @@ private:
     void WriteLightSources();
     void WritemEmissionParameters(const EmissionParameters &aParams);
     void WriteCameraParameters(const CameraData& aCamData);
+    void WriteVMBitDim(const glm::uvec4 &aData);
 
     void RunCumputeShader(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkDescriptorSet &aDescriptorSet, uint32_t aWorkgroupX, uint32_t aWorkgroupY, uint32_t aWorkgroupZ, uint32_t aNumblocks);
 
     void CreatePipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkPipelineShaderStageCreateInfo &aShaderStage);
     void CreatePipelineLayout(VkPipelineLayout &aPipelineLayout, const std::vector<VkDescriptorSetLayout> &aDescriptorSetLayouts);
     void CreateShaderStage(std::string aEmissionShader, VkPipelineShaderStageCreateInfo &aShaderStage);
-    void CreateDescriptorSetLayout(VkDescriptorSetLayout &aDescriptorSetLayout, const std::vector<uint32_t> &aDescriptorCounts, VkShaderStageFlags aStageFlag);
+    void CreateDescriptorSetLayout(VkDescriptorSetLayout &aDescriptorSetLayout, const std::vector<uint32_t> &aDescriptorCounts, const std::vector<VkShaderStageFlags> &aStageFlags);
     void CreateDescriptorSet(VkDescriptorSet &aDescriptorSet, VkDescriptorSetLayout &aDescriptorSetLayout, uint32_t aDescriptorScount);
     void CreateBuffer(VkBuffer &aBuffer, VkDeviceSize aSize);
     void CreateBufferMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkBuffer> &aBuffers, const std::vector<VkDeviceSize*> &aOffsets);
@@ -115,7 +116,8 @@ private:
     VkPipelineLayout mVisibilityMapPipelineLayout;
     VkPipelineShaderStageCreateInfo mEmitShaderStage;
     VkPipelineShaderStageCreateInfo mTraceShaderStage;
-    VkPipelineShaderStageCreateInfo mVMapShaderStage;
+    VkPipelineShaderStageCreateInfo mVMapVertexShaderStage;
+    VkPipelineShaderStageCreateInfo mVMapFragmentShaderStage;
     VkDescriptorSetLayout mEmitDescriptorSetLayout;
     VkDescriptorSetLayout mTraceDescriptorSetLayout;
     VkDescriptorSetLayout mVisibilityMapDescriptorSetLayout;
@@ -129,18 +131,21 @@ private:
     VkBuffer mVolumeBuffer;
     VkBuffer mTraceBuffer;
     VkBuffer mVMapBuffer;
+    VkBuffer mVMBitBuffer;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
     VkDeviceSize mLightSourceSize;
     VkDeviceSize mTraceSize;
     VkDeviceSize mVMapSize;
+    VkDeviceSize mVMBitSize;
 
     VkDeviceSize mEmissionParamMemOffset;
     VkDeviceSize mPhotonMemOffset;
     VkDeviceSize mLightSourceMemOffset;
     VkDeviceSize mTraceMemOffset;
     VkDeviceSize mVMapMemOffset;
+    VkDeviceSize mVMBitMemOffset;
 
 
     VkRenderPass mLightCameraRenderPass;

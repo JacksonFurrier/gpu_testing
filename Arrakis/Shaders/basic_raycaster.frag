@@ -155,7 +155,7 @@ vec3 lerp(vec3 a, vec3 b, float f) {
 
 void main()
 {
-	vec2 s = gl_FragCoord.xy / vec2(1280.0f, 1024.0f);
+	//vec2 s = gl_FragCoord.xy / vec2(1280.0f, 1024.0f);
 	
 	mat4 trans = inverse(params.view_projection);
 	
