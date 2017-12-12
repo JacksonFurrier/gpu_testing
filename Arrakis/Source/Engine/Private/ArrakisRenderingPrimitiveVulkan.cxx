@@ -29,7 +29,7 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
-    //mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
+    mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
     mVolumeData.LoadBunny();
@@ -42,7 +42,8 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     //mLightManager.LoadTestSceneLighting();
     //mVolumeData.Load("D:/Models/Generated/small_series-000000");
     //mVolumeData.Map([](ArrakisVolumeData::Density x) { x=24.0f*(x - 0.4f); return exp(x)/(exp(x)+1.0f);});
-    mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, -1.5f), 10.0f * glm::vec3(1.f))});
+    //mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, -1.5f), 10.0f * glm::vec3(1.f))});
+    mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, 0.5f), 10.0f * glm::vec3(1.f))});
     /*mLightManager.LoadLights({
         ArrakisLightManager::PointLight(glm::vec3(-1.0f, 0.1f, -1.0f), 15.0f * glm::vec3(1.f)),
         ArrakisLightManager::PointLight(glm::vec3(1.2f, 0.5f, 3.0f), 4.0f * glm::vec3(1.f))
@@ -270,7 +271,8 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 
 
-    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 128, false, aDevice, aRenderContext, &aMemoryFlags, mVolumeBuffer); //I don't like being here **mPhotonTracer cries**
+    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 128, false, aDevice, aRenderContext, &aMemoryFlags, 
+                                                                mVolumeBuffer, GetVertexInputState(), GetInputAssemblyState()); //I don't like being here **mPhotonTracer cries**
     mPhotonTracer->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
 }
 

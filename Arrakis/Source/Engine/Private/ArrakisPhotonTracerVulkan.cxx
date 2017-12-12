@@ -12,12 +12,14 @@
     #define M_PI 3.14159265358979323846
 #endif
 
-ArrakisPhotonTracerVulkan::ArrakisPhotonTracerVulkan(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly, VkDevice &aDevice, ArrakisRenderContextVulkan::tPtr aRenderContext, const std::vector<VkMemoryPropertyFlags> *aMemoryFlags, VkBuffer aVolumeBuffer) : 
+ArrakisPhotonTracerVulkan::ArrakisPhotonTracerVulkan(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly, VkDevice &aDevice, ArrakisRenderContextVulkan::tPtr aRenderContext, const std::vector<VkMemoryPropertyFlags> *aMemoryFlags, VkBuffer aVolumeBuffer, const VkPipelineVertexInputStateCreateInfo &aVertexInputInfo, const VkPipelineInputAssemblyStateCreateInfo &aInputAssemblyInfo) : 
     ArrakisPhotonTracer(aLightManager, aMaxPhotonCount, aVolumeOnly),
     mDevice(aDevice),
     mShaderManager(std::make_shared<ArrakisShaderManagerVulkan>()),
     mRenderContext(aRenderContext),
-    mVolumeBuffer(aVolumeBuffer)
+    mVolumeBuffer(aVolumeBuffer),
+    mVertexInputInfo(aVertexInputInfo),
+    mInputAssemblyInfo(aInputAssemblyInfo)
 {
     SetUpVulkan(*aMemoryFlags);
 }
@@ -104,7 +106,7 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
         RenderVisibilityMap(mLightFrameBuffers[i]);
 
 
-        {
+        /*{
             VkResult U_ASSERT_ONLY vResult;
 
             uint8_t *vData;
@@ -123,7 +125,7 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
 
 
             vkUnmapMemory(mDevice, mMemory);
-        }
+        }*/
 
         /*{
             VkResult U_ASSERT_ONLY vResult;
@@ -286,7 +288,7 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayouts()
 {
     CreateDescriptorSetLayout(mEmitDescriptorSetLayout, {1,1,1}, {VK_SHADER_STAGE_COMPUTE_BIT, VK_SHADER_STAGE_COMPUTE_BIT, VK_SHADER_STAGE_COMPUTE_BIT});
     CreateDescriptorSetLayout(mTraceDescriptorSetLayout, {1,1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
-    CreateDescriptorSetLayout(mVisibilityMapDescriptorSetLayout, {1, 1}, {VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, VK_SHADER_STAGE_FRAGMENT_BIT});
+    CreateDescriptorSetLayout(mVisibilityMapDescriptorSetLayout, {1, 1}, {VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT});
 }
 
 void ArrakisPhotonTracerVulkan::CreatePipelineLayouts()
@@ -300,7 +302,7 @@ void ArrakisPhotonTracerVulkan::CreatePipelines()
 {
     CreatePipeline(mEmitPipeline, mEmitPipelineLayout, mEmitShaderStage);
     CreatePipeline(mTracePipeline, mTracePipelineLayout, mTraceShaderStage);
-    CreateGraphicsPipeline(mVisibilityMapPipeline, mVisibilityMapPipelineLayout, mLightCameraRenderPass, {mVMapVertexShaderStage, mVMapFragmentShaderStage});
+    CreateGraphicsPipeline(mVisibilityMapPipeline, mVisibilityMapPipelineLayout, mLightCameraRenderPass, {mVMapVertexShaderStage, mVMapFragmentShaderStage}, mVertexInputInfo, mInputAssemblyInfo);
 }
 
 void ArrakisPhotonTracerVulkan::CreateShaderStages()
@@ -319,17 +321,25 @@ void ArrakisPhotonTracerVulkan::CreateRenderPasses()
 void ArrakisPhotonTracerVulkan::CreateFrameBuffers(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
 {
     mLightFrameBuffers.resize(6);  //cube around light source
-    mLightImageViews.resize(6);
-    mLightImages.resize(6);
-    mLightOffsets.resize(6);
+    mLightImageViews.resize(12);    //color attachment as well
+    mLightImages.resize(12);
+    mLightOffsets.resize(12);
     VkFormat vFormat = mRenderContext->FindDepthFormat();
-    for (uint32_t i = 0; i < mLightFrameBuffers.size(); ++i) {
+    for (uint32_t i = 0; i < 6; ++i) {
         CreateImage(mVMapWidth, mVMapHeight, vFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, mLightImages[i]);
     }
+    for (uint32_t i = 6; i < mLightImages.size(); ++i) {
+        CreateImage(mVMapWidth, mVMapHeight, mRenderContext->mFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, mLightImages[i]);
+    }
     CreateImageMemory(aMemoryFlags, mLightImages, mLightOffsets, mLightFrameMemory);
-    for (uint32_t i = 0; i < mLightFrameBuffers.size(); ++i) {
+    for (uint32_t i = 0; i < 6; ++i) {
         CreateImageView(mLightImages[i], vFormat, VK_IMAGE_ASPECT_DEPTH_BIT, mLightImageViews[i]);
-        CreateFrameBuffer(mLightCameraRenderPass, mLightFrameBuffers[i], mLightImageViews[i], mVMapWidth, mVMapHeight);
+    }
+    for (uint32_t i = 6; i < mLightImages.size(); ++i) {
+        CreateImageView(mLightImages[i], mRenderContext->mFormat, VK_IMAGE_ASPECT_COLOR_BIT, mLightImageViews[i]);
+    }
+    for (uint32_t i = 0; i < mLightFrameBuffers.size(); ++i) {
+        CreateFrameBuffer(mLightCameraRenderPass, mLightFrameBuffers[i], mLightImageViews[i+6], mLightImageViews[i], mVMapWidth, mVMapHeight);
     }
 }
 
@@ -378,11 +388,11 @@ void ArrakisPhotonTracerVulkan::CreateImageView(VkImage aImage, VkFormat aFormat
     assert(vResult == VK_SUCCESS);
 }
 
-void ArrakisPhotonTracerVulkan::CreateFrameBuffer(VkRenderPass &aRenderPass, VkFramebuffer &aFrameBuffer, VkImageView &aImageView, uint32_t aWidth, uint32_t aHeight)
+void ArrakisPhotonTracerVulkan::CreateFrameBuffer(VkRenderPass &aRenderPass, VkFramebuffer &aFrameBuffer, VkImageView &aColorView, VkImageView &aDepthView, uint32_t aWidth, uint32_t aHeight)
 {
     VkResult U_ASSERT_ONLY vResult;
 
-    std::array<VkImageView, 1> vAttachments = {aImageView};
+    std::array<VkImageView, 2> vAttachments = {aColorView, aDepthView};
 
     VkFramebufferCreateInfo vFrameBufferInfo = {};
     vFrameBufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
@@ -452,17 +462,31 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
 	vRenderPassBeginInfo.renderArea.offset.y = 0;
 	vRenderPassBeginInfo.renderArea.extent.width = mVMapWidth;
 	vRenderPassBeginInfo.renderArea.extent.height = mVMapHeight;
-    VkClearValue vClearValue;
-    vClearValue.depthStencil = {1.0f, 0};
-	vRenderPassBeginInfo.clearValueCount = 1;
-    vRenderPassBeginInfo.pClearValues = &vClearValue;
+    std::array<VkClearValue, 2> vClearValues;
+    vClearValues[0].color = { 0.0f, 0.1f, 0.2f, 1.0f };
+    vClearValues[1].depthStencil = {1.0f, 0};
+	vRenderPassBeginInfo.clearValueCount = vClearValues.size();
+    vRenderPassBeginInfo.pClearValues = vClearValues.data();
 
 	vkCmdBeginRenderPass(vCommandBuffer, &vRenderPassBeginInfo, VK_SUBPASS_CONTENTS_INLINE);
 
 
+    VkViewport vViewport;
+    vViewport.x = 0;
+    vViewport.y = 0;
+    vViewport.width = mVMapWidth;
+    vViewport.height = mVMapHeight;
+    vViewport.minDepth = 0;
+    vViewport.maxDepth = 1;
 
-    vkCmdSetViewport(vCommandBuffer, 0, 1, &mRenderContext->mViewPort);
-    vkCmdSetScissor(vCommandBuffer, 0, 1, &mRenderContext->mScissors);
+    VkRect2D vScissor;
+    vScissor.offset.x = 0;
+    vScissor.offset.y = 0;
+    vScissor.extent.width = mVMapWidth;
+    vScissor.extent.height = mVMapHeight;
+
+    vkCmdSetViewport(vCommandBuffer, 0, 1, &vViewport);
+    vkCmdSetScissor(vCommandBuffer, 0, 1, &vScissor);
 
     vkCmdBindPipeline(vCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, mVisibilityMapPipeline);
     std::vector<uint32_t> vDynamicOffsets(NUM_BLOCKS_VISMAP, 0);
@@ -503,6 +527,20 @@ void ArrakisPhotonTracerVulkan::CreateRenderPass(VkRenderPass &aRenderPass)
 
     VkResult U_ASSERT_ONLY vResult;
 
+
+    VkAttachmentDescription vAttachment = {};
+    vAttachment.format = mRenderContext->mFormat;
+    vAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+    vAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    vAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    vAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    vAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+    VkAttachmentReference vAttachmentRef = {};
+    vAttachmentRef.attachment = 0;
+    vAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+
     VkAttachmentDescription vDepthAttachment = {};
     vDepthAttachment.format = mRenderContext->FindDepthFormat();
     vDepthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
@@ -514,16 +552,17 @@ void ArrakisPhotonTracerVulkan::CreateRenderPass(VkRenderPass &aRenderPass)
     vDepthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
     VkAttachmentReference vDepthAttachmentRef = {};
-    vDepthAttachmentRef.attachment = 0;
+    vDepthAttachmentRef.attachment = 1;
     vDepthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
 
     VkSubpassDescription vSubPass = {};
     vSubPass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-    vSubPass.colorAttachmentCount = 0;
+    vSubPass.colorAttachmentCount = 1;
+    vSubPass.pColorAttachments = &vAttachmentRef;
     vSubPass.pDepthStencilAttachment = &vDepthAttachmentRef;
 
-    std::array<VkAttachmentDescription, 1> vAttachments = {vDepthAttachment};
+    std::array<VkAttachmentDescription, 2> vAttachments = {vAttachment, vDepthAttachment};
 
     VkRenderPassCreateInfo vRenderPassInfo = {};
     vRenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
@@ -754,7 +793,7 @@ void ArrakisPhotonTracerVulkan::CreatePipeline(VkPipeline &aPipeline, VkPipeline
     assert(vResult == VK_SUCCESS);
 }
 
-void ArrakisPhotonTracerVulkan::CreateGraphicsPipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkRenderPass &aRenderPass, const std::vector<VkPipelineShaderStageCreateInfo> &aShaderStages)
+void ArrakisPhotonTracerVulkan::CreateGraphicsPipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkRenderPass &aRenderPass, const std::vector<VkPipelineShaderStageCreateInfo> &aShaderStages, const VkPipelineVertexInputStateCreateInfo &aVertexInputInfo, const VkPipelineInputAssemblyStateCreateInfo &aInputAssemblyInfo)
 {
     VkResult U_ASSERT_ONLY vResult;
 
@@ -790,11 +829,21 @@ void ArrakisPhotonTracerVulkan::CreateGraphicsPipeline(VkPipeline &aPipeline, Vk
     vDepthStencil.depthBoundsTestEnable = VK_FALSE;
     vDepthStencil.stencilTestEnable = VK_FALSE;
 
-    VkPipelineColorBlendStateCreateInfo vBlendingInfo = {};
-    vBlendingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
-    vBlendingInfo.logicOpEnable = false;
-    vBlendingInfo.attachmentCount = 0;
-    //vBlendingInfo.pAttachments = &vBlendAttachment;
+    VkPipelineColorBlendAttachmentState vColorBlendAttachment = {};
+	vColorBlendAttachment.blendEnable = VK_TRUE;
+	vColorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+	vColorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+	vColorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
+	vColorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
+	vColorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+	vColorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+	vColorBlendAttachment.colorWriteMask = 0xF;
+
+	VkPipelineColorBlendStateCreateInfo vColorBlendInfo = {};
+	vColorBlendInfo.pNext = nullptr;
+	vColorBlendInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+	vColorBlendInfo.attachmentCount = 1;
+	vColorBlendInfo.pAttachments = &vColorBlendAttachment;
 
     std::array<VkDynamicState, 2> vDynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
 
@@ -803,42 +852,18 @@ void ArrakisPhotonTracerVulkan::CreateGraphicsPipeline(VkPipeline &aPipeline, Vk
     vDynamicInfo.dynamicStateCount = static_cast<uint32_t>(vDynamicStates.size());
     vDynamicInfo.pDynamicStates = vDynamicStates.data();
 
-
-    VkVertexInputBindingDescription vVertexInputBinding = {};
-	vVertexInputBinding.binding = 0;
-	vVertexInputBinding.stride = sizeof(Vertex);
-	vVertexInputBinding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
-
-    std::array<VkVertexInputAttributeDescription, 1> vVertexInputAttributeDescriptions = {};
-	vVertexInputAttributeDescriptions[0].location = 0;
-	vVertexInputAttributeDescriptions[0].format = VK_FORMAT_R32G32_SFLOAT;
-	vVertexInputAttributeDescriptions[0].offset = offsetof(Vertex, pos);
-
-    VkPipelineVertexInputStateCreateInfo vVertexInputInfo = {};
-	vVertexInputInfo.pNext = nullptr;
-	vVertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-	vVertexInputInfo.vertexAttributeDescriptionCount = vVertexInputAttributeDescriptions.size();
-	vVertexInputInfo.pVertexAttributeDescriptions = vVertexInputAttributeDescriptions.data();
-	vVertexInputInfo.vertexBindingDescriptionCount = 1;
-	vVertexInputInfo.pVertexBindingDescriptions = &vVertexInputBinding;
-
-    VkPipelineInputAssemblyStateCreateInfo vInputAssemblyInfo = {};
-	vInputAssemblyInfo.pNext = nullptr;
-	vInputAssemblyInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-	vInputAssemblyInfo.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-
     VkGraphicsPipelineCreateInfo vPipelineInfo = {};
 	vPipelineInfo.pNext = nullptr;
 	vPipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
 	vPipelineInfo.stageCount = aShaderStages.size();
 	vPipelineInfo.pStages = aShaderStages.data();
-	vPipelineInfo.pVertexInputState = &vVertexInputInfo;
-	vPipelineInfo.pInputAssemblyState = &vInputAssemblyInfo;
+	vPipelineInfo.pVertexInputState = &aVertexInputInfo;
+	vPipelineInfo.pInputAssemblyState = &aInputAssemblyInfo;
 	vPipelineInfo.pViewportState = &vViewPortInfo;
 	vPipelineInfo.pRasterizationState = &vRasterInfo;
 	vPipelineInfo.pMultisampleState = &vMultisampleInfo;
 	vPipelineInfo.pDepthStencilState = &vDepthStencil;
-	vPipelineInfo.pColorBlendState = &vBlendingInfo;
+	vPipelineInfo.pColorBlendState = &vColorBlendInfo;
 	vPipelineInfo.pDynamicState = &vDynamicInfo;
 	vPipelineInfo.renderPass = aRenderPass;
 	vPipelineInfo.layout = aPipelineLayout;

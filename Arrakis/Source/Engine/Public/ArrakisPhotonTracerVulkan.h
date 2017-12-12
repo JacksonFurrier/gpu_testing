@@ -21,7 +21,9 @@ public:
                                 VkDevice &aDevice, 
                                 ArrakisRenderContextVulkan::tPtr aRenderContext,
                                 const std::vector<VkMemoryPropertyFlags> *aMemoryFlags,
-                                VkBuffer aVolumeBuffer);
+                                VkBuffer aVolumeBuffer,
+                                const VkPipelineVertexInputStateCreateInfo &aVertexInputInfo,
+                                const VkPipelineInputAssemblyStateCreateInfo &aInputAssemblyInfo);
     virtual ~ArrakisPhotonTracerVulkan();
 
     void SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, VkBuffer &aVertexBuffer, VkBuffer &aIndexBuffer, const VkIndexType &aIndexType);
@@ -46,15 +48,11 @@ private:
             campos(aCampos) {}
     };
 
-    struct Vertex {
-        glm::vec2 pos;
-    };
-
     const uint32_t NUM_BLOCKS_EMIT = 3;
     const uint32_t NUM_BLOCKS_TRACE = 3;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
-    const uint32_t mVMapWidth = 512;
-    const uint32_t mVMapHeight = 512;
+    const uint32_t mVMapWidth = 128;
+    const uint32_t mVMapHeight = 128;
 
     void SetUpVulkan(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
@@ -92,8 +90,8 @@ private:
     void CreateImageMemory(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, const std::vector<VkImage> &aImages, std::vector<VkDeviceSize> &aOffsets, VkDeviceMemory &aMemory);
     void CreateRenderPass(VkRenderPass &aRenderPass);
     void RenderVisibilityMap(VkFramebuffer &aFramebuffer);
-    void CreateGraphicsPipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkRenderPass &aRenderPass, const std::vector<VkPipelineShaderStageCreateInfo> &aShaderStages);
-    void CreateFrameBuffer(VkRenderPass &aRenderPass, VkFramebuffer &aFrameBuffer, VkImageView &aImageView, uint32_t aWidth, uint32_t aHeight);
+    void CreateGraphicsPipeline(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkRenderPass &aRenderPass, const std::vector<VkPipelineShaderStageCreateInfo> &aShaderStages, const VkPipelineVertexInputStateCreateInfo &aVertexInputInfo, const VkPipelineInputAssemblyStateCreateInfo &aInputAssemblyInfo);
+    void CreateFrameBuffer(VkRenderPass &aRenderPass, VkFramebuffer &aFrameBuffer, VkImageView &aColorView, VkImageView &aDepthView, uint32_t aWidth, uint32_t aHeight);
     void CreateImageView(VkImage aImage, VkFormat aFormat, VkImageAspectFlags aAspectFlags, VkImageView &aImageView);
     void CreateImage(uint32_t aWidth, uint32_t aHeight, VkFormat aFormat, VkImageTiling aTiling, VkImageUsageFlags aUsage, VkImage& aImage);
     glm::vec3 GetLightDirection(const ArrakisLightManager::PointLight &aLight) const;
@@ -164,4 +162,7 @@ private:
     uint32_t mFirstIndex;
     int32_t mVertexOffset;
     uint32_t mFirstInstance;
+
+    const VkPipelineVertexInputStateCreateInfo &mVertexInputInfo;
+    const VkPipelineInputAssemblyStateCreateInfo &mInputAssemblyInfo;
 };
