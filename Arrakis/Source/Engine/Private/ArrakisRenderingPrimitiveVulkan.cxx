@@ -29,7 +29,7 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
-    mMeshManager.GenerateBoundingBox(100, glm::vec3(0.7f));
+    mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
 
     mVolumeData.LoadBunny();
@@ -43,7 +43,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     //mVolumeData.Load("D:/Models/Generated/small_series-000000");
     //mVolumeData.Map([](ArrakisVolumeData::Density x) { x=24.0f*(x - 0.4f); return exp(x)/(exp(x)+1.0f);});
     //mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, -1.5f), 10.0f * glm::vec3(1.f))});
-    mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, 0.5f), 10.0f * glm::vec3(1.f))});
+    mLightManager.LoadLights({ArrakisLightManager::PointLight(glm::vec3(0.5f, 0.5f, -1.5f), 10.0f * glm::vec3(1.f))});
     /*mLightManager.LoadLights({
         ArrakisLightManager::PointLight(glm::vec3(-1.0f, 0.1f, -1.0f), 15.0f * glm::vec3(1.f)),
         ArrakisLightManager::PointLight(glm::vec3(1.2f, 0.5f, 3.0f), 4.0f * glm::vec3(1.f))

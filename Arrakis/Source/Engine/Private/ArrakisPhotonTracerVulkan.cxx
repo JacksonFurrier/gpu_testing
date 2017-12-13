@@ -83,25 +83,46 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
     //Render camera view
 
     glm::vec3 vLightDir = glm::normalize(GetLightDirection((*mLightManager)[aLightIndex]));
-    glm::vec3 vUp(0,1,0);
+    std::vector<glm::vec3> vUps(6);
     std::vector<glm::vec3> vDirs(6);
     vDirs[0] = vLightDir; //front
+    vUps[0] = glm::vec3(0,1,0);
+    if (abs(glm::dot(vUps[0], vDirs[0])) == 1.0) vUps[0] = -glm::dot(vUps[0], vDirs[0])*glm::vec3(0,0,1);
     vDirs[1] =-vLightDir; //back
-    vDirs[2] = vUp - vDirs[0] * glm::dot(vDirs[0], vUp); //up
+    vUps[1] = -vUps[0];
+    vDirs[2] = vUps[0] - vDirs[0] * glm::dot(vDirs[0], vUps[0]); //up
     if (glm::length(vDirs[2]) > 0) vDirs[2] = glm::normalize(vDirs[2]);
     else vDirs[2] = glm::vec3(0, 0, 1);
+    vUps[2] = -vDirs[0];
     vDirs[3] =-vDirs[2]; //down
-    vDirs[4] = glm::cross(vDirs[0], vDirs[2]); //left
-    vDirs[5] = -vDirs[4]; //right
+    vUps[3] = -vUps[2];
+    vDirs[4] = glm::cross(vDirs[0], vDirs[2]); //right
+    vUps[4] = vDirs[2];
+    vDirs[5] = -vDirs[4]; //left
+    vUps[5] = vDirs[2];
     
-    
-    const glm::mat4 vProjection = glm::perspective(static_cast<float>(2.0f*M_PI/4), 1.0f, 0.01f, 1000.0f);
 
 
+    float aspect = static_cast<float>(mVMapWidth) / static_cast<float>(mVMapHeight);
+
+    // Vulkan clip space has inverted Y and half Z.
+    const glm::mat4 clip(1.0f, 0.0f, 0.0f, 0.0f,
+                             0.0f, -1.0f, 0.0f, 0.0f,
+                             0.0f, 0.0f, 0.5f, 0.5f,
+                             0.0f, 0.0f, 0.0f, 1.0f);
+
+    float vSomeMagicNumberIDonTUnderstand = 3.0f/4.0f;
+    const glm::mat4 vProjection = glm::perspective(static_cast<float>(vSomeMagicNumberIDonTUnderstand * 2.0f*M_PI/4.0f), aspect, 0.01f, 50.0f);  //bouding box is 50x50x50, all corners are visible from the middle this way
+
+    //3/2 * 2.0f*M_PI/4   /2.0f
+
+    const float vNear = 10;  //the bounding box is 50 wide -> vNear < 50/4 = 12.5
 
     for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
-        const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUp);
-        WriteCameraParameters(CameraData(vProjection*vView, glm::mat4(), glm::vec4((*mLightManager)[aLightIndex].mPos, 1)));
+        //glm::vec3 vUp2 = vUp;
+        //if (abs(glm::dot(vUp2, vDirs[i])) == 1.0) vUp2 = -glm::dot(vUp2, vDirs[i])*vDirs[0];
+        const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUps[i]);
+        WriteCameraParameters(CameraData(clip*vProjection*vView, glm::mat4(), glm::vec4((*mLightManager)[aLightIndex].mPos, 1),vNear));
         WriteVMBitDim(glm::vec4(mVMapWidth, mVMapHeight, 0, 0));
         RenderVisibilityMap(mLightFrameBuffers[i]);
 
@@ -230,7 +251,7 @@ void ArrakisPhotonTracerVulkan::WriteDescriptorSet()
     MakeDescriptorWriteInfo(1, mVolumeBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(2, mTraceBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(0, mVMapBuffer, mVisibilityMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
-    MakeDescriptorWriteInfo(1, mVMBitBuffer, mVisibilityMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    MakeDescriptorWriteInfo(1, mVMBitStageBuffers[0], mVisibilityMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
 
     vkUpdateDescriptorSets(mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, VK_NULL_HANDLE);
 }
@@ -256,8 +277,8 @@ void ArrakisPhotonTracerVulkan::SetUpVulkan(const std::vector<VkMemoryPropertyFl
 void ArrakisPhotonTracerVulkan::CreateBufferMemories(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
 {
     CreateBufferMemory(aMemoryFlags, 
-        {mEmissionParamBuffer, mPhotonBuffer, mLightSourceBuffer, mTraceBuffer, mVMapBuffer, mVMBitBuffer},
-        {&mEmissionParamMemOffset, &mPhotonMemOffset, &mLightSourceMemOffset, &mTraceMemOffset, &mVMapMemOffset, &mVMBitMemOffset}
+        {mEmissionParamBuffer, mPhotonBuffer, mLightSourceBuffer, mTraceBuffer, mVMapBuffer},
+        {&mEmissionParamMemOffset, &mPhotonMemOffset, &mLightSourceMemOffset, &mTraceMemOffset, &mVMapMemOffset}
     );
 }
 
@@ -273,8 +294,11 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mTraceBuffer, mTraceSize);
     mVMapSize = sizeof(CameraData);
     CreateBuffer(mVMapBuffer, mVMapSize);
-    mVMBitSize = mVMapWidth * mVMapHeight * sizeof(uint32_t) + sizeof(glm::uvec4);
-    CreateBuffer(mVMBitBuffer, mVMBitSize);
+    mVMBitStageBuffers.resize(std::log2(mVMapWidth));
+    for (uint32_t i = 0; i < mVMBitStageBuffers.size(); ++i) {
+        mVMBitSize = mVMapWidth * mVMapHeight * sizeof(uint32_t) + sizeof(glm::uvec4);
+        CreateBuffer(mVMBitBuffer, mVMBitSize);
+    }
 }
 
 void ArrakisPhotonTracerVulkan::CreateDescriptorSets()
@@ -311,6 +335,7 @@ void ArrakisPhotonTracerVulkan::CreateShaderStages()
     CreateShaderStage("D:/Arrakis/Arrakis/Shaders/photontracer.comp", mTraceShaderStage);
     CreateShaderStage("D:/Arrakis/Arrakis/Shaders/visibility.vert", mVMapVertexShaderStage);
     CreateShaderStage("D:/Arrakis/Arrakis/Shaders/visibility.frag", mVMapFragmentShaderStage);
+    CreateShaderStage("D:/Arrakis/Arrakis/Shaders/lightmapbuilder.comp", mVMapBuilderShaderStage);
 }
 
 void ArrakisPhotonTracerVulkan::CreateRenderPasses()
@@ -477,7 +502,7 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
     vViewport.width = mVMapWidth;
     vViewport.height = mVMapHeight;
     vViewport.minDepth = 0;
-    vViewport.maxDepth = 1;
+    vViewport.maxDepth = 1.0;
 
     VkRect2D vScissor;
     vScissor.offset.x = 0;
@@ -519,7 +544,7 @@ void ArrakisPhotonTracerVulkan::RenderVisibilityMap(VkFramebuffer &aFramebuffer)
 
 glm::vec3 ArrakisPhotonTracerVulkan::GetLightDirection(const ArrakisLightManager::PointLight &aLight) const
 {
-    return glm::vec3(0, 0, 1); //for later optimization; looking at the object will reduce render time
+    return glm::normalize(glm::vec3(0, 0, 1)); //for later optimization; looking at the object will reduce render time
 }
 
 void ArrakisPhotonTracerVulkan::CreateRenderPass(VkRenderPass &aRenderPass)

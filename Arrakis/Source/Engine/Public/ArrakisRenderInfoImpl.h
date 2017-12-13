@@ -76,8 +76,8 @@ public:
     void InitInstanceLayers()
     {
 #ifdef U_ASSERT_ONLY
-        //mEnabledLayerNames.push_back("VK_LAYER_LUNARG_standard_validation");
-		//mEnabledLayerNames.push_back("VK_LAYER_RENDERDOC_Capture");
+        mEnabledLayerNames.push_back("VK_LAYER_LUNARG_standard_validation");
+		mEnabledLayerNames.push_back("VK_LAYER_RENDERDOC_Capture");
 #else
 #endif
     }
@@ -1060,7 +1060,7 @@ private:
         // Vulkan clip space has inverted Y and half Z.
         const glm::mat4 clip(1.0f, 0.0f, 0.0f, 0.0f,
                              0.0f, -1.0f, 0.0f, 0.0f,
-                             0.0f, 0.0f, 1.0f, 0.0f,
+                             0.0f, 0.0f, 0.5f, 0.5f,
                              0.0f, 0.0f, 0.0f, 1.0f);
 
         

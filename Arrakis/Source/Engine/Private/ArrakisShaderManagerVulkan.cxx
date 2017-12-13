@@ -41,6 +41,8 @@ void ArrakisShaderManagerVulkan::Compile(const std::string& aShaderSourceDst, Vk
         vText += vLine + "\n";
     }
 
+    //std::cout<<md5(vText)<<std::endl;
+
     const char* vShaderSrc = vText.c_str();
 
     VkShaderStageFlagBits vStageFlags;
@@ -66,8 +68,50 @@ void ArrakisShaderManagerVulkan::Compile(const std::string& aShaderSourceDst, Vk
     aShaderStage.stage = vStageFlags;
     aShaderStage.pName = "main";
 
-    vReturnValue = GLSLtoSPV(vStageFlags, vShaderSrc, vShaderSPIRVSrc);
-    assert(vReturnValue);
+
+    bool vNeedToCompile = true;
+    std::string vHash = md5(vText);
+
+    std::ifstream vInFileSpirV(aShaderSourceDst + ".cache", std::ios::binary);
+    if (vInFileSpirV.is_open()) {
+        uint32_t vSLen;
+        vInFileSpirV.read(reinterpret_cast<char*>(&vSLen), sizeof(vSLen));
+        if (vSLen < 1024) { //for security
+            char *vBuffer = new char[vSLen];
+            vInFileSpirV.read(vBuffer, vSLen);
+            std::string vOld(vBuffer, vSLen);
+            delete [] vBuffer;
+            if (vOld == vHash) {
+                std::cout<<"Loading shader from cache: "<<(aShaderSourceDst + ".cache")<<std::endl;
+                vNeedToCompile = false;
+                uint32_t vLen;
+                vInFileSpirV.read(reinterpret_cast<char *>(&vLen), sizeof(vLen));
+                vShaderSPIRVSrc.resize(vLen);
+                vInFileSpirV.read(reinterpret_cast<char *>(vShaderSPIRVSrc.data()), sizeof(unsigned int)*vLen);
+            }
+        } else {
+            std::cout<<"Warning: shader cache file was corrupted: "<<(aShaderSourceDst + ".cache")<<std::endl;
+        }
+
+        vInFileSpirV.close();
+    }
+
+    if (vNeedToCompile) {
+        vReturnValue = GLSLtoSPV(vStageFlags, vShaderSrc, vShaderSPIRVSrc);
+        assert(vReturnValue);
+
+        std::ofstream vOutFileSpirV(aShaderSourceDst + ".cache", std::ios::binary);
+        assert(vOutFileSpirV.is_open());
+        const uint32_t vSLen = vHash.length();
+        vOutFileSpirV.write(reinterpret_cast<char const *>(&vSLen), sizeof(vSLen));
+        vOutFileSpirV.write(vHash.c_str(), vHash.length());
+        const uint32_t vLen = vShaderSPIRVSrc.size();
+        vOutFileSpirV.write(reinterpret_cast<char const *>(&vLen), sizeof(vLen));
+        vOutFileSpirV.write(reinterpret_cast<char const *>(vShaderSPIRVSrc.data()), sizeof(unsigned int)*vLen);
+
+
+        vOutFileSpirV.close();
+    }
 
     vModuleCreateInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     vModuleCreateInfo.pNext = NULL;

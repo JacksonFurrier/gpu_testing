@@ -89,7 +89,7 @@ void ArrakisMeshManager::GenerateBoundingBox(float aSize, const glm::vec3 &aColo
     mPrimitive.mNormal.resize(vIndex+8);
     mPrimitive.mColor.resize(vIndex+8);
     for (uint32_t i = 0; i < 8; ++i) {
-        glm::vec3 vPos = 2.f * aSize * (glm::vec3(i % 2, (i/2) % 2, (i/4) % 2) - glm::vec3(0.5f));
+        glm::vec3 vPos = aSize * (glm::vec3(i % 2, (i/2) % 2, (i/4) % 2) - glm::vec3(0.5f));
         mPrimitive.mPosition[vIndex+i] = vPos;
         mPrimitive.mNormal[vIndex+i] = glm::normalize(-vPos);
         mPrimitive.mColor[vIndex+i] = aColor;

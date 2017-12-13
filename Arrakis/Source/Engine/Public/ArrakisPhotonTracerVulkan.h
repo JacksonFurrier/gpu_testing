@@ -40,12 +40,14 @@ private:
         glm::mat4 projection;
         glm::mat4 model;
         glm::vec4 campos;
+        float nearlimit;
 
         CameraData() {}
-        CameraData(const glm::mat4 &aProjection, const glm::mat4 &aModel, const glm::vec4 &aCampos) :
+        CameraData(const glm::mat4 &aProjection, const glm::mat4 &aModel, const glm::vec4 &aCampos, float aNear) :
             projection(aProjection),
             model(aModel),
-            campos(aCampos) {}
+            campos(aCampos),
+            nearlimit(aNear) {}
     };
 
     const uint32_t NUM_BLOCKS_EMIT = 3;
@@ -116,6 +118,7 @@ private:
     VkPipelineShaderStageCreateInfo mTraceShaderStage;
     VkPipelineShaderStageCreateInfo mVMapVertexShaderStage;
     VkPipelineShaderStageCreateInfo mVMapFragmentShaderStage;
+    VkPipelineShaderStageCreateInfo mVMapBuilderShaderStage;
     VkDescriptorSetLayout mEmitDescriptorSetLayout;
     VkDescriptorSetLayout mTraceDescriptorSetLayout;
     VkDescriptorSetLayout mVisibilityMapDescriptorSetLayout;
@@ -129,7 +132,7 @@ private:
     VkBuffer mVolumeBuffer;
     VkBuffer mTraceBuffer;
     VkBuffer mVMapBuffer;
-    VkBuffer mVMBitBuffer;
+    std::vector<VkBuffer> mVMBitStageBuffers;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;

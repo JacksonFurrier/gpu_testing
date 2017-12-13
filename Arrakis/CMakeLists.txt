@@ -70,6 +70,7 @@ set(SOURCES
 	Source/Engine/Private/ArrakisPhotonTracer.cxx
 	Source/Engine/Private/ArrakisMeshManager.cxx
 	Source/Engine/Private/ArrakisPhotonTracerVulkan.cxx
+	Source/Engine/Private/ArrakisTools.cxx
 	)
 	
 set(SOURCES_GLOBAL ${SOURCES} PARENT_SCOPE)
@@ -155,6 +156,7 @@ set(HEADERS
 	Source/Engine/Public/ArrakisPhotonTracer.h
 	Source/Engine/Public/ArrakisMeshManager.h
 	Source/Engine/Public/ArrakisPhotonTracerVulkan.h
+	Source/Engine/Public/ArrakisTools.h
     )
 
 if(CMAKE_DEBUG)
