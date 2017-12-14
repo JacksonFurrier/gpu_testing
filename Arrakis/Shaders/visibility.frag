@@ -10,7 +10,7 @@ layout(std430, set = 0, binding = 0) readonly buffer param_block {
 layout(std430, set = 0,binding = 1) buffer VMBit
 {
 	uvec4 dim;
-	uint value[];
+	float value[];
 } bits;
 
 layout(location = 0) out vec4 fragcolor;
@@ -24,10 +24,12 @@ void main()
 	uint coord = pos.x + pos.y * bits.dim.x;
 	//float depth = gl_FragCoord.z;
 	float depth = length(worldpos - params.campos.xyz);  //could be optimized
+	bits.value[coord] = depth;
 	if (depth < params.near) {
-		bits.value[coord] = 1;
+		//bits.value[coord] = 0;
 		fragcolor = vec4(color, 1);
 	} else {
+		//bits.value[coord] = 0;
 		fragcolor = vec4(0, 0, 0, 1);
 	}
 }

@@ -50,9 +50,20 @@ private:
             nearlimit(aNear) {}
     };
 
+    struct BitMapParams {
+        glm::uvec4 srcDimOffset;
+	    glm::uvec4 dstDimOffset;
+
+        BitMapParams() {}
+        BitMapParams(const glm::uvec4 &aSrcDimOffset, const glm::uvec4 &aDstDimOffset) :
+            srcDimOffset(aSrcDimOffset),
+            dstDimOffset(aDstDimOffset) {}
+    };
+
     const uint32_t NUM_BLOCKS_EMIT = 3;
     const uint32_t NUM_BLOCKS_TRACE = 3;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
+    const uint32_t NUM_BLOCKS_VMBUILDER = 2;
     const uint32_t mVMapWidth = 128;
     const uint32_t mVMapHeight = 128;
 
@@ -70,6 +81,8 @@ private:
     void CreateRenderPasses();
     void CreateFrameBuffers(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
+    void BuildVMap();
+
     void WriteDescriptorSet();
     void MakeDescriptorWriteInfo(uint32_t aBinding, VkBuffer aBuffer, VkDescriptorSet aDescriptorSet, VkDescriptorBufferInfo &aDescriptorBufferInfo, VkWriteDescriptorSet &aWriteDescriptorSet) const;
 
@@ -79,6 +92,7 @@ private:
     void WritemEmissionParameters(const EmissionParameters &aParams);
     void WriteCameraParameters(const CameraData& aCamData);
     void WriteVMBitDim(const glm::uvec4 &aData);
+    void WriteVMBitParam(const BitMapParams &aData);
 
     void RunCumputeShader(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkDescriptorSet &aDescriptorSet, uint32_t aWorkgroupX, uint32_t aWorkgroupY, uint32_t aWorkgroupZ, uint32_t aNumblocks);
 
@@ -114,6 +128,8 @@ private:
     VkPipelineLayout mTracePipelineLayout;
     VkPipeline mVisibilityMapPipeline;
     VkPipelineLayout mVisibilityMapPipelineLayout;
+    VkPipeline mVMapBuilderPipeline;
+    VkPipelineLayout mVMapBuilderPipelineLayout;
     VkPipelineShaderStageCreateInfo mEmitShaderStage;
     VkPipelineShaderStageCreateInfo mTraceShaderStage;
     VkPipelineShaderStageCreateInfo mVMapVertexShaderStage;
@@ -122,17 +138,20 @@ private:
     VkDescriptorSetLayout mEmitDescriptorSetLayout;
     VkDescriptorSetLayout mTraceDescriptorSetLayout;
     VkDescriptorSetLayout mVisibilityMapDescriptorSetLayout;
+    VkDescriptorSetLayout mVMapBuilderDescriptorSetLayout;
     VkDescriptorPool mDescriptorPool;
     VkDescriptorSet mEmitDescriptorSet;
     VkDescriptorSet mTraceDescriptorSet;
     VkDescriptorSet mVisibilityMapDescriptorSet;
+    VkDescriptorSet mVMapBuilderDescriptorSet;
     VkBuffer mEmissionParamBuffer;
     VkBuffer mPhotonBuffer;
     VkBuffer mLightSourceBuffer;
     VkBuffer mVolumeBuffer;
     VkBuffer mTraceBuffer;
     VkBuffer mVMapBuffer;
-    std::vector<VkBuffer> mVMBitStageBuffers;
+    VkBuffer mVMBitStageBuffer;
+    VkBuffer mVMBitParamBuffer;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
@@ -140,6 +159,7 @@ private:
     VkDeviceSize mTraceSize;
     VkDeviceSize mVMapSize;
     VkDeviceSize mVMBitSize;
+    VkDeviceSize mVMBitParamSize;
 
     VkDeviceSize mEmissionParamMemOffset;
     VkDeviceSize mPhotonMemOffset;
@@ -147,10 +167,11 @@ private:
     VkDeviceSize mTraceMemOffset;
     VkDeviceSize mVMapMemOffset;
     VkDeviceSize mVMBitMemOffset;
+    VkDeviceSize mVMBitParamMemOffset;
 
 
     VkRenderPass mLightCameraRenderPass;
-    std::vector<VkFramebuffer> mLightFrameBuffers;
+    std::vector<VkFramebuffer> mLightFrameBuffers; //use only one frame buffer later, now it is good for testing
     std::vector<VkImageView> mLightImageViews;
     std::vector<VkImage> mLightImages;
     std::vector<VkDeviceSize> mLightOffsets;
