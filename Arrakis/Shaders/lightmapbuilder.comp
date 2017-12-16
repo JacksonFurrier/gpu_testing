@@ -1,6 +1,6 @@
 #version 450
 
-layout (local_size_x = 8, local_size_y = 8) in;
+//layout (local_size_x = 8, local_size_y = 8) in;
 
 layout(std430, set = 0, binding = 0) buffer VMBit
 {
@@ -8,7 +8,7 @@ layout(std430, set = 0, binding = 0) buffer VMBit
 	float value[];
 } bits;
 
-layout(std430, set = 0, binding = 1) buffer Params
+layout(std430, set = 0, binding = 1) readonly buffer Params
 {
 	uvec4 srcDimOffset;
 	uvec4 dstDimOffset;
@@ -17,10 +17,10 @@ layout(std430, set = 0, binding = 1) buffer Params
 void main()
 {
 	uvec2 pos = gl_GlobalInvocationID.xy;
-	uint coord = pos.x + pos.y * params.dstDimOffset.x + params.dstDimOffset.z; //z: offset
-	bits.value[coord] =
-			//bits.value[(pos.x*2  ) + (pos.y*2  ) * params.srcDimOffset.x + params.srcDimOffset.z] +
-			//bits.value[(pos.x*2+1) + (pos.y*2  ) * params.srcDimOffset.x + params.srcDimOffset.z] + 
-			//bits.value[(pos.x*2  ) + (pos.y*2+1) * params.srcDimOffset.x + params.srcDimOffset.z] + 
+	uint coord = pos.x + pos.y * params.dstDimOffset.x  + params.dstDimOffset.z; //z: offset
+	bits.value[coord] = 
+			bits.value[(pos.x*2  ) + (pos.y*2  ) * params.srcDimOffset.x + params.srcDimOffset.z] +
+			bits.value[(pos.x*2+1) + (pos.y*2  ) * params.srcDimOffset.x + params.srcDimOffset.z] + 
+			bits.value[(pos.x*2  ) + (pos.y*2+1) * params.srcDimOffset.x + params.srcDimOffset.z] + 
 			bits.value[(pos.x*2+1) + (pos.y*2+1) * params.srcDimOffset.x + params.srcDimOffset.z];
 }

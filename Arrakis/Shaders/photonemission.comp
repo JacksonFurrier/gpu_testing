@@ -2,7 +2,7 @@
 
 #define M_PI 3.1415926535897932384626433832795
 
-layout (local_size_x = 64) in;
+//layout (local_size_x = 64) in;
 
 layout(std430, set = 0, binding = 0) readonly buffer EmissionParameters {
 	uint offset;
@@ -31,6 +31,12 @@ layout(std430, set = 0, binding = 2) readonly buffer LightBlock {
 	PointLight data[];
 } lights;
 
+layout(std430, set = 0, binding = 3) readonly buffer VMBit
+{
+	uvec4 dim;
+	float value[];
+} bits;
+
 
 float rand(vec2 co) {
   return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
@@ -53,6 +59,16 @@ void main()
 	uint photonIndex = gl_GlobalInvocationID.x + param.offset;
 	//photons.data[photonIndex].lightSourceId = param.lightid;
 	photons.data[photonIndex].energy = lights.data[param.lightid].color / param.count;
-	photons.data[photonIndex].direction = vec4(Dir(rand2(photonIndex)), 0.f);//noise3(vec3(gl_WorkGroupID));
+	//photons.data[photonIndex].direction = vec4(Dir(rand2(photonIndex)), 0.f);//noise3(vec3(gl_WorkGroupID));
 	photons.data[photonIndex].position = lights.data[param.lightid].pos;
+	
+	uvec2 phint = uvec2(0, param.count);
+	uint offset = bits.dim.z;
+	uvec2 pos = uvec2(0,0);
+	uint size = bits.dim.z;
+	while (offset > 0) {
+		
+		size = size*2;
+		offset = offset - size*size;
+	}
 }

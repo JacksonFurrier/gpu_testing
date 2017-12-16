@@ -24,12 +24,12 @@ void main()
 	uint coord = pos.x + pos.y * bits.dim.x;
 	//float depth = gl_FragCoord.z;
 	float depth = length(worldpos - params.campos.xyz);  //could be optimized
-	bits.value[coord] = depth;
+	//bits.value[coord] = depth;
 	if (depth < params.near) {
-		//bits.value[coord] = 0;
+		bits.value[coord] = 1;
 		fragcolor = vec4(color, 1);
 	} else {
-		//bits.value[coord] = 0;
+		bits.value[coord] = 0;
 		fragcolor = vec4(0, 0, 0, 1);
 	}
 }

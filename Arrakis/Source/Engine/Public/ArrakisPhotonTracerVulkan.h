@@ -60,7 +60,7 @@ private:
             dstDimOffset(aDstDimOffset) {}
     };
 
-    const uint32_t NUM_BLOCKS_EMIT = 3;
+    const uint32_t NUM_BLOCKS_EMIT = 4;
     const uint32_t NUM_BLOCKS_TRACE = 3;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t NUM_BLOCKS_VMBUILDER = 2;
