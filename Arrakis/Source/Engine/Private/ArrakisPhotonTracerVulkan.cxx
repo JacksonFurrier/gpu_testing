@@ -31,6 +31,7 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
     uint32_t vOffset = 0;
     for (uint32_t i = 0; i < aDistribution.size(); ++i) {
+        ArrakisTimer vTimer(ArrakisTimer::TimerData("Photon emission", i, "Photon map"));
         ComputeEmission(vOffset, aDistribution[i], i);
         vOffset += aDistribution[i];
     }
@@ -55,6 +56,7 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
 void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons)
 {
+    ArrakisTimer vTimer(ArrakisTimer::TimerData("Tracing photons", "Photon map"));
     RunCumputeShader(mTracePipeline, mTracePipelineLayout, mTraceDescriptorSet, aNumPhotons, 1, 1, NUM_BLOCKS_TRACE);
 
     /*VkResult U_ASSERT_ONLY vResult;
@@ -126,7 +128,8 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
     } //to get the last offset
 
 
-    for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
+    for (uint32_t i = 0; i < 1; ++i) { //6 sides of the lightbox
+        ArrakisTimer vTimer(ArrakisTimer::TimerData("Visibility map", i, "Photon emission"));
         //glm::vec3 vUp2 = vUp;
         //if (abs(glm::dot(vUp2, vDirs[i])) == 1.0) vUp2 = -glm::dot(vUp2, vDirs[i])*vDirs[0];
         const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUps[i]);

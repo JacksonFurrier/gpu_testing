@@ -6,6 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "ArrakisLightManager.h"
+#include "ArrakisTimeManager.h"
 #include <vector>
 
 class ArrakisPhotonTracer {

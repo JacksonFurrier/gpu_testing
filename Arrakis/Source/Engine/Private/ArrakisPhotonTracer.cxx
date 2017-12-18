@@ -8,6 +8,7 @@
 
 void ArrakisPhotonTracer::CreatePhotonMap()
 {
+    ArrakisTimer vTimer(ArrakisTimer::TimerData("Photon map"));
     //1. Density check
     std::vector<uint32_t> vPhotonPerLightSource(mLightManager->Size());
     uint32_t vPhotons = 0;

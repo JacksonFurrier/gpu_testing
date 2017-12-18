@@ -4,6 +4,10 @@
 
 //layout (local_size_x = 64) in;
 
+//#define LINEAR_SAMPLING
+//#define PSEUDO_RANDOM_SAMPLING
+//#define QUASI_RANDOM_SAMPLING
+
 layout(std430, set = 0, binding = 0) readonly buffer EmissionParameters {
 	uint offset;
 	uint count;
@@ -54,6 +58,18 @@ vec3 Dir(vec2 r) {
 							cos(phi));	
 }
 
+/*vec2 sample(uint id, uint size, uint step) 
+{
+	#ifdef LINEAR_SAMPLING
+	uvec3 pos = 
+	#endif
+	#ifdef PSEUDO_RANDOM_SAMPLING
+	return (vec2(rand(vec2((float)id / size, step)), rand(id, step)) + 1.0f) / 2;
+	#endif
+	#ifdef QUASI_RANDOM_SAMPLING
+	#endif
+}*/
+
 void main()
 {
 	uint photonIndex = gl_GlobalInvocationID.x + param.offset;
@@ -64,11 +80,14 @@ void main()
 	
 	uvec2 phint = uvec2(0, param.count);
 	uint offset = bits.dim.z;
-	uvec2 pos = uvec2(0,0);
 	uint size = bits.dim.z;
+	
+	/*vec2 pos = vec2(0,0);
+	uint step = 0;
 	while (offset > 0) {
-		
+		//pos = sample(index, count, step);
 		size = size*2;
 		offset = offset - size*size;
-	}
+		step++;
+	}*/
 }
