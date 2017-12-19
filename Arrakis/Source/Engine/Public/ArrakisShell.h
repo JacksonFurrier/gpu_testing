@@ -5,7 +5,7 @@
 
 class ARRAKIS_CORE ArrakisShell{
 public:
-    ArrakisShell() : mTimeManager("time_statistics.txt") {}
+    ArrakisShell() : mTimeManager("time_statistics.csv") {}
 
     virtual void Run() = 0;
     virtual void Quit() = 0;

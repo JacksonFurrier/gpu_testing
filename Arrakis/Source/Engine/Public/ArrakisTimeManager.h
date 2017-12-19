@@ -5,29 +5,17 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <map>
+#include <vector>
 
 class ArrakisTimer {
 public:
 
-  enum TimeFlag {
-    AVG = 1,
-    MAX = 2,
-    MIN = 4,
-    SUM = 8,
-    ALL = AVG + MAX + MIN + SUM
-  };
-
   struct TimerData {
     std::string name;
-    uint32_t id;
     std::string group;
-    TimeFlag flags;
-    TimerData(const std::string &aName) : name(aName), id(0), group(""), flags(ALL) {}
-    TimerData(const std::string &aName, uint32_t aId) : name(aName), id(aId), group(""), flags(ALL) {}
-    TimerData(const std::string &aName, const std::string &aGroup) : name(aName), id(0), group(aGroup), flags(ALL) {}
-    TimerData(const std::string &aName, TimeFlag aFlag) : name(aName), id(0), group(""), flags(aFlag) {}
-    TimerData(const std::string &aName, uint32_t aId, const std::string &aGroup) : name(aName), id(aId), group(aGroup), flags(ALL) {}
-    TimerData(const std::string &aName, uint32_t aId, const std::string &aGroup, TimeFlag aFlag) : name(aName), id(aId), group(aGroup), flags(aFlag) {}
+    TimerData(const std::string &aName) : name(aName), group("") {}
+    TimerData(const std::string &aName, const std::string &aGroup) : name(aName), group("") {} //group(aGroup) -> child statistics is not supported now
   };
 
   ArrakisTimer(const TimerData &data) : mData(data), mStopped(true) {Start();}
@@ -35,7 +23,8 @@ public:
 
   void Start();
   void Stop(bool aRecord = true);
-  void Record(int aInstance = 0);
+  void Record();
+  std::chrono::duration<double> GetCurrentTime() const;
 private:
   const TimerData mData;
   bool mStopped;
@@ -46,19 +35,69 @@ private:
 class ArrakisTimeManager {
 public:
 
-    typedef std::shared_ptr<ArrakisTimeManager> tTimePtr;
-    typedef std::shared_ptr<const ArrakisTimeManager> tConstTimePtr;
+  const std::string mSeparator = ";\t";
 
-    static tTimePtr GetInstance() { return mInstance; }
+  typedef std::shared_ptr<ArrakisTimeManager> tTimePtr;
+  typedef std::shared_ptr<const ArrakisTimeManager> tConstTimePtr;
 
-    ArrakisTimeManager(const std::string aFilename) : mFilename(aFilename) {mInstance = tTimePtr(this);}
-    ~ArrakisTimeManager() {Save();}
+  static ArrakisTimeManager* GetInstance() { return mInstance; }
 
-    void Save() const {Save(mFilename);}
-    void Save(const std::string &aFilename) const;
-    void Record(const ArrakisTimer::TimerData &aData, std::chrono::duration<double> aDuration);
+  ArrakisTimeManager(const std::string aFilename) : mFilename(aFilename) {mInstance = this; std::cout<<"Time manager started"<<std::endl;}
+  ~ArrakisTimeManager() {Save(); std::cout<<"Time manager closed"<<std::endl; if (mInstance == this) mInstance = nullptr;}
+
+  void Save() const {Save(mFilename);}
+  void Save(const std::string &aFilename) const;
+  void Record(const ArrakisTimer::TimerData &aData, std::chrono::duration<double> aDuration);
+  void Register(const ArrakisTimer::TimerData &aData, std::chrono::system_clock::time_point aStart);
+  void UnRegister(const ArrakisTimer::TimerData &aData);
 private:
-    const std::string mFilename;
 
-    static tTimePtr mInstance;
+  std::string formatSecond(double vSecond) const;
+
+  struct ChildData {
+    std::string name;
+    uint32_t count;
+    std::chrono::duration<double> duration;
+    ChildData() : name(""), count(0), duration() {}
+    ChildData(std::string aName) : name(aName), count(0), duration() {}
+  };
+
+  struct InstanceData {
+    std::chrono::duration<double> duration;
+    std::map<std::string, ChildData> childData;
+  };
+
+  struct RegistryNode {
+    std::chrono::system_clock::time_point time;
+    ArrakisTimer::TimerData data;
+    std::vector<InstanceData> instances;
+    RegistryNode() : time(), data("") {}
+    RegistryNode(std::chrono::system_clock::time_point aTime, const ArrakisTimer::TimerData &aData) : time(aTime), data(aData) {}
+  };
+
+  struct StatData {
+    double total; //avg = total / count
+    double mint;
+    double maxt;
+    uint32_t count;
+    StatData() : total(0), mint(0), maxt(0), count(0) {}
+  };
+
+  struct Statistics {
+    StatData data;
+    //child 
+  };
+
+  struct StatID {
+    std::string name;
+    uint32_t instance;
+    StatID() {}
+    StatID(std::string aName, uint32_t aInstance) : name(aName), instance(aInstance) {}
+  };
+  friend bool operator<(const ArrakisTimeManager::StatID &lhs, const ArrakisTimeManager::StatID &rhs);
+
+  const std::string mFilename;
+  static ArrakisTimeManager* mInstance;
+  std::map<std::string, RegistryNode> mRegistry;
+  std::map<StatID, Statistics> mStatistics;
 };

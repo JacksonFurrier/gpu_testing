@@ -30,11 +30,13 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
     WriteLightSources();
 
     uint32_t vOffset = 0;
+    ArrakisTimer vTimer(ArrakisTimer::TimerData("Photon emission", "Photon map"));
     for (uint32_t i = 0; i < aDistribution.size(); ++i) {
-        ArrakisTimer vTimer(ArrakisTimer::TimerData("Photon emission", i, "Photon map"));
         ComputeEmission(vOffset, aDistribution[i], i);
         vOffset += aDistribution[i];
+        vTimer.Record();
     }
+    vTimer.Stop(false);
 
 
 
@@ -128,8 +130,8 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
     } //to get the last offset
 
 
-    for (uint32_t i = 0; i < 1; ++i) { //6 sides of the lightbox
-        ArrakisTimer vTimer(ArrakisTimer::TimerData("Visibility map", i, "Photon emission"));
+    ArrakisTimer vTimer(ArrakisTimer::TimerData("Visibility map", "Photon emission"));
+    for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
         //glm::vec3 vUp2 = vUp;
         //if (abs(glm::dot(vUp2, vDirs[i])) == 1.0) vUp2 = -glm::dot(vUp2, vDirs[i])*vDirs[0];
         const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUps[i]);
@@ -138,7 +140,9 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
         RenderVisibilityMap(mLightFrameBuffers[i]);
 
         BuildVMap();
+        vTimer.Record();
     }
+    vTimer.Stop(false);
 
     /*void* data;
     vkMapMemory(mDevice, mLightFrameMemory, mLightOffsets[0], VK_WHOLE_SIZE, 0, &data);
