@@ -21,7 +21,7 @@ layout(location = 1) smooth in vec3 worldpos;
 void main()
 {
 	uvec2 pos = uvec2(uint(gl_FragCoord.x), uint(gl_FragCoord.y));
-	uint coord = pos.x + pos.y * bits.dim.x;
+	uint coord = pos.x + pos.y * bits.dim.x + bits.dim.z; //z: offset
 	//float depth = gl_FragCoord.z;
 	float depth = length(worldpos - params.campos.xyz);  //could be optimized
 	//bits.value[coord] = depth;

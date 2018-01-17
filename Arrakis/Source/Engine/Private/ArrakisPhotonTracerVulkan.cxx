@@ -40,6 +40,12 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
 
 
+    int w,h;
+    w = 2;
+    h = 2;
+
+    std::vector<std::vector<int>> distribution = std::vector<std::vector<int>>(w, std::vector<int>(h, 0));
+
     VkResult U_ASSERT_ONLY vResult;
 
     std::vector<ArrakisPhotonTracer::EmissionData> vBuffer(vOffset);
@@ -49,6 +55,10 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
     for (int i = 0; i < vOffset; ++i) {
         vBuffer[i] = *vBufferData;
+        int x,y;
+        x = vBuffer[i].direction.x * w;
+        y = vBuffer[i].direction.y * h;
+        distribution[x][y]++;
         vBufferData++;
     }
 
@@ -122,13 +132,13 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
 
     const float vNear = 10;  //the bounding box is 50 wide -> vNear < 50/4 = 12.5
 
-    uint32_t vSize = mVMapWidth;
+    /*uint32_t vSize = mVMapWidth;
     uint32_t offset = 0;
     while (vSize/2 > 1) {
         offset = offset + vSize*vSize;
         vSize = vSize/2;
     } //to get the last offset
-
+*/
 
     ArrakisTimer vTimer(ArrakisTimer::TimerData("Visibility map", "Photon emission"));
     for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
@@ -136,13 +146,58 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
         //if (abs(glm::dot(vUp2, vDirs[i])) == 1.0) vUp2 = -glm::dot(vUp2, vDirs[i])*vDirs[0];
         const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUps[i]);
         WriteCameraParameters(CameraData(clip*vProjection*vView, glm::mat4(), glm::vec4((*mLightManager)[aLightIndex].mPos, 1),vNear));
-        WriteVMBitDim(glm::uvec4(mVMapWidth, mVMapHeight, offset, vSize)); //vSize = 2
+        WriteVMBitDim(glm::uvec4(mVMapWidth, mVMapHeight, i*mVMBitCount_perSide, 0)); //vSize = 2
         RenderVisibilityMap(mLightFrameBuffers[i]);
 
-        BuildVMap();
+        BuildVMap(i);
         vTimer.Record();
     }
     vTimer.Stop(false);
+
+
+    /*VkResult U_ASSERT_ONLY vResult;
+
+    uint8_t *vData;
+    vResult = vkMapMemory(mDevice, mMemory, mVMBitMemOffset, mVMBitSize, 0, reinterpret_cast<void **>(&vData));
+    float *vBufferData = reinterpret_cast<float *>(vData + sizeof(glm::uvec4));
+    assert(vResult == VK_SUCCESS);
+
+    float prev = -1;
+    for (int i = 0; i < 6*mVMBitCount_perSide; ++i) {
+
+        if (i % mVMBitCount_perSide == 0) std::cout<<"side beginning"<<std::endl;
+
+        if (prev != vBufferData[i] || i % mVMBitCount_perSide == 0) {
+            std::cout<<"#"<<i<<": "<<vBufferData[i]<<std::endl;
+        }
+
+        prev = vBufferData[i];
+
+    }
+    std::cout<<"---"<<std::endl;*/
+    /*vSize = mVMapWidth;
+    offset = 0;
+    std::vector<std::vector<float>> vValues;
+    while (vSize >= 2) {
+        vValues.resize(vValues.size()+1);
+        float sum = 0;
+        int count = 0;
+        for (int y = 0; y < vSize; ++y) {
+            for (int x = 0; x < vSize; ++x) {
+                sum += vBufferData[x + y*vSize + offset];
+                count++;
+                vValues[vValues.size()-1].push_back(vBufferData[x + y*vSize + offset]);
+            }
+        }
+        std::cout<<sum<<" "<<count<<std::endl;
+
+
+        offset = offset + vSize*vSize;
+        vSize = vSize/2;
+    }
+    std::cout<<std::endl;*/
+
+
 
     /*void* data;
     vkMapMemory(mDevice, mLightFrameMemory, mLightOffsets[0], VK_WHOLE_SIZE, 0, &data);
@@ -233,15 +288,15 @@ void ArrakisPhotonTracerVulkan::WritemEmissionParameters(const EmissionParameter
     vkUnmapMemory(mDevice, mMemory);
 }
 
-void ArrakisPhotonTracerVulkan::BuildVMap()
+void ArrakisPhotonTracerVulkan::BuildVMap(int aSideIndex)
 {
     //TODO: The visibility.frag shader does not discard distant fragements
     assert(mVMapWidth == mVMapHeight);
     uint32_t vSize = mVMapWidth;
     uint32_t offset = 0;
-    while (vSize/2 > 1) {
+    while (vSize/2 >= 1) {
         assert(vSize % 2 == 0);
-        WriteVMBitParam(BitMapParams(glm::uvec4(vSize, vSize, offset, 0), glm::uvec4(vSize/2, vSize/2, offset + vSize*vSize, 0)));
+        WriteVMBitParam(BitMapParams(glm::uvec4(vSize, vSize, offset + aSideIndex*mVMBitCount_perSide, 0), glm::uvec4(vSize/2, vSize/2, offset + vSize*vSize + aSideIndex*mVMBitCount_perSide, 0)));
         RunCumputeShader(mVMapBuilderPipeline, mVMapBuilderPipelineLayout, mVMapBuilderDescriptorSet, vSize/2, vSize/2, 1, NUM_BLOCKS_VMBUILDER);
         offset = offset + vSize*vSize;
         vSize = vSize/2;
@@ -342,7 +397,10 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mTraceBuffer, mTraceSize);
     mVMapSize = sizeof(CameraData);
     CreateBuffer(mVMapBuffer, mVMapSize);
-    mVMBitSize = mVMapWidth * mVMapHeight * sizeof(float) * 3 / 2 + sizeof(glm::uvec4);  //*3/2 for the other layers (they are 1/4 the size of the previous layer)
+    //n^2 + n^2/4 + n^2/16 ... = n^2 * (1 + q + q^2 + ...) = n^2 * 1/(1-q)
+    //q = 1/4 -> 1/(1-q) = 1/(1-1/4) = 1/(3/4) = 4/3
+    mVMBitCount_perSide = mVMapWidth * mVMapHeight * 4 / 3 + 1; //+1 just to make sure there is no overlapping due to real -> integer conversion
+    mVMBitSize = 6*mVMBitCount_perSide* sizeof(float) + sizeof(glm::uvec4);  //*3/2 for the other layers (they are 1/4 the size of the previous layer)
     CreateBuffer(mVMBitStageBuffer, mVMBitSize);
     mVMBitParamSize = sizeof(BitMapParams);
     CreateBuffer(mVMBitParamBuffer, mVMBitParamSize);

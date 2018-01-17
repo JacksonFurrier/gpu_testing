@@ -4,9 +4,11 @@
 
 //layout (local_size_x = 64) in;
 
-//#define LINEAR_SAMPLING
-//#define PSEUDO_RANDOM_SAMPLING
-//#define QUASI_RANDOM_SAMPLING
+const uvec2 HALTONBASE = uvec2(2,3);
+
+#define SAMPLING_LINEAR
+//#define SAMPLING_RANDOM
+//#define SAMPLING_QUASY_RANDOM
 
 layout(std430, set = 0, binding = 0) readonly buffer EmissionParameters {
 	uint offset;
@@ -58,6 +60,65 @@ vec3 Dir(vec2 r) {
 							cos(phi));	
 }
 
+
+float HaltonSequence(uint index, uint b)		//Could be stored in a buffer for efficiency
+{
+	float r,f;
+	f = 1;
+	r = 0;
+	while (index > 0) {
+		f = f/b;
+		r = r + f*(index % b);
+		index = index/b;
+	}
+	return r;
+}
+
+vec2 Halton2D(uint index, uvec2 base, uvec2 rect) //base.x and base.y has to be co-prime
+{
+	vec2 ret = vec2(HaltonSequence(index, base.x), HaltonSequence(index, base.y));
+	ret *= rect.x*rect.y;
+	ret = mod(ret, rect);
+	return ret;
+}
+
+vec2 RandomSample2D(uint index, uint size, uvec2 rect) {
+	vec2 ret = rand2(float(index)/size);
+	ret *= rect.x*rect.y;
+	ret = mod(ret, rect);
+	return ret;
+}
+
+vec2 LinearSample2D(uint index, uint size, vec2 rect)
+{
+	float W, H;
+	//W*H = size
+	//W = H * rect.x / rect.y
+	//H * rect.x / rect.y*H = size
+	H = sqrt(size * rect.y/rect.x);
+	W = H * rect.x / rect.y;
+	float x,y;
+	x = mod(index, W);
+	y = (index - x) / W;
+	x /= W;
+	y /= H;
+	return vec2(x, y)*rect;
+}
+
+vec2 sample2D(uint index, uint size, uvec2 rect)
+{
+	
+	#ifdef SAMPLING_LINEAR
+	return LinearSample2D(index, size, rect);
+	#endif
+	#ifdef SAMPLING_RANDOM
+	return RandomSample2D(index, size, rect);
+	#endif
+	#ifdef SAMPLING_QUASY_RANDOM
+	return Halton2D(index, HALTONBASE, rect);
+	#endif
+}
+
 /*vec2 sample(uint id, uint size, uint step) 
 {
 	#ifdef LINEAR_SAMPLING
@@ -72,6 +133,7 @@ vec3 Dir(vec2 r) {
 
 void main()
 {
+	uint countperside = bits.dim.x * bits.dim.y * 4 / 3 + 1;
 	uint photonIndex = gl_GlobalInvocationID.x + param.offset;
 	//photons.data[photonIndex].lightSourceId = param.lightid;
 	photons.data[photonIndex].energy = lights.data[param.lightid].color / param.count;
@@ -81,6 +143,8 @@ void main()
 	uvec2 phint = uvec2(0, param.count);
 	uint offset = bits.dim.z;
 	uint size = bits.dim.z;
+	photons.data[photonIndex].direction = vec4(sample2D(photonIndex, param.count, uvec2(1,1)), 0, 0);
+
 	
 	/*vec2 pos = vec2(0,0);
 	uint step = 0;

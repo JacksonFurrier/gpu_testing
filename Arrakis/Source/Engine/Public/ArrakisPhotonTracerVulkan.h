@@ -81,7 +81,7 @@ private:
     void CreateRenderPasses();
     void CreateFrameBuffers(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);
 
-    void BuildVMap();
+    void BuildVMap(int aSideIndex);
 
     void WriteDescriptorSet();
     void MakeDescriptorWriteInfo(uint32_t aBinding, VkBuffer aBuffer, VkDescriptorSet aDescriptorSet, VkDescriptorBufferInfo &aDescriptorBufferInfo, VkWriteDescriptorSet &aWriteDescriptorSet) const;
@@ -159,6 +159,7 @@ private:
     VkDeviceSize mTraceSize;
     VkDeviceSize mVMapSize;
     VkDeviceSize mVMBitSize;
+    uint32_t  mVMBitCount_perSide;
     VkDeviceSize mVMBitParamSize;
 
     VkDeviceSize mEmissionParamMemOffset;
