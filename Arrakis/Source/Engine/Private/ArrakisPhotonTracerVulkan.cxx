@@ -40,30 +40,60 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
 
 
+    VkResult U_ASSERT_ONLY vResult;
+
+    {
+        uint8_t *vData;
+        vResult = vkMapMemory(mDevice, mMemory, mVMBitMemOffset, mVMBitSize, 0, reinterpret_cast<void **>(&vData));
+        float *vBufferData = reinterpret_cast<float *>(vData + sizeof(glm::uvec4));
+        assert(vResult == VK_SUCCESS);
+
+        float prev = -1;
+        for (int i = 0; i < 6*mVMBitCount_perSide; ++i) {
+
+            if (i % mVMBitCount_perSide == 0) std::cout<<"side beginning"<<std::endl;
+
+            if (prev != vBufferData[i] || i % mVMBitCount_perSide == 0) {
+                std::cout<<"#"<<i<<": "<<vBufferData[i]<<std::endl;
+            }
+
+            prev = vBufferData[i];
+
+        }
+        std::cout<<"---"<<std::endl;
+    }
+
+
+
+
+    //VkResult U_ASSERT_ONLY vResult;
+
     int w,h;
     w = 2;
     h = 2;
 
     std::vector<std::vector<int>> distribution = std::vector<std::vector<int>>(w, std::vector<int>(h, 0));
 
-    VkResult U_ASSERT_ONLY vResult;
 
     std::vector<ArrakisPhotonTracer::EmissionData> vBuffer(vOffset);
     ArrakisPhotonTracer::EmissionData *vBufferData;
     vResult = vkMapMemory(mDevice, mMemory, mPhotonMemOffset, mPhotonSize, 0, reinterpret_cast<void **>(&vBufferData));
     assert(vResult == VK_SUCCESS);
-
+    float numunsuccesfull = 0;
     for (int i = 0; i < vOffset; ++i) {
         vBuffer[i] = *vBufferData;
         int x,y;
         x = vBuffer[i].direction.x * w;
         y = vBuffer[i].direction.y * h;
-        distribution[x][y]++;
+        if (vBuffer[i].direction.z < 0) numunsuccesfull++;
+        else if (x >= 0 && x < w && y >= 0 && y < h) distribution[x][y]++;
         vBufferData++;
     }
+    numunsuccesfull /= vOffset;
 
 
     vkUnmapMemory(mDevice, mMemory);
+
 }
 
 void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons)
@@ -146,7 +176,7 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
         //if (abs(glm::dot(vUp2, vDirs[i])) == 1.0) vUp2 = -glm::dot(vUp2, vDirs[i])*vDirs[0];
         const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUps[i]);
         WriteCameraParameters(CameraData(clip*vProjection*vView, glm::mat4(), glm::vec4((*mLightManager)[aLightIndex].mPos, 1),vNear));
-        WriteVMBitDim(glm::uvec4(mVMapWidth, mVMapHeight, i*mVMBitCount_perSide, 0)); //vSize = 2
+        WriteVMBitDim(glm::uvec4(mVMapWidth, mVMapHeight, i*mVMBitCount_perSide, 0));
         RenderVisibilityMap(mLightFrameBuffers[i]);
 
         BuildVMap(i);
@@ -210,6 +240,8 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
     vkUnmapMemory(device, stagingImageMemory);*/
 
     //Emit photons
+
+    WriteVMBitDim(glm::uvec4(mVMapWidth, mVMapHeight, 0, 0));
 
     WritemEmissionParameters(EmissionParameters(aOffset, aCount, aLightIndex));
 
@@ -347,7 +379,7 @@ void ArrakisPhotonTracerVulkan::WriteDescriptorSet()
     MakeDescriptorWriteInfo(0, mEmissionParamBuffer, mEmitDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(1, mPhotonBuffer, mEmitDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(2, mLightSourceBuffer, mEmitDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
-    MakeDescriptorWriteInfo(3, mVMBitParamBuffer, mEmitDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    MakeDescriptorWriteInfo(3, mVMBitStageBuffer, mEmitDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(0, mPhotonBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(1, mVolumeBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(2, mTraceBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
@@ -399,7 +431,7 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mVMapBuffer, mVMapSize);
     //n^2 + n^2/4 + n^2/16 ... = n^2 * (1 + q + q^2 + ...) = n^2 * 1/(1-q)
     //q = 1/4 -> 1/(1-q) = 1/(1-1/4) = 1/(3/4) = 4/3
-    mVMBitCount_perSide = mVMapWidth * mVMapHeight * 4 / 3 + 1; //+1 just to make sure there is no overlapping due to real -> integer conversion
+    mVMBitCount_perSide = mVMapWidth * mVMapHeight * 4 / 3; // = Sum layers + 4/3 -> integer conversion -> sum layers + 1
     mVMBitSize = 6*mVMBitCount_perSide* sizeof(float) + sizeof(glm::uvec4);  //*3/2 for the other layers (they are 1/4 the size of the previous layer)
     CreateBuffer(mVMBitStageBuffer, mVMBitSize);
     mVMBitParamSize = sizeof(BitMapParams);

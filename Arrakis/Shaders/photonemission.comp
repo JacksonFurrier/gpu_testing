@@ -5,10 +5,14 @@
 //layout (local_size_x = 64) in;
 
 const uvec2 HALTONBASE = uvec2(2,3);
+const uint TRYLIMIT = 20;
 
-#define SAMPLING_LINEAR
-//#define SAMPLING_RANDOM
+//#define SAMPLING_LINEAR
+#define SAMPLING_RANDOM
 //#define SAMPLING_QUASY_RANDOM
+
+//#define LOCATE_TRY
+#define LOCATE_STAGE
 
 layout(std430, set = 0, binding = 0) readonly buffer EmissionParameters {
 	uint offset;
@@ -108,43 +112,85 @@ vec2 LinearSample2D(uint index, uint size, vec2 rect)
 vec2 sample2D(uint index, uint size, uvec2 rect)
 {
 	
-	#ifdef SAMPLING_LINEAR
+#ifdef SAMPLING_LINEAR
 	return LinearSample2D(index, size, rect);
-	#endif
-	#ifdef SAMPLING_RANDOM
+#endif
+#ifdef SAMPLING_RANDOM
 	return RandomSample2D(index, size, rect);
-	#endif
-	#ifdef SAMPLING_QUASY_RANDOM
+#endif
+#ifdef SAMPLING_QUASY_RANDOM
 	return Halton2D(index, HALTONBASE, rect);
-	#endif
+#endif
 }
 
-/*vec2 sample(uint id, uint size, uint step) 
+uint decide(uint index, uint count, float w1, float w2)
 {
-	#ifdef LINEAR_SAMPLING
-	uvec3 pos = 
-	#endif
-	#ifdef PSEUDO_RANDOM_SAMPLING
-	return (vec2(rand(vec2((float)id / size, step)), rand(id, step)) + 1.0f) / 2;
-	#endif
-	#ifdef QUASI_RANDOM_SAMPLING
-	#endif
-}*/
+}
+
+vec3 locatePhoton(uint photonIndex) //vec3: posx posy sideid; TODO: return sideid in a better manner
+{
+	uint countperside = bits.dim.x * bits.dim.y * 4 / 3;
+	
+	int sides[6];
+	int numsides = 0;
+	for (int i = 0; i < 6; ++i) {
+		if (bits.value[countperside*(i+1)-1] > 0) {  //TODO: remove if
+			sides[numsides] = i;
+			numsides++;
+		}
+	}
+	if (numsides == 0) return vec3(-2);
+	
+	int sideid;
+	vec2 s;
+#ifdef LOCATE_TRY //TODO: this is uniform on the surface of the cube, not te sphere -> needs a transition
+	bool found = false;
+	uint ind = photonIndex;
+	uint count = param.count;
+	for (int i = 0; i < TRYLIMIT && !found; ++i) {
+		s = sample2D(ind, count, uvec2(1, numsides));
+		sideid = int(s.y);
+		s.y = s.y-sideid;
+		sideid = sides[sideid];
+		
+		//(0,1)x(0,1) -> sphere surface
+		s = (s*2-vec2(1)) * M_PI/4; //[-pi/4;pi/4) intervall for both dimensions (90 Degree)
+		//s = (sin(s) + 1.0f)/2;
+		s = (tan(s) + vec2(1))/2;
+		//----------
+		
+		uvec2 coord = uvec2(s*bits.dim.xy); //dim.x = dim.y
+		found = bits.value[sideid * countperside + coord.x + coord.y * bits.dim.x] > 0;
+		ind += param.count;
+		count += param.count;
+	}
+	if (found) return vec3(s, sideid);
+	else return vec3(-1);
+#endif
+//TODO: implement staging here
+#ifdef LOCATE_STAGE
+	
+#endif
+}
 
 void main()
 {
-	uint countperside = bits.dim.x * bits.dim.y * 4 / 3 + 1;
+	
 	uint photonIndex = gl_GlobalInvocationID.x + param.offset;
 	//photons.data[photonIndex].lightSourceId = param.lightid;
 	photons.data[photonIndex].energy = lights.data[param.lightid].color / param.count;
 	//photons.data[photonIndex].direction = vec4(Dir(rand2(photonIndex)), 0.f);//noise3(vec3(gl_WorkGroupID));
 	photons.data[photonIndex].position = lights.data[param.lightid].pos;
 	
-	uvec2 phint = uvec2(0, param.count);
+	photons.data[photonIndex].direction = vec4(locatePhoton(photonIndex), 0);
+	
+	/*uvec2 phint = uvec2(0, param.count);
 	uint offset = bits.dim.z;
-	uint size = bits.dim.z;
-	photons.data[photonIndex].direction = vec4(sample2D(photonIndex, param.count, uvec2(1,1)), 0, 0);
+	uint size = bits.dim.z;*/
+	//photons.data[photonIndex].direction = vec4(sample2D(photonIndex, param.count, uvec2(1,1)), 0, 0);
 
+	
+	
 	
 	/*vec2 pos = vec2(0,0);
 	uint step = 0;
