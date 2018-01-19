@@ -13,12 +13,21 @@ class ArrakisPhotonTracer {
 public:
     
     struct EmissionParameters {
+        glm::vec4 eyepos;
+	    glm::vec4 dir[6];
+	    glm::vec4 up[6];
         uint32_t offset;
         uint32_t count;
         uint32_t lightid;
 
         EmissionParameters() {}
-        EmissionParameters(uint32_t aOffset, uint32_t aCount, uint32_t aLightid) : offset(aOffset), count(aCount), lightid(aLightid) {}
+        EmissionParameters(uint32_t aOffset, uint32_t aCount, uint32_t aLightid,
+        glm::vec3 aEyePos, const std::vector<glm::vec3> &aDir, const std::vector<glm::vec3> &aUp) : offset(aOffset), count(aCount), lightid(aLightid), eyepos(aEyePos, 0) {
+            for (int i = 0; i < 6; ++i) {
+                dir[i] = glm::vec4(aDir[i], 0);
+                up[i] = glm::vec4(aUp[i], 0);
+            }
+        }
     };
 
     struct EmissionData {

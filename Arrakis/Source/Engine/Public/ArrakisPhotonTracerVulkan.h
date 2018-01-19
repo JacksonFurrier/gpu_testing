@@ -64,7 +64,7 @@ private:
     const uint32_t NUM_BLOCKS_TRACE = 3;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t NUM_BLOCKS_VMBUILDER = 2;
-    const uint32_t mVMapWidth = 128;
+    const uint32_t mVMapWidth = 128;        // 2^n;  mVMapWidth = mVMapHeight
     const uint32_t mVMapHeight = 128;
 
     void SetUpVulkan(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags);

@@ -73,6 +73,7 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
     h = 2;
 
     std::vector<std::vector<int>> distribution = std::vector<std::vector<int>>(w, std::vector<int>(h, 0));
+    std::vector<int> sides(6);
 
 
     std::vector<ArrakisPhotonTracer::EmissionData> vBuffer(vOffset);
@@ -85,6 +86,7 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
         int x,y;
         x = vBuffer[i].direction.x * w;
         y = vBuffer[i].direction.y * h;
+        if (vBuffer[i].direction.z >= 0 && vBuffer[i].direction.z < 6) sides[int(vBuffer[i].direction.z)]++;
         if (vBuffer[i].direction.z < 0) numunsuccesfull++;
         else if (x >= 0 && x < w && y >= 0 && y < h) distribution[x][y]++;
         vBufferData++;
@@ -243,7 +245,7 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
 
     WriteVMBitDim(glm::uvec4(mVMapWidth, mVMapHeight, 0, 0));
 
-    WritemEmissionParameters(EmissionParameters(aOffset, aCount, aLightIndex));
+    WritemEmissionParameters(EmissionParameters(aOffset, aCount, aLightIndex, (*mLightManager)[aLightIndex].mPos, vDirs, vUps));
 
     RunCumputeShader(mEmitPipeline, mEmitPipelineLayout, mEmitDescriptorSet, aCount, 1, 1, NUM_BLOCKS_EMIT);
 }
