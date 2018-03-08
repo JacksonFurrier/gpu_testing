@@ -51,10 +51,10 @@ void ArrakisImGuiRendererVulkan::InitPipeline()
 
 	ArrakisShaderManagerVulkan vArrakisShaderManager;
 
-	std::string vVertShaderSourceDst = "D:/Adam/ArrakisRenderer/Arrakis/ArrakisRenderer/imgui.vert";
+	std::string vVertShaderSourceDst = "D:/Adam/Arrakis/Arrakis/Shaders/imgui.vert";
 	vArrakisShaderManager.Compile(vVertShaderSourceDst, vShaderStages[0], mRenderContext->mDevice);
 
-	std::string vFragShaderSourceDst = "D:/Adam/ArrakisRenderer/Arrakis/ArrakisRenderer/imgui.frag";
+	std::string vFragShaderSourceDst = "D:/Adam/Arrakis/Arrakis/Shaders/imgui.frag";
 	vArrakisShaderManager.Compile(vFragShaderSourceDst, vShaderStages[1], mRenderContext->mDevice);
 
 	VkVertexInputBindingDescription vVertexInputBinding = {};

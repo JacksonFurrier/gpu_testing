@@ -280,7 +280,7 @@ void ArrakisComputeObjectVulkan::CreatePipeline()
 void ArrakisComputeObjectVulkan::CompileShaders()
 {	
 	ArrakisShaderManagerVulkan vManager;
-	vManager.Compile("D:/Adam/ArrakisRenderer/Arrakis/ArrakisRenderer/foo.comp", mShaderStageCreateInfo, mRenderContext->mDevice);	
+	vManager.Compile("D:/Adam/Arrakis/Arrakis/Shaders/foo.comp", mShaderStageCreateInfo, mRenderContext->mDevice);	
 }
 
 void ArrakisComputeObjectVulkan::Dispatch() const

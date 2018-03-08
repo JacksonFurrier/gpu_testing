@@ -32,7 +32,7 @@ add_executable(Arrakis
                ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/imGui/imgui.cpp
                ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/imGui/imgui_demo.cpp
                ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/imGui/imgui_draw.cpp
-               ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/tinyfiledialogs/tinyfiledialogs.c
+               ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/tinyfiledialogs/tinyfiledialogs.c               
 )
 
 target_include_directories(Arrakis PRIVATE
@@ -40,38 +40,52 @@ target_include_directories(Arrakis PRIVATE
                            ${CMAKE_CURRENT_SOURCE_DIR}/Public/Classes
                            ${CMAKE_CURRENT_SOURCE_DIR}/Public/Components
                            ${CMAKE_CURRENT_SOURCE_DIR}/Public/Entities
-                           ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty
+                           ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty #add RHI and Renderer                           
+                           ${PROJECT_SOURCE_DIR}/Arrakis/Source/Renderer/Public
+                           ${PROJECT_SOURCE_DIR}/Arrakis/Source/RHI/Public
+                           ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI #for export symbols
 )
 
-add_library(glslangd STATIC IMPORTED)
-set_target_properties(glslangd PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/glslangd.lib")
+find_library(glslang NAMES
+             glslangd HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan"                                 
+)
 
-add_library(HLSLd STATIC IMPORTED)
-set_target_properties(HLSLd PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/HLSLd.lib")
+find_library(HLSL NAMES
+             HLSLd HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan"
+)
 
-add_library(OGLCompilerd STATIC IMPORTED)
-set_target_properties(OGLCompilerd PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/OGLCompilerd.lib")
+find_library(OGLCompiler NAMES
+             OGLCompilerd HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan"                                 
+)
 
-add_library(OSDependentd STATIC IMPORTED)
-set_target_properties(OSDependentd PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/OSDependentd.lib")
+find_library(OSDependent NAMES
+             OSDependentd HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan"                                 
+)
 
-add_library(SPIRVd STATIC IMPORTED)
-set_target_properties(SPIRVd PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/SPIRVd.lib")
+find_library(SPIRV NAMES
+             SPIRVd HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan"                                 
+)
 
-add_library(SPIRV-Tools STATIC IMPORTED)
-set_target_properties(SPIRV-Tools PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/SPIRV-Tools.lib")
+find_library(SPIRV_Tools NAMES
+             SPIRV-Tools HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan"                                 
+)
 
-add_library(vulkan-1 STATIC IMPORTED)
-set_target_properties(vulkan-1 PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/vulkan-1.lib")
+find_library(vulkan_1 NAMES
+             vulkan-1 HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan"                                 
+)
 
-add_library(assimp-vc140-mtd STATIC IMPORTED)
-set_target_properties(assimp-vc140-mtd PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/assimp/lib/assimp-vc140-mtd.lib")
+find_library(assimp_vc140_mt NAMES
+             assimp-vc140-mtd HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/assimp/lib"
+)
 
-add_library(zlibstaticd STATIC IMPORTED)
-set_target_properties(zlibstaticd PROPERTIES IMPORTED_LOCATION  "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/assimp/lib/zlibstaticd.lib")
+find_library(zlibstatic NAMES
+             zlibstaticd HINTS "${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty/assimp/lib"
+)
+
+# find_library(ArrakisRHI_Static NAMES
+#              ArrakisRHId HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"                                 
+# )
 
 if(WIN32)
-	target_link_libraries(Arrakis PRIVATE vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc140-mtd zlibstaticd)
-else(UNIX)
-	target_link_libraries(Arrakis PRIVATE vulkan-1 SPIRV-Tools SPIRVd OSDependentd OGLCompilerd HLSLd glslangd assimp-vc140-mtd zlibstaticd)
+	target_link_libraries(Arrakis PRIVATE ${vulkan_1} ${SPIRV_Tools} ${SPIRV} ${OSDependent} ${OGLCompiler} ${HLSL} ${glslang} ${assimp_vc140_mt} ${zlibstatic})
 endif()

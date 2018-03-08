@@ -29,5 +29,3 @@ void Foo()
     ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
 //     //add another module too
 }
-
-

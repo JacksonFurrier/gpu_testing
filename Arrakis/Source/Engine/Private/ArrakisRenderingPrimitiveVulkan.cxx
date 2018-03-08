@@ -28,7 +28,7 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::LoadMeshFromFile()
 {
-    mModelLoader.LoadAsset("D:/Adam/ArrakisRenderer/Arrakis/Assets/Models/skull_model.obj");
+    mModelLoader.LoadAsset("D:/Adam/Models/skull.obj");
     mModelLoader.GenerateMesh();
     mPrimitive = mModelLoader.GetPrimitve();//copy it for now
 }

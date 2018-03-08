@@ -5,9 +5,7 @@
             "includePath": [],
             "defines": [],
             "browse": {
-                "path": [
-                    "${workspaceRoot}"
-                ],
+                "path": [],
                 "limitSymbolsToIncludedHeaders": true,
                 "databaseFilename": ""
             },

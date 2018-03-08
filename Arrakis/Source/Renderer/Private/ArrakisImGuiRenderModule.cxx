@@ -65,5 +65,5 @@ ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(ArrakisFra
 //High level description and ordering of draw commands
 void ArrakisImGuiRenderModule::DrawGui(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource)
 {
-    //kick off rendering to RHI
+    //kick off rendering to RHI    
 }

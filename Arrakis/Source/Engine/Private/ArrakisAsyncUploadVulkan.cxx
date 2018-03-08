@@ -66,5 +66,4 @@ void ArrakisAsyncUploadVulkan::AllocateResources(const VkDevice& aDevice, const 
 void ArrakisAsyncUploadVulkan::UploadToGPUCmdBuffer(void* aDataPtr, uint32_t aSize)
 {
 	
-
 }
