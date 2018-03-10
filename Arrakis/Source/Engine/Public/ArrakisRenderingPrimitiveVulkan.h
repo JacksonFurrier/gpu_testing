@@ -53,6 +53,8 @@ public:
     void GetVolumeBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
     void GetLightBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
 
+    void UpdateBuffers();
+
 private:
     static uint32_t VertexStride();
             
@@ -90,4 +92,8 @@ private:
     ArrakisLightManager mLightManager;
     std::shared_ptr<ArrakisPhotonTracerVulkan> mPhotonTracer;
 
+
+
+    std::vector<glm::vec3> mPhotons;
+    VkDevice mDevice;
 };

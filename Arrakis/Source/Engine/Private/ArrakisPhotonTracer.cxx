@@ -6,7 +6,7 @@
 #define U_ASSERT_ONLY
 #endif
 
-void ArrakisPhotonTracer::CreatePhotonMap()
+void ArrakisPhotonTracer::CreatePhotonMap(std::vector<glm::vec3> *aBuffer)
 {
     ArrakisTimer vTimer(ArrakisTimer::TimerData("Photon map"));
     //1. Density check
@@ -24,5 +24,5 @@ void ArrakisPhotonTracer::CreatePhotonMap()
     EmitPhotons(vPhotonPerLightSource);
 
     //3. Trace photons
-    TracePhotons(vPhotons);
+    TracePhotons(vPhotons, aBuffer);
 }

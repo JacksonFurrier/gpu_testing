@@ -24,6 +24,15 @@ public:
     void GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aColor, const glm::vec3 &aNormal);
     void GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aP4, const glm::vec3 &aColor, const glm::vec3 &aNormal);
 
+
+
+    //------------------------ start photon testing ------------------------
+    void GeneratePhotons(uint32_t aCount);
+    void UpdatePhotons(const std::vector<glm::vec3> &aBuffer);
+    uint32_t mPhotonOffset = 0;
+    uint32_t mPhotonSize = 0;
+    //------------------------  end  photon testing ------------------------
+
     ArrakisRenderingPrimitive& GetPrimitives() {return mPrimitive;}
     const ArrakisRenderingPrimitive& GetPrimitives() const {return mPrimitive;}
 

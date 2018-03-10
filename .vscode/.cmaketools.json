@@ -482,7 +482,6 @@
                       "Source/Engine/Private/ArrakisImGuiRendererVulkan.cxx",
                       "Source/Engine/Private/ArrakisModelLoader.cxx",
                       "Source/Engine/Private/ArrakisRenderCore.cxx",
-                      "Source/Engine/Private/ArrakisRenderer.cxx",
                       "Source/Engine/Private/ArrakisRenderInfo.cxx",
                       "Source/Engine/Private/ArrakisRenderingPrimitiveVulkan.cxx",
                       "Source/Engine/Private/ArrakisRenderingSimulation.cxx",
@@ -512,6 +511,7 @@
                       "Source/Engine/Private/ArrakisPhotonTracerVulkan.cxx",
                       "Source/Engine/Private/ArrakisTools.cxx",
                       "Source/Engine/Private/ArrakisTimeManager.cxx",
+                      "Source/Engine/Private/ArrakisMain.cxx",
                       "Source/ThirdParty/imGui/imgui.cpp",
                       "Source/ThirdParty/imGui/imgui_demo.cpp",
                       "Source/ThirdParty/imGui/imgui_draw.cpp"
@@ -602,7 +602,7 @@
         ]
       }
     ],
-    "cookie": "0.27648105401000667",
+    "cookie": "0.8591821545163374",
     "inReplyTo": "codemodel",
     "type": "reply"
   }

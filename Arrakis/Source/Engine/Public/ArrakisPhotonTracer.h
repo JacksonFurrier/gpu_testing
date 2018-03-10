@@ -54,7 +54,7 @@ public:
     ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
     virtual ~ArrakisPhotonTracer() {}
 
-    void CreatePhotonMap();
+    void CreatePhotonMap(std::vector<glm::vec3> *aBuffer);
 
 protected:
 
@@ -64,5 +64,5 @@ protected:
 
     virtual void CreateVisibilityMap() = 0;
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution) = 0;
-    virtual void TracePhotons(uint32_t aNumPhotons) = 0;
+    virtual void TracePhotons(uint32_t aNumPhotons, std::vector<glm::vec3> *aBuffer) = 0;
 };

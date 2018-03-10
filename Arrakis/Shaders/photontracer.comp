@@ -36,5 +36,5 @@ void main()
 	uint photonIndex = gl_GlobalInvocationID.x;
 	traced.data[photonIndex].data = uvec4(photonIndex, 0, 0, 0);
 	traced.data[photonIndex].energy = photons.data[photonIndex].energy;
-	traced.data[photonIndex].position = photons.data[photonIndex].position;
+	traced.data[photonIndex].position = photons.data[photonIndex].position + photons.data[photonIndex].direction*0.4f;
 }

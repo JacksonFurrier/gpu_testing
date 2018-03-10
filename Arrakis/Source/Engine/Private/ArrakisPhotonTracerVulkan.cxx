@@ -98,25 +98,24 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
 }
 
-void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons)
+void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons, std::vector<glm::vec3> *aBuffer)
 {
     ArrakisTimer vTimer(ArrakisTimer::TimerData("Tracing photons", "Photon map"));
     RunCumputeShader(mTracePipeline, mTracePipelineLayout, mTraceDescriptorSet, aNumPhotons, 1, 1, NUM_BLOCKS_TRACE);
 
-    /*VkResult U_ASSERT_ONLY vResult;
+    VkResult U_ASSERT_ONLY vResult;
 
-    std::vector<ArrakisPhotonTracer::TraceData> vBuffer(aNumPhotons);
-    ArrakisPhotonTracer::TraceData *vBufferData;
-    vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
-    assert(vResult == VK_SUCCESS);
-
-    for (int i = 0; i < aNumPhotons; ++i) {
-        vBuffer[i] = *vBufferData;
-        vBufferData++;
+    if (aBuffer != nullptr) {
+        aBuffer->resize(aNumPhotons);
+        ArrakisPhotonTracer::TraceData *vBufferData;
+        vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
+        assert(vResult == VK_SUCCESS);
+        for (int i = 0; i < aNumPhotons; ++i) {
+            (*aBuffer)[i] = glm::vec3(vBufferData->position);
+            vBufferData++;
+        }
+        vkUnmapMemory(mDevice, mMemory);
     }
-
-
-    vkUnmapMemory(mDevice, mMemory);*/
 }
 
 void ArrakisPhotonTracerVulkan::CreateVisibilityMap()

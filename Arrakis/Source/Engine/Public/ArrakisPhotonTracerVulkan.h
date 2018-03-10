@@ -31,7 +31,7 @@ public:
 
 protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution);
-    virtual void TracePhotons(uint32_t aNumPhotons);
+    virtual void TracePhotons(uint32_t aNumPhotons, std::vector<glm::vec3> *aBuffer);
     virtual void CreateVisibilityMap();
 
 private:

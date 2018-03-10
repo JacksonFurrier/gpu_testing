@@ -41,7 +41,6 @@ set(SOURCES
 	Source/Engine/Private/ArrakisImGuiRendererVulkan.cxx
 	Source/Engine/Private/ArrakisModelLoader.cxx
 	Source/Engine/Private/ArrakisRenderCore.cxx
-	Source/Engine/Private/ArrakisRenderer.cxx
 	Source/Engine/Private/ArrakisRenderInfo.cxx
 	Source/Engine/Private/ArrakisRenderingPrimitiveVulkan.cxx
 	Source/Engine/Private/ArrakisRenderingSimulation.cxx
@@ -72,6 +71,7 @@ set(SOURCES
 	Source/Engine/Private/ArrakisPhotonTracerVulkan.cxx
 	Source/Engine/Private/ArrakisTools.cxx
 	Source/Engine/Private/ArrakisTimeManager.cxx
+	Source/Engine/Private/ArrakisMain.cxx
 	)
 	
 set(SOURCES_GLOBAL ${SOURCES} PARENT_SCOPE)

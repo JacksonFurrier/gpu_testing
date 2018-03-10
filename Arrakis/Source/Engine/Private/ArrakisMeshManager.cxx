@@ -159,3 +159,38 @@ void ArrakisMeshManager::FillScreenWithMesh()
     mPrimitive.mFace[vFaceIndex].v1 = 1;
     mPrimitive.mFace[vFaceIndex].v2 = 2;
 }
+
+void ArrakisMeshManager::GeneratePhotons(uint32_t aCount)
+{
+    assert(mPhotonSize == 0);
+    mPhotonOffset = mPrimitive.mFace.size();
+    const glm::vec3 vSize(0.02f,0.02f,0.02f);
+    for (uint32_t i = 0; i < aCount; ++i) {
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0.7f, 0.1f), glm::vec3(0,1,0));
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0.7f, 0.1f), glm::vec3(1,0,0));
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(1, 0.7f, 0.1f), glm::vec3(0,0,1));
+    }
+    mPhotonSize = aCount;
+}
+
+void ArrakisMeshManager::UpdatePhotons(const std::vector<glm::vec3> &aBuffer)
+{
+    /*for (uint32_t i = mPhotonOffset; i < mPhotonEnd; ++i) {
+        auto &f = mPhotonOffset.mFace[i];
+        mPrimitive.mPosition[f.v0] = aBuffer
+    }*/
+    for (uint32_t i = 0; i < mPhotonSize; ++i) {
+        for (uint32_t j = 0; j < 3; ++j) {
+            auto &f = mPrimitive.mFace[mPhotonOffset + i*3 + j];
+            glm::vec3 v0(mPrimitive.mPosition[f.v0].x, mPrimitive.mPosition[f.v0].y, mPrimitive.mPosition[f.v0].z);
+            glm::vec3 v1(mPrimitive.mPosition[f.v1].x, mPrimitive.mPosition[f.v1].y, mPrimitive.mPosition[f.v1].z);
+            glm::vec3 v2(mPrimitive.mPosition[f.v2].x, mPrimitive.mPosition[f.v2].y, mPrimitive.mPosition[f.v2].z);
+            v1 = v1 - v0 + aBuffer[i];
+            v2 = v2 - v0 + aBuffer[i];
+            v0 = aBuffer[i];
+            mPrimitive.mPosition[f.v1] = v1;
+            mPrimitive.mPosition[f.v2] = v2;
+            mPrimitive.mPosition[f.v0] = v0;
+        }
+    }
+}

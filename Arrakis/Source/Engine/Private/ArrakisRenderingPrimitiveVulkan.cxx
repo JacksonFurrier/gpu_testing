@@ -10,6 +10,9 @@
 #endif
 
 
+#define PHOTON_COUNT 512
+
+
 ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive)
     : mMeshManager(aPrimitive),
       mVertexInputBinding(ArrakisRenderingPrimitiveVulkan::VertexInputBinding()),
@@ -31,6 +34,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
     mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
+    mMeshManager.GeneratePhotons(PHOTON_COUNT);
 
     mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
@@ -77,7 +81,9 @@ void ArrakisRenderingPrimitiveVulkan::CommandbufferDraw(VkCommandBuffer aCommand
         vkCmdDrawIndexed(aCommandBuffer, vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
         mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
-    mPhotonTracer->CreatePhotonMap();
+    mPhotonTracer->CreatePhotonMap(&mPhotons);
+    mMeshManager.UpdatePhotons(mPhotons);
+    UpdateBuffers();
 }
 
 VkVertexInputBindingDescription ArrakisRenderingPrimitiveVulkan::VertexInputBinding()
@@ -169,6 +175,7 @@ VkDeviceSize ArrakisRenderingPrimitiveVulkan::LightBufferSize() const
 
 void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, ArrakisRenderContextVulkan::tPtr aRenderContext)
 {
+    mDevice = aDevice;
     uint32_t vFirstIndex = 0;
     int32_t vVertexOffset = 0;
 
@@ -271,9 +278,28 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 
 
-    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, 24, false, aDevice, aRenderContext, &aMemoryFlags, 
+    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, PHOTON_COUNT, false, aDevice, aRenderContext, &aMemoryFlags, 
                                                                 mVolumeBuffer, GetVertexInputState(), GetInputAssemblyState()); //I don't like being here **mPhotonTracer cries**
     mPhotonTracer->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
+}
+
+void ArrakisRenderingPrimitiveVulkan::UpdateBuffers()
+{
+    VkResult U_ASSERT_ONLY vResult;
+    uint8_t *vVertexBufferData, *vIndexBufferData, *vVolumeBufferData, *vLightBufferData;
+    vResult = vkMapMemory(mDevice, mMemory, 0, VK_WHOLE_SIZE, 0, reinterpret_cast<void **>(&vVertexBufferData));
+    assert(vResult == VK_SUCCESS);
+     
+    vIndexBufferData = vVertexBufferData + mIndexBufferMemOffset;
+    vVolumeBufferData = vVertexBufferData + mVolumeBufferMemOffset;
+    vLightBufferData = vVertexBufferData + mLightBufferMemOffset;
+
+    VertexBufferWrite(vVertexBufferData); //later it will be more meshes
+    IndexBufferWrite(vIndexBufferData);
+    VolumeBufferWrite(vVolumeBufferData);
+    LightBufferWrite(vLightBufferData);
+
+    vkUnmapMemory(mDevice, mMemory);//hope it will be good
 }
 
 void ArrakisRenderingPrimitiveVulkan::BindBuffers(VkCommandBuffer aCommandBuffer) const
