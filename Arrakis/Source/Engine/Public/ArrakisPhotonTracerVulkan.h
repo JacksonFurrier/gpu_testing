@@ -40,10 +40,10 @@ private:
         glm::mat4 projection;
         glm::mat4 model;
         glm::vec4 campos;
-        float nearlimit;
+        glm::vec4 nearlimit;
 
         CameraData() {}
-        CameraData(const glm::mat4 &aProjection, const glm::mat4 &aModel, const glm::vec4 &aCampos, float aNear) :
+        CameraData(const glm::mat4 &aProjection, const glm::mat4 &aModel, const glm::vec4 &aCampos, glm::vec4 aNear) :
             projection(aProjection),
             model(aModel),
             campos(aCampos),

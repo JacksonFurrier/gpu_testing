@@ -10,7 +10,7 @@
 #endif
 
 
-#define PHOTON_COUNT 512
+#define PHOTON_COUNT 32*32
 
 
 ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive)

@@ -4,7 +4,7 @@ layout(std430, set = 0, binding = 0) readonly buffer param_block {
 	mat4 view_projection;
 	mat4 model;
 	vec4 campos;
-	float near;
+	vec4 near;
 } params;
 
 layout(std430, set = 0,binding = 1) buffer VMBit
@@ -34,13 +34,17 @@ void main()
 	//float depth = gl_FragCoord.z;
 	float depth = length(worldpos - params.campos.xyz);  //could be optimized
 	//bits.value[coord] = depth;
-	if (depth < params.near) {
+	if (depth < params.near.x) {
 		vec4 ang = PixelToAngles(pos, bits.dim.xy);
 		vec2 s = ang.zw - ang.xy; //size of the area
-		bits.value[coord] = 1; //s.x*s.y
+		bits.value[coord] = s.x*s.y;
 		fragcolor = vec4(color, 1);
 	} else {
-		bits.value[coord] = 1;
+		/*vec4 ang = PixelToAngles(pos, bits.dim.xy);
+		vec2 s = ang.zw - ang.xy; //size of the area
+		bits.value[coord] = s.x*s.y;*/
+		bits.value[coord] = 0;
 		fragcolor = vec4(0, 0, 0, 1);
 	}
+	//bits.value[coord] = pos.x < bits.dim.x/2 ? 1 : 0;
 }

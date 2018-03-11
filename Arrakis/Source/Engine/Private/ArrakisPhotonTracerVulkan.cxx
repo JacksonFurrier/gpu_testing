@@ -42,7 +42,7 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
     VkResult U_ASSERT_ONLY vResult;
 
-    {
+    /*{
         uint8_t *vData;
         vResult = vkMapMemory(mDevice, mMemory, mVMBitMemOffset, mVMBitSize, 0, reinterpret_cast<void **>(&vData));
         float *vBufferData = reinterpret_cast<float *>(vData + sizeof(glm::uvec4));
@@ -61,7 +61,7 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
         }
         std::cout<<"---"<<std::endl;
-    }
+    }*/
 
 
 
@@ -176,7 +176,7 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
         //glm::vec3 vUp2 = vUp;
         //if (abs(glm::dot(vUp2, vDirs[i])) == 1.0) vUp2 = -glm::dot(vUp2, vDirs[i])*vDirs[0];
         const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUps[i]);
-        WriteCameraParameters(CameraData(clip*vProjection*vView, glm::mat4(), glm::vec4((*mLightManager)[aLightIndex].mPos, 1),vNear));
+        WriteCameraParameters(CameraData(clip*vProjection*vView, glm::mat4(), glm::vec4((*mLightManager)[aLightIndex].mPos, 1),glm::vec4(vNear, 0, 0, 0)));
         WriteVMBitDim(glm::uvec4(mVMapWidth, mVMapHeight, i*mVMBitCount_perSide, 0));
         RenderVisibilityMap(mLightFrameBuffers[i]);
 
@@ -186,14 +186,14 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
     vTimer.Stop(false);
 
 
-    /*VkResult U_ASSERT_ONLY vResult;
+    VkResult U_ASSERT_ONLY vResult;
 
     uint8_t *vData;
     vResult = vkMapMemory(mDevice, mMemory, mVMBitMemOffset, mVMBitSize, 0, reinterpret_cast<void **>(&vData));
     float *vBufferData = reinterpret_cast<float *>(vData + sizeof(glm::uvec4));
     assert(vResult == VK_SUCCESS);
 
-    float prev = -1;
+    /*float prev = -1;
     for (int i = 0; i < 6*mVMBitCount_perSide; ++i) {
 
         if (i % mVMBitCount_perSide == 0) std::cout<<"side beginning"<<std::endl;
@@ -206,6 +206,50 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
 
     }
     std::cout<<"---"<<std::endl;*/
+
+    for (uint32_t side = 0; side < 6; ++side) {
+        std::cout<<"Side"<<std::endl;
+        uint32_t vSize = mVMapWidth;
+        uint32_t offset = side*mVMBitCount_perSide;
+        uint32_t vResolutionx = 64;
+        uint32_t vResolutiony = 32;
+        while (vSize >= 1) {
+            std::cout<<"layer: "<<vSize<<std::endl;
+            if (vSize < vResolutionx) vResolutionx = vSize;
+            uint32_t rsizex = vSize/vResolutionx;
+            if (vSize < vResolutiony) vResolutiony = vSize;
+            uint32_t rsizey = vSize/vResolutiony;
+
+            for (uint32_t y = 0; y < vResolutiony; ++y) {
+                std::cout<<"|";
+                for (uint32_t x = 0; x < vResolutionx; ++x) {
+                    double sum = 0;
+                    double mx = 0.0001;
+                    uint32_t cnt = 0;
+                    for (uint32_t yy = y*rsizey; yy < (y+1)*rsizey && yy < vSize; ++yy) {
+                        for (uint32_t xx = x*rsizex; xx < (x+1)*rsizex && xx < vSize; ++xx) {
+                            sum += vBufferData[xx + yy*vSize + offset];
+                            cnt++;
+                            if (vBufferData[xx + yy*vSize + offset] > mx) mx = vBufferData[xx + yy*vSize + offset];
+                        }
+                    }
+                    sum /= mx;
+                    if (sum > 1) sum = 1;
+                    if (sum < 0) sum = 0;
+                    const std::string chars = " .,:;?oqOQM&@";
+                    std::cout<<chars[(chars.length()-1)*sum];
+                }
+                std::cout<<"|"<<std::endl;
+            }
+            
+            std::cout<<"-----"<<std::endl;
+            offset = offset + vSize*vSize;
+            vSize = vSize/2;
+        }
+    }
+    std::cout<<"-----"<<std::endl;
+
+    vkUnmapMemory(mDevice, mMemory);
     /*vSize = mVMapWidth;
     offset = 0;
     std::vector<std::vector<float>> vValues;
@@ -997,14 +1041,25 @@ void ArrakisPhotonTracerVulkan::CreateGraphicsPipeline(VkPipeline &aPipeline, Vk
     vDepthStencil.stencilTestEnable = VK_FALSE;
 
     VkPipelineColorBlendAttachmentState vColorBlendAttachment = {};
-	vColorBlendAttachment.blendEnable = VK_TRUE;
+	/*vColorBlendAttachment.blendEnable = VK_TRUE;
 	vColorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
 	vColorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
 	vColorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
 	vColorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
 	vColorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
 	vColorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
-	vColorBlendAttachment.colorWriteMask = 0xF;
+	vColorBlendAttachment.colorWriteMask = 0xF;*/
+    vColorBlendAttachment.blendEnable = true;
+    vColorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+    vColorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    vColorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
+    vColorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+    vColorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+    vColorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
+    vColorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT |
+                                        VK_COLOR_COMPONENT_G_BIT |
+                                        VK_COLOR_COMPONENT_B_BIT |
+                                        VK_COLOR_COMPONENT_A_BIT;
 
 	VkPipelineColorBlendStateCreateInfo vColorBlendInfo = {};
 	vColorBlendInfo.pNext = nullptr;

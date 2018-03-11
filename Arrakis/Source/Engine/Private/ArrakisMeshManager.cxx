@@ -164,11 +164,11 @@ void ArrakisMeshManager::GeneratePhotons(uint32_t aCount)
 {
     assert(mPhotonSize == 0);
     mPhotonOffset = mPrimitive.mFace.size();
-    const glm::vec3 vSize(0.02f,0.02f,0.02f);
+    const glm::vec3 vSize(0.007f,0.007f,0.007f);
     for (uint32_t i = 0; i < aCount; ++i) {
-        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0.7f, 0.1f), glm::vec3(0,1,0));
-        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0.7f, 0.1f), glm::vec3(1,0,0));
-        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(1, 0.7f, 0.1f), glm::vec3(0,0,1));
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0, 0), glm::vec3(0,1,0));
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(0, 1, 0), glm::vec3(1,0,0));
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0, 0, 1), glm::vec3(0,0,1));
     }
     mPhotonSize = aCount;
 }

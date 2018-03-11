@@ -115,8 +115,8 @@ vec2 LinearSample2D(uint index, uint size, vec2 rect)
 	H = sqrt(size * rect.y/rect.x);
 	W = H * rect.x / rect.y;
 	float x,y;
-	x = mod(index, W);
-	y = (index - x) / W;
+	x = mod(index, W) + 0.5f;
+	y = ((index - x) / W) + 0.5f;
 	x /= W;
 	y /= H;
 	return vec2(x, y)*rect;

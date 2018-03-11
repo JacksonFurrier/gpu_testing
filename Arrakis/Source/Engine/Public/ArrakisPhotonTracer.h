@@ -54,9 +54,11 @@ public:
     ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
     virtual ~ArrakisPhotonTracer() {}
 
-    void CreatePhotonMap(std::vector<glm::vec3> *aBuffer);
+    void CreatePhotonMap(std::vector<glm::vec3> *aBuffer, uint32_t aSceneHash = 1);
 
 protected:
+
+    uint32_t mSceneHash = 0;
 
     const ArrakisLightManager *mLightManager;
     const uint32_t mMaxPhotonCount;
