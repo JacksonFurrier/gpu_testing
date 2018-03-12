@@ -35,6 +35,7 @@ public:
 
     ArrakisRenderingPrimitive& GetPrimitives() {return mPrimitive;}
     const ArrakisRenderingPrimitive& GetPrimitives() const {return mPrimitive;}
+    uint32_t GetNumPrimitives() const {return mPhotonOffset;}
 
 private:
 

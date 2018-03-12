@@ -32,7 +32,7 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
-    mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
+    //mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
     mMeshManager.GeneratePhotons(PHOTON_COUNT);
 
@@ -278,7 +278,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 
 
-    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, PHOTON_COUNT, false, aDevice, aRenderContext, &aMemoryFlags, 
+    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, mMeshManager, PHOTON_COUNT, false, aDevice, aRenderContext, &aMemoryFlags, 
                                                                 mVolumeBuffer, GetVertexInputState(), GetInputAssemblyState()); //I don't like being here **mPhotonTracer cries**
     mPhotonTracer->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
 }

@@ -164,7 +164,8 @@ void ArrakisMeshManager::GeneratePhotons(uint32_t aCount)
 {
     assert(mPhotonSize == 0);
     mPhotonOffset = mPrimitive.mFace.size();
-    const glm::vec3 vSize(0.007f,0.007f,0.007f);
+    float s = 0.02f;
+    const glm::vec3 vSize(s,s,s);
     for (uint32_t i = 0; i < aCount; ++i) {
         GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0, 0), glm::vec3(0,1,0));
         GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(0, 1, 0), glm::vec3(1,0,0));

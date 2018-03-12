@@ -6,6 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "ArrakisLightManager.h"
+#include "ArrakisMeshManager.h"
 #include "ArrakisTimeManager.h"
 #include <vector>
 
@@ -51,7 +52,13 @@ public:
         glm::vec4 position;
     };
 
-    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
+    struct TracerVertex {
+        glm::vec4 p0;
+        glm::vec4 p1;
+        glm::vec4 p2;
+    };
+
+    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMeshManager(&aMeshManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
     virtual ~ArrakisPhotonTracer() {}
 
     void CreatePhotonMap(std::vector<glm::vec3> *aBuffer, uint32_t aSceneHash = 1);
@@ -61,6 +68,7 @@ protected:
     uint32_t mSceneHash = 0;
 
     const ArrakisLightManager *mLightManager;
+    const ArrakisMeshManager *mMeshManager;
     const uint32_t mMaxPhotonCount;
     const bool mVolumeOnly; //Photons will only be sent towards the volume. Photons still collide with meshes, if they get through the volume
 

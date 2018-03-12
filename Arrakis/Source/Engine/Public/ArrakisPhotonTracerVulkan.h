@@ -16,6 +16,7 @@ class ArrakisPhotonTracerVulkan : public ArrakisPhotonTracer {
 public:
 
     ArrakisPhotonTracerVulkan(  const ArrakisLightManager &aLightManager, 
+                                const ArrakisMeshManager &aMeshManager,
                                 uint32_t aMaxPhotonCount,
                                 bool aVolumeOnly,
                                 VkDevice &aDevice, 
@@ -61,7 +62,7 @@ private:
     };
 
     const uint32_t NUM_BLOCKS_EMIT = 4;
-    const uint32_t NUM_BLOCKS_TRACE = 3;
+    const uint32_t NUM_BLOCKS_TRACE = 4;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t NUM_BLOCKS_VMBUILDER = 2;
     const uint32_t mVMapWidth = 128;        // 2^n;  mVMapWidth = mVMapHeight
@@ -93,6 +94,7 @@ private:
     void WriteCameraParameters(const CameraData& aCamData);
     void WriteVMBitDim(const glm::uvec4 &aData);
     void WriteVMBitParam(const BitMapParams &aData);
+    void WriteTracerVertices(const std::vector<TracerVertex> &aVertices);
 
     void RunCumputeShader(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkDescriptorSet &aDescriptorSet, uint32_t aWorkgroupX, uint32_t aWorkgroupY, uint32_t aWorkgroupZ, uint32_t aNumblocks);
 
@@ -152,6 +154,7 @@ private:
     VkBuffer mVMapBuffer;
     VkBuffer mVMBitStageBuffer;
     VkBuffer mVMBitParamBuffer;
+    VkBuffer mTracerVertices;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
@@ -159,6 +162,7 @@ private:
     VkDeviceSize mTraceSize;
     VkDeviceSize mVMapSize;
     VkDeviceSize mVMBitSize;
+    VkDeviceSize mTracerVerticesSize;
     uint32_t  mVMBitCount_perSide;
     VkDeviceSize mVMBitParamSize;
 
@@ -169,6 +173,7 @@ private:
     VkDeviceSize mVMapMemOffset;
     VkDeviceSize mVMBitMemOffset;
     VkDeviceSize mVMBitParamMemOffset;
+    VkDeviceSize mTracerVerticesMemOffset;
 
 
     VkRenderPass mLightCameraRenderPass;
