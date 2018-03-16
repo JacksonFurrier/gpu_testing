@@ -7,6 +7,7 @@
 #include <string>
 #include <map>
 #include <vector>
+#include <vulkan/vulkan.h>
 
 class ArrakisTimer {
 public:
@@ -36,13 +37,15 @@ class ArrakisTimeManager {
 public:
 
   const std::string mSeparator = ";\t";
+  const bool mWaitForDeviceEnabled;
+  const VkDevice mDevice;
 
   typedef std::shared_ptr<ArrakisTimeManager> tTimePtr;
   typedef std::shared_ptr<const ArrakisTimeManager> tConstTimePtr;
 
   static ArrakisTimeManager* GetInstance() { return mInstance; }
 
-  ArrakisTimeManager(const std::string aFilename) : mFilename(aFilename) {mInstance = this; std::cout<<"Time manager started"<<std::endl;}
+  ArrakisTimeManager(const std::string aFilename, bool aWaitForDeviceEnabled, VkDevice aDevice) : mFilename(aFilename), mWaitForDeviceEnabled(aWaitForDeviceEnabled), mDevice(aDevice) {mInstance = this; std::cout<<"Time manager started"<<std::endl;}
   ~ArrakisTimeManager() {Save(); std::cout<<"Time manager closed"<<std::endl; if (mInstance == this) mInstance = nullptr;}
 
   void Save() const {Save(mFilename);}

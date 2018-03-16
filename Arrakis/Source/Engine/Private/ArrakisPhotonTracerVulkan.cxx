@@ -98,34 +98,43 @@ void ArrakisPhotonTracerVulkan::EmitPhotons(const std::vector<uint32_t> &aDistri
 
 }
 
-void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons, std::vector<glm::vec3> *aBuffer)
+void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer)
 {
     ArrakisTimer vTimer(ArrakisTimer::TimerData("Tracing photons", "Photon map"));
-    std::vector<TracerVertex> vVertices;
-    for (uint32_t i = 0; i < mMeshManager->GetNumPrimitives(); ++i) {
-        TracerVertex v;
-        auto &face = mMeshManager->GetPrimitives().mFace[i];
-        v.p0 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v0].x, mMeshManager->GetPrimitives().mPosition[face.v0].y, mMeshManager->GetPrimitives().mPosition[face.v0].z, 0);
-        v.p1 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v1].x, mMeshManager->GetPrimitives().mPosition[face.v1].y, mMeshManager->GetPrimitives().mPosition[face.v1].z, 0);
-        v.p2 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v2].x, mMeshManager->GetPrimitives().mPosition[face.v2].y, mMeshManager->GetPrimitives().mPosition[face.v2].z, 0);
-        vVertices.push_back(v);
+    {
+        ArrakisTimer vTimer(ArrakisTimer::TimerData("Writing vertices", "Tracing photons"));
+        std::vector<TracerVertex> vVertices;
+        for (uint32_t i = 0; i < mMeshManager->GetNumPrimitives(); ++i) {
+            TracerVertex v;
+            auto &face = mMeshManager->GetPrimitives().mFace[i];
+            v.p0 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v0].x, mMeshManager->GetPrimitives().mPosition[face.v0].y, mMeshManager->GetPrimitives().mPosition[face.v0].z, 0);
+            v.p1 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v1].x, mMeshManager->GetPrimitives().mPosition[face.v1].y, mMeshManager->GetPrimitives().mPosition[face.v1].z, 0);
+            v.p2 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v2].x, mMeshManager->GetPrimitives().mPosition[face.v2].y, mMeshManager->GetPrimitives().mPosition[face.v2].z, 0);
+            vVertices.push_back(v);
+        }
+
+        WriteTracerVertices(vVertices);
+    }
+    {
+        ArrakisTimer vTimer(ArrakisTimer::TimerData("Running tracer", "Tracing photons"));
+        RunCumputeShader(mTracePipeline, mTracePipelineLayout, mTraceDescriptorSet, aNumPhotons, 1, 1, NUM_BLOCKS_TRACE);
     }
 
-    WriteTracerVertices(vVertices);
-    RunCumputeShader(mTracePipeline, mTracePipelineLayout, mTraceDescriptorSet, aNumPhotons, 1, 1, NUM_BLOCKS_TRACE);
+    {
+        ArrakisTimer vTimer(ArrakisTimer::TimerData("copying photons", "Tracing photons"));
+        VkResult U_ASSERT_ONLY vResult;
 
-    VkResult U_ASSERT_ONLY vResult;
-
-    if (aBuffer != nullptr) {
-        aBuffer->resize(aNumPhotons);
-        ArrakisPhotonTracer::TraceData *vBufferData;
-        vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
-        assert(vResult == VK_SUCCESS);
-        for (int i = 0; i < aNumPhotons; ++i) {
-            (*aBuffer)[i] = glm::vec3(vBufferData->position);
-            vBufferData++;
+        if (aBuffer != nullptr) {
+            aBuffer->resize(aNumPhotons);
+            ArrakisPhotonTracer::TraceData *vBufferData;
+            vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
+            assert(vResult == VK_SUCCESS);
+            for (int i = 0; i < aNumPhotons; ++i) {
+                (*aBuffer)[i] = vBufferData[i];
+                //vBufferData++;
+            }
+            vkUnmapMemory(mDevice, mMemory);
         }
-        vkUnmapMemory(mDevice, mMemory);
     }
 }
 

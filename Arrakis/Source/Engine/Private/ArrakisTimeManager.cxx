@@ -4,6 +4,7 @@
 void ArrakisTimer::Start() {
   mStart = std::chrono::system_clock::now();
   mStopped = false;
+  //std::cout<<mData.name<<std::endl;
   ArrakisTimeManager::GetInstance()->Register(mData, mStart);
 }
 
@@ -15,6 +16,7 @@ void ArrakisTimer::Stop(bool aRecord) {
   }
 }
 void ArrakisTimer::Record() {
+  if (ArrakisTimeManager::GetInstance()->mWaitForDeviceEnabled) vkDeviceWaitIdle(ArrakisTimeManager::GetInstance()->mDevice);
   auto vEnd = std::chrono::system_clock::now();
   std::chrono::duration<double> vDuration = vEnd-mStart;
   ArrakisTimeManager::GetInstance()->Record(mData, vDuration);

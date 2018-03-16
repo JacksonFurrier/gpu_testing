@@ -50,6 +50,7 @@ void ArrakisShellW32::InitRenderingEnvironment()
 
 void ArrakisShellW32::Run()
 {
+    ArrakisTimeManager vTimeManager("time_statistics.csv", true, mRenderContext->mDevice); //for saving time
 	const bool vIsGuiEnabled = true; // hey watch me!
 
 	//mComputeVulkan->Dispatch();

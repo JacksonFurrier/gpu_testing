@@ -28,7 +28,6 @@ public:
 
     //------------------------ start photon testing ------------------------
     void GeneratePhotons(uint32_t aCount);
-    void UpdatePhotons(const std::vector<glm::vec3> &aBuffer);
     uint32_t mPhotonOffset = 0;
     uint32_t mPhotonSize = 0;
     //------------------------  end  photon testing ------------------------
@@ -37,9 +36,10 @@ public:
     const ArrakisRenderingPrimitive& GetPrimitives() const {return mPrimitive;}
     uint32_t GetNumPrimitives() const {return mPhotonOffset;}
 
-private:
-
     ArrakisRenderingPrimitive mPrimitive;
+
+
+private:
     ArrakisModelLoader mModelLoader;
 
 };

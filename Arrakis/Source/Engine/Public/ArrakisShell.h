@@ -5,7 +5,7 @@
 
 class ARRAKIS_CORE ArrakisShell{
 public:
-    ArrakisShell() : mTimeManager("time_statistics.csv") {}
+    ArrakisShell() {}
 
     virtual void Run() = 0;
     virtual void Quit() = 0;
@@ -14,6 +14,4 @@ public:
 
     ArrakisShell(const ArrakisShell &aShell) = delete;
     ArrakisShell &operator=(const ArrakisShell &sh) = delete;
-
-    ArrakisTimeManager mTimeManager; //for saving time
 };

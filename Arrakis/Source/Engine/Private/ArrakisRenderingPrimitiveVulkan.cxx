@@ -82,7 +82,7 @@ void ArrakisRenderingPrimitiveVulkan::CommandbufferDraw(VkCommandBuffer aCommand
         mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
     mPhotonTracer->CreatePhotonMap(&mPhotons);
-    mMeshManager.UpdatePhotons(mPhotons);
+    mPhotonTracer->UpdatePhotons(mPhotons, &mMeshManager);
     UpdateBuffers();
 }
 

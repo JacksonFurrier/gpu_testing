@@ -67,9 +67,9 @@ void ArrakisMeshManager::GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2
 void ArrakisMeshManager::GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin)
 {
     glm::vec3 vDim = aDim*0.5f;
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,0,0), glm::vec3(1,0,0));   //left
-    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(0,0,1), glm::vec3(-1,0,0));  //right
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(0,1,0), glm::vec3(0,1,0));   //bottom
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(0,1,0), glm::vec3(1,0,0));   //right
+    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,0,0), glm::vec3(-1,0,0));  //left
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,1,0));   //bottom
     GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,-1,0));   //top
     GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,0,-1));   //back
 }
@@ -172,26 +172,4 @@ void ArrakisMeshManager::GeneratePhotons(uint32_t aCount)
         GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0, 0, 1), glm::vec3(0,0,1));
     }
     mPhotonSize = aCount;
-}
-
-void ArrakisMeshManager::UpdatePhotons(const std::vector<glm::vec3> &aBuffer)
-{
-    /*for (uint32_t i = mPhotonOffset; i < mPhotonEnd; ++i) {
-        auto &f = mPhotonOffset.mFace[i];
-        mPrimitive.mPosition[f.v0] = aBuffer
-    }*/
-    for (uint32_t i = 0; i < mPhotonSize; ++i) {
-        for (uint32_t j = 0; j < 3; ++j) {
-            auto &f = mPrimitive.mFace[mPhotonOffset + i*3 + j];
-            glm::vec3 v0(mPrimitive.mPosition[f.v0].x, mPrimitive.mPosition[f.v0].y, mPrimitive.mPosition[f.v0].z);
-            glm::vec3 v1(mPrimitive.mPosition[f.v1].x, mPrimitive.mPosition[f.v1].y, mPrimitive.mPosition[f.v1].z);
-            glm::vec3 v2(mPrimitive.mPosition[f.v2].x, mPrimitive.mPosition[f.v2].y, mPrimitive.mPosition[f.v2].z);
-            v1 = v1 - v0 + aBuffer[i];
-            v2 = v2 - v0 + aBuffer[i];
-            v0 = aBuffer[i];
-            mPrimitive.mPosition[f.v1] = v1;
-            mPrimitive.mPosition[f.v2] = v2;
-            mPrimitive.mPosition[f.v0] = v0;
-        }
-    }
 }

@@ -94,6 +94,6 @@ private:
 
 
 
-    std::vector<glm::vec3> mPhotons;
+    std::vector<ArrakisPhotonTracer::TraceData> mPhotons;
     VkDevice mDevice;
 };

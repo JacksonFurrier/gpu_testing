@@ -50,6 +50,7 @@ public:
         glm::uvec4 data;
         glm::vec4 energy;
         glm::vec4 position;
+        glm::vec4 direction;
     };
 
     struct TracerVertex {
@@ -61,7 +62,8 @@ public:
     ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMeshManager(&aMeshManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
     virtual ~ArrakisPhotonTracer() {}
 
-    void CreatePhotonMap(std::vector<glm::vec3> *aBuffer, uint32_t aSceneHash = 1);
+    void CreatePhotonMap(std::vector<TraceData> *aBuffer, uint32_t aSceneHash = 1);
+    void UpdatePhotons(const std::vector<TraceData> &aBuffer, ArrakisMeshManager *aMeshManager);
 
 protected:
 
@@ -74,5 +76,5 @@ protected:
 
     virtual void CreateVisibilityMap() = 0;
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution) = 0;
-    virtual void TracePhotons(uint32_t aNumPhotons, std::vector<glm::vec3> *aBuffer) = 0;
+    virtual void TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer) = 0;
 };

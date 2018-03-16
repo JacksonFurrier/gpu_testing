@@ -6,7 +6,7 @@
 #define U_ASSERT_ONLY
 #endif
 
-void ArrakisPhotonTracer::CreatePhotonMap(std::vector<glm::vec3> *aBuffer, uint32_t aSceneHash)
+void ArrakisPhotonTracer::CreatePhotonMap(std::vector<TraceData> *aBuffer, uint32_t aSceneHash)
 {
     if (aSceneHash == mSceneHash) return;
     ArrakisTimer vTimer(ArrakisTimer::TimerData("Photon map"));
@@ -28,4 +28,23 @@ void ArrakisPhotonTracer::CreatePhotonMap(std::vector<glm::vec3> *aBuffer, uint3
     TracePhotons(vPhotons, aBuffer);
 
     mSceneHash = aSceneHash;
+}
+
+
+void ArrakisPhotonTracer::UpdatePhotons(const std::vector<TraceData> &aBuffer, ArrakisMeshManager *aMeshManager)
+{
+    for (uint32_t i = 0; i < aMeshManager->mPhotonSize; ++i) {
+        for (uint32_t j = 0; j < 3; ++j) {
+            auto &f = aMeshManager->mPrimitive.mFace[aMeshManager->mPhotonOffset + i*3 + j];
+            glm::vec3 v0(aMeshManager->mPrimitive.mPosition[f.v0].x, aMeshManager->mPrimitive.mPosition[f.v0].y, aMeshManager->mPrimitive.mPosition[f.v0].z);
+            glm::vec3 v1(aMeshManager->mPrimitive.mPosition[f.v1].x, aMeshManager->mPrimitive.mPosition[f.v1].y, aMeshManager->mPrimitive.mPosition[f.v1].z);
+            glm::vec3 v2(aMeshManager->mPrimitive.mPosition[f.v2].x, aMeshManager->mPrimitive.mPosition[f.v2].y, aMeshManager->mPrimitive.mPosition[f.v2].z);
+            v1 = v1 - v0 + glm::vec3(aBuffer[i].position);
+            v2 = v2 - v0 + glm::vec3(aBuffer[i].position);
+            v0 = glm::vec3(aBuffer[i].position);
+            aMeshManager->mPrimitive.mPosition[f.v1] = v1;
+            aMeshManager->mPrimitive.mPosition[f.v2] = v2;
+            aMeshManager->mPrimitive.mPosition[f.v0] = v0;
+        }
+    }
 }
