@@ -20,7 +20,6 @@ void ArrakisPhotonTracer::CreatePhotonMap(std::vector<TraceData> *aBuffer, uint3
 
     CreateVisibilityMap();
 
-
     //2. Photon Emission
     EmitPhotons(vPhotonPerLightSource);
 
@@ -45,6 +44,16 @@ void ArrakisPhotonTracer::UpdatePhotons(const std::vector<TraceData> &aBuffer, A
             aMeshManager->mPrimitive.mPosition[f.v1] = v1;
             aMeshManager->mPrimitive.mPosition[f.v2] = v2;
             aMeshManager->mPrimitive.mPosition[f.v0] = v0;
+
+            aMeshManager->mPrimitive.mColor[f.v0].r = aBuffer[i].energy.x*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v0].g = aBuffer[i].energy.y*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v0].b = aBuffer[i].energy.z*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v1].r = aBuffer[i].energy.x*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v1].g = aBuffer[i].energy.y*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v1].b = aBuffer[i].energy.z*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v2].r = aBuffer[i].energy.x*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v2].g = aBuffer[i].energy.y*aMeshManager->mPhotonSize;
+            aMeshManager->mPrimitive.mColor[f.v2].b = aBuffer[i].energy.z*aMeshManager->mPhotonSize;
         }
     }
 }

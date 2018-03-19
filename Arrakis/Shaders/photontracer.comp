@@ -7,6 +7,8 @@
 //layout (local_size_x = 64) in;
 
 const float STEPSIZE = 0.01;
+const int BOUNCELIMIT = 1;
+const float BIAS = 0.0001f;
 
 layout(std430) struct Photon {
 	//uint lightSourceId;
@@ -47,6 +49,41 @@ layout(std430, set = 0, binding = 3) readonly buffer VertexBlock {
 	uvec4 size;		//only x is used
 	TracerVertices data[];
 } vertices;
+
+
+
+vec3 reorient(vec3 normal, vec3 aSample) {
+	vec3 N = abs(normal);
+
+	vec3 up;
+
+	if (N.y > N.x && N.y > N.z)
+		up = vec3(0, 0, 1);
+	else
+		up = vec3(0, 1, 0);
+
+	up = normalize(up - dot(normal, up)*normal);
+	vec3 side = cross(up, normal);
+
+	return normal * aSample.y + side * aSample.x + up * aSample.z;	//should be normalized
+}
+
+vec3 CosineSampleHemisphere(float u1, float u2, vec3 normal)
+{
+	//weight = make_float3(1,1,1) / 2.0f; //<-CosineSampleHemisphere (http://www.rorydriscoll.com/2009/01/07/better-sampling/)
+							  //(4/3 pi) / (1 * pi)
+							  //I(0,2pi)I(0,pi/2) cos(y) * sin(y) dy dx
+							  //I(0,pi/2) cos(y) * sin(y) dy = [-cos^2(x)/2](0,pi/2)
+
+	const float r = sqrt(u1);
+	const float theta = 2 * M_PI * u2;
+
+	const float x = r * cos(theta);
+	const float y = r * sin(theta);
+
+	return  reorient(normal, normalize(vec3(x, sqrt(1.0f - u1), y)));
+}
+
 
 
 vec4 Ray_TrinagleIntersection(vec3 origin, vec3 dir, vec3 v0, vec3 v1, vec3 v2) {		//return (normal.xyz,distance)
@@ -116,34 +153,104 @@ uvec3 getSign(vec3 invDir) {
 	return sign;
 }
 
-vec4 raycast(vec3 pos, vec3 dir) {
+vec4 raycast(vec3 pos, vec3 dir) {		//(normal, distance)
 	vec4 hit = vec4(0, 0, 0, INFINITY);
 	for (int i = 0; i < vertices.size.x; ++i) {
 		vec4 h = Ray_TrinagleIntersection(pos, dir, vertices.data[i].p0.xyz, vertices.data[i].p1.xyz, vertices.data[i].p2.xyz);
-		if (h.w < hit.w) hit = h;
+		if (h.w < hit.w && h.w > 0) hit = h;
 	}
+	if (dot(dir, hit.xyz) > 0) hit = vec4(-hit.xyz, hit.w);
 	return hit;
+}
+
+float sampleVolume(vec3 uvs) 
+{
+	uvs /= volume.size.xyz;
+	
+	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
+      uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001)
+    	return 0.0;
+	
+	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(volume.dim), vec3(volume.dim)-1.0));
+	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
+	return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];
+}
+
+float getDensity(vec3 cubePos)
+{
+	float density = sampleVolume(cubePos);
+
+	//float density = sin(cubePos.x / SCALE) * sin(cubePos.y / SCALE) * sin(cubePos.z / SCALE) > 0.8 ? 1 : 0;
+	
+	//vec3 d = cubePos - vec3(1, 1, 2);
+	//float density = length(d) < 2 ? 1 : 0;
+	
+	//float density = 0;
+	
+	return density;
+}
+
+vec3 getScattering(vec3 pos) {
+	return 25.0*vec3(0.25,0.5,1.0);			//standard bunny values
+}
+
+vec3 getAbsorption(vec3 pos) {
+	return 0.0 * vec3(0.75,0.5,0.0);			//standard bunny values
 }
 
 bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir)			//returs true if the photons is stored at the location, false otherwise
 {
 	bool stored = false;
-	bool absorbed = false;
+	bool gone = false;
 	vec3 aabb[2] = {vec3(0,0,0), volume.size.xyz};
+	int bounce = 0;
 	
-	while (!stored && !absorbed) {
+	while (!stored && !gone && bounce <= BOUNCELIMIT) {
+		bounce++;
 		vec4 hit = raycast(pos, dir);
-		vec3 invDir = 1.0f/dir;
-		vec2 vol = Ray_AABBIntersection(aabb, pos, invDir, hit.w, getSign(invDir));
+		//vec3 invDir = 1.0f/dir;
+		//vec2 vol = Ray_AABBIntersection(aabb, pos, invDir, hit.w, getSign(invDir));
 		/*if (vol.x < vol.y) pos = pos + dir*vol.y;
 		else pos = pos + dir*hit.w;
 		stored = true;*/
-		for (float dist = vol.x; dist < vol.y; dist += STEPSIZE) {//the photon goes through the volume
+		
+		//vec3 move = dir * STEPSIZE;
+		/*for (float dist = vol.x; dist < vol.y; dist += STEPSIZE) {//the photon goes through the volume
+			vec3 p = pos + dir*dist;
+			float density = getDensity(p);
+			float absorbed = exp(-density * getAbsorption(p) * stepsize);
+			float scattered = exp(-density * getScattering(p) * stepsize);
+			float p = 0.5f;//????? TODO
+			float r = 0; //random(); TODO
+			if (r < p) {	//scattered
+			} else {			//transmitted
+			}
+		}*/
+		
+		if (hit.w < INFINITY) {
+		
+			pos = pos + dir*hit.w;
 			
+			float p = bounce == 1 ? 0 : 0.5f;			//At each surface-bounce, half of the photons will be stored, other half transmitted
+			float r = bounce <= BOUNCELIMIT ? 0.6f : 0; //random(); TODO
+			if (r < p) {	//store
+				stored = true;
+				energy /= p;
+			} else {			//transmit
+				vec3 albedo = vec3(1,0,0);
+				energy *= albedo;
+				energy /= 1.f-p;
+				dir = CosineSampleHemisphere(0, 0, hit.xyz);
+				pos += BIAS*hit.xyz;
+				//stored = true;
+				//pos += 0.1f*hit.xyz;
+			}
+		} else {
+			gone = true;
 		}
-		stored = true;
 	}
-	pos = pos + dir*0.4f;
+	//stored = true;
+	//pos = pos + dir*0.4f;
 	return stored;
 }
 

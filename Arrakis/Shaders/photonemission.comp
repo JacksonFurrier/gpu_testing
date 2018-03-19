@@ -240,10 +240,10 @@ vec3 locatePhoton(uint photonIndex) //vec3: posx posy sideid; TODO: return sidei
 		intervall = (d.z == 0) ? uvec2(intervall.x, m) : uvec2(m, intervall.y);
 		
 	}
-	sideid = intervall.x;  //side selected
+	sideid = sides[intervall.x];  //side selected
 	
 	
-	uint offset = countperside*sides[sideid];
+	uint offset = countperside*sideid;
 	uvec4 layer = stepLayerBack(uvec4(0, 0, countperside-1, 1));
 	while (layer.w < bits.dim.x) { //select coordinate
 		vec4 w = vec4(
@@ -304,7 +304,7 @@ void main()
 	uint sideid = uint(d.z);
 	vec2 s = (d.xy * 2) - vec2(1); //could be optimized in the locatePhoton function
 	vec3 sidev = cross(param.dir[sideid].xyz, param.up[sideid].xyz);
-	vec3 direction = param.dir[sideid].xyz + s.x*sidev + s.y*param.up[sideid].xyz;
+	vec3 direction = param.dir[sideid].xyz + s.x*sidev - s.y*param.up[sideid].xyz;
 	photons.data[photonIndex].direction = vec4(
 											normalize(direction),
 											0);
