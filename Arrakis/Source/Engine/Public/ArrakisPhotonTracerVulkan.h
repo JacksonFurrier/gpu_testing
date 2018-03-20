@@ -62,7 +62,7 @@ private:
     };
 
     const uint32_t NUM_BLOCKS_EMIT = 4;
-    const uint32_t NUM_BLOCKS_TRACE = 4;
+    const uint32_t NUM_BLOCKS_TRACE = 5;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t NUM_BLOCKS_VMBUILDER = 2;
     const uint32_t mVMapWidth = 128;        // 2^n;  mVMapWidth = mVMapHeight
@@ -90,6 +90,7 @@ private:
     void ComputeEmission(uint32_t aOffset, uint32_t aCount, uint32_t aLightIndex);
 
     void WriteLightSources();
+    void WriteRandom();
     void WritemEmissionParameters(const EmissionParameters &aParams);
     void WriteCameraParameters(const CameraData& aCamData);
     void WriteVMBitDim(const glm::uvec4 &aData);
@@ -155,6 +156,7 @@ private:
     VkBuffer mVMBitStageBuffer;
     VkBuffer mVMBitParamBuffer;
     VkBuffer mTracerVertices;
+    VkBuffer mRandomBuffer;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
@@ -163,6 +165,7 @@ private:
     VkDeviceSize mVMapSize;
     VkDeviceSize mVMBitSize;
     VkDeviceSize mTracerVerticesSize;
+    VkDeviceSize mRandomSize;
     uint32_t  mVMBitCount_perSide;
     VkDeviceSize mVMBitParamSize;
 
@@ -174,6 +177,7 @@ private:
     VkDeviceSize mVMBitMemOffset;
     VkDeviceSize mVMBitParamMemOffset;
     VkDeviceSize mTracerVerticesMemOffset;
+    VkDeviceSize mRandomOffset;
 
 
     VkRenderPass mLightCameraRenderPass;

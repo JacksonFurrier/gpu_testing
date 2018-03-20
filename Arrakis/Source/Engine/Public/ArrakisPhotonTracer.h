@@ -57,6 +57,13 @@ public:
         glm::vec4 p0;
         glm::vec4 p1;
         glm::vec4 p2;
+        glm::vec4 c0;
+        glm::vec4 c1;
+        glm::vec4 c2;
+    };
+
+    struct RandomState {
+        float value;
     };
 
     ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMeshManager(&aMeshManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
