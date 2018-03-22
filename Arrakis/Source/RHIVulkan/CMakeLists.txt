@@ -24,8 +24,8 @@ set_target_properties(ArrakisRHIVulkan PROPERTIES
           DEFINE_SYMBOL "ArrakisRHIVulkan_EXPORTS"
 )
 
-# find_library(ArrakisRHI_Static NAMES
-#              ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
-# )
+find_library(ArrakisRHI_Static NAMES
+             ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
+)
 
-target_link_libraries(ArrakisRHIVulkan)
+target_link_libraries(ArrakisRHIVulkan ArrakisRHI)

@@ -4,7 +4,7 @@ add_library(ArrakisRenderer SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBlackBoard.cxx            
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisImGuiRenderModule.cxx            
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBuilder.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
+            #${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
 )
 
 target_include_directories(ArrakisRenderer PUBLIC

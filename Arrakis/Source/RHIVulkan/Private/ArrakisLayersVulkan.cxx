@@ -145,8 +145,9 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<std::st
     VkResult vResult;
     ArrakisLayerExtension vGlobalExtensions;
     std::vector<ArrakisLayerExtension> vGlobalLayers;
-
-    GetInstanceLayerExtensions(nullptr, vGlobalExtensions);
+ 
+    std::string vName;
+    GetInstanceLayerExtensions(vName, vGlobalExtensions);
     
     std::vector< VkLayerProperties > vGlobalLayerProperties;
     do

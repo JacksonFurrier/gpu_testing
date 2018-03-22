@@ -88,4 +88,4 @@ protected:
     uint32_t mPresentCount;
 };
 
-ARRAKISRHI_EXPORT ArrakisDynamicRHIVulkan* CreateRHI();
+ARRAKISRHI_EXPORT ArrakisDynamicRHI* CreateRHI();

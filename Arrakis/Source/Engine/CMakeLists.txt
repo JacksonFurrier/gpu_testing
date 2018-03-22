@@ -43,6 +43,7 @@ target_include_directories(Arrakis PRIVATE
                            ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty #add RHI and Renderer                           
                            ${PROJECT_SOURCE_DIR}/Arrakis/Source/Renderer/Public
                            ${PROJECT_SOURCE_DIR}/Arrakis/Source/RHI/Public
+                           ${PROJECT_SOURCE_DIR}/Arrakis/Source/Core/Public
                            ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI #for export symbols
 )
 

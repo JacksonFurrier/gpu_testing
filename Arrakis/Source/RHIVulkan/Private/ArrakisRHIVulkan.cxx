@@ -40,7 +40,7 @@
 void ArrakisDynamicRHIVulkan::RHIInit()
 {
     if (!LoadVulkanDynamicLibrary())
-    {
+    {        
         //TODO: Handle errors and log warnings etc... not needed for proto
         return;
     }
@@ -60,7 +60,7 @@ void ArrakisDynamicRHIVulkan::InitInstance()
 
     if(!mDevice)
     {
-        if (!gIsRHIInitialized)
+        if (gIsRHIInitialized)
             assert(false);
 
         CreateInstance();
@@ -275,7 +275,7 @@ ArrakisDynamicRHIVulkan::~ArrakisDynamicRHIVulkan()
     FreeVulkanDynamicLibrary();
 }
 
-ArrakisDynamicRHIVulkan* CreateRHI()
+ArrakisDynamicRHI* CreateRHI()
 {
-    new ArrakisDynamicRHIVulkan();
+    return new ArrakisDynamicRHIVulkan();
 }

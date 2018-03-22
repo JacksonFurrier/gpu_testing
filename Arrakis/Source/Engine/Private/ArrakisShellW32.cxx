@@ -1,5 +1,6 @@
 #include "ArrakisShellW32.h"
 #include "ArrakisRHI.h"
+#include "Windows/LibraryUtilitiesWindows.h"
 
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName)    
 {
@@ -13,8 +14,9 @@ void ArrakisShellW32::AddGameTime(float aTime)
 
 void ArrakisShellW32::InitRenderingEnvironment()
 {
-    //startup Renderer and RHI
-    ArrakisRHIInit();
+    //startup Renderer and RHI, mwam    
+    auto vArrakisRHIInit = Windows::LoadFunction<void (*)()>("ArrakisRHId.dll", "?ArrakisRHIInit@@YAXXZ");
+    vArrakisRHIInit();
 }
 
 void ArrakisShellW32::Run()

@@ -1,6 +1,14 @@
 #include "ArrakisDynamicRHIVulkan.h"
 
-ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan()
+ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
+ mInstance(), 
+ mInstanceExtensions(),
+ mInstanceLayers(),
+ mViewports(),
+ mDevices(),
+ mDevice(nullptr),
+ mApplicationName(),
+ mPresentCount(0)
 {
 }
 
