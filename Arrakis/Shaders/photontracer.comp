@@ -7,7 +7,7 @@
 const float INFINITY = 999999;
 const float EPSILON = 0.00001f;
 const float STEPSIZE = 0.01;
-const int BOUNCELIMIT = 2;
+const int BOUNCELIMIT = 1;
 const float BIAS = 0.0001f;
 
 layout(std430) struct Photon {
@@ -223,51 +223,92 @@ vec3 getAbsorption(vec3 pos) {
 	return 0.0 * vec3(0.75,0.5,0.0);			//standard bunny values
 }
 
+vec3 SampleScatteringDirection(vec3 pos, vec3 dir) {
+	float theta = rand() * M_PI * 2;
+	float phi = acos(1.f - 2.f * rand());
+	return reorient(dir, vec3(sin(phi)*cos(theta), cos(phi), sin(phi)*sin(theta)));
+}
+
 bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir)			//returs true if the photons is stored at the location, false otherwise
 {
 	bool stored = false;
 	bool gone = false;
 	vec3 aabb[2] = {vec3(0,0,0), volume.size.xyz};
 	int bounce = 0;
+	bool directlight = true;
+	//vec3 energy_tmp = vec3(1,1,1);					//If the photon leaves the scene, the previous scattering point will be used to store the photon (problem: energy conservation)
 	
-	while (!stored && !gone && bounce <= BOUNCELIMIT) {
+	while (!stored && !gone && bounce <= BOUNCELIMIT && length(energy) > 0) {
 		bounce++;
+		bool isscattered = false;
 		vec3 albedo;
 		vec4 hit = raycast(pos, dir, albedo);
-		//vec3 invDir = 1.0f/dir;
-		//vec2 vol = Ray_AABBIntersection(aabb, pos, invDir, hit.w, getSign(invDir));
+		vec3 invDir = 1.0f/dir;
+		vec2 vol = Ray_AABBIntersection(aabb, pos, invDir, hit.w, getSign(invDir));
 		/*if (vol.x < vol.y) pos = pos + dir*vol.y;
 		else pos = pos + dir*hit.w;
 		stored = true;*/
 		
 		//vec3 move = dir * STEPSIZE;
-		/*for (float dist = vol.x; dist < vol.y; dist += STEPSIZE) {//the photon goes through the volume
-			vec3 p = pos + dir*dist;
-			float density = getDensity(p);
-			float absorbed = exp(-density * getAbsorption(p) * stepsize);
-			float scattered = exp(-density * getScattering(p) * stepsize);
-			float p = 0.5f;//????? TODO
-			float r = 0; //random(); TODO
-			if (r < p) {	//scattered
+		for (float dist = vol.x; dist < vol.y; dist += STEPSIZE) {//the photon goes through the volume
+			vec3 ps = pos + dir*dist;
+			float density = getDensity(ps);
+			vec3 absorbed = getAbsorption(ps);
+			vec3 scattered = getScattering(ps);
+			vec3 total = absorbed + scattered;
+			vec3 extinction = exp(-density * total * STEPSIZE);
+			/*absorbed = vec3(total.x > 0 ? absorbed.x/total.x : 0,
+							total.y > 0 ? absorbed.y/total.y : 0,
+							total.z > 0 ? absorbed.z/total.z : 0) * extinction;*/
+			scattered = vec3(total.x > 0 ? scattered.x/total.x : 0,
+							 total.y > 0 ? scattered.y/total.y : 0,
+							 total.z > 0 ? scattered.z/total.z : 0) * (vec3(1)-extinction);
+			//absorbed = extinction * absorbed/total;
+			//absorbed = ;		//???
+			//scattered = ;		//???
+			float totalenergy = (length(energy*scattered) + length(energy*extinction));
+			float p = totalenergy > 0 ? length(energy*scattered) / totalenergy : 0;
+			float r = rand();
+			if (r+EPSILON < p) {	//scattered
+				energy *= scattered / p;
+				pos = ps;							//TODO: position could be sampled in the current intervall [dist-STEPSIZE; dist]
+				float p2 = directlight ? 0 : 0.5f;
+				float r2 = bounce <= BOUNCELIMIT ? rand() : 0;
+				if (r2+EPSILON < p2) {		//store
+					stored = true;
+					energy /= p2;
+				} else {					//scatter
+					energy /= 1.f-p2;
+					directlight = false;
+					//dir = normalize(SampleScatteringDirection(pos, dir));
+				}
+				isscattered = true;
+				break;
+				//bounce > 1
 			} else {			//transmitted
+				energy *= extinction / (1.f-p);
 			}
-		}*/
+			//stored = true;
+			//energy = (energy*extinction) / length(energy);
+		}
 		
-		if (hit.w < INFINITY) {
+		if (hit.w < INFINITY && !isscattered) {
 		
 			pos = pos + dir*hit.w;
+			//energy *= energy_tmp;
 			
-			float p = bounce == 1 ? 0 : 0.5f;			//At each surface-bounce, half of the photons will be stored, other half transmitted
+			float p = directlight ? 0 : 0.5f;			//At each surface-bounce, half of the photons will be stored, other half transmitted
 			float r = bounce <= BOUNCELIMIT ? rand() : 0;
-			if (r < p) {	//store
+			if (r+EPSILON < p) {	//store
 				stored = true;
 				energy /= p;
 			} else {			//transmit
-				energy *= albedo;
-				energy /= 1.f-p;
+				//energy_tmp = albedo / (1.f-p);
+				energy *= albedo / (1.f-p);
 				dir = CosineSampleHemisphere(rand(), rand(), hit.xyz);
 				pos += BIAS*hit.xyz;
-				pos += 0.1f*hit.xyz;
+				directlight = false;
+				//pos += 0.1f*hit.xyz;
 			}
 		} else {
 			gone = true;
