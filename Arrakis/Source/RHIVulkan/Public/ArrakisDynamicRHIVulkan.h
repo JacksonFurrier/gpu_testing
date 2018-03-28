@@ -77,7 +77,8 @@ protected:
     // void InitGPU(VkDevice aDevice);
     // void InitDevice(VkDevice aDevice);
     
-    static void GetInstanceLayersAndExtensions(std::vector<std::string>& aInstanceExtensions, std::vector<std::string>& aInstanceLayers);    
+    static void GetInstanceLayersAndExtensions(std::vector<const char*>& aInstanceExtensions,
+                                               std::vector<const char*>& aInstanceLayers);    
 //do we want to use pipeline cache
 
 #if VULKAN_HAS_DEBUGGING_ENABLED

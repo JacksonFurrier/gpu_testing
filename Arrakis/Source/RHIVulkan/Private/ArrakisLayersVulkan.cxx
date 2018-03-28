@@ -16,7 +16,7 @@
 
 static const char* gRequiredLayersInstance[] =
 {
-    "VK_LAYER_LUNARG_api_dump"
+    "VK_LAYER_LUNARG_core_validation"
 };
 
 #define VULKAN_ENABLE_STANDARD_VALIDATION   1
@@ -124,7 +124,7 @@ static inline void GetDeviceLayerExtensions(VkPhysicalDevice aDevice, std::strin
     VkResult vResult;
     do
     {
-        uint32_t vCount = 0;    
+        uint32_t vCount = 0;
         vResult = vkEnumerateDeviceExtensionProperties(aDevice, nullptr, &vCount, nullptr);
         assert(vResult >= VK_SUCCESS); //dodgy again
 
@@ -139,8 +139,7 @@ static inline void GetDeviceLayerExtensions(VkPhysicalDevice aDevice, std::strin
 }
 
 
-void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<std::string>& aInstanceExtensions,
-                                                                           std::vector<std::string>& aInstanceLayers)
+void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<const char*>& aInstanceExtensions, std::vector<const char*>& aInstanceLayers)
 {
     VkResult vResult;
     ArrakisLayerExtension vGlobalExtensions;
@@ -149,25 +148,26 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<std::st
     std::string vName;
     GetInstanceLayerExtensions(vName, vGlobalExtensions);
     
-    std::vector< VkLayerProperties > vGlobalLayerProperties;
-    do
+    std::vector<VkLayerProperties> vGlobalLayerProperties;
+
+    uint32_t vInstanceLayerCount = 0;
+    vResult = vkEnumerateInstanceLayerProperties(&vInstanceLayerCount, nullptr);
+    assert(vResult >= VK_SUCCESS);
+
+    vGlobalLayerProperties.resize(vInstanceLayerCount);
+    vGlobalLayers.resize(vInstanceLayerCount);
+    
+    if( vInstanceLayerCount > 0 )
     {
-        uint32_t vInstanceLayerCount = 0;
-        vResult = vkEnumerateInstanceLayerProperties(&vInstanceLayerCount, nullptr);
-        assert(vResult >= VK_SUCCESS);
-
-        if(vInstanceLayerCount > 0)
-        {
+        do
+        {        
             // Hope that all are empty by default
-            vGlobalLayerProperties.resize(vInstanceLayerCount);
-            vGlobalLayers.resize(vInstanceLayerCount);
-            
-            vResult = vkEnumerateInstanceLayerProperties(&vInstanceLayerCount, &vGlobalLayerProperties[vGlobalLayerProperties.size() - vInstanceLayerCount]);
-            assert(vResult >= VK_SUCCESS);
+            vResult = vkEnumerateInstanceLayerProperties(&vInstanceLayerCount, &vGlobalLayerProperties[0]);
+            assert(vResult >= VK_SUCCESS);           
         }
+        while(vResult == VK_INCOMPLETE);
     }
-    while(vResult == VK_INCOMPLETE);
-
+    
     for (uint32_t i = 0; i < vGlobalLayerProperties.size(); ++i)
 	{
 		ArrakisLayerExtension* vLayer = new ArrakisLayerExtension;
@@ -181,7 +181,7 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<std::st
     {
         for(uint32_t i = 0; i < vGlobalLayers.size(); ++i)
         {
-            if(std::strcmp(vInstanceName, vGlobalLayers[i].mLayerProps.layerName))
+            if(std::strcmp(vInstanceName, vGlobalLayerProperties[i].layerName) == 0)
             {
                 aInstanceLayers.push_back(vInstanceName);
                 break;
@@ -195,7 +195,7 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<std::st
     {
         for(const auto& vInstanceExtension : gInstanceExtensions)
         {
-            if (std::strcmp(vInstanceExtension, vGlobalExtensions.mExtensionProps[i].extensionName))
+            if (std::strcmp(vInstanceExtension, vGlobalExtensions.mExtensionProps[i].extensionName) == 0)
             {
                 aInstanceExtensions.push_back(vInstanceExtension);
                 break;
@@ -206,7 +206,8 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<std::st
 }
 
 
-void ArrakisDeviceVulkan::GetDeviceExtensions(std::vector<std::string> aDeviceExtensions, std::vector<std::string> aDeviceLayers, bool& aDebugMarkers)
+void ArrakisDeviceVulkan::GetDeviceExtensions(std::vector<const char*> aDeviceExtensions,
+                                              std::vector<const char*> aDeviceLayers, bool& aDebugMarkers)
 {
     std::vector<VkLayerProperties> vLayerProps;
     {
@@ -239,7 +240,7 @@ void ArrakisDeviceVulkan::GetDeviceExtensions(std::vector<std::string> aDeviceEx
     {
         for(uint32_t i = 0; i < vLayerProps.size(); ++i)
         {
-            if(std::strcmp(vDeviceLayer, vLayerProps[i].layerName))
+            if(std::strcmp(vDeviceLayer, vLayerProps[i].layerName) == 0)
             {
                 aDeviceLayers.push_back(vDeviceLayer);
                 break;
@@ -249,13 +250,15 @@ void ArrakisDeviceVulkan::GetDeviceExtensions(std::vector<std::string> aDeviceEx
 #endif
 
     ArrakisLayerExtension vExtensions;
-    GetDeviceLayerExtensions(mPhysDevice, nullptr, vExtensions);
+    
+    std::string vString;
+    GetDeviceLayerExtensions(mPhysDevice, vString, vExtensions);
 
     for (const auto& vDeviceExtension : gDeviceExtensions)
 	{
 		for (uint32_t i = 0; i < vLayerProps.size(); ++i)
 		{
-            if(!std::strcmp(vDeviceExtension, vExtensions.mExtensionProps[i].extensionName))
+            if(std::strcmp(vDeviceExtension, vExtensions.mExtensionProps[i].extensionName) != 0)
             {
                 aDeviceExtensions.push_back(vDeviceExtension);
                 break;

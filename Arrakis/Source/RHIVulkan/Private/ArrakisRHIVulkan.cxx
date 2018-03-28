@@ -1,6 +1,8 @@
 #include "ArrakisRHIVulkan.h"
 #include "ArrakisRHIVulkanPrivate.h"
 #include "ArrakisDebugVulkan.h"
+#define VULKAN_EXPERIMENTAL_FEATURES_ENABLE
+#include "ArrakisConfigurationVulkan.h"
 
 #include <cassert>
 
@@ -10,7 +12,7 @@
     static HMODULE gVulkanDLLModule = nullptr;
 
     static bool LoadVulkanDynamicLibrary()
-    {    
+    {            
         gVulkanDLLModule = ::LoadLibraryW(L"vulkan-1.dll"); //TODO: we need to have a TEXT macro or STR macro or smt
         return gVulkanDLLModule != nullptr;
     }
@@ -78,7 +80,7 @@ void ArrakisDynamicRHIVulkan::InitInstance()
         gHasMultiAdapter = true;
 
         mDevice = new ArrakisDeviceVulkan(gHasMultiAdapter);
-        mDevice->CreateDeviceGroup();
+        mDevice->CreateDeviceGroup(mInstance);
 #else
         uint32_t vIndex = 0;
         for(const auto& vPhysDevice : vPhysicalDevices)
@@ -88,8 +90,9 @@ void ArrakisDynamicRHIVulkan::InitInstance()
             mDevices.push_back(vDevice);
             vIndex++;
         }
-    }
+    
 #endif
+    }
 }
 
 void ArrakisDynamicRHIVulkan::CreateInstance()
@@ -110,21 +113,21 @@ void ArrakisDynamicRHIVulkan::CreateInstance()
     vInstanceInfo.flags = 0;
     vInstanceInfo.pApplicationInfo = &vApplicationInfo;
 
-    std::vector<std::string> vInstanceExtensions;
-    std::vector<std::string> vInstanceLayers;
+    std::vector<const char*> vInstanceExtensions;
+    std::vector<const char*> vInstanceLayers;
 
     GetInstanceLayersAndExtensions(vInstanceExtensions, vInstanceLayers);
 
-    vInstanceInfo.enabledExtensionCount = vInstanceExtensions.size(); //not good                
-    vInstanceInfo.ppEnabledExtensionNames = vInstanceInfo.enabledExtensionCount > 0 ? (const char* const*)(vInstanceExtensions.data()) : nullptr; //TODO
+    vInstanceInfo.enabledExtensionCount = static_cast<uint32_t>(vInstanceExtensions.size()); //not good
+    vInstanceInfo.ppEnabledExtensionNames = vInstanceInfo.enabledExtensionCount > 0 ? vInstanceExtensions.data() : nullptr;
 
-    #if VULKAN_HAS_DEBUGGING_ENABLED
+
+    #ifdef VULKAN_HAS_DEBUGGING_ENABLED
         vInstanceInfo.enabledLayerCount = static_cast<uint32_t>(vInstanceLayers.size());
         vInstanceInfo.ppEnabledLayerNames = vInstanceInfo.enabledLayerCount > 0 ? vInstanceLayers.data() : nullptr;
     #endif
 
-    vResult = vkCreateInstance(&vInstanceInfo, nullptr, &mInstance);
-    //TODO: add more information to this later
+    vResult = vkCreateInstance(&vInstanceInfo, nullptr, &mInstance);    
     assert(vResult == VK_SUCCESS);
 
     VkDebugReportFlagsEXT vDebugReportFlags = VK_DEBUG_REPORT_ERROR_BIT_EXT |
@@ -140,6 +143,7 @@ void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(VkInstance aInstance) const
 {
 #ifdef _WIN32
     vkEnumeratePhysicalDevices = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(vkGetInstanceProcAddr(aInstance, "vkEnumeratePhysicalDevices"));
+    vkEnumeratePhysicalDeviceGroups = reinterpret_cast<PFN_vkEnumeratePhysicalDeviceGroups>(vkGetInstanceProcAddr(aInstance, "vkEnumeratePhysicalDeviceGroups"));
     vkGetPhysicalDeviceProperties = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(vkGetInstanceProcAddr(aInstance, "vkGetPhysicalDeviceProperties"));
     vkEnumerateDeviceLayerProperties = reinterpret_cast<PFN_vkEnumerateDeviceLayerProperties>(vkGetInstanceProcAddr(aInstance, "vkEnumerateDeviceLayerProperties"));
     vkEnumerateDeviceExtensionProperties = reinterpret_cast<PFN_vkEnumerateDeviceExtensionProperties>(vkGetInstanceProcAddr(aInstance, "vkEnumerateDeviceExtensionProperties"));

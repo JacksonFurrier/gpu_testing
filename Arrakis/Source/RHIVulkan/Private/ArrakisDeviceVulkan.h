@@ -1,6 +1,8 @@
 #pragma once
 
 #include "ArrakisRHIVulkanPrivate.h"
+#define VULKAN_EXPERIMENTAL_FEATURES_ENABLE
+#include "ArrakisConfigurationVulkan.h"
 #include <vector>
 
 class ArrakisQueueVulkan;
@@ -20,7 +22,8 @@ public:
     void CreateDeviceGroup(const VkInstance& aInstance);
 #endif
 
-    void GetDeviceExtensions(std::vector<std::string> aDeviceExtensions, std::vector<std::string> aDeviceLayers, bool& aDebugMarkers);
+    void GetDeviceExtensions(std::vector<const char*> aDeviceExtensions,
+                             std::vector<const char*> aDeviceLayers, bool& aDebugMarkers);
 
 private:
 

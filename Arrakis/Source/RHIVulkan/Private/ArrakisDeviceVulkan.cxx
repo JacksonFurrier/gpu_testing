@@ -1,5 +1,6 @@
 #include "ArrakisDeviceVulkan.h"
 #include <cassert>
+#include <array>
 
 ArrakisDeviceVulkan::ArrakisDeviceVulkan(VkPhysicalDevice aDevice) 
     : mPhysDevice(aDevice),
@@ -31,23 +32,23 @@ ArrakisDeviceVulkan::~ArrakisDeviceVulkan()
       VkDeviceCreateInfo vDeviceCreateInfo = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO };
       // (not shown) fill out vDeviceCreateInfo as usual.
       uint32_t vDeviceGroupCount = 0;
-      VkPhysicalDeviceGroupPropertiesKHX *vProps = nullptr;
+      VkPhysicalDeviceGroupProperties* vProps = nullptr;
 
       // Query the number of device groups
-      vkEnumeratePhysicalDeviceGroupsKHX(aInstance, &vDeviceGroupCount, nullptr);
+      vkEnumeratePhysicalDeviceGroups(aInstance, &vDeviceGroupCount, nullptr);    
 
       // Allocate and initialize structures to query the device groups
-      vProps = new VkPhysicalDeviceGroupPropertiesKHX[vDeviceGroupCount*sizeof(VkPhysicalDeviceGroupPropertiesKHX)];
+      vProps = new VkPhysicalDeviceGroupProperties[vDeviceGroupCount*sizeof(VkPhysicalDeviceGroupProperties)];
 
-      for (i = 0; i < vDeviceGroupCount; ++i) {
-          vProps[i].sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GROUP_PROPERTIES_KHX;
+      for (uint32_t i = 0; i < vDeviceGroupCount; ++i) {
+          vProps[i].sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GROUP_PROPERTIES;
           vProps[i].pNext = nullptr;
       }
-      vkEnumeratePhysicalDeviceGroupsKHX(aInstance, &vDeviceGroupCount, vProps);
+      vkEnumeratePhysicalDeviceGroups(aInstance, &vDeviceGroupCount, vProps);
 
       // If the first device group has more than one physical device. create
       // a logical device using all of the physical devices.
-      VkDeviceGroupDeviceCreateInfoKHX vDeviceGroupInfo = { VK_STRUCTURE_TYPE_DEVICE_GROUP_DEVICE_CREATE_INFO_KHX };
+      VkDeviceGroupDeviceCreateInfo vDeviceGroupInfo = { VK_STRUCTURE_TYPE_DEVICE_GROUP_DEVICE_CREATE_INFO };
       if (vProps[0].physicalDeviceCount > 1) {
           vDeviceGroupInfo.physicalDeviceCount = vProps[0].physicalDeviceCount;
           vDeviceGroupInfo.pPhysicalDevices = vProps[0].physicalDevices;
@@ -56,7 +57,7 @@ ArrakisDeviceVulkan::~ArrakisDeviceVulkan()
 
       vkCreateDevice(vProps[0].physicalDevices[0], &vDeviceCreateInfo, nullptr, &mDevice);
       
-      delete[] props;
+      delete[] vProps;
     }
     else
     {
@@ -74,18 +75,17 @@ void ArrakisDeviceVulkan::CreateDevice()
 
   VkDeviceCreateInfo vDeviceCreateInfo = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO };
 
-  std::vector<std::string> vDeviceExtensions;
-	std::vector<std::string> vValidationLayers;
+  std::vector<const char*> vDeviceExtensions;
+	std::vector<const char*> vValidationLayers;
 
   bool vIsDebugMarkerSupported = false;
   GetDeviceExtensions(vDeviceExtensions, vValidationLayers, vIsDebugMarkerSupported);
 
   vDeviceCreateInfo.enabledExtensionCount = vDeviceExtensions.size();
-	vDeviceCreateInfo.ppEnabledExtensionNames = reinterpret_cast<const char* const*>(vDeviceExtensions.data());
+	vDeviceCreateInfo.ppEnabledExtensionNames = vDeviceExtensions.data();
 
 	vDeviceCreateInfo.enabledLayerCount = vValidationLayers.size();
-	vDeviceCreateInfo.ppEnabledLayerNames = (vDeviceCreateInfo.enabledLayerCount > 0) ? 
-                                          reinterpret_cast<const char* const*>(vValidationLayers.data()) : nullptr;
+	vDeviceCreateInfo.ppEnabledLayerNames = (vDeviceCreateInfo.enabledLayerCount > 0) ? vValidationLayers.data() : nullptr;
     
   uint32_t vQueueCount = 0;
   vkGetPhysicalDeviceQueueFamilyProperties(mPhysDevice, &vQueueCount, nullptr);
@@ -95,19 +95,58 @@ void ArrakisDeviceVulkan::CreateDevice()
   vkGetPhysicalDeviceQueueFamilyProperties(mPhysDevice, &vQueueCount, mQueueProps.data());
 
   int32_t vGraphicsQueueFamily = -1;
+  int32_t vComputeQueueFamily = -1;
+  int32_t vTransferQueueFamily = -1;
   
   for (uint32_t vIndex = 0; vIndex < vQueueCount; vIndex++)
   {
       const VkQueueFamilyProperties& vQueue = mQueueProps[vIndex];      
-      	
+
+      bool vIsGraphicsQueue = vQueue.queueFlags & VK_QUEUE_GRAPHICS_BIT;
+      bool vIsComputeQueue = vQueue.queueFlags & VK_QUEUE_COMPUTE_BIT;
+      bool vIsTransferQueue = vQueue.queueFlags & VK_QUEUE_TRANSFER_BIT;
+
       if (vGraphicsQueueFamily < 0 && ((vQueue.queueFlags & VK_QUEUE_GRAPHICS_BIT) == VK_QUEUE_GRAPHICS_BIT)){
           vGraphicsQueueFamily = vIndex;
       }    
+
+      
+      if (vComputeQueueFamily < 0 && ((vQueue.queueFlags & VK_QUEUE_COMPUTE_BIT) == VK_QUEUE_COMPUTE_BIT)
+          && !vIsGraphicsQueue){
+          vComputeQueueFamily = vIndex;
+      }    
+
+      if (vTransferQueueFamily < 0 && ((vQueue.queueFlags & VK_QUEUE_TRANSFER_BIT) == VK_QUEUE_TRANSFER_BIT)
+         && !vIsGraphicsQueue){
+          vTransferQueueFamily = vIndex;
+      }    
   }
-  //set up all features with extensions and else
+  
+  //SET ME LATER
+  std::array<float, 3> vQueuePriorities = { 0.0, 1.0f, 1.0f };
+  std::array<VkDeviceQueueCreateInfo, 3>  vQueueInfos = {};
 
+  vQueueInfos[0].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+  vQueueInfos[0].pNext = nullptr;
+  vQueueInfos[0].queueCount = 1;
+  vQueueInfos[0].pQueuePriorities = &vQueuePriorities[0];
+  vQueueInfos[0].queueFamilyIndex = vGraphicsQueueFamily;
 
-  //TODO
+  vQueueInfos[1].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+  vQueueInfos[1].pNext = nullptr;
+  vQueueInfos[1].queueCount = 1;
+  vQueueInfos[1].pQueuePriorities = &vQueuePriorities[1];
+  vQueueInfos[1].queueFamilyIndex = vComputeQueueFamily;
+  
+  vQueueInfos[2].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+  vQueueInfos[2].pNext = nullptr;
+  vQueueInfos[2].queueCount = 1;
+  vQueueInfos[2].pQueuePriorities = &vQueuePriorities[2];
+  vQueueInfos[2].queueFamilyIndex = vTransferQueueFamily;
+
+  vDeviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(vQueueInfos.size());
+  vDeviceCreateInfo.pQueueCreateInfos = &vQueueInfos[0];
+
   vResult = vkCreateDevice(mPhysDevice, &vDeviceCreateInfo, nullptr, &mDevice);
   assert(vResult == VK_SUCCESS);
 
