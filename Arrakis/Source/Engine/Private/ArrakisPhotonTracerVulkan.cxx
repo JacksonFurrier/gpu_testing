@@ -132,6 +132,7 @@ void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons, std::vector<T
         if (aBuffer != nullptr) {
             uint32_t vInvalidPhotons = 0;
             uint32_t v0Photons = 0;
+            glm::vec3 vEnergy(0,0,0);
             aBuffer->resize(aNumPhotons);
             ArrakisPhotonTracer::TraceData *vBufferData;
             vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
@@ -140,11 +141,13 @@ void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons, std::vector<T
                 (*aBuffer)[i] = vBufferData[i];
                 if (length(vBufferData[i].direction) < 0.1f) vInvalidPhotons++;     // == 0
                 else if (length(vBufferData[i].energy) < 0.1f) v0Photons++;     // == 0
+                vEnergy += glm::vec3(vBufferData[i].energy);
                 //vBufferData++;
             }
             vkUnmapMemory(mDevice, mMemory);
             std::cout<<"Photons out of scene: "<<vInvalidPhotons<<"/"<< aNumPhotons<<" ("<<(100*vInvalidPhotons/ aNumPhotons)<<"%)"<<std::endl;
             std::cout<<"Photons with 0 energy: "<<v0Photons<<"/"<< aNumPhotons<<" ("<<(100*v0Photons/ aNumPhotons)<<"%)"<<std::endl;
+            std::cout<<"Total energy: "<<vEnergy.x<<" "<<vEnergy.y<<" "<<vEnergy.z<<std::endl;
         }
     }
 }
