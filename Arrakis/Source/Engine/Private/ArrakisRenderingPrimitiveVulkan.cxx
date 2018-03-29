@@ -34,7 +34,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.Clear();
     //mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
-    mMeshManager.GeneratePhotons(PHOTON_COUNT);
+    //mMeshManager.GeneratePhotons(PHOTON_COUNT);
 
     mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
@@ -82,9 +82,9 @@ void ArrakisRenderingPrimitiveVulkan::CommandbufferDraw(VkCommandBuffer aCommand
         mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
     //std::cout<<"asd"<<std::endl;
-    mPhotonTracer->CreatePhotonMap(&mPhotons);
+    mPhotonTracer->CreatePhotonMap(nullptr);        //no need to copy photons
     //std::cout<<"asd2"<<std::endl;
-    mPhotonTracer->UpdatePhotons(mPhotons, &mMeshManager);
+    //mPhotonTracer->UpdatePhotons(mPhotons, &mMeshManager);
     //std::cout<<"asd3"<<std::endl;
     UpdateBuffers();
 }

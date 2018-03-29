@@ -6,6 +6,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include <vector>
+#include <algorithm>
+#include <limits>
 #include <array>
 #include <vulkan/vulkan.h>
 #include "ArrakisPhotonTracer.h"
@@ -34,8 +36,11 @@ protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution);
     virtual void TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer);
     virtual void CreateVisibilityMap();
+    virtual void BuildBalanced3DTree(uint32_t aNumPhotons);
 
 private:
+
+    void BuildBalanced3DTree(std::vector<TraceData> &aBuffer, uint32_t aBegin, uint32_t aEnd) const;
 
     struct CameraData {
         glm::mat4 projection;

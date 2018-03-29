@@ -28,13 +28,14 @@ public:
 
     //------------------------ start photon testing ------------------------
     void GeneratePhotons(uint32_t aCount);
-    uint32_t mPhotonOffset = 0;
+    int32_t mPhotonOffset = -1;
     uint32_t mPhotonSize = 0;
     //------------------------  end  photon testing ------------------------
 
     ArrakisRenderingPrimitive& GetPrimitives() {return mPrimitive;}
     const ArrakisRenderingPrimitive& GetPrimitives() const {return mPrimitive;}
-    uint32_t GetNumPrimitives() const {return mPhotonOffset;}
+    uint32_t GetNumPrimitives() const {return mPhotonOffset >= 0 ? mPhotonOffset : mPrimitive.mFace.size();}
+    bool DoesHavePhotons() const {return mPhotonSize > 0;}
 
     ArrakisRenderingPrimitive mPrimitive;
 

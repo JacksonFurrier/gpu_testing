@@ -67,8 +67,8 @@ void ArrakisMeshManager::GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2
 void ArrakisMeshManager::GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin)
 {
     glm::vec3 vDim = aDim*0.5f;
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(1,0,0));   //right
-    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(-1,0,0));  //left
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(0,1,0), glm::vec3(1,0,0));   //right
+    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,0,0), glm::vec3(-1,0,0));  //left
     GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,1,0));   //bottom
     GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,-1,0));   //top
     GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,0,-1));   //back

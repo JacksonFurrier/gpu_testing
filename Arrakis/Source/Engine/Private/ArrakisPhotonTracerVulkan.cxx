@@ -130,24 +130,24 @@ void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons, std::vector<T
         VkResult U_ASSERT_ONLY vResult;
 
         if (aBuffer != nullptr) {
-            uint32_t vInvalidPhotons = 0;
-            uint32_t v0Photons = 0;
-            glm::vec3 vEnergy(0,0,0);
+            //uint32_t vInvalidPhotons = 0;
+            //uint32_t v0Photons = 0;
+            //glm::vec3 vEnergy(0,0,0);
             aBuffer->resize(aNumPhotons);
             ArrakisPhotonTracer::TraceData *vBufferData;
             vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
             assert(vResult == VK_SUCCESS);
             for (int i = 0; i < aNumPhotons; ++i) {
                 (*aBuffer)[i] = vBufferData[i];
-                if (length(vBufferData[i].direction) < 0.1f) vInvalidPhotons++;     // == 0
-                else if (length(vBufferData[i].energy) < 0.1f) v0Photons++;     // == 0
-                vEnergy += glm::vec3(vBufferData[i].energy);
+                //if (length(vBufferData[i].direction) < 0.1f) vInvalidPhotons++;     // == 0
+                //else if (length(vBufferData[i].energy) < 0.1f) v0Photons++;     // == 0
+                //vEnergy += glm::vec3(vBufferData[i].energy);
                 //vBufferData++;
             }
             vkUnmapMemory(mDevice, mMemory);
-            std::cout<<"Photons out of scene: "<<vInvalidPhotons<<"/"<< aNumPhotons<<" ("<<(100*vInvalidPhotons/ aNumPhotons)<<"%)"<<std::endl;
+            /*std::cout<<"Photons out of scene: "<<vInvalidPhotons<<"/"<< aNumPhotons<<" ("<<(100*vInvalidPhotons/ aNumPhotons)<<"%)"<<std::endl;
             std::cout<<"Photons with 0 energy: "<<v0Photons<<"/"<< aNumPhotons<<" ("<<(100*v0Photons/ aNumPhotons)<<"%)"<<std::endl;
-            std::cout<<"Total energy: "<<vEnergy.x<<" "<<vEnergy.y<<" "<<vEnergy.z<<std::endl;
+            std::cout<<"Total energy: "<<vEnergy.x<<" "<<vEnergy.y<<" "<<vEnergy.z<<std::endl;*/
         }
     }
 }
@@ -1225,4 +1225,90 @@ void ArrakisPhotonTracerVulkan::RunCumputeShader(VkPipeline &aPipeline, VkPipeli
 ArrakisPhotonTracerVulkan::~ArrakisPhotonTracerVulkan()
 {
     //Destroy vulkan objects
+}
+
+void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(uint32_t aNumPhotons)
+{
+    VkResult U_ASSERT_ONLY vResult;
+
+    std::vector<TraceData> vBuffer;
+    uint32_t vInvalidPhotons = 0;
+    glm::vec3 vEnergy(0,0,0);
+    vBuffer.resize(aNumPhotons);
+    ArrakisPhotonTracer::TraceData *vBufferData;
+    vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
+    assert(vResult == VK_SUCCESS);
+    uint32_t vFront = 0;
+    uint32_t vBack = vBuffer.size();
+    for (int i = 0; i < aNumPhotons; ++i) {
+        //vBuffer[i] = vBufferData[i];
+        if (length(vBufferData[i].direction) < 0.1f) {
+            vInvalidPhotons++;     // == 0
+            vBack--;
+            vBuffer[vBack] = vBufferData[i];
+        } else {
+            vBuffer[vFront] = vBufferData[i];
+            vFront++;
+        }
+        vEnergy += glm::vec3(vBufferData[i].energy);
+        //vBufferData++;
+    }
+    assert(vFront == vBack);
+
+    BuildBalanced3DTree(vBuffer, 0, vFront);           //dont care about invalid photons
+    for (int i = 0; i < aNumPhotons; ++i) {
+        vBufferData[i] = vBuffer[i];
+    }
+    vkUnmapMemory(mDevice, mMemory);
+    std::cout<<"Invalid photons: "<<vInvalidPhotons<<"/"<< aNumPhotons<<" ("<<(100*vInvalidPhotons/ aNumPhotons)<<"%)"<<std::endl;
+    std::cout<<"Total energy: "<<vEnergy.x<<" "<<vEnergy.y<<" "<<vEnergy.z<<std::endl;
+}
+
+void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(std::vector<TraceData> &aBuffer, uint32_t aBegin, uint32_t aEnd) const
+{
+    if (aBegin == aEnd) return; //0 items
+    if (aBegin+1 == aEnd) { //1 item
+        aBuffer[aBegin].data.y = -1;    //left child
+        aBuffer[aBegin].data.z = -1;    //right child
+        aBuffer[aBegin].data.w = 0;     //space partitioning
+    }
+    glm::vec3 vMin(aBuffer[aBegin].position);
+    glm::vec3 vMax(aBuffer[aBegin].position);
+    for (uint32_t i = aBegin+1; i < aEnd; ++i) {
+        vMin = glm::vec3(std::min(aBuffer[i].position.x, vMin.x), std::min(aBuffer[i].position.y, vMin.y), std::min(aBuffer[i].position.y, vMin.y));
+        vMax = glm::vec3(std::max(aBuffer[i].position.x, vMax.x), std::max(aBuffer[i].position.y, vMax.y), std::max(aBuffer[i].position.y, vMax.y));
+    }
+    glm::vec3 vDiff = vMax - vMin;
+    int32_t vPartition = 0;
+    if (vDiff.x > std::max(vDiff.y, vDiff.z)) {
+        vPartition |= 1;//<<0
+        std::sort(aBuffer.begin()+aBegin, aBuffer.begin()+aEnd, [](const TraceData &lhs, const TraceData &rhs) -> bool
+        {
+            return lhs.position.x < rhs.position.x;
+        });
+    } else if (vDiff.y > std::max(vDiff.x, vDiff.z)) {
+        vPartition |= 1<<1;
+        std::sort(aBuffer.begin()+aBegin, aBuffer.begin()+aEnd, [](const TraceData &lhs, const TraceData &rhs) -> bool
+        {
+            return lhs.position.y < rhs.position.y;
+        });
+    } else {//if (vDiff.z >= std::max(vDiff.y, vDiff.x)) {
+        vPartition |= 1<<2;
+        std::sort(aBuffer.begin()+aBegin, aBuffer.begin()+aEnd, [](const TraceData &lhs, const TraceData &rhs) -> bool
+        {
+            return lhs.position.z < rhs.position.z;
+        });
+    }
+    uint32_t vMiddle = (aBegin+aEnd)/2;
+    if (aBegin != vMiddle) std::swap(aBuffer[aBegin], aBuffer[vMiddle]);       //Root node will be the first
+    uint32_t vRoot = aBegin;
+    if (vRoot+1 <= vMiddle) {    //left child
+        aBuffer[vRoot].data.y = vRoot+1;
+        BuildBalanced3DTree(aBuffer, vRoot+1, vMiddle+1);
+    } else aBuffer[vRoot].data.y = -1;
+    if (vMiddle+1 < aEnd) {    //left child
+        aBuffer[vRoot].data.z = vMiddle+1;
+        BuildBalanced3DTree(aBuffer, vMiddle+1, aEnd);
+    } else aBuffer[vRoot].data.z = -1;
+    aBuffer[vRoot].data.w = vPartition;     //space partitioning
 }

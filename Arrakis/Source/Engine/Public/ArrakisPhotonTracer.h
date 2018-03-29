@@ -47,7 +47,7 @@ public:
     };
 
     struct TraceData {
-        glm::uvec4 data;
+        glm::ivec4 data;            //photonindex, left child, right child, space partitioning
         glm::vec4 energy;
         glm::vec4 position;
         glm::vec4 direction;
@@ -84,4 +84,5 @@ protected:
     virtual void CreateVisibilityMap() = 0;
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution) = 0;
     virtual void TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer) = 0;
+    virtual void BuildBalanced3DTree(uint32_t aNumPhotons) = 0;
 };
