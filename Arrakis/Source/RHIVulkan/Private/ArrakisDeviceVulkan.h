@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ArrakisRHIVulkanPrivate.h"
-#define VULKAN_EXPERIMENTAL_FEATURES_ENABLE
 #include "ArrakisConfigurationVulkan.h"
 #include <vector>
 

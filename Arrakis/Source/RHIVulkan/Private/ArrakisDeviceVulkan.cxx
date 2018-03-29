@@ -26,26 +26,29 @@ ArrakisDeviceVulkan::~ArrakisDeviceVulkan()
 
 #ifdef VULKAN_DEVICE_GROUP_ENABLED
   void ArrakisDeviceVulkan::CreateDeviceGroup(const VkInstance& aInstance)
-  {
+  {    
     if(mIsDeviceGroup)
     {
+      VkResult vResult;
+
       VkDeviceCreateInfo vDeviceCreateInfo = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO };
-      // (not shown) fill out vDeviceCreateInfo as usual.
+      
       uint32_t vDeviceGroupCount = 0;
       VkPhysicalDeviceGroupProperties* vProps = nullptr;
-
-      // Query the number of device groups
-      vkEnumeratePhysicalDeviceGroups(aInstance, &vDeviceGroupCount, nullptr);    
-
-      // Allocate and initialize structures to query the device groups
+      
+      vResult = vkEnumeratePhysicalDeviceGroups(aInstance, &vDeviceGroupCount, nullptr);
+      assert(vResult >= VK_SUCCESS);
+      
       vProps = new VkPhysicalDeviceGroupProperties[vDeviceGroupCount*sizeof(VkPhysicalDeviceGroupProperties)];
 
       for (uint32_t i = 0; i < vDeviceGroupCount; ++i) {
           vProps[i].sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GROUP_PROPERTIES;
           vProps[i].pNext = nullptr;
       }
-      vkEnumeratePhysicalDeviceGroups(aInstance, &vDeviceGroupCount, vProps);
-
+      
+      vResult = vkEnumeratePhysicalDeviceGroups(aInstance, &vDeviceGroupCount, vProps);
+      assert(vResult >= VK_SUCCESS);
+      
       // If the first device group has more than one physical device. create
       // a logical device using all of the physical devices.
       VkDeviceGroupDeviceCreateInfo vDeviceGroupInfo = { VK_STRUCTURE_TYPE_DEVICE_GROUP_DEVICE_CREATE_INFO };

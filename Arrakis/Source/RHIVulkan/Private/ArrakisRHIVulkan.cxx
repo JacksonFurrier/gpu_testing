@@ -1,7 +1,6 @@
 #include "ArrakisRHIVulkan.h"
 #include "ArrakisRHIVulkanPrivate.h"
 #include "ArrakisDebugVulkan.h"
-#define VULKAN_EXPERIMENTAL_FEATURES_ENABLE
 #include "ArrakisConfigurationVulkan.h"
 
 #include <cassert>
