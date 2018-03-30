@@ -178,16 +178,18 @@ vec2 sphericalToCubeSurface(vec2 s)
 	return s;
 }
 
-vec3 locatePhoton(uint photonIndex) //vec3: posx posy sideid; TODO: return sideid in a better manner
+vec3 locatePhoton(uint photonIndex, out float area) //vec3: posx posy sideid; TODO: return sideid in a better manner
 {
 	uint countperside = bits.dim.x * bits.dim.y * 4 / 3;
 	
 	uint sides[6];
 	float subsums[6];
 	uint numsides = 0;
+	area = 0;
 	for (int i = 0; i < 6; ++i) {
 		if (bits.value[countperside*(i+1)-1] > 0) {  //TODO: remove if
 			subsums[numsides] = (numsides > 0) ? (bits.value[countperside*(i+1)-1] + subsums[numsides-1]) : (bits.value[countperside*(i+1)-1]);
+			area += bits.value[countperside*(i+1)-1];
 			//subsums[numsides] = numsides+1;
 			sides[numsides] = i;
 			numsides++;
@@ -293,14 +295,14 @@ vec3 locatePhoton(uint photonIndex) //vec3: posx posy sideid; TODO: return sidei
 
 void main()
 {
-	
+	float area;
 	uint photonIndex = gl_GlobalInvocationID.x + param.offset;
 	//photons.data[photonIndex].lightSourceId = param.lightid;
-	photons.data[photonIndex].energy = lights.data[param.lightid].color / param.count;
 	//photons.data[photonIndex].direction = vec4(Dir(rand2(photonIndex)), 0.f);//noise3(vec3(gl_WorkGroupID));
 	photons.data[photonIndex].position = lights.data[param.lightid].pos;
 	
-	vec3 d = locatePhoton(photonIndex);
+	vec3 d = locatePhoton(photonIndex, area);
+	area /= 4.f*M_PI;
 	uint sideid = uint(d.z);
 	vec2 s = (d.xy * 2) - vec2(1); //could be optimized in the locatePhoton function
 	vec3 sidev = cross(param.dir[sideid].xyz, param.up[sideid].xyz);
@@ -308,5 +310,6 @@ void main()
 	photons.data[photonIndex].direction = vec4(
 											normalize(direction),
 											0);
+	photons.data[photonIndex].energy = lights.data[param.lightid].color / param.count * area;
 	//photons.data[photonIndex].direction = vec4(param.dir[sideid].xyz, sideid);
 }

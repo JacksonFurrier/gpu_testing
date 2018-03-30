@@ -32,6 +32,9 @@ public:
     void SetVertexInfo(const VkDeviceSize &aVertexbufferOffset, VkBuffer &aVertexBuffer, VkBuffer &aIndexBuffer, const VkIndexType &aIndexType);
     void SetVertices(uint32_t aIndexCount, uint32_t aInstanceCount, uint32_t aFirstIndex, int32_t aVertexOffset, uint32_t aFirstInstance);
 
+
+    void GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
+
 protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution);
     virtual void TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer);
@@ -40,7 +43,8 @@ protected:
 
 private:
 
-    void BuildBalanced3DTree(std::vector<TraceData> &aBuffer, uint32_t aBegin, uint32_t aEnd) const;
+    void BuildBalanced3DTree(std::vector<TraceData> &aBuffer, uint32_t aBegin, uint32_t aEnd, const glm::vec3 &domainMin, const glm::vec3 &domainMax) const;        //Pre-order!!!
+    int32_t UnLoopTree(std::vector<TraceData> &aBuffer, int32_t aIndex);
 
     struct CameraData {
         glm::mat4 projection;

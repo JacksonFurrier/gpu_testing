@@ -1255,8 +1255,10 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(uint32_t aNumPhotons)
     }
     assert(vFront == vBack);
 
-    BuildBalanced3DTree(vBuffer, 0, vFront);           //dont care about invalid photons
+    float inf = std::numeric_limits<float>::infinity();
+    BuildBalanced3DTree(vBuffer, 0, vFront, glm::vec3(-inf), glm::vec3(inf));           //dont care about invalid photons
     for (int i = 0; i < aNumPhotons; ++i) {
+        UnLoopTree(vBuffer, i);             //UnLoopTree only modifies values with indices: [i,aNumPhotons)
         vBufferData[i] = vBuffer[i];
     }
     vkUnmapMemory(mDevice, mMemory);
@@ -1264,13 +1266,26 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(uint32_t aNumPhotons)
     std::cout<<"Total energy: "<<vEnergy.x<<" "<<vEnergy.y<<" "<<vEnergy.z<<std::endl;
 }
 
-void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(std::vector<TraceData> &aBuffer, uint32_t aBegin, uint32_t aEnd) const
+int32_t ArrakisPhotonTracerVulkan::UnLoopTree(std::vector<TraceData> &aBuffer, int32_t aIndex)            //resolve the parent->children->parent loops
+{
+    if (aIndex < 0) return aIndex;
+	if (aBuffer[aIndex].data.z < aIndex) {                       //Tree is serialized in Pre-order; a < b -> a is parent of or left from b
+		aBuffer[aIndex].data.z = UnLoopTree(aBuffer, aBuffer[aIndex].data.z);
+	}
+	return aBuffer[aIndex].data.z;
+}
+
+void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(std::vector<TraceData> &aBuffer, uint32_t aBegin, uint32_t aEnd, const glm::vec3 &domainMin, const glm::vec3 &domainMax) const          //Pre-order!!!
 {
     if (aBegin == aEnd) return; //0 items
+    //std::cout<<aBegin<<": "<<domainMin.x<<","<<domainMin.y<<","<<domainMin.z<<" - "<<domainMax.x<<","<<domainMax.y<<","<<domainMax.z<<std::endl;
     if (aBegin+1 == aEnd) { //1 item
         aBuffer[aBegin].data.y = -1;    //left child
         aBuffer[aBegin].data.z = -1;    //right child
         aBuffer[aBegin].data.w = 0;     //space partitioning
+        aBuffer[aBegin].domainMin = glm::vec4(domainMin,0);
+        aBuffer[aBegin].domainMax = glm::vec4(domainMax,0);
+        return;
     }
     glm::vec3 vMin(aBuffer[aBegin].position);
     glm::vec3 vMax(aBuffer[aBegin].position);
@@ -1279,36 +1294,61 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(std::vector<TraceData> &aBuf
         vMax = glm::vec3(std::max(aBuffer[i].position.x, vMax.x), std::max(aBuffer[i].position.y, vMax.y), std::max(aBuffer[i].position.y, vMax.y));
     }
     glm::vec3 vDiff = vMax - vMin;
+
+    glm::vec3 leftDomainMin, leftDomainMax;
+    glm::vec3 rightDomainMin, rightDomainMax;
+    leftDomainMin = rightDomainMin = domainMin;
+    leftDomainMax = rightDomainMax = domainMax;
+
     int32_t vPartition = 0;
     if (vDiff.x > std::max(vDiff.y, vDiff.z)) {
-        vPartition |= 1;//<<0
+        vPartition = 0;
         std::sort(aBuffer.begin()+aBegin, aBuffer.begin()+aEnd, [](const TraceData &lhs, const TraceData &rhs) -> bool
         {
             return lhs.position.x < rhs.position.x;
         });
     } else if (vDiff.y > std::max(vDiff.x, vDiff.z)) {
-        vPartition |= 1<<1;
+        vPartition = 1;
         std::sort(aBuffer.begin()+aBegin, aBuffer.begin()+aEnd, [](const TraceData &lhs, const TraceData &rhs) -> bool
         {
             return lhs.position.y < rhs.position.y;
         });
     } else {//if (vDiff.z >= std::max(vDiff.y, vDiff.x)) {
-        vPartition |= 1<<2;
+        vPartition = 2;
         std::sort(aBuffer.begin()+aBegin, aBuffer.begin()+aEnd, [](const TraceData &lhs, const TraceData &rhs) -> bool
         {
             return lhs.position.z < rhs.position.z;
         });
     }
     uint32_t vMiddle = (aBegin+aEnd)/2;
-    if (aBegin != vMiddle) std::swap(aBuffer[aBegin], aBuffer[vMiddle]);       //Root node will be the first
+    if (aBegin != vMiddle) std::swap(aBuffer[aBegin], aBuffer[vMiddle]);       //Root node will be the first -> Pre-order
     uint32_t vRoot = aBegin;
+    aBuffer[vRoot].domainMin = glm::vec4(domainMin,0);
+    aBuffer[vRoot].domainMax = glm::vec4(domainMax,0);
+    //std::cout<<vPartition<<std::endl;
+    leftDomainMax[vPartition] = aBuffer[vRoot].position[vPartition];
+    rightDomainMin[vPartition] = aBuffer[vRoot].position[vPartition];
+    int32_t vLeft, vRight;
     if (vRoot+1 <= vMiddle) {    //left child
-        aBuffer[vRoot].data.y = vRoot+1;
-        BuildBalanced3DTree(aBuffer, vRoot+1, vMiddle+1);
-    } else aBuffer[vRoot].data.y = -1;
-    if (vMiddle+1 < aEnd) {    //left child
-        aBuffer[vRoot].data.z = vMiddle+1;
-        BuildBalanced3DTree(aBuffer, vMiddle+1, aEnd);
-    } else aBuffer[vRoot].data.z = -1;
+        vLeft = vRoot+1;
+        BuildBalanced3DTree(aBuffer, vRoot+1, vMiddle+1, leftDomainMin, leftDomainMax);
+    } else vLeft = -1;
+    if (vMiddle+1 < aEnd) {    //right child
+        vRight = vMiddle+1;
+        BuildBalanced3DTree(aBuffer, vMiddle+1, aEnd, rightDomainMin, rightDomainMax);
+    } else vRight = -1;
     aBuffer[vRoot].data.w = vPartition;     //space partitioning
+    aBuffer[vRoot].data.z = -1;     //next is set to -1, the parent will change it
+    if (vLeft != -1) aBuffer[vRoot].data.y = vLeft;         //first child from the left
+    else if (vRight != -1) aBuffer[vRoot].data.y = vRight;
+    else aBuffer[vRoot].data.y = -1;
+    if (vLeft != -1) aBuffer[vLeft].data.z = vRight != -1 ? vRight : vRoot;         //first make a link-loop: parent -> children -> ... ->parent
+    if (vRight != -1) aBuffer[vRight].data.z = vRoot;
+}
+
+void ArrakisPhotonTracerVulkan::GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
+{
+    buffer = mTraceBuffer;
+    offset = 0;
+    memsize = VK_WHOLE_SIZE;
 }

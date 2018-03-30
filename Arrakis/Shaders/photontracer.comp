@@ -33,6 +33,8 @@ layout(std430) struct TracedPhoton {
 	vec4 energy;
 	vec4 position;
 	vec4 direction;
+	vec4 domainMin;
+	vec4 domainMax;
 };
 
 layout(std430, set = 0, binding = 2) buffer TracedBlock {

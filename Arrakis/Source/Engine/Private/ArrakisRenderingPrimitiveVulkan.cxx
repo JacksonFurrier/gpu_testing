@@ -373,3 +373,10 @@ void ArrakisRenderingPrimitiveVulkan::GetLightBuffer(VkBuffer &buffer, VkDeviceS
     offset = 0;
     memsize = VK_WHOLE_SIZE;
 }
+
+void ArrakisRenderingPrimitiveVulkan::GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
+{
+    //std::cout<<"asd"<<std::endl;
+    mPhotonTracer->GetPhotonmapBuffer(buffer, offset, memsize);
+    //std::cout<<"asd2"<<std::endl;
+}

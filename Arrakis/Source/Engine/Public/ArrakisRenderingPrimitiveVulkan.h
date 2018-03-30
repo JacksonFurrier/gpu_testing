@@ -52,6 +52,7 @@ public:
 
     void GetVolumeBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
     void GetLightBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
+    void GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
 
     void UpdateBuffers();
 

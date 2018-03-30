@@ -1,11 +1,15 @@
 #version 450
 
-const float SCALE = 1;
 
-const float STEPSIZE = 0.01*SCALE;
-const float STEPSIZE_SHADOW = 0.05*SCALE;
-const float SHADOWRANGE = 3*SCALE;
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+const float STEPSIZE = 0.01;
+const float STEPSIZE_SHADOW = 0.05;
+const float SHADOWRANGE = 3;
 const float erosionStrength = 1.0;
+const float photonrange = 0.03f;
 
 in vec4 gl_FragCoord;
 
@@ -33,6 +37,19 @@ layout(std430, set = 0, binding = 2) readonly buffer LightBlock {
 	uvec4 config;
 	PointLight data[];
 } lights;
+
+layout(std430) struct TracedPhoton {
+	ivec4 data;
+	vec4 energy;
+	vec4 position;
+	vec4 direction;
+	vec4 domainMin;
+	vec4 domainMax;
+};
+
+layout(std430, set = 0, binding = 3) readonly buffer TracedBlock {
+	TracedPhoton data[];
+} traced;
 
 layout(location = 0) out vec4 fragcolor;
 
@@ -85,11 +102,11 @@ float distanceAttenuation(float distance)
 }
 
 vec3 getScattering(vec3 pos) {
-	return 25.0*vec3(0.25,0.5,1.0) / SCALE;			//standard bunny values
+	return 25.0*vec3(0.25,0.5,1.0);			//standard bunny values
 }
 
 vec3 getAbsorption(vec3 pos) {
-	return 0.0 * vec3(0.75,0.5,0.0) / SCALE;			//standard bunny values
+	return 0.0 * vec3(0.75,0.5,0.0);			//standard bunny values
 }
 
 vec3 getExtinction(vec3 pos) {
@@ -128,8 +145,8 @@ bool cube(vec3 org, vec3 dir, out float near, out float far)
 {
 	org /= volume.size.xyz;
 	dir /= volume.size.xyz;
-	org /= SCALE;
-	dir /= SCALE;
+	//org /= SCALE;
+	//dir /= SCALE;
 	// compute intersection of ray with all six bbox planes
 	vec3 invR = 1.0/dir;
 	vec3 tbot = invR * (0.0f - org);
@@ -152,6 +169,36 @@ bool cube(vec3 org, vec3 dir, out float near, out float far)
 vec3 lerp(vec3 a, vec3 b, float f) {
 	return (b-a)*f + a;
 }
+
+
+bool isPhotonValid(TracedPhoton photon, vec3 pos, vec3 dir, float r)
+{
+	return dot(pos-photon.position.xyz, pos-photon.position.xyz) < r*r;		//TODO add photon surface normal here
+}
+
+bool hitDomain(vec3 dmin, vec3 dmax, vec3 pos, float r)				//sphere-rectangle intersection	(rectangle might be inifnity sized)
+{
+	vec3 t = vec3(
+		clamp(pos.x, dmin.x, dmax.x),
+		clamp(pos.y, dmin.y, dmax.y),
+		clamp(pos.z, dmin.z, dmax.z)
+	);
+	return dot(t-pos, t-pos) < r*r;
+}
+
+void gatherPhotonsVolume(vec3 pos, vec3 dir, float r, out vec3 energy)
+{
+	energy = vec3(0);
+	int node = 0;
+	while (node >= 0) {
+		TracedPhoton photon = traced.data[node];
+		energy = isPhotonValid(photon, pos, dir, r) ? energy+photon.energy.xyz : energy;
+		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
+	}
+	energy /= 4.f/3.f * M_PI * r*r*r;		//sphere volume, TODO: precompute this
+}
+
+
 
 void main()
 {
@@ -192,6 +239,9 @@ void main()
 	}
 	
 	color *= vertcolor;
+	vec3 photons_energy;
+	gatherPhotonsVolume(intersection, r.d, photonrange, photons_energy);			//TODO implement the surface version here
+	color += photons_energy;
     
     //////////////////////////////////////////////////////////////////////////////////////////
     //// Compute intersection with cube containing the bunny
@@ -222,6 +272,8 @@ void main()
 
 					
 				}
+				gatherPhotonsVolume(pos, r.d, photonrange, photons_energy);			//TODO implement the surface version here
+				scatteredLuminance += photons_energy * transmittance;
 				// Evaluate transmittance to view independentely
 				transmittance *= exp(-sampleExtinction * STEPSIZE);
 			}
