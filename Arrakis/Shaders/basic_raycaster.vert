@@ -15,6 +15,7 @@ layout(location = 2) in vec3 in_color;
 //out vec3 color;
 layout(location = 0) out vec3 color;
 layout(location = 1) smooth out vec3 worldpos;
+layout(location = 2) smooth out vec3 out_normal;
 
 void main()
 {
@@ -24,6 +25,7 @@ void main()
 	color = in_color;
 	
 	worldpos = world_pos;
+	out_normal = dot(params.campos.xyz-worldpos, in_normal) >= 0 ? in_normal : -in_normal;
 	
 	//gl_Position = vec4(in_pos, 1.0);
 	//color = params.light_color * brightness;

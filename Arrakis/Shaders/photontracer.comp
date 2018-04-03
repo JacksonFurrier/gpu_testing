@@ -307,17 +307,17 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir)			//returs true if
 			float p = directlight ? 0 :
 						(bounce > BOUNCELIMIT ? 1 : 0.5f);					//At each surface-bounce, half of the photons will be stored, other half transmitted
 			float r = rand();
-			dir = CosineSampleHemisphere(rand(), rand(), hit.xyz);
 			pos += BIAS*hit.xyz;
-			energy *= albedo;
 			if (r < p) {	//store
 				stored = true;
 				energy /= p;
 			} else {			//transmit
+				energy *= albedo;
 				//energy_tmp = albedo / (1.f-p);
 				//energy *= albedo / (1.f-p);
 				energy /= (1.f-p);
 				directlight = false;
+				dir = CosineSampleHemisphere(rand(), rand(), hit.xyz);
 				//dir = CosineSampleHemisphere(rand(), rand(), hit.xyz);
 				//pos += 0.1f*hit.xyz;
 			}

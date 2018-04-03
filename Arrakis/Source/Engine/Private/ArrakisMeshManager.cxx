@@ -60,8 +60,10 @@ void ArrakisMeshManager::GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2));
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+2,vIndex+3));
+    if (glm::dot(glm::cross(aP2-aP1, aP3-aP1),aNormal) >= 0) mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2));
+    else mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+0,vIndex+2));
+    if (glm::dot(glm::cross(aP3-aP2, aP4-aP2),aNormal) >= 0) mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+2,vIndex+3));
+    else mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+2,vIndex+1,vIndex+3));
 }
 
 void ArrakisMeshManager::GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin)
@@ -84,33 +86,14 @@ void ArrakisMeshManager::Clear()
 
 void ArrakisMeshManager::GenerateBoundingBox(float aSize, const glm::vec3 &aColor)
 {
-    int vIndex = mPrimitive.mPosition.size();
-    mPrimitive.mPosition.resize(vIndex+8);
-    mPrimitive.mNormal.resize(vIndex+8);
-    mPrimitive.mColor.resize(vIndex+8);
-    for (uint32_t i = 0; i < 8; ++i) {
-        glm::vec3 vPos = aSize * (glm::vec3(i % 2, (i/2) % 2, (i/4) % 2) - glm::vec3(0.5f));
-        mPrimitive.mPosition[vIndex+i] = vPos;
-        mPrimitive.mNormal[vIndex+i] = glm::normalize(-vPos);
-        mPrimitive.mColor[vIndex+i] = aColor;
-    }
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2)); //front
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+3,vIndex+1,vIndex+2));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+4,vIndex+5,vIndex+6)); //back
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+5,vIndex+6));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+4)); //top
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+5,vIndex+1,vIndex+4));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+2,vIndex+3,vIndex+6)); //bottom
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+6));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+2,vIndex+4)); //left
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+6,vIndex+2,vIndex+4));
-
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+3,vIndex+5)); //right
-    mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+7,vIndex+3,vIndex+5));
+    glm::vec3 vOrigin(0);
+    glm::vec3 vDim = glm::vec3(aSize)*0.5f;
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(1,0,0));   //right
+    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(-1,0,0));  //left
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,1,0));   //bottom
+    GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,-1,0));   //top
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,0,-1));   //back
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, aColor, glm::vec3(0,0,1));   //front
 }
 
 void ArrakisMeshManager::FillScreenWithMesh()

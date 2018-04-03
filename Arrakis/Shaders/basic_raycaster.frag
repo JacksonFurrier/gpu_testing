@@ -5,11 +5,15 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+#define NHIST 2
+const int NITER = 5;
+const int KNN_k = 3;
+
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
 const float SHADOWRANGE = 3;
 const float erosionStrength = 1.0;
-const float photonrange = 0.03f;
+const float photonrange = 0.05f;
 
 in vec4 gl_FragCoord;
 
@@ -55,6 +59,7 @@ layout(location = 0) out vec4 fragcolor;
 
 layout(location = 0) in vec3 vertcolor;
 layout(location = 1) smooth in vec3 worldpos;
+layout(location = 2) in vec3 vertnormal;
 
 
 
@@ -171,9 +176,16 @@ vec3 lerp(vec3 a, vec3 b, float f) {
 }
 
 
-bool isPhotonValid(TracedPhoton photon, vec3 pos, vec3 dir, float r)
+bool isPhotonValidVolume(TracedPhoton photon, vec3 pos, float r)
 {
-	return dot(pos-photon.position.xyz, pos-photon.position.xyz) < r*r;		//TODO add photon surface normal here
+	return dot(pos-photon.position.xyz, pos-photon.position.xyz) < r*r;
+}
+
+bool isPhotonValidSurface(TracedPhoton photon, vec3 pos, vec3 dir, vec3 normal, float r)
+{
+	return dot(pos-photon.position.xyz, pos-photon.position.xyz) < r*r &&
+		   dot(photon.position.xyz-pos, normal) >= 0 &&
+		   dot(normal, -photon.direction.xyz) > 0;
 }
 
 bool hitDomain(vec3 dmin, vec3 dmax, vec3 pos, float r)				//sphere-rectangle intersection	(rectangle might be inifnity sized)
@@ -186,16 +198,66 @@ bool hitDomain(vec3 dmin, vec3 dmax, vec3 pos, float r)				//sphere-rectangle in
 	return dot(t-pos, t-pos) < r*r;
 }
 
+void dummyKnnVolume(vec3 pos, float r0, int k, out vec3 energy)
+{
+	energy = vec3(0);
+	float rmin = 0;
+	float rmax = r0;
+	int hist[NHIST];
+	for (int i = 0; i < NITER; ++i) {
+		float r = rmax;
+		float dr = rmax-rmin;
+		for (int j = 0; j < NHIST; ++j) hist[j] = 0;
+
+		int node = 0;
+		while (node >= 0) {
+			TracedPhoton photon = traced.data[node];
+			//energy = isPhotonValidVolume(photon, pos, dir, r) ? energy+photon.energy.xyz : energy;
+			int index = int(max(length(pos-photon.position.xyz) - rmin, 0.0f)/dr*NHIST);
+			if (isPhotonValidVolume(photon, pos, r))  hist[index]++;
+			node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
+		}
+		int j = 0;
+		int sum = 0;
+		while (j < NHIST && sum+hist[j] < k) {
+			j++;
+			sum += hist[j];
+		}
+		rmax = rmin + dr*(j+1)/NHIST;
+		rmin = rmin + dr*j/NHIST;
+	}
+
+	float r = rmax;
+	int node = 0;
+	while (node >= 0) {
+		TracedPhoton photon = traced.data[node];
+		energy = isPhotonValidVolume(photon, pos, r) ? energy+photon.energy.xyz : energy;
+		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
+	}
+	energy /= 4.f/3.f * M_PI * r*r*r;
+}
+
 void gatherPhotonsVolume(vec3 pos, vec3 dir, float r, out vec3 energy)
 {
 	energy = vec3(0);
 	int node = 0;
 	while (node >= 0) {
 		TracedPhoton photon = traced.data[node];
-		energy = isPhotonValid(photon, pos, dir, r) ? energy+photon.energy.xyz : energy;
+		energy = isPhotonValidVolume(photon, pos, r) ? energy+photon.energy.xyz : energy;
 		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
 	}
 	energy /= 4.f/3.f * M_PI * r*r*r;		//sphere volume, TODO: precompute this
+}
+
+void gatherPhotonsSurface(vec3 pos, vec3 dir, vec3 normal, float r, out vec3 energy) {
+	energy = vec3(0);
+	int node = 0;
+	while (node >= 0) {
+		TracedPhoton photon = traced.data[node];
+		energy = isPhotonValidSurface(photon, pos, dir, normal, r) ? energy+ (photon.energy.xyz*clamp(dot(normal, -photon.direction.xyz), 0, 1)) : energy;
+		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
+	}
+	energy /= 4.f/3.f * M_PI * r*r*r;		//just for now
 }
 
 
@@ -230,18 +292,22 @@ void main()
 	
 	
 	for (int i = 0; i < lights.config.x; ++i) {
-		vec3 shadow = getTransmittance(intersection, normalize(lights.data[i].pos.xyz-intersection), min(SHADOWRANGE, length(lights.data[i].pos.xyz-intersection)), STEPSIZE_SHADOW);
-		float Ldist = length(lights.data[i].pos.xyz - intersection);
+		vec3 Ldir = lights.data[i].pos.xyz - intersection;
+		float Ldist = length(Ldir);
+		Ldir /= Ldist;
+		vec3 shadow = getTransmittance(intersection, Ldir, min(SHADOWRANGE, Ldist), STEPSIZE_SHADOW);
 		float Lattenuation = distanceAttenuation(Ldist);
 
-		color += lights.data[i].color.xyz * Lattenuation * shadow;
+		color += lights.data[i].color.xyz * Lattenuation * shadow * clamp(dot(Ldir, vertnormal), 0, 1);
 
 	}
 	
-	color *= vertcolor;
 	vec3 photons_energy;
-	gatherPhotonsVolume(intersection, r.d, photonrange, photons_energy);			//TODO implement the surface version here
+	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
+	dummyKnnVolume(intersection, photonrange, KNN_k, photons_energy);
 	color += photons_energy;
+
+	color *= vertcolor;		//albedo is applied to surface photons here
     
     //////////////////////////////////////////////////////////////////////////////////////////
     //// Compute intersection with cube containing the bunny
@@ -272,7 +338,8 @@ void main()
 
 					
 				}
-				gatherPhotonsVolume(pos, r.d, photonrange, photons_energy);			//TODO implement the surface version here
+				//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
+				dummyKnnVolume(pos, photonrange, KNN_k, photons_energy);
 				scatteredLuminance += photons_energy * transmittance;
 				// Evaluate transmittance to view independentely
 				transmittance *= exp(-sampleExtinction * STEPSIZE);

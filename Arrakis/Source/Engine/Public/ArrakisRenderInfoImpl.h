@@ -871,7 +871,7 @@ public:
         vRasterInfo.depthClampEnable = false;
         vRasterInfo.rasterizerDiscardEnable = false;
         vRasterInfo.polygonMode = VK_POLYGON_MODE_FILL;
-        vRasterInfo.cullMode = VK_CULL_MODE_NONE;
+        vRasterInfo.cullMode = VK_CULL_MODE_BACK_BIT;
         vRasterInfo.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
         vRasterInfo.depthBiasEnable = false;
         vRasterInfo.lineWidth = 1.0f;
