@@ -33,11 +33,13 @@ layout(std430) struct TracedPhoton {
 	vec4 energy;
 	vec4 position;
 	vec4 direction;
+	vec4 surface;
 	vec4 domainMin;
 	vec4 domainMax;
 };
 
 layout(std430, set = 0, binding = 2) buffer TracedBlock {
+	ivec4 offsets;
 	TracedPhoton data[];
 } traced;
 
@@ -232,8 +234,9 @@ vec3 SampleScatteringDirection(vec3 pos, vec3 dir) {
 	return reorient(dir, vec3(sin(phi)*cos(theta), cos(phi), sin(phi)*sin(theta)));
 }
 
-bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir)			//returs true if the photons is stored at the location, false otherwise
+bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)			//returs true if the photons is stored at the location, false otherwise
 {
+	surface = vec3(0);
 	bool stored = false;
 	bool gone = false;
 	vec3 aabb[2] = {vec3(0,0,0), volume.size.xyz};
@@ -311,6 +314,7 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir)			//returs true if
 			if (r < p) {	//store
 				stored = true;
 				energy /= p;
+				surface = hit.xyz;
 			} else {			//transmit
 				energy *= albedo;
 				//energy_tmp = albedo / (1.f-p);
@@ -337,10 +341,11 @@ void main()
 	vec3 pos = photons.data[photonIndex].position.xyz;
 	vec3 energy = photons.data[photonIndex].energy.xyz;
 	vec3 dir = photons.data[photonIndex].direction.xyz;
+	vec3 surface;
 	
 	randomState = random.values[photonIndex];
 
-	bool stored = trace(pos, energy, dir);
+	bool stored = trace(pos, energy, dir, surface);
 	if (stored) {
 		traced.data[photonIndex].position = vec4(pos,1);
 		traced.data[photonIndex].energy = vec4(energy,1);
@@ -350,6 +355,7 @@ void main()
 		traced.data[photonIndex].position = vec4(INFINITY);
 		traced.data[photonIndex].direction = vec4(0);
 	}
+	traced.data[photonIndex].surface = vec4(surface,0);
 	random.values[photonIndex] = randomState;
 	
 	

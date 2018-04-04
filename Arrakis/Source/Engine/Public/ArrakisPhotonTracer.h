@@ -47,10 +47,11 @@ public:
     };
 
     struct TraceData {
-        glm::ivec4 data;            //photonindex, left child, next node, space partitioning
+        glm::ivec4 data;            //photonindex, left child, right child (next node), space partitioning
         glm::vec4 energy;
         glm::vec4 position;
         glm::vec4 direction;
+        glm::vec4 surface;
         glm::vec4 domainMin;
         glm::vec4 domainMax;
     };

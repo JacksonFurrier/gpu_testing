@@ -6,8 +6,8 @@
 #endif
 
 #define NHIST 2
-const int NITER = 5;
-const int KNN_k = 3;
+const int NITER = 3;
+const int KNN_k = 2;
 
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
@@ -47,11 +47,13 @@ layout(std430) struct TracedPhoton {
 	vec4 energy;
 	vec4 position;
 	vec4 direction;
+	vec4 surface;
 	vec4 domainMin;
 	vec4 domainMax;
 };
 
 layout(std430, set = 0, binding = 3) readonly buffer TracedBlock {
+	ivec4 offsets;
 	TracedPhoton data[];
 } traced;
 
@@ -198,23 +200,32 @@ bool hitDomain(vec3 dmin, vec3 dmax, vec3 pos, float r)				//sphere-rectangle in
 	return dot(t-pos, t-pos) < r*r;
 }
 
-void dummyKnnVolume(vec3 pos, float r0, int k, out vec3 energy)
+float sqLength(vec3 v) {return dot(v,v);}
+
+/*void dummyKnnVolume(vec3 pos, float r0, int k, out vec3 energy)
 {
 	energy = vec3(0);
 	float rmin = 0;
 	float rmax = r0;
 	int hist[NHIST];
+	float lastr=1;
+	int nodestack[25];
 	for (int i = 0; i < NITER; ++i) {
+		energy = vec3(0);
 		float r = rmax;
 		float dr = rmax-rmin;
 		for (int j = 0; j < NHIST; ++j) hist[j] = 0;
 
+		lastr = r;
 		int node = 0;
 		while (node >= 0) {
 			TracedPhoton photon = traced.data[node];
 			//energy = isPhotonValidVolume(photon, pos, dir, r) ? energy+photon.energy.xyz : energy;
 			int index = int(max(length(pos-photon.position.xyz) - rmin, 0.0f)/dr*NHIST);
-			if (isPhotonValidVolume(photon, pos, r))  hist[index]++;
+			if (isPhotonValidVolume(photon, pos, r))  {
+				hist[index]++;
+				energy += photon.energy.xyz;
+			}
 			node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
 		}
 		int j = 0;
@@ -226,18 +237,10 @@ void dummyKnnVolume(vec3 pos, float r0, int k, out vec3 energy)
 		rmax = rmin + dr*(j+1)/NHIST;
 		rmin = rmin + dr*j/NHIST;
 	}
+	energy /= 4.f/3.f * M_PI * lastr*lastr*lastr;
+}*/
 
-	float r = rmax;
-	int node = 0;
-	while (node >= 0) {
-		TracedPhoton photon = traced.data[node];
-		energy = isPhotonValidVolume(photon, pos, r) ? energy+photon.energy.xyz : energy;
-		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
-	}
-	energy /= 4.f/3.f * M_PI * r*r*r;
-}
-
-void gatherPhotonsVolume(vec3 pos, vec3 dir, float r, out vec3 energy)
+/*void gatherPhotonsVolume(vec3 pos, vec3 dir, float r, out vec3 energy)
 {
 	energy = vec3(0);
 	int node = 0;
@@ -258,6 +261,37 @@ void gatherPhotonsSurface(vec3 pos, vec3 dir, vec3 normal, float r, out vec3 ene
 		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
 	}
 	energy /= 4.f/3.f * M_PI * r*r*r;		//just for now
+}*/
+
+void KnnVolume(vec3 pos, float r, int k, out vec3 energy)
+{
+	int nodestack[25];			//TODO use shared memory
+	int stackptr = 0;
+	nodestack[stackptr++] = -1;
+	int node = 0;
+	energy = vec3(0);
+	while (node >= 0) {
+		TracedPhoton photon = traced.data[node];
+		bool validPhoton = isPhotonValidVolume(photon, pos, r);
+		energy = validPhoton ? energy+photon.energy.xyz : energy;
+		int space = photon.data.w;
+		float diff = pos[space] - photon.position[space];
+		bool left = photon.data.y != -1 && diff <= r;
+		bool right = photon.data.z != -1 && diff >= -r;
+		if (left && right) {
+			bool leftFirst = diff <= 0;
+			node				  = leftFirst ? photon.data.y : photon.data.z;
+			nodestack[stackptr++] = leftFirst ? photon.data.z : photon.data.y;
+		} else {
+			node = left
+				? photon.data.y
+				: (right
+					? photon.data.z
+					: nodestack[--stackptr]
+				);
+		}
+	}
+	energy /= 4.f/3.f * M_PI * r*r*r;
 }
 
 
@@ -304,7 +338,7 @@ void main()
 	
 	vec3 photons_energy;
 	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
-	dummyKnnVolume(intersection, photonrange, KNN_k, photons_energy);
+	KnnVolume(intersection, photonrange, KNN_k, photons_energy);
 	color += photons_energy;
 
 	color *= vertcolor;		//albedo is applied to surface photons here
@@ -339,7 +373,8 @@ void main()
 					
 				}
 				//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
-				dummyKnnVolume(pos, photonrange, KNN_k, photons_energy);
+				photons_energy = vec3(0);
+				//KnnVolume(pos, photonrange, KNN_k, photons_energy);
 				scatteredLuminance += photons_energy * transmittance;
 				// Evaluate transmittance to view independentely
 				transmittance *= exp(-sampleExtinction * STEPSIZE);

@@ -544,7 +544,7 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mPhotonBuffer, mPhotonSize);
     mLightSourceSize = mLightManager->GetBufferSize();
     CreateBuffer(mLightSourceBuffer, mLightSourceSize);
-    mTraceSize = sizeof(ArrakisPhotonTracer::TraceData) * mMaxPhotonCount;
+    mTraceSize = sizeof(ArrakisPhotonTracer::TraceData) * mMaxPhotonCount + sizeof(glm::ivec4);
     CreateBuffer(mTraceBuffer, mTraceSize);
     mVMapSize = sizeof(CameraData);
     CreateBuffer(mVMapBuffer, mVMapSize);
@@ -1236,7 +1236,10 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(uint32_t aNumPhotons)
     glm::vec3 vEnergy(0,0,0);
     vBuffer.resize(aNumPhotons);
     ArrakisPhotonTracer::TraceData *vBufferData;
-    vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vBufferData));
+    uint8_t *vTraceBuffer;
+    vResult = vkMapMemory(mDevice, mMemory, mTraceMemOffset, mTraceSize, 0, reinterpret_cast<void **>(&vTraceBuffer));
+    glm::ivec4 &vTraceData = *reinterpret_cast<glm::ivec4*>(vTraceBuffer);
+    vBufferData = reinterpret_cast<ArrakisPhotonTracer::TraceData*>(vTraceBuffer + sizeof(glm::ivec4));
     assert(vResult == VK_SUCCESS);
     uint32_t vFront = 0;
     uint32_t vBack = vBuffer.size();
@@ -1254,13 +1257,18 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(uint32_t aNumPhotons)
         //vBufferData++;
     }
     assert(vFront == vBack);
+    uint32_t vSurface = vFront;
+    for (uint32_t i = 0; i < vSurface; ++i) if (vBuffer[i].surface == glm::vec4(0)) std::swap(vBuffer[i--], vBuffer[--vSurface]); //volume
 
     float inf = std::numeric_limits<float>::infinity();
-    BuildBalanced3DTree(vBuffer, 0, vFront, glm::vec3(-inf), glm::vec3(inf));           //dont care about invalid photons
+    BuildBalanced3DTree(vBuffer, 0, vSurface, glm::vec3(-inf), glm::vec3(inf));           //surface photons
+    BuildBalanced3DTree(vBuffer, vSurface, vFront, glm::vec3(-inf), glm::vec3(inf));           //volume photons
     for (int i = 0; i < aNumPhotons; ++i) {
-        UnLoopTree(vBuffer, i);             //UnLoopTree only modifies values with indices: [i,aNumPhotons)
+        //UnLoopTree(vBuffer, i);             //UnLoopTree only modifies values with indices: [i,aNumPhotons)
         vBufferData[i] = vBuffer[i];
     }
+    vTraceData.x = 0;           //surface index
+    vTraceData.y = vSurface;    //volume index
     vkUnmapMemory(mDevice, mMemory);
     std::cout<<"Invalid photons: "<<vInvalidPhotons<<"/"<< aNumPhotons<<" ("<<(100*vInvalidPhotons/ aNumPhotons)<<"%)"<<std::endl;
     std::cout<<"Total energy: "<<vEnergy.x<<" "<<vEnergy.y<<" "<<vEnergy.z<<std::endl;
@@ -1320,6 +1328,7 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(std::vector<TraceData> &aBuf
             return lhs.position.z < rhs.position.z;
         });
     }
+    //for (int i = aBegin+1; i < aEnd; ++i) if (aBuffer[i-1].position[vPartition] > aBuffer[i].position[vPartition]) std::cout<<"asd"<<std::endl;
     uint32_t vMiddle = (aBegin+aEnd)/2;
     if (aBegin != vMiddle) std::swap(aBuffer[aBegin], aBuffer[vMiddle]);       //Root node will be the first -> Pre-order
     uint32_t vRoot = aBegin;
@@ -1337,13 +1346,17 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(std::vector<TraceData> &aBuf
         vRight = vMiddle+1;
         BuildBalanced3DTree(aBuffer, vMiddle+1, aEnd, rightDomainMin, rightDomainMax);
     } else vRight = -1;
+
     aBuffer[vRoot].data.w = vPartition;     //space partitioning
+    aBuffer[vRoot].data.y = vLeft;
+    aBuffer[vRoot].data.z = vRight;
+    /*
     aBuffer[vRoot].data.z = -1;     //next is set to -1, the parent will change it
     if (vLeft != -1) aBuffer[vRoot].data.y = vLeft;         //first child from the left
     else if (vRight != -1) aBuffer[vRoot].data.y = vRight;
     else aBuffer[vRoot].data.y = -1;
     if (vLeft != -1) aBuffer[vLeft].data.z = vRight != -1 ? vRight : vRoot;         //first make a link-loop: parent -> children -> ... ->parent
-    if (vRight != -1) aBuffer[vRight].data.z = vRoot;
+    if (vRight != -1) aBuffer[vRight].data.z = vRoot;*/
 }
 
 void ArrakisPhotonTracerVulkan::GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
