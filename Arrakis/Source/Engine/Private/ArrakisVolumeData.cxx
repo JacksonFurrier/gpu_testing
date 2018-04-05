@@ -58,6 +58,18 @@ void ArrakisVolumeData::LoadBunny()
     }
 }
 
+void ArrakisVolumeData::LoadEmpty()
+{
+    SetDimensions(glm::uvec3(1,1,1));
+    for (uint32_t i = 0; i < mDim.x; ++i) {
+        for (uint32_t j = 0; j < mDim.y; ++j) {
+            for (uint32_t k = 0; k < mDim.z; ++k) {
+                mVolume[i][j][k] = 0;
+            }
+        }
+    }
+}
+
 void ArrakisVolumeData::LoadFromFolder(const std::string &aFoldername)
 {
     std::vector<std::string> vFilenames;

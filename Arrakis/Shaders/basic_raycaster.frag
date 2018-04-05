@@ -5,9 +5,9 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-#define NHIST 2
-const int NITER = 3;
-const int KNN_k = 2;
+//#define NHIST 2
+//const int NITER = 3;
+#define KNN_k 5
 
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
@@ -263,17 +263,41 @@ void gatherPhotonsSurface(vec3 pos, vec3 dir, vec3 normal, float r, out vec3 ene
 	energy /= 4.f/3.f * M_PI * r*r*r;		//just for now
 }*/
 
-void KnnVolume(vec3 pos, float r, int k, out vec3 energy)
+void KnnVolume(vec3 pos, float r, out vec3 energy)
 {
+	energy = vec3(0);
 	int nodestack[25];			//TODO use shared memory
+	int dummyPhotonArray[KNN_k];
+	float dummyPhotonDist[KNN_k];
+	int numphotons = 0;
 	int stackptr = 0;
 	nodestack[stackptr++] = -1;
 	int node = 0;
-	energy = vec3(0);
 	while (node >= 0) {
 		TracedPhoton photon = traced.data[node];
 		bool validPhoton = isPhotonValidVolume(photon, pos, r);
-		energy = validPhoton ? energy+photon.energy.xyz : energy;
+		if (validPhoton) {
+			if (numphotons < KNN_k) {
+				dummyPhotonArray[numphotons] = node;
+				dummyPhotonDist[numphotons] = sqLength(photon.position.xyz - pos);
+				numphotons++;
+			} else {
+				int maxindex = 0;
+				float maxdist = dummyPhotonDist[0];
+				for (int i = 1; i < numphotons; ++i) {
+					if (dummyPhotonDist[i] > maxdist) {
+						maxdist = dummyPhotonDist[i];
+						maxindex = i;
+					}
+				}
+				float dist = sqLength(photon.position.xyz - pos);
+				if (maxdist > dist) {
+					dummyPhotonArray[maxindex] = node;
+					dummyPhotonDist[maxindex] = dist;
+				}
+				r = min(sqrt(maxdist), r);
+			}
+		}
 		int space = photon.data.w;
 		float diff = pos[space] - photon.position[space];
 		bool left = photon.data.y != -1 && diff <= r;
@@ -291,7 +315,10 @@ void KnnVolume(vec3 pos, float r, int k, out vec3 energy)
 				);
 		}
 	}
-	energy /= 4.f/3.f * M_PI * r*r*r;
+	for (int i = 0; i < numphotons; ++i) {
+		energy += traced.data[dummyPhotonArray[i]].energy.xyz;
+	}
+	energy /= (M_PI * r*r);
 }
 
 
@@ -338,7 +365,7 @@ void main()
 	
 	vec3 photons_energy;
 	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
-	KnnVolume(intersection, photonrange, KNN_k, photons_energy);
+	KnnVolume(intersection, photonrange, photons_energy);
 	color += photons_energy;
 
 	color *= vertcolor;		//albedo is applied to surface photons here

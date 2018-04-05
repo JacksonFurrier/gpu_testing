@@ -15,6 +15,7 @@ public:
     glm::uvec3 GetDimensions() const {return mDim;}
     void SetDimensions(const glm::uvec3 &aDim);
     void LoadBunny();
+    void LoadEmpty();
     void LoadTest(const glm::uvec3 &aDim);
     void LoadFromFiles(const std::vector<std::string> &aFilenames);
     void LoadFromFile(const std::string &aFoldername, const std::string &aFilename);

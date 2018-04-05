@@ -283,7 +283,7 @@ vec3 locatePhoton(uint photonIndex, out float area) //vec3: posx posy sideid; TO
 		layer = stepLayerBack(layer);
 	}
 	//s = (vec2(layer.xy) + sample2D(photons.x, photons.y, uvec2(1,1))) / layer.w;
-	vec4 ang = PixelToAngles(layer.xy, bits.dim.xy);
+	vec4 ang = PixelToAngles(layer.xy, uvec2(layer.w));
 	s = ang.zw - ang.xy;
 	s = sample2D(photons.x, photons.y, uvec2(s*sampleAccuracy)) / sampleAccuracy + ang.xy;
 	

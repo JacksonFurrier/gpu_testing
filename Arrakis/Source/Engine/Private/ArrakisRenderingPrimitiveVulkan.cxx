@@ -10,7 +10,7 @@
 #endif
 
 
-#define PHOTON_COUNT (32*32)
+#define PHOTON_COUNT (10000)
 
 
 ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive)
@@ -36,7 +36,8 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
     //mMeshManager.GeneratePhotons(PHOTON_COUNT);
 
-    mVolumeData.LoadBunny();
+    mVolumeData.LoadEmpty();
+    //mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
     //mVolumeData.LoadFromFolder("D:/Models/Softneta/Anonymized20171129/series-000000");
     //mVolumeData.LoadTest(glm::uvec3(32, 32, 32));

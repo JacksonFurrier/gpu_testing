@@ -307,8 +307,9 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 			pos = pos + dir*hit.w;
 			//energy *= energy_tmp;
 			
-			float p = directlight ? 0 :
-						(bounce > BOUNCELIMIT ? 1 : 0.5f);					//At each surface-bounce, half of the photons will be stored, other half transmitted
+			//float p = directlight ? 0 :
+			//			(bounce > BOUNCELIMIT ? 1 : 0.5f);					//At each surface-bounce, half of the photons will be stored, other half transmitted
+			float p = 1;
 			float r = rand();
 			pos += BIAS*hit.xyz;
 			if (r < p) {	//store
