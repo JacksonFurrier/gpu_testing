@@ -6,12 +6,10 @@ int main()
 {
 
     {
-        std::string vAppName = "Arrakis Render";
+        std::string vAppName = "Arrakis";
         ArrakisShellW32::tPtr vArrakisShell = std::make_shared<ArrakisShellW32>(vAppName);
         vArrakisShell->Run();
     }
  
     return 0;
 }
-
-    

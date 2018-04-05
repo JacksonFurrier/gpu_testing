@@ -8,8 +8,7 @@ ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName)
 }
 
 void ArrakisShellW32::AddGameTime(float aTime)
-{
-   //mRenderVulkan->Simulate();
+{   
 }
 
 void ArrakisShellW32::InitRenderingEnvironment()
