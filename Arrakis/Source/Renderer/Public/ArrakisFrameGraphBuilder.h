@@ -15,7 +15,7 @@ public:
     using tConstPtr = std::shared_ptr<const ArrakisFrameGraphBuilderImpl>;
 
     ArrakisFrameGraphBuilder();
-    ArrakisFrameGraphBuilder & operator=(const ArrakisFrameGraphBuilder&) = delete;
+    ArrakisFrameGraphBuilder& operator=(const ArrakisFrameGraphBuilder&) = delete;
     ArrakisFrameGraphBuilder(const ArrakisFrameGraphBuilder&) = delete;
     
     //support manual setup

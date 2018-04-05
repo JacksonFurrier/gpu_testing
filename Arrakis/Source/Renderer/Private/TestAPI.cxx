@@ -4,9 +4,6 @@
 #include "CubeVert.h" //using directives need to be unset or deleted from generated shaders
 #include "CubeFrag.h"
 
-#include "ImguiVert.h"
-#include "ImguiFrag.h"
-
 #include "ArrakisImGuiRenderModule.h"
 
 #include <vector>
@@ -23,9 +20,6 @@ void Foo()
 
     vCubeShaders = { new CubeVert(vVertexStage), new CubeFrag(vFragmentStage) }; //Renderpass / Subpass
 
-    std::vector<ArrakisShaderTransformed*> vGuiShaders;
-    vGuiShaders = { new ImguiVert(vVertexStage), new ImguiFrag{vFragmentStage} }; // Renderpass / Subpass
+    //Test it with simple cube rendering
 
-    ArrakisImGuiRenderModule::AddRenderGuiPass(vFrameGraph, vCubeShaders);
-//     //add another module too
 }
