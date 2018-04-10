@@ -7,13 +7,13 @@
 
 //#define NHIST 2
 //const int NITER = 3;
-#define KNN_k 5
+#define KNN_k 100
 
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
 const float SHADOWRANGE = 3;
 const float erosionStrength = 1.0;
-const float photonrange = 0.05f;
+const float photonrange = 0.10f;
 
 in vec4 gl_FragCoord;
 

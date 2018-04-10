@@ -206,7 +206,7 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
 */
 
     ArrakisTimer vTimer(ArrakisTimer::TimerData("Visibility map", "Photon emission"));
-    for (uint32_t i = 0; i < 6; ++i) { //6 sides of the lightbox
+    for (uint32_t i = 0; i < 1; ++i) { //6 sides of the lightbox
         //glm::vec3 vUp2 = vUp;
         //if (abs(glm::dot(vUp2, vDirs[i])) == 1.0) vUp2 = -glm::dot(vUp2, vDirs[i])*vDirs[0];
         const glm::mat4 vView = glm::lookAt((*mLightManager)[aLightIndex].mPos, (*mLightManager)[aLightIndex].mPos+vDirs[i], vUps[i]);
@@ -267,7 +267,8 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
                             if (vBufferData[xx + yy*vSize + offset] > mx) mx = vBufferData[xx + yy*vSize + offset];
                         }
                     }
-                    sum /= mx;
+                    //std::cout<<" "<<sum<<":";
+                    sum /= mx*cnt;
                     if (sum > 1) sum = 1;
                     if (sum < 0) sum = 0;
                     const std::string chars = " .,:;?oqOQM&@";

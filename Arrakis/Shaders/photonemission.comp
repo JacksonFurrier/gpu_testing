@@ -8,7 +8,8 @@ const uvec2 HALTONBASE = uvec2(2,3);
 const uint TRYLIMIT = 20;
 const float sampleAccuracy = 100000;
 
-#define SAMPLING_LINEAR
+//#define SAMPLING_LINEAR
+#define SAMPLING_STRAIGHTIFIED
 //#define SAMPLING_RANDOM
 //#define SAMPLING_QUASY_RANDOM
 
@@ -131,6 +132,9 @@ vec2 sample2D(uint index, uint size, uvec2 rect)
 #ifdef SAMPLING_RANDOM
 	return RandomSample2D(index, size, rect);
 #endif
+#ifdef SAMPLING_STRAIGHTIFIED
+	return RandomSample2D(index, size, rect);
+#endif
 #ifdef SAMPLING_QUASY_RANDOM
 	return Halton2D(index, HALTONBASE, rect);
 #endif
@@ -140,8 +144,12 @@ uvec3 distribute(uvec2 entities, float w1, float w2) //index; count; groupid
 {
 	uint limit;
 #ifdef SAMPLING_LINEAR
-	limit = uint(w1 * entities.y / (w1+w2) + 0.5f); //+0.5f for rounding (because of float errors)
-	//limit = uint(float(entities.y) * w1/(w1+w2));
+	//limit = uint(w1 * entities.y / (w1+w2) + 0.5f); //+0.5f for rounding (because of float errors)
+	limit = uint(float(entities.y) * w1/(w1+w2));
+#endif
+#ifdef SAMPLING_STRAIGHTIFIED
+	//limit = uint(w1 * entities.y / (w1+w2) + 0.5f); //+0.5f for rounding (because of float errors)
+	limit = uint(float(entities.y) * w1/(w1+w2));
 #endif
 #ifdef SAMPLING_RANDOM
 	//TODO
@@ -246,9 +254,10 @@ vec3 locatePhoton(uint photonIndex, out float area) //vec3: posx posy sideid; TO
 	
 	
 	uint offset = countperside*sideid;
-	uvec4 layer = stepLayerBack(uvec4(0, 0, countperside-1, 1));
+	uvec4 layer = uvec4(0, 0, countperside-1, 1);
 	while (layer.w < bits.dim.x) { //select coordinate
-		vec4 w = vec4(
+		layer = stepLayerBack(layer);
+		vec4 w = vec4(//1,1,1,1
 				bits.value[offset + layer.z + getIndex(layer.x  , layer.y  , layer.w)],
 				bits.value[offset + layer.z + getIndex(layer.x+1, layer.y  , layer.w)],
 				bits.value[offset + layer.z + getIndex(layer.x  , layer.y+1, layer.w)],
@@ -280,10 +289,9 @@ vec3 locatePhoton(uint photonIndex, out float area) //vec3: posx posy sideid; TO
 		}
 		
 		photons = d.xy;
-		layer = stepLayerBack(layer);
 	}
 	//s = (vec2(layer.xy) + sample2D(photons.x, photons.y, uvec2(1,1))) / layer.w;
-	vec4 ang = PixelToAngles(layer.xy, uvec2(layer.w));
+	vec4 ang = PixelToAngles(layer.xy, uvec2(layer.w));		//layer.w = bits.dim.x
 	s = ang.zw - ang.xy;
 	s = sample2D(photons.x, photons.y, uvec2(s*sampleAccuracy)) / sampleAccuracy + ang.xy;
 	
