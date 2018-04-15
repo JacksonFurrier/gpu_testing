@@ -3,8 +3,19 @@
 #include <vulkan/vulkan.h>
 #include <vector>
 #include "glm/glm.hpp"
+#include "ArrakisMaterialManager.h"
 
 class ArrakisVolumeData {
+private:
+
+    /*template <class Value, int Log2X, int Log2Y = Log2X, int Log2Z = Log2X>
+    class LeafNode {
+        static const int sSize = 1 << (Log2X+Log2Y+Log2Z);
+
+    };*/
+
+
+
 public:
 
     typedef double Density;

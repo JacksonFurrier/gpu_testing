@@ -819,7 +819,13 @@ public:
         vLayoutBindings_Photonmap.descriptorCount = 1;
         vLayoutBindings_Photonmap.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
-        std::array<VkDescriptorSetLayoutBinding, 4> bidings = {vLayoutBindings, vLayoutBindings_Volume, vLayoutBindings_Light, vLayoutBindings_Photonmap};
+        VkDescriptorSetLayoutBinding vLayoutBindings_Materials = {};
+        vLayoutBindings_Materials.binding = 4;
+        vLayoutBindings_Materials.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        vLayoutBindings_Materials.descriptorCount = 1;
+        vLayoutBindings_Materials.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+        std::array<VkDescriptorSetLayoutBinding, 5> bidings = {vLayoutBindings, vLayoutBindings_Volume, vLayoutBindings_Light, vLayoutBindings_Photonmap, vLayoutBindings_Materials};
 
         VkDescriptorSetLayoutCreateInfo vLayoutInfo = {};
         vLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;

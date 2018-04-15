@@ -11,6 +11,7 @@
 #include "ArrakisMeshManager.h"
 #include "ArrakisPhotonTracer.h"
 #include "ArrakisPhotonTracerVulkan.h"
+#include "ArrakisMaterialManager.h"
 
 class ArrakisRenderingPrimitiveVulkan{
 public:
@@ -38,6 +39,7 @@ public:
     void IndexBufferWrite(uint8_t* aIndexBufferData);
     void VolumeBufferWrite(uint8_t* aIndexBufferData);
     void LightBufferWrite(uint8_t* aIndexBufferData);
+    void MaterialBufferWrite(uint8_t* aIndexBufferData);
 
     //wont compile on mac!
     void AllocateResources(VkDevice aDevice, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags, ArrakisRenderContextVulkan::tPtr aRenderContext);
@@ -47,12 +49,15 @@ public:
     VkDeviceSize IndexBufferSize() const;
     VkDeviceSize VolumeBufferSize() const;
     VkDeviceSize LightBufferSize() const;
+    VkDeviceSize MaterialBufferSize() const;
 
     MESH GetMeshType() const;
 
     void GetVolumeBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
     void GetLightBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
     void GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
+    void GetMaterialBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
+    
 
     void UpdateBuffers();
 
@@ -76,21 +81,25 @@ private:
     VkBuffer mIndexBuffer;
     VkBuffer mVolumeBuffer;
     VkBuffer mLightBuffer;
+    VkBuffer mMaterialBuffer;
 
     VkDeviceSize mVertexBufferSize;
     VkDeviceSize mIndexBufferSize;
     VkDeviceSize mVolumeBufferSize;
     VkDeviceSize mLightBufferSize;
+    VkDeviceSize mMaterialBufferSize;
 
     VkDeviceSize mIndexBufferMemOffset;
     VkDeviceSize mVolumeBufferMemOffset;
     VkDeviceSize mLightBufferMemOffset;
+    VkDeviceSize mMaterialBufferMemOffset;
     VkDeviceMemory mMemory;
 
     std::vector<VkDrawIndexedIndirectCommand> mDrawCommands;
 
     ArrakisVolumeData mVolumeData;
     ArrakisLightManager mLightManager;
+    ArrakisMaterialManager mMaterials;
     std::shared_ptr<ArrakisPhotonTracerVulkan> mPhotonTracer;
 
 

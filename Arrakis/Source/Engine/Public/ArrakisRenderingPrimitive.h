@@ -52,4 +52,5 @@ public:
     std::vector<Normal> mNormal;
     std::vector<Color> mColor;
     std::vector<Face> mFace;
+    std::vector<uint16_t> mMaterials;
 };

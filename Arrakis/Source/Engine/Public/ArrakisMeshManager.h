@@ -16,13 +16,13 @@ public:
     ArrakisMeshManager(MESH aPrimitive) : mPrimitive(aPrimitive) {}
 
     void LoadMeshFromFile();
-    void GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin);
+    void GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin, uint16_t aBaseMaterial, uint16_t aLeftMaterial, uint16_t aRightMaterial);
     void FillScreenWithMesh();
-    void GenerateBoundingBox(float aSize, const glm::vec3 &aColor);
+    void GenerateBoundingBox(float aSize, const glm::vec3 &aColor, uint16_t aMaterial = 0);
     void Clear();
 
-    void GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aColor, const glm::vec3 &aNormal);
-    void GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aP4, const glm::vec3 &aColor, const glm::vec3 &aNormal);
+    void GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aColor, const glm::vec3 &aNormal, uint16_t aMaterial);
+    void GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aP4, const glm::vec3 &aColor, const glm::vec3 &aNormal, uint16_t aMaterial);
 
 
 

@@ -13,7 +13,7 @@ void ArrakisMeshManager::LoadMeshFromFile()
     mPrimitive = mModelLoader.GetPrimitve();//copy it for now
 }
 
-void ArrakisMeshManager::GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aColor, const glm::vec3 &aNormal)
+void ArrakisMeshManager::GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aColor, const glm::vec3 &aNormal, uint16_t aMaterial)
 {
     uint32_t vIndex = mPrimitive.mPosition.size();
     Normal vNormal;
@@ -25,18 +25,21 @@ void ArrakisMeshManager::GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mMaterials.push_back(aMaterial);
     vPos = aP2;
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mMaterials.push_back(aMaterial);
     vPos = aP3;
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mMaterials.push_back(aMaterial);
     mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2));
 }
 
-void ArrakisMeshManager::GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aP4, const glm::vec3 &aColor, const glm::vec3 &aNormal)
+void ArrakisMeshManager::GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aP4, const glm::vec3 &aColor, const glm::vec3 &aNormal, uint16_t aMaterial)
 {
     uint32_t vIndex = mPrimitive.mPosition.size();
     Normal vNormal;
@@ -48,32 +51,36 @@ void ArrakisMeshManager::GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mMaterials.push_back(aMaterial);
     vPos = aP2;
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mMaterials.push_back(aMaterial);
     vPos = aP3;
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mMaterials.push_back(aMaterial);
     vPos = aP4;
     mPrimitive.mPosition.push_back(vPos);
     mPrimitive.mColor.push_back(vColor);
     mPrimitive.mNormal.push_back(vNormal);
+    mPrimitive.mMaterials.push_back(aMaterial);
     if (glm::dot(glm::cross(aP2-aP1, aP3-aP1),aNormal) >= 0) mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+0,vIndex+1,vIndex+2));
     else mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+0,vIndex+2));
     if (glm::dot(glm::cross(aP3-aP2, aP4-aP2),aNormal) >= 0) mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+1,vIndex+2,vIndex+3));
     else mPrimitive.mFace.push_back(ArrakisRenderingPrimitive::Face(vIndex+2,vIndex+1,vIndex+3));
 }
 
-void ArrakisMeshManager::GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin)
+void ArrakisMeshManager::GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin, uint16_t aBaseMaterial, uint16_t aLeftMaterial, uint16_t aRightMaterial)
 {
     glm::vec3 vDim = aDim*0.5f;
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(0,1,0), glm::vec3(1,0,0));   //right
-    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,0,0), glm::vec3(-1,0,0));  //left
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,1,0));   //bottom
-    GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,-1,0));   //top
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,0,-1));   //back
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(0,1,0), glm::vec3(1,0,0), aRightMaterial);   //right
+    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,0,0), glm::vec3(-1,0,0), aLeftMaterial);  //left
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,1,0), aBaseMaterial);   //bottom
+    GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,-1,0), aBaseMaterial);   //top
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+aOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+aOrigin, glm::vec3(1,1,1), glm::vec3(0,0,-1), aBaseMaterial);   //back
 }
 
 void ArrakisMeshManager::Clear()
@@ -84,16 +91,16 @@ void ArrakisMeshManager::Clear()
     mPrimitive.mFace.resize(0);
 }
 
-void ArrakisMeshManager::GenerateBoundingBox(float aSize, const glm::vec3 &aColor)
+void ArrakisMeshManager::GenerateBoundingBox(float aSize, const glm::vec3 &aColor, uint16_t aMaterial)
 {
     glm::vec3 vOrigin(0);
     glm::vec3 vDim = glm::vec3(aSize)*0.5f;
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(1,0,0));   //right
-    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(-1,0,0));  //left
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,1,0));   //bottom
-    GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,-1,0));   //top
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,0,-1));   //back
-    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, aColor, glm::vec3(0,0,1));   //front
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(1,0,0), aMaterial);   //right
+    GenerateQuad(glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(-1,0,0), aMaterial);  //left
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,1,0), aMaterial);   //bottom
+    GenerateQuad(glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,-1,0), aMaterial);   //top
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,vDim.z)+vOrigin, aColor, glm::vec3(0,0,-1), aMaterial);   //back
+    GenerateQuad(glm::vec3(-vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,-vDim.y,-vDim.z)+vOrigin, glm::vec3(-vDim.x,vDim.y,-vDim.z)+vOrigin, glm::vec3(vDim.x,vDim.y,-vDim.z)+vOrigin, aColor, glm::vec3(0,0,1), aMaterial);   //front
 }
 
 void ArrakisMeshManager::FillScreenWithMesh()
@@ -150,9 +157,9 @@ void ArrakisMeshManager::GeneratePhotons(uint32_t aCount)
     float s = 0.02f;
     const glm::vec3 vSize(s,s,s);
     for (uint32_t i = 0; i < aCount; ++i) {
-        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0, 0), glm::vec3(0,1,0));
-        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(0, 1, 0), glm::vec3(1,0,0));
-        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0, 0, 1), glm::vec3(0,0,1));
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(1, 0, 0), glm::vec3(0,1,0), 0);
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0,0,1)*vSize, glm::vec3(0, 1, 0), glm::vec3(1,0,0), 0);
+        GenerateTriangle(glm::vec3(0,0,0)*vSize, glm::vec3(1,0,0)*vSize, glm::vec3(0,1,0)*vSize, glm::vec3(0, 0, 1), glm::vec3(0,0,1), 0);
     }
     mPhotonSize = aCount;
 }

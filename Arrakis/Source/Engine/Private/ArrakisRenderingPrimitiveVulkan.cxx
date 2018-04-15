@@ -10,7 +10,7 @@
 #endif
 
 
-#define PHOTON_COUNT (30000)
+#define PHOTON_COUNT (128)
 
 
 ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive)
@@ -31,13 +31,20 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 }
 
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
+
+    mMaterials.AddMaterial("solidwhite", ArrakisMaterial(true, 0, glm::vec3(1), glm::vec3(0)));
+    mMaterials.AddMaterial("transparentgray", ArrakisMaterial(false, 0, glm::vec3(), glm::vec3(0)));
+
+    mMaterials.AddMaterial("solidred", ArrakisMaterial(true, 0, glm::vec3(1,0,0), glm::vec3(0)));
+    mMaterials.AddMaterial("solidgreen", ArrakisMaterial(true, 0, glm::vec3(0,1,0), glm::vec3(0)));
+
     mMeshManager.Clear();
-    //mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
-    mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f));
+    mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
+    mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f), mMaterials.GetIndex("solidwhite"), mMaterials.GetIndex("solidred"), mMaterials.GetIndex("solidgreen"));
     //mMeshManager.GeneratePhotons(PHOTON_COUNT);
 
-    mVolumeData.LoadEmpty();
-    //mVolumeData.LoadBunny();
+    //mVolumeData.LoadEmpty();
+    mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
     //mVolumeData.LoadFromFolder("D:/Models/Softneta/Anonymized20171129/series-000000");
     //mVolumeData.LoadTest(glm::uvec3(32, 32, 32));
@@ -126,21 +133,26 @@ void ArrakisRenderingPrimitiveVulkan::Build(const std::vector<std::array<float, 
 
 void ArrakisRenderingPrimitiveVulkan::VertexBufferWrite(uint8_t* aVertexBufferData)
 {
-    float *vDst = reinterpret_cast<float *>(aVertexBufferData);
+    uint8_t *vDst = reinterpret_cast<uint8_t *>(aVertexBufferData);
     for (size_t i = 0; i < mMeshManager.GetPrimitives().mPosition.size(); i++) {
         const Position &vPosition = mMeshManager.GetPrimitives().mPosition[i];
         const Normal &vNormal = mMeshManager.GetPrimitives().mNormal[i];
         const ArrakisRenderingPrimitive::Color &vColor = mMeshManager.GetPrimitives().mColor[i];
-        vDst[0] = vPosition.x;
-        vDst[1] = vPosition.y;
-        vDst[2] = vPosition.z;
-        vDst[3] = vNormal.x;
-        vDst[4] = vNormal.y;
-        vDst[5] = vNormal.z;
-        vDst[6] = vColor.r;
-        vDst[7] = vColor.g;
-        vDst[8] = vColor.b;
-        vDst += 9;
+        float *vPos = reinterpret_cast<float*>(vDst + 0);
+        float *vNorm = reinterpret_cast<float*>(vDst + 3*sizeof(float));
+        float *vCol = reinterpret_cast<float*>(vDst + 6*sizeof(float));
+        uint32_t *vMat = reinterpret_cast<uint32_t*>(vDst + 9*sizeof(float));
+        vPos[0] = vPosition.x;
+        vPos[1] = vPosition.y;
+        vPos[2] = vPosition.z;
+        vNorm[0] = vNormal.x;
+        vNorm[1] = vNormal.y;
+        vNorm[2] = vNormal.z;
+        vCol[0] = vColor.r;
+        vCol[1] = vColor.g;
+        vCol[2] = vColor.b;
+        *vMat = mMeshManager.GetPrimitives().mMaterials[i];
+        vDst += VertexStride();
     }
 }
 
@@ -171,9 +183,24 @@ void ArrakisRenderingPrimitiveVulkan::LightBufferWrite(uint8_t* aIndexBufferData
     mLightManager.Write(aIndexBufferData);
 }
 
+void ArrakisRenderingPrimitiveVulkan::MaterialBufferWrite(uint8_t* aIndexBufferData)
+{
+    ArrakisMaterial *vMat = reinterpret_cast<ArrakisMaterial*>(aIndexBufferData);
+    for (uint32_t i = 0; i < mMaterials.size(); ++i) {
+        vMat[i] = mMaterials[i];
+        //std::cout<<mMaterials[i].albedo.x<<std::endl;
+    }
+}
+
 VkDeviceSize ArrakisRenderingPrimitiveVulkan::LightBufferSize() const
 {
     VkDeviceSize vSize = mLightManager.GetBufferSize();
+    return vSize;
+}
+
+VkDeviceSize ArrakisRenderingPrimitiveVulkan::MaterialBufferSize() const
+{
+    VkDeviceSize vSize = mMaterials.size() * sizeof(ArrakisMaterial);
     return vSize;
 }
 
@@ -217,11 +244,17 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vResult = vkCreateBuffer(aDevice, &vBufferInfo, nullptr, &mLightBuffer);
     assert(vResult == VK_SUCCESS);
 
-    VkMemoryRequirements vVertexBufMemReqs, vIndexBufMemReqs, vVolumeBufMemReqs, vLightBufMemReqs;
+    vBufferInfo.size = MaterialBufferSize();
+    vBufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    vResult = vkCreateBuffer(aDevice, &vBufferInfo, nullptr, &mMaterialBuffer);
+    assert(vResult == VK_SUCCESS);
+
+    VkMemoryRequirements vVertexBufMemReqs, vIndexBufMemReqs, vVolumeBufMemReqs, vLightBufMemReqs, vMaterialBufMemReqs;
     vkGetBufferMemoryRequirements(aDevice, mVertexBuffer, &vVertexBufMemReqs);
     vkGetBufferMemoryRequirements(aDevice, mIndexBuffer, &vIndexBufMemReqs);
     vkGetBufferMemoryRequirements(aDevice, mVolumeBuffer, &vVolumeBufMemReqs);
     vkGetBufferMemoryRequirements(aDevice, mLightBuffer, &vLightBufMemReqs);
+    vkGetBufferMemoryRequirements(aDevice, mMaterialBuffer, &vMaterialBufMemReqs);
 
     // indices follow vertices
     mIndexBufferMemOffset = vVertexBufMemReqs.size +
@@ -232,14 +265,17 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
 
     mLightBufferMemOffset = mVolumeBufferMemOffset + vVolumeBufMemReqs.size +
         (vLightBufMemReqs.alignment - (vVolumeBufMemReqs.size % vLightBufMemReqs.alignment));
+    
+    mMaterialBufferMemOffset = mLightBufferMemOffset + vLightBufMemReqs.size +
+        (vMaterialBufMemReqs.alignment - (vLightBufMemReqs.size % vMaterialBufMemReqs.alignment));
 
     VkMemoryAllocateInfo vMemoryInfo = {};
     vMemoryInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     //vMemoryInfo.allocationSize = mIndexBufferMemOffset + vIndexBufMemReqs.size; <- original without volume data
-    vMemoryInfo.allocationSize = mLightBufferMemOffset + vLightBufMemReqs.size;
+    vMemoryInfo.allocationSize = mMaterialBufferMemOffset + vMaterialBufMemReqs.size;
 
     // find any supported and mappable memory type
-    uint32_t vMemoryTypes = (vVertexBufMemReqs.memoryTypeBits & vIndexBufMemReqs.memoryTypeBits & vVolumeBufMemReqs.memoryTypeBits & vLightBufMemReqs.memoryTypeBits);
+    uint32_t vMemoryTypes = (vVertexBufMemReqs.memoryTypeBits & vIndexBufMemReqs.memoryTypeBits & vVolumeBufMemReqs.memoryTypeBits & vLightBufMemReqs.memoryTypeBits & vMaterialBufMemReqs.memoryTypeBits);
     for (uint32_t vIndex = 0; vIndex < aMemoryFlags.size(); vIndex++) {
         if ((vMemoryTypes & (1 << vIndex)) &&
             (aMemoryFlags[vIndex] & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) &&
@@ -265,19 +301,24 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vResult = vkBindBufferMemory(aDevice, mLightBuffer, mMemory, mLightBufferMemOffset);
     assert(vResult == VK_SUCCESS);
 
+    vResult = vkBindBufferMemory(aDevice, mMaterialBuffer, mMemory, mMaterialBufferMemOffset);
+    assert(vResult == VK_SUCCESS);
 
-    uint8_t *vVertexBufferData, *vIndexBufferData, *vVolumeBufferData, *vLightBufferData;
+
+    uint8_t *vVertexBufferData, *vIndexBufferData, *vVolumeBufferData, *vLightBufferData, *vMaterialBufferData;
     vResult = vkMapMemory(aDevice, mMemory, 0, VK_WHOLE_SIZE, 0, reinterpret_cast<void **>(&vVertexBufferData));
     assert(vResult == VK_SUCCESS);
      
     vIndexBufferData = vVertexBufferData + mIndexBufferMemOffset;
     vVolumeBufferData = vVertexBufferData + mVolumeBufferMemOffset;
     vLightBufferData = vVertexBufferData + mLightBufferMemOffset;
+    vMaterialBufferData = vVertexBufferData + mMaterialBufferMemOffset;
 
     VertexBufferWrite(vVertexBufferData); //later it will be more meshes
     IndexBufferWrite(vIndexBufferData);
     VolumeBufferWrite(vVolumeBufferData);
     LightBufferWrite(vLightBufferData);
+    MaterialBufferWrite(vMaterialBufferData);
 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 
@@ -290,18 +331,20 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
 void ArrakisRenderingPrimitiveVulkan::UpdateBuffers()
 {
     VkResult U_ASSERT_ONLY vResult;
-    uint8_t *vVertexBufferData, *vIndexBufferData, *vVolumeBufferData, *vLightBufferData;
+    uint8_t *vVertexBufferData, *vIndexBufferData, *vVolumeBufferData, *vLightBufferData, *vMaterialBufferData;
     vResult = vkMapMemory(mDevice, mMemory, 0, VK_WHOLE_SIZE, 0, reinterpret_cast<void **>(&vVertexBufferData));
     assert(vResult == VK_SUCCESS);
      
     vIndexBufferData = vVertexBufferData + mIndexBufferMemOffset;
     vVolumeBufferData = vVertexBufferData + mVolumeBufferMemOffset;
     vLightBufferData = vVertexBufferData + mLightBufferMemOffset;
+    vMaterialBufferData = vVertexBufferData + mMaterialBufferMemOffset;
 
     VertexBufferWrite(vVertexBufferData); //later it will be more meshes
     IndexBufferWrite(vIndexBufferData);
     VolumeBufferWrite(vVolumeBufferData);
     LightBufferWrite(vLightBufferData);
+    MaterialBufferWrite(vMaterialBufferData);
 
     vkUnmapMemory(mDevice, mMemory);//hope it will be good
 }
@@ -330,13 +373,13 @@ ArrakisRenderingPrimitiveVulkan::MESH ArrakisRenderingPrimitiveVulkan::GetMeshTy
 
 uint32_t ArrakisRenderingPrimitiveVulkan::VertexStride()
 {
-    const int vCompCount = 9;
-    return (sizeof(float) * vCompCount);
+    const int vCompCount = 10;
+    return (sizeof(float) * vCompCount);// + sizeof(uint16_t);
 }
 
 std::vector<VkVertexInputAttributeDescription> ArrakisRenderingPrimitiveVulkan::VertexInputAttributes()
 {
-    std::vector<VkVertexInputAttributeDescription> vVertexInputAttributes(3);
+    std::vector<VkVertexInputAttributeDescription> vVertexInputAttributes(4);
     
     vVertexInputAttributes[0].location = 0;
     vVertexInputAttributes[0].binding = 0;
@@ -352,6 +395,11 @@ std::vector<VkVertexInputAttributeDescription> ArrakisRenderingPrimitiveVulkan::
     vVertexInputAttributes[2].binding = 0;
     vVertexInputAttributes[2].format = VK_FORMAT_R32G32B32_SFLOAT;
     vVertexInputAttributes[2].offset = sizeof(float) * 6;
+
+    vVertexInputAttributes[3].location = 3;
+    vVertexInputAttributes[3].binding = 0;
+    vVertexInputAttributes[3].format = VK_FORMAT_R32_UINT;
+    vVertexInputAttributes[3].offset = sizeof(float) * 9;
 
     return vVertexInputAttributes;
 }
@@ -380,4 +428,11 @@ void ArrakisRenderingPrimitiveVulkan::GetPhotonmapBuffer(VkBuffer &buffer, VkDev
     //std::cout<<"asd"<<std::endl;
     mPhotonTracer->GetPhotonmapBuffer(buffer, offset, memsize);
     //std::cout<<"asd2"<<std::endl;
+}
+
+void ArrakisRenderingPrimitiveVulkan::GetMaterialBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
+{
+    buffer = mMaterialBuffer;
+    offset = 0;
+    memsize = VK_WHOLE_SIZE;
 }

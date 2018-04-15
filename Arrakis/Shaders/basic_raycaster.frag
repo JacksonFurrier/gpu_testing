@@ -57,11 +57,22 @@ layout(std430, set = 0, binding = 3) readonly buffer TracedBlock {
 	TracedPhoton data[];
 } traced;
 
+layout(std430) struct Material {
+	//float roughness;
+    vec4 albedo;
+    vec4 specular;
+};
+
+layout(std430, set = 0, binding = 4) readonly buffer MaterialBlock {
+	Material data[];
+} materials;
+
 layout(location = 0) out vec4 fragcolor;
 
 layout(location = 0) in vec3 vertcolor;
 layout(location = 1) smooth in vec3 worldpos;
 layout(location = 2) in vec3 vertnormal;
+layout(location = 3) in flat int in_material;
 
 
 
@@ -350,6 +361,7 @@ void main()
 	vec3 intersection = worldpos;
 	
 	vec3 color = vec3(0.0, 0.0, 0.0);
+	Material m = materials.data[in_material];
 	
 	
 	for (int i = 0; i < lights.config.x; ++i) {
@@ -365,10 +377,10 @@ void main()
 	
 	vec3 photons_energy;
 	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
-	KnnVolume(intersection, photonrange, photons_energy);
+	//KnnVolume(intersection, photonrange, photons_energy);
 	color += photons_energy;
 
-	color *= vertcolor;		//albedo is applied to surface photons here
+	color *= m.albedo.xyz;		//albedo is applied to surface photons here
     
     //////////////////////////////////////////////////////////////////////////////////////////
     //// Compute intersection with cube containing the bunny
