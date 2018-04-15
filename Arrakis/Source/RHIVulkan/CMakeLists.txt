@@ -28,4 +28,8 @@ find_library(ArrakisRHI_Static NAMES
              ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
 )
 
+set_target_properties(ArrakisRHIVulkan  
+                     PROPERTIES 
+                     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
+
 target_link_libraries(ArrakisRHIVulkan ArrakisRHI)

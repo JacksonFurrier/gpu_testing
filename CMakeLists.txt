@@ -28,12 +28,7 @@ if(vEnableAMDOptimization)
 	add_definitions(-DENABLE_RYZEN_OPT)
 endif(vEnableAMDOptimization)
 
-if(WIN32)
-	set(CMAKE_DEBUG_POSTFIX "d")
-elseif(UNIX)    
-else(WIN32)
-	message("unknown platform")
-endif(WIN32)
+set(CMAKE_DEBUG_POSTFIX "d")
 
 project(Arrakis)
 add_subdirectory(Arrakis)
@@ -41,7 +36,7 @@ add_subdirectory(Arrakis)
 #Add here code to generate C++ code from GLSL/HLSL
 include(GetShaderName)
 
-if(WIN32)		
+#if(WIN32)
 	set(glslang_validator_cmd "glslangValidator.exe") #Add function for checking this
 	set(spirv_cross_cmd "spirv-cross.exe")
 	
@@ -94,7 +89,7 @@ if(WIN32)
 		set(glslang_validator_arg "")
 	endforeach ()
 	
-endif()
+#endif()
 
 #bad globbo
 file(GLOB CONVERTED_SHADER_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/ ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/*.h)

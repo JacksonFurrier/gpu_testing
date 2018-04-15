@@ -22,4 +22,8 @@ set_target_properties(ArrakisRHI
                       DEFINE_SYMBOL "ArrakisRHI_EXPORTS"
 )
 
+set_target_properties(ArrakisRHI  
+                     PROPERTIES 
+                     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
+
 target_link_libraries(ArrakisRHI)
