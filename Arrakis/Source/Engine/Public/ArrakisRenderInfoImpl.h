@@ -801,31 +801,37 @@ public:
         vLayoutBindings.descriptorCount = 1;
         vLayoutBindings.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_VERTEX_BIT;
 
-        VkDescriptorSetLayoutBinding vLayoutBindings_Volume = {};
-        vLayoutBindings_Volume.binding = 1;
-        vLayoutBindings_Volume.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-        vLayoutBindings_Volume.descriptorCount = 1;
-        vLayoutBindings_Volume.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+        VkDescriptorSetLayoutBinding vLayoutBindings_InnerVolume = {};
+        vLayoutBindings_InnerVolume.binding = 1;
+        vLayoutBindings_InnerVolume.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        vLayoutBindings_InnerVolume.descriptorCount = 1;
+        vLayoutBindings_InnerVolume.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+        VkDescriptorSetLayoutBinding vLayoutBindings_LeafVolume = {};
+        vLayoutBindings_LeafVolume.binding = 2;
+        vLayoutBindings_LeafVolume.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        vLayoutBindings_LeafVolume.descriptorCount = 1;
+        vLayoutBindings_LeafVolume.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
         VkDescriptorSetLayoutBinding vLayoutBindings_Light = {};
-        vLayoutBindings_Light.binding = 2;
+        vLayoutBindings_Light.binding = 3;
         vLayoutBindings_Light.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         vLayoutBindings_Light.descriptorCount = 1;
         vLayoutBindings_Light.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
         VkDescriptorSetLayoutBinding vLayoutBindings_Photonmap = {};
-        vLayoutBindings_Photonmap.binding = 3;
+        vLayoutBindings_Photonmap.binding = 4;
         vLayoutBindings_Photonmap.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         vLayoutBindings_Photonmap.descriptorCount = 1;
         vLayoutBindings_Photonmap.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
         VkDescriptorSetLayoutBinding vLayoutBindings_Materials = {};
-        vLayoutBindings_Materials.binding = 4;
+        vLayoutBindings_Materials.binding = 5;
         vLayoutBindings_Materials.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         vLayoutBindings_Materials.descriptorCount = 1;
         vLayoutBindings_Materials.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
-        std::array<VkDescriptorSetLayoutBinding, 5> bidings = {vLayoutBindings, vLayoutBindings_Volume, vLayoutBindings_Light, vLayoutBindings_Photonmap, vLayoutBindings_Materials};
+        std::array<VkDescriptorSetLayoutBinding, 6> bidings = {vLayoutBindings, vLayoutBindings_InnerVolume, vLayoutBindings_LeafVolume, vLayoutBindings_Light, vLayoutBindings_Photonmap, vLayoutBindings_Materials};
 
         VkDescriptorSetLayoutCreateInfo vLayoutInfo = {};
         vLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;

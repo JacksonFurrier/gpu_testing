@@ -37,7 +37,7 @@ public:
     void Build(const std::vector<std::array<float, 6>>& aVertices, const std::vector<std::array<int, 3>>& aFaces);
     void VertexBufferWrite(uint8_t* aVertexBufferData);
     void IndexBufferWrite(uint8_t* aIndexBufferData);
-    void VolumeBufferWrite(uint8_t* aIndexBufferData);
+    void VolumeBufferWrite(uint8_t* aInnerIndexBufferData, uint8_t* aLeafIndexBufferData);
     void LightBufferWrite(uint8_t* aIndexBufferData);
     void MaterialBufferWrite(uint8_t* aIndexBufferData);
 
@@ -47,13 +47,15 @@ public:
 
     VkDeviceSize VertexBufferSize() const;
     VkDeviceSize IndexBufferSize() const;
-    VkDeviceSize VolumeBufferSize() const;
+    VkDeviceSize InnerVolumeBufferSize() const;
+    VkDeviceSize LeafVolumeBufferSize() const;
     VkDeviceSize LightBufferSize() const;
     VkDeviceSize MaterialBufferSize() const;
 
     MESH GetMeshType() const;
 
-    void GetVolumeBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
+    void GetInnerVolumeBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
+    void GetLeafVolumeBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
     void GetLightBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
     void GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
     void GetMaterialBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
@@ -79,18 +81,21 @@ private:
 
     VkBuffer mVertexBuffer;
     VkBuffer mIndexBuffer;
-    VkBuffer mVolumeBuffer;
+    VkBuffer mInnerVolumeBuffer;
+    VkBuffer mLeafVolumeBuffer;
     VkBuffer mLightBuffer;
     VkBuffer mMaterialBuffer;
 
     VkDeviceSize mVertexBufferSize;
     VkDeviceSize mIndexBufferSize;
-    VkDeviceSize mVolumeBufferSize;
+    VkDeviceSize mInnerVolumeBufferSize;
+    VkDeviceSize mLeafVolumeBufferSize;
     VkDeviceSize mLightBufferSize;
     VkDeviceSize mMaterialBufferSize;
 
     VkDeviceSize mIndexBufferMemOffset;
-    VkDeviceSize mVolumeBufferMemOffset;
+    VkDeviceSize mInnerVolumeBufferMemOffset;
+    VkDeviceSize mLeafVolumeBufferMemOffset;
     VkDeviceSize mLightBufferMemOffset;
     VkDeviceSize mMaterialBufferMemOffset;
     VkDeviceMemory mMemory;

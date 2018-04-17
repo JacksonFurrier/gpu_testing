@@ -8,6 +8,7 @@
 //#define NHIST 2
 //const int NITER = 3;
 #define KNN_k 100
+#define SPACE_PARTITIONING 2
 
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
@@ -25,19 +26,31 @@ layout(std140, set = 0, binding = 0) readonly buffer param_block {
 	vec4 campos;
 } params;
 
-//layout(std140, set = 0, binding = 1) uniform sampler3D volume;
-layout(std430, set = 0, binding = 1) readonly buffer VolumeBlock {
+layout(std430) struct InnerNode {
+	int nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+};
+
+layout(std430) struct LeafNode {
+	float density[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+	uint material[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+};
+
+layout(std430, set = 0, binding = 1) readonly buffer InnerVolumeBlock {
 	uvec4 dim;
 	vec4 size;
-	float data[];
-} volume;
+	InnerNode nodes[];
+} innnervolume;
+
+layout(std430, set = 0, binding = 2) readonly buffer LeafVolumeBlock {
+	LeafNode voxels[];
+} leafvolume;
 
 struct PointLight {
 	vec4 pos;
 	vec4 color;
 };
 
-layout(std430, set = 0, binding = 2) readonly buffer LightBlock {
+layout(std430, set = 0, binding = 3) readonly buffer LightBlock {
 	uvec4 config;
 	PointLight data[];
 } lights;
@@ -52,7 +65,7 @@ layout(std430) struct TracedPhoton {
 	vec4 domainMax;
 };
 
-layout(std430, set = 0, binding = 3) readonly buffer TracedBlock {
+layout(std430, set = 0, binding = 4) readonly buffer TracedBlock {
 	ivec4 offsets;
 	TracedPhoton data[];
 } traced;
@@ -63,7 +76,7 @@ layout(std430) struct Material {
     vec4 specular;
 };
 
-layout(std430, set = 0, binding = 4) readonly buffer MaterialBlock {
+layout(std430, set = 0, binding = 5) readonly buffer MaterialBlock {
 	Material data[];
 } materials;
 
@@ -72,7 +85,7 @@ layout(location = 0) out vec4 fragcolor;
 layout(location = 0) in vec3 vertcolor;
 layout(location = 1) smooth in vec3 worldpos;
 layout(location = 2) in vec3 vertnormal;
-layout(location = 3) in flat int in_material;
+layout(location = 3) in flat uint in_material;
 
 
 
@@ -83,15 +96,16 @@ layout(location = 3) in flat int in_material;
 
 float sampleVolume(vec3 uvs) 
 {
-	uvs /= volume.size.xyz;
+	uvs /= innnervolume.size.xyz;
 	
 	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
       uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001)
     	return 0.0;
 	
-	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(volume.dim), vec3(volume.dim)-1.0));
+	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(innnervolume.dim), vec3(innnervolume.dim)-1.0));
 	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
-	return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];
+	//return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];	//TODO
+	return 0;
 }
 
 
@@ -161,8 +175,8 @@ vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize) {
 
 bool cube(vec3 org, vec3 dir, out float near, out float far)
 {
-	org /= volume.size.xyz;
-	dir /= volume.size.xyz;
+	org /= innnervolume.size.xyz;
+	dir /= innnervolume.size.xyz;
 	//org /= SCALE;
 	//dir /= SCALE;
 	// compute intersection of ray with all six bbox planes

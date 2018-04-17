@@ -9,6 +9,8 @@
 #include <vector>
 #include <iostream>
 
+typedef uint16_t ArrakisMaterialHandle;
+
 struct ArrakisMaterial {
     glm::vec4 albedo;       // or scattering for participating maida
     glm::vec4 specular;     // or absorption coefficient
@@ -17,16 +19,18 @@ struct ArrakisMaterial {
 };
 
 class ArrakisMaterialManager {
-    std::map<std::string, uint32_t> mMaterialIndices;
+    std::map<std::string, ArrakisMaterialHandle> mMaterialIndices;
     std::vector<ArrakisMaterial> mMaterials;
 public:
 
+    static const ArrakisMaterialHandle EmptyMaterial = 0;
+
     ArrakisMaterialManager() {AddMaterial("default", ArrakisMaterial(false,0,glm::vec3(0),glm::vec3(0)));}
-    uint32_t AddMaterial(const std::string &aName, const ArrakisMaterial &aMaterial);       //returns the index of the stored material
+    ArrakisMaterialHandle AddMaterial(const std::string &aName, const ArrakisMaterial &aMaterial);       //returns the index of the stored material
     const ArrakisMaterial* GetMaterials() const {return mMaterials.data();}
-    const uint32_t GetIndex(const std::string &aName) const {return mMaterialIndices.find(aName)->second;}
+    const ArrakisMaterialHandle GetIndex(const std::string &aName) const {return mMaterialIndices.find(aName)->second;}
     uint32_t size() const {return mMaterials.size();}
 
-    const ArrakisMaterial& operator[](uint32_t i) const {return mMaterials[i];}
-    ArrakisMaterial& operator[](uint32_t i) {return mMaterials[i];}
+    const ArrakisMaterial& operator[](ArrakisMaterialHandle i) const {return mMaterials[i];}
+    ArrakisMaterial& operator[](ArrakisMaterialHandle i) {return mMaterials[i];}
 };

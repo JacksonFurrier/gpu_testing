@@ -24,7 +24,8 @@ public:
                                 VkDevice &aDevice, 
                                 ArrakisRenderContextVulkan::tPtr aRenderContext,
                                 const std::vector<VkMemoryPropertyFlags> *aMemoryFlags,
-                                VkBuffer aVolumeBuffer,
+                                VkBuffer aInnerVolumeBuffer,
+                                VkBuffer aLeafVolumeBuffer,
                                 const VkPipelineVertexInputStateCreateInfo &aVertexInputInfo,
                                 const VkPipelineInputAssemblyStateCreateInfo &aInputAssemblyInfo);
     virtual ~ArrakisPhotonTracerVulkan();
@@ -71,7 +72,7 @@ private:
     };
 
     const uint32_t NUM_BLOCKS_EMIT = 4;
-    const uint32_t NUM_BLOCKS_TRACE = 5;
+    const uint32_t NUM_BLOCKS_TRACE = 6;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t NUM_BLOCKS_VMBUILDER = 2;
     const uint32_t mVMapWidth = 32;        // 2^n;  mVMapWidth = mVMapHeight
@@ -159,7 +160,8 @@ private:
     VkBuffer mEmissionParamBuffer;
     VkBuffer mPhotonBuffer;
     VkBuffer mLightSourceBuffer;
-    VkBuffer mVolumeBuffer;
+    VkBuffer mInnerVolumeBuffer;
+    VkBuffer mLeafVolumeBuffer;
     VkBuffer mTraceBuffer;
     VkBuffer mVMapBuffer;
     VkBuffer mVMBitStageBuffer;

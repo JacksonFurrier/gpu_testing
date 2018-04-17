@@ -19,6 +19,7 @@ layout(location = 1) smooth out vec3 worldpos;
 layout(location = 0) in vec3 in_pos;
 layout(location = 1) in vec3 in_normal;
 layout(location = 2) in vec3 in_color;
+layout(location = 3) in uint in_material;
 
 void main()
 {

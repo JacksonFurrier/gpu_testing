@@ -11,13 +11,13 @@ layout(std140, set = 0, binding = 0) readonly buffer param_block {
 layout(location = 0) in vec3 in_pos;
 layout(location = 1) in vec3 in_normal;
 layout(location = 2) in vec3 in_color;
-layout(location = 3) in int in_material;
+layout(location = 3) in uint in_material;
 
 //out vec3 color;
 layout(location = 0) out vec3 color;
 layout(location = 1) smooth out vec3 worldpos;
 layout(location = 2) smooth out vec3 out_normal;
-layout(location = 3) out flat int out_material;
+layout(location = 3) out flat uint out_material;
 
 void main()
 {

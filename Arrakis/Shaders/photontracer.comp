@@ -1,6 +1,7 @@
 #version 450
 
 #define M_PI 3.1415926535897932384626433832795
+#define SPACE_PARTITIONING 2
 
 //layout (local_size_x = 64) in;
 
@@ -22,11 +23,24 @@ layout(std430, set = 0, binding = 0) readonly buffer PhotonBlock {
 } photons;
 
 
-layout(std430, set = 0, binding = 1) readonly buffer VolumeBlock {
-	uvec3 dim;
+layout(std430) struct InnerNode {
+	int nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+};
+
+layout(std430) struct LeafNode {
+	float density[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+	uint material[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+};
+
+layout(std430, set = 0, binding = 1) readonly buffer InnerVolumeBlock {
+	uvec4 dim;
 	vec4 size;
-	float data[];
-} volume;
+	InnerNode nodes[];
+} innnervolume;
+
+layout(std430, set = 0, binding = 2) readonly buffer LeafVolumeBlock {
+	LeafNode voxels[];
+} leafvolume;
 
 layout(std430) struct TracedPhoton {
 	ivec4 data;
@@ -38,7 +52,7 @@ layout(std430) struct TracedPhoton {
 	vec4 domainMax;
 };
 
-layout(std430, set = 0, binding = 2) buffer TracedBlock {
+layout(std430, set = 0, binding = 3) buffer TracedBlock {
 	ivec4 offsets;
 	TracedPhoton data[];
 } traced;
@@ -52,7 +66,7 @@ layout(std430) struct TracerVertices {
 	vec4 c2;
 };
 
-layout(std430, set = 0, binding = 3) readonly buffer VertexBlock {
+layout(std430, set = 0, binding = 4) readonly buffer VertexBlock {
 	uvec4 size;		//only x is used
 	TracerVertices data[];
 } vertices;
@@ -61,7 +75,7 @@ layout(std430) struct RandomState {
 	float value;
 };
 
-layout(std430, set = 0, binding = 4) buffer RandomBlock {
+layout(std430, set = 0, binding = 5) buffer RandomBlock {
 	RandomState values[];
 } random;
 
@@ -194,7 +208,8 @@ vec4 raycast(vec3 pos, vec3 dir, out vec3 albedo) {		//(normal, distance)
 
 float sampleVolume(vec3 uvs) 
 {
-	uvs /= volume.size.xyz;
+	return 0;
+	/*uvs /= volume.size.xyz;
 	
 	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
       uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001)
@@ -202,7 +217,7 @@ float sampleVolume(vec3 uvs)
 	
 	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(volume.dim), vec3(volume.dim)-1.0));
 	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
-	return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];
+	return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];*/
 }
 
 float getDensity(vec3 cubePos)
@@ -239,7 +254,7 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 	surface = vec3(0);
 	bool stored = false;
 	bool gone = false;
-	vec3 aabb[2] = {vec3(0,0,0), volume.size.xyz};
+	vec3 aabb[2] = {vec3(0,0,0), innnervolume.size.xyz};
 	int bounce = 0;
 	bool directlight = true;
 	//vec3 energy_tmp = vec3(1,1,1);					//If the photon leaves the scene, the previous scattering point will be used to store the photon (problem: energy conservation)
