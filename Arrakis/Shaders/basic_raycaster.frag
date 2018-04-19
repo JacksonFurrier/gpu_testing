@@ -36,10 +36,10 @@ layout(std430) struct LeafNode {
 };
 
 layout(std430, set = 0, binding = 1) readonly buffer InnerVolumeBlock {
-	uvec4 dim;
+	ivec4 dim;		//dim.xyz, starting index: 0->none, (+)->inner node, (-)->leafnode
 	vec4 size;
-	InnerNode nodes[];
-} innnervolume;
+	InnerNode blocks[];
+} innervolume;
 
 layout(std430, set = 0, binding = 2) readonly buffer LeafVolumeBlock {
 	LeafNode voxels[];
@@ -96,16 +96,34 @@ layout(location = 3) in flat uint in_material;
 
 float sampleVolume(vec3 uvs) 
 {
-	uvs /= innnervolume.size.xyz;
+	uvs /= innervolume.size.xyz;
 	
 	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
       uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001)
     	return 0.0;
 	
-	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(innnervolume.dim), vec3(innnervolume.dim)-1.0));
-	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
+	vec3 subspace = vec3(1) / vec3(SPACE_PARTITIONING);		//vec3 is used, because the SPACE_PARTITIONING could vary on different axises
+	//vec3 voxelUvs = max(vec3(0.0),min(uvs*box, box-0.5));
+	//uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
 	//return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];	//TODO
-	return 0;
+	//return 0;
+
+	int innerNode = innervolume.dim.w;		//starting node
+	while (innerNode > 0) {		//existing inner node (not leaf, not nullptr)
+		vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
+		uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
+		innerNode = innervolume.blocks[innerNode-1].nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+		uvs = (uvs - subspace * intCoord) / subspace;
+	}
+	if (innerNode == 0) return 0;
+
+	//leaf
+	innerNode = -innerNode - 1;
+	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
+	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
+	float density = leafvolume.voxels[innerNode].density[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+	uint material = leafvolume.voxels[innerNode].material[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+	return material == 0 ? 0 : 1;
 }
 
 
@@ -175,8 +193,8 @@ vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize) {
 
 bool cube(vec3 org, vec3 dir, out float near, out float far)
 {
-	org /= innnervolume.size.xyz;
-	dir /= innnervolume.size.xyz;
+	org /= innervolume.size.xyz;
+	dir /= innervolume.size.xyz;
 	//org /= SCALE;
 	//dir /= SCALE;
 	// compute intersection of ray with all six bbox planes

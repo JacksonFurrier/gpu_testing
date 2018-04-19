@@ -141,12 +141,54 @@ void ArrakisVolumeData::LoadFromFiles(const std::vector<std::string> &aFilenames
     }
 }
 
+ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(Node *aNode, InnerNode_gpu *aInnerNodes, LeafNode_gpu *aLeafNodes, uint32_t &aInnerLocation, uint32_t &aLeafLocation) const
+{
+    if (aNode == nullptr) {     //empty
+        return 0;
+    }
+    LeafNode_t *vLeaf = dynamic_cast<LeafNode_t*>(aNode);
+    if (vLeaf != nullptr) {       //leaf
+        LeafNode_gpu *l = &aLeafNodes[aLeafLocation];
+        VolumeIndex vRet = -(++aLeafLocation);  //aLeafLocation is already incremented -> 0 = nullptr, indexing starts at -1 and is decreasing (for leaves)
+        for (uint32_t x = 0; x < LeafNode_t::sSIZEX; ++x) {
+            for (uint32_t y = 0; y < LeafNode_t::sSIZEY; ++y) {
+                for (uint32_t z = 0; z < LeafNode_t::sSIZEZ; ++z) {
+                    Voxel v = vLeaf->at(x,y,z);
+                    l->density[x + y*LeafNode_t::sSIZEX + z*LeafNode_t::sSIZEX*LeafNode_t::sSIZEY] = v.density;
+                    l->material[x + y*LeafNode_t::sSIZEX + z*LeafNode_t::sSIZEX*LeafNode_t::sSIZEY] = v.material;
+                }
+            }
+        }
+        return vRet;
+    } else {        //inner node
+        InnerNode_t *vInnerNode = dynamic_cast<InnerNode_t*>(aNode);
+        assert(vInnerNode != nullptr);
+        InnerNode_gpu &l = aInnerNodes[aInnerLocation++];
+        VolumeIndex vRet = aInnerLocation;  //aInnerLocation is already incremented -> 0 = nullptr, indexing starts at 1 and is increasing (for inner nodes)
+        for (uint32_t x = 0; x < InnerNode_t::sSIZEX; ++x) {
+            for (uint32_t y = 0; y < InnerNode_t::sSIZEY; ++y) {
+                for (uint32_t z = 0; z < InnerNode_t::sSIZEZ; ++z) {
+                    l.nodes[x + y*InnerNode_t::sSIZEX + z*InnerNode_t::sSIZEX*InnerNode_t::sSIZEY] = SerialzeInnerNodes(vInnerNode->at(x,y,z), aInnerNodes, aLeafNodes, aInnerLocation, aLeafLocation);
+                }
+            }
+        }
+        return vRet;
+    }
+}
+
 void ArrakisVolumeData::Write(uint8_t *aInnerPtr, uint8_t *aLeafPtr) const
 {
-    glm::uvec4 *vDim = reinterpret_cast<glm::uvec4*>(aInnerPtr);
-    (*vDim) = glm::uvec4(mDim, 0);
-    glm::vec4 *vSize = reinterpret_cast<glm::vec4*>(aInnerPtr + sizeof(glm::uvec4) / sizeof(uint8_t));
+    glm::ivec4 *vDim = reinterpret_cast<glm::ivec4*>(aInnerPtr);
+    glm::vec4 *vSize = reinterpret_cast<glm::vec4*>(aInnerPtr + sizeof(glm::ivec4) / sizeof(uint8_t));
+    InnerNode_gpu *vBuffer = reinterpret_cast<InnerNode_gpu*>(aInnerPtr + (sizeof(glm::ivec4) / sizeof(uint8_t)) + (sizeof(glm::vec4) / sizeof(uint8_t)));
+    LeafNode_gpu *vLeafBuffer = reinterpret_cast<LeafNode_gpu*>(aLeafPtr);
+    uint32_t p1,p2;
+    p1 = p2 = 0;
+    VolumeIndex vStartingIndex = SerialzeInnerNodes(mParentNode, vBuffer, vLeafBuffer, p1, p2);
+
+    (*vDim) = glm::ivec4(mDim, vStartingIndex);
     (*vSize) = glm::vec4(mDim, 1) / static_cast<float>(max(mDim.x, max(mDim.y, mDim.z)));
+
     /*float *vData = reinterpret_cast<float*>(aPtr + (sizeof(glm::uvec4) + sizeof(glm::uvec4)) / sizeof(uint8_t));
     for (uint32_t x = 0; x < mDim.x; ++x) {
         for (uint32_t y = 0; y < mDim.y; ++y) {
@@ -174,7 +216,7 @@ VkDeviceSize ArrakisVolumeData::GetInnerBufferSize() const {
 }
 
 VkDeviceSize ArrakisVolumeData::GetLeafBufferSize() const {
-    return InnerCount()*sizeof(LeafNode_gpu);
+    return LeafCount()*sizeof(LeafNode_gpu);
 }
 
 void ArrakisVolumeData::Rescale(const glm::uvec3 &aDim)
@@ -260,7 +302,7 @@ ArrakisVolumeData::Voxel ArrakisVolumeData::TransferFunction::Get(float aValue) 
 
 bool ArrakisVolumeData::TransferFunction::IsUniform(const ArrakisVolumeData::Voxel &v1, const ArrakisVolumeData::Voxel &v2) const
 {
-    return v1.material == v2.material && std::abs(v1.density-v2.density) < mDensityTolerance;
+    return v1.material == v2.material && std::abs(v1.density-v2.density) <= mDensityTolerance;
 }
 
 void ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer)
@@ -284,6 +326,7 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
                                    lerp(aFrom.y, aTo.y, ((float)(iy) +0.5f) / LeafNode_t::sSIZEY),
                                    lerp(aFrom.z, aTo.z, ((float)(iz) +0.5f) / LeafNode_t::sSIZEZ));
                     vLeaf->at(ix, iy, iz) = aTransfer.Get(f);
+                    //vLeaf->at(ix, iy, iz).material = (ix+iy+iz) % 2 == 0 ? 0 : 1;
                     if (!aTransfer.IsUniform(vLeaf->at(ix, iy, iz), vLeaf->at(0, 0, 0))) vLeaf->uniform = false;
                     if (vLeaf->at(ix, iy, iz).material != ArrakisMaterialManager::EmptyMaterial) empty = false;
                 }
@@ -305,9 +348,11 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
                                                 lerp(aFrom, aTo, glm::vec3(ix+1, iy+1, iz+1) / glm::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY, InnerNode_t::sSIZEZ)));
                     if (vChild != nullptr) {
                         empty = false;
-                        LeafNode_t *vLeaf = dynamic_cast<LeafNode_t*>(vChild);
-                        if (vLeaf == nullptr) uniform = false;
-                        else if (!vLeaf->uniform)  uniform = false;
+                        if (uniform) {
+                            LeafNode_t *vLeaf = dynamic_cast<LeafNode_t*>(vChild);
+                            LeafNode_t *vFirst = dynamic_cast<LeafNode_t*>(vNode->at(0,0,0));
+                            if (vLeaf == nullptr || vFirst == nullptr || !vLeaf->uniform || !vFirst->uniform || !aTransfer.IsUniform(vLeaf->at(0, 0, 0), vFirst->at(0, 0, 0))) uniform = false;
+                        }
                     }
                     vNode->at(ix, iy, iz) = vChild;
                 }

@@ -305,7 +305,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     mInnerVolumeBufferMemOffset = mIndexBufferMemOffset + vIndexBufMemReqs.size +
         (vInnerVolumeBufMemReqs.alignment - (vIndexBufMemReqs.size % vInnerVolumeBufMemReqs.alignment));
 
-    mLeafVolumeBufferMemOffset = mInnerVolumeBufferMemOffset + vIndexBufMemReqs.size +
+    mLeafVolumeBufferMemOffset = mInnerVolumeBufferMemOffset + vInnerVolumeBufMemReqs.size +
         (vLeafVolumeBufMemReqs.alignment - (vInnerVolumeBufMemReqs.size % vLeafVolumeBufMemReqs.alignment));
 
     mLightBufferMemOffset = mLeafVolumeBufferMemOffset + vLeafVolumeBufMemReqs.size +

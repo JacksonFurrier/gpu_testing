@@ -36,15 +36,17 @@ public:
         bool IsUniform(const Voxel &v1, const Voxel &v2) const;
     };
 
+    typedef int32_t VolumeIndex;
 
     struct InnerNode_gpu {
-	    int32_t nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+	    VolumeIndex nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
     };
 
     struct LeafNode_gpu {
         float density[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
         uint32_t material[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
     };
+
 private:
 
     class Node {
@@ -70,7 +72,7 @@ private:
         const Value &at(uint32_t x, uint32_t y, uint32_t z) const {return mValues[x + y*SIZEX + z*SIZEX*SIZEY];}
         uint32_t VoxelCount() const {return sSize;}
         uint32_t Depth() const {return 1;}
-        uint32_t InnerCount() const {return 1;}
+        uint32_t InnerCount() const {return 0;}
         uint32_t LeafCount() const {return 1;}
     };
     template <class Value, int SIZEX, int SIZEY = SIZEX, int SIZEZ = SIZEX, class Leaf=LeafNode<Value,SIZEX,SIZEY,SIZEZ>>
@@ -121,6 +123,7 @@ private:
     void ResizeVolume(const glm::uvec3 &aDim);
 
     Node* GenerateNTree(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const;
+    VolumeIndex SerialzeInnerNodes(Node *aNode, InnerNode_gpu *aInnerNodes, LeafNode_gpu *aLeafNodes, uint32_t &aInnerLocation, uint32_t &aLeafLocation) const;
 
 public:
 
