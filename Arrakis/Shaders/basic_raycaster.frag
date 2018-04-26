@@ -89,41 +89,55 @@ layout(location = 3) in flat uint in_material;
 
 
 
+int lastleaf = -1;
+vec3 lastposa = vec3(0);
+vec3 lastposb = vec3(0);
 
 
 
-
-
-float sampleVolume(vec3 uvs) 
+void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material) 
 {
 	uvs /= innervolume.size.xyz;
 	
+	density = 0;
+	material = 0;
+
 	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
-      uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001)
-    	return 0.0;
-	
-	vec3 subspace = vec3(1) / vec3(SPACE_PARTITIONING);		//vec3 is used, because the SPACE_PARTITIONING could vary on different axises
-	//vec3 voxelUvs = max(vec3(0.0),min(uvs*box, box-0.5));
-	//uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
-	//return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];	//TODO
-	//return 0;
+      uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001) 
+    	return;
 
-	int innerNode = innervolume.dim.w;		//starting node
-	while (innerNode > 0) {		//existing inner node (not leaf, not nullptr)
-		vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
-		uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
-		innerNode = innervolume.blocks[innerNode-1].nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
-		uvs = (uvs - subspace * intCoord) / subspace;
+	int node;
+	if (lastleaf > -1 && uvs.x >= lastposa.x && uvs.x < lastposb.x && uvs.y >= lastposa.y && uvs.y < lastposb.y && uvs.z >= lastposa.z && uvs.z < lastposb.z) {
+		node = lastleaf;
+		uvs = (uvs-lastposa)/(lastposb-lastposa);
+	} else {
+		lastleaf = -1;
+		lastposa = vec3(0);
+		lastposb = vec3(1);
+		vec3 subspace = vec3(1) / vec3(SPACE_PARTITIONING);		//vec3 is used, because the SPACE_PARTITIONING could vary on different axises
+
+
+		node = innervolume.dim.w;		//starting node
+		while (node > 0) {		//existing inner node (not leaf, not nullptr)
+			vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
+			uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
+			node = innervolume.blocks[node-1].nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+			uvs = (uvs - subspace * intCoord) / subspace;
+			lastposb *= subspace;
+			lastposa += lastposb * intCoord;
+		}
+		if (node == 0) return;
+
+		//leaf
+		node = -node - 1;
+		lastleaf = node;
+		lastposb += lastposa;
 	}
-	if (innerNode == 0) return 0;
-
-	//leaf
-	innerNode = -innerNode - 1;
 	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
 	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
-	float density = leafvolume.voxels[innerNode].density[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
-	uint material = leafvolume.voxels[innerNode].material[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
-	return material == 0 ? 0 : 1;
+	density = leafvolume.voxels[node].density[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+	material = leafvolume.voxels[node].material[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+	density = material == 0 ? 0 : density;
 }
 
 
@@ -151,41 +165,40 @@ float distanceAttenuation(float distance)
     return linAtt/(distance*distance);
 }
 
-vec3 getScattering(vec3 pos) {
-	return 25.0*vec3(0.25,0.5,1.0);			//standard bunny values
+vec3 getScattering(inout Material material) {
+	return material.albedo.xyz;
 }
 
-vec3 getAbsorption(vec3 pos) {
-	return 0.0 * vec3(0.75,0.5,0.0);			//standard bunny values
+vec3 getAbsorption(inout Material material) {
+	return material.specular.xyz;
 }
 
-vec3 getExtinction(vec3 pos) {
-	return getScattering(pos) + getAbsorption(pos);
-}
-
-float getDensity(vec3 cubePos)
+bool isSolid(inout Material material)
 {
-	float density = sampleVolume(cubePos);
+	return material.albedo.w > 0;
+}
 
-	//float density = sin(cubePos.x / SCALE) * sin(cubePos.y / SCALE) * sin(cubePos.z / SCALE) > 0.8 ? 1 : 0;
-	
-	//vec3 d = cubePos - vec3(1, 1, 2);
-	//float density = length(d) < 2 ? 1 : 0;
-	
-	//float density = 0;
-	
-	return density;
+vec3 getExtinction(inout Material material) {
+	return getScattering(material) + getAbsorption(material);
 }
 
 
 
 vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize) {
 	vec3 trans = vec3(1.0);
-	for(float t=0.0; t < range; t+=stepsize)
+	bool solid = false;
+	for(float t=stepsize; t < range && !solid; t+=stepsize)
 	{
 			vec3 p = pos + t*dir;
-			float density = getDensity(p);
-			trans *= exp(-density * getExtinction(p) * stepsize);
+
+			//float density = getDensity(p);
+
+			uint material;
+			float density;
+			sampleVolume(p, dir, density, material);
+			Material m = materials.data[material];
+			solid = isSolid(m);
+			trans = solid ? vec3(0) : trans * exp(-density * getExtinction(m) * stepsize);
 	}
 	return trans;
 }
@@ -391,64 +404,64 @@ void main()
 
 	
 	vec3 intersection = worldpos;
+	uint surfacematerial = in_material;
+	vec3 surfacenormal = vertnormal;
 	
 	vec3 color = vec3(0.0, 0.0, 0.0);
-	Material m = materials.data[in_material];
 	
+	float near;
+	float far;
 	
-	for (int i = 0; i < lights.config.x; ++i) {
-		vec3 Ldir = lights.data[i].pos.xyz - intersection;
-		float Ldist = length(Ldir);
-		Ldir /= Ldist;
-		vec3 shadow = getTransmittance(intersection, Ldir, min(SHADOWRANGE, Ldist), STEPSIZE_SHADOW);
-		float Lattenuation = distanceAttenuation(Ldist);
-
-		color += lights.data[i].color.xyz * Lattenuation * shadow * clamp(dot(Ldir, vertnormal), 0, 1);
-
-	}
-	
-	vec3 photons_energy;
-	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
-	//KnnVolume(intersection, photonrange, photons_energy);
-	color += photons_energy;
-
-	color *= m.albedo.xyz;		//albedo is applied to surface photons here
     
     //////////////////////////////////////////////////////////////////////////////////////////
     //// Compute intersection with cube containing the bunny
 	vec3 scatteredLuminance = vec3(0.0,0.0,0.0);
 	vec3 transmittance = vec3(1.0);
 
-	float near;
-	float far;
 	if (cube(r.o, r.d, near, far)) {
 		far = min(far, length(worldpos-r.o));
 		for(float t = near; t < far; t += STEPSIZE)
 		{
 			vec3 pos = r.o + r.d*t;
-			float density = getDensity(pos);
+			uint material;
+			float density;
+			sampleVolume(pos, r.d, density, material);
+			Material mat = materials.data[material];
 			if (density > 0) {
 			
-				vec3 sampleExtinction = max(vec3(0.0000000001), density * getExtinction(pos));
+				if (isSolid(mat)) {
+					intersection = pos;
+					surfacematerial = material;
+					surfacenormal = vec3(0,0,-1);
+					break;
+				} else {
+					vec3 sampleExtinction = max(vec3(0.0000000001), density * getExtinction(mat));
 
-				for (int i = 0; i < lights.config.x; ++i) {
-					vec3 shadow = getTransmittance(pos, normalize(lights.data[i].pos.xyz-pos), min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), STEPSIZE_SHADOW);
-					float Ldist = length(lights.data[i].pos.xyz - pos);
-					float Lattenuation = distanceAttenuation(Ldist);
-					
-					
-					vec3 S = lights.data[i].color.xyz * Lattenuation * shadow * density * getScattering(pos);
-					vec3 Sint = (S - S * exp(-sampleExtinction * STEPSIZE)) / sampleExtinction;
-					scatteredLuminance += transmittance * Sint;
+					for (int i = 0; i < lights.config.x; ++i) {
+						float near2, far2;
+						vec3 Ldir = normalize(lights.data[i].pos.xyz-pos);
+						if (cube(pos, Ldir, near2, far2)) {
+							vec3 shadow = getTransmittance(pos+Ldir*near, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW);
+							//shadow = vec3(0.1);
+							float Ldist = length(lights.data[i].pos.xyz - pos);
+							float Lattenuation = distanceAttenuation(Ldist);
+							
+							
+							vec3 S = lights.data[i].color.xyz * Lattenuation * shadow * density * getScattering(mat);
+							vec3 Sint = (S - S * exp(-sampleExtinction * STEPSIZE)) / sampleExtinction;
+							scatteredLuminance += transmittance * Sint;
+						}
 
-					
+						
+					}
+					//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
+					vec3 photons_energy = vec3(0);
+					//KnnVolume(pos, photonrange, KNN_k, photons_energy);
+					scatteredLuminance += photons_energy * transmittance;
+					// Evaluate transmittance to view independentely
+					transmittance *= exp(-sampleExtinction * STEPSIZE);
 				}
-				//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
-				photons_energy = vec3(0);
-				//KnnVolume(pos, photonrange, KNN_k, photons_energy);
-				scatteredLuminance += photons_energy * transmittance;
-				// Evaluate transmittance to view independentely
-				transmittance *= exp(-sampleExtinction * STEPSIZE);
+				
 			}
 
 		}
@@ -456,6 +469,34 @@ void main()
 		// Apply volumetric on scene
 		color = transmittance*color + scatteredLuminance;
 	}
+
+
+	Material m = materials.data[surfacematerial];
+	vec3 color2 = vec3(0,0,0);
+	for (int i = 0; i < lights.config.x; ++i) {
+		vec3 Ldir = lights.data[i].pos.xyz - intersection;
+		float Ldist = length(Ldir);
+		Ldir /= Ldist;
+		float cos_term = clamp(dot(Ldir, surfacenormal), 0, 1);
+		if (cos_term > 0 && cube(intersection, Ldir, near, far)) {
+			vec3 shadow = getTransmittance(intersection+Ldir*near, Ldir, min(min(SHADOWRANGE, Ldist), far)-near, STEPSIZE_SHADOW);
+			//shadow = vec3(1);
+			float Lattenuation = distanceAttenuation(Ldist);
+
+			color2 += lights.data[i].color.xyz * Lattenuation * shadow * cos_term;
+		}
+
+	}
+	
+	vec3 photons_energy;
+	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
+	//KnnVolume(intersection, photonrange, photons_energy);
+	color2 += photons_energy;
+
+	color2 *= m.albedo.xyz;		//albedo is applied to surface photons here
+	color2 *= transmittance;
+
+
 	//}
 
 	//color = worldpos;
@@ -464,7 +505,7 @@ void main()
 	//color = asd;
 	//color /= 1;
 	
-	fragcolor = vec4(pow(color, vec3(1.0/2.2)),1.0); // simple linera to gamma
+	fragcolor = vec4(pow(color+color2, vec3(1.0/2.2)),1.0); // simple linera to gamma
 	//fragcolor = vec4(lights.data[0].pos, 1);
 
 }
