@@ -33,8 +33,9 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
 
     mMaterials.AddMaterial("solidwhite", ArrakisMaterial(true, 0, glm::vec3(1), glm::vec3(0)));
-    mMaterials.AddMaterial("transparentgray", ArrakisMaterial(false, 0, glm::vec3(0.1), glm::vec3(0)));
-    mMaterials.AddMaterial("transparentgray_dense", ArrakisMaterial(false, 0, glm::vec3(30), glm::vec3(0)));
+    mMaterials.AddMaterial("transparentgray", ArrakisMaterial(false, 0, glm::vec3(0.6), glm::vec3(0)));
+    mMaterials.AddMaterial("transparentgray_dense", ArrakisMaterial(false, 0, glm::vec3(30), glm::vec3(30)));
+    mMaterials.AddMaterial("solid_brown", ArrakisMaterial(true, 0, glm::vec3(0.2,0.1,0.04), glm::vec3(0)));
 
     mMaterials.AddMaterial("solidred", ArrakisMaterial(true, 0, glm::vec3(1,0,0), glm::vec3(0)));
     mMaterials.AddMaterial("solidgreen", ArrakisMaterial(true, 0, glm::vec3(0,1,0), glm::vec3(0)));
@@ -76,7 +77,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     vTransfer.mMaterials[0] = 0;
     vTransfer.mMaterials[0.2f] = mMaterials.GetIndex("transparentgray");
-    vTransfer.mMaterials[10] = mMaterials.GetIndex("solidred");
+    vTransfer.mMaterials[10] = mMaterials.GetIndex("solid_brown");
     mVolumeData.GenerateNTree(vTransfer);
     std::cout<<"Voxels: "<<mVolumeData.VoxelCount()<<" / "<<mVolumeData.GetDimensions().x*mVolumeData.GetDimensions().y*mVolumeData.GetDimensions().z<<std::endl;
     std::cout<<"Volume depth: "<<mVolumeData.VolumeDepth()<<std::endl;

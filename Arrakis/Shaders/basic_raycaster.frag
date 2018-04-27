@@ -13,7 +13,6 @@
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
 const float SHADOWRANGE = 3;
-const float erosionStrength = 1.0;
 const float photonrange = 0.10f;
 
 in vec4 gl_FragCoord;
@@ -102,8 +101,8 @@ void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material)
 	density = 0;
 	material = 0;
 
-	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
-      uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001) 
+	if(uvs.x<0 || uvs.y<0 || uvs.z<0 ||
+      uvs.x>=1 || uvs.y>=1 || uvs.z>=1) 
     	return;
 
 	int node;
@@ -173,9 +172,9 @@ vec3 getAbsorption(inout Material material) {
 	return material.specular.xyz;
 }
 
-bool isSolid(inout Material material)
+bool isSolid(inout Material material, float density)
 {
-	return material.albedo.w > 0;
+	return density > 0 && material.albedo.w > 0;
 }
 
 vec3 getExtinction(inout Material material) {
@@ -184,7 +183,7 @@ vec3 getExtinction(inout Material material) {
 
 
 
-vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize) {
+vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize, bool solid_last) {
 	vec3 trans = vec3(1.0);
 	bool solid = false;
 	for(float t=stepsize; t < range && !solid; t+=stepsize)
@@ -197,8 +196,9 @@ vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize) {
 			float density;
 			sampleVolume(p, dir, density, material);
 			Material m = materials.data[material];
-			solid = isSolid(m);
-			trans = solid ? vec3(0) : trans * exp(-density * getExtinction(m) * stepsize);
+			solid = isSolid(m, density);
+			trans = solid && !solid_last ? vec3(0) : trans * exp(-density * getExtinction(m) * stepsize);
+			solid_last = solid;
 	}
 	return trans;
 }
@@ -226,7 +226,8 @@ bool cube(vec3 org, vec3 dir, out float near, out float far)
 	far = min(t0.x, t0.y);
 
 	// check for hit
-	return near < far && far > 0.0;
+	near = near < 0 ? 0 : near;
+	return near < far;// && far > 0.0;
 }
 
 vec3 lerp(vec3 a, vec3 b, float f) {
@@ -429,7 +430,7 @@ void main()
 			Material mat = materials.data[material];
 			if (density > 0) {
 			
-				if (isSolid(mat)) {
+				if (isSolid(mat, density)) {
 					intersection = pos;
 					surfacematerial = material;
 					surfacenormal = vec3(0,0,-1);
@@ -441,7 +442,7 @@ void main()
 						float near2, far2;
 						vec3 Ldir = normalize(lights.data[i].pos.xyz-pos);
 						if (cube(pos, Ldir, near2, far2)) {
-							vec3 shadow = getTransmittance(pos+Ldir*near, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW);
+							vec3 shadow = getTransmittance(pos+Ldir*near, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW, false);
 							//shadow = vec3(0.1);
 							float Ldist = length(lights.data[i].pos.xyz - pos);
 							float Lattenuation = distanceAttenuation(Ldist);
@@ -479,8 +480,8 @@ void main()
 		Ldir /= Ldist;
 		float cos_term = clamp(dot(Ldir, surfacenormal), 0, 1);
 		if (cos_term > 0 && cube(intersection, Ldir, near, far)) {
-			vec3 shadow = getTransmittance(intersection+Ldir*near, Ldir, min(min(SHADOWRANGE, Ldist), far)-near, STEPSIZE_SHADOW);
-			//shadow = vec3(1);
+			vec3 shadow = getTransmittance(intersection+Ldir*near, Ldir, min(min(SHADOWRANGE, Ldist), far)-near, STEPSIZE_SHADOW, true);
+			//shadow = vec3(far);
 			float Lattenuation = distanceAttenuation(Ldist);
 
 			color2 += lights.data[i].color.xyz * Lattenuation * shadow * cos_term;
