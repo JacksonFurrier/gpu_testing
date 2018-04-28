@@ -9,6 +9,7 @@
 #include "ArrakisMaterialManager.h"
 
 #define SPACE_PARTITIONING 2
+#define SPACE_PARTITIONING_LEAF 4
 
 template <class T, class F>
 T lerp(const T &a, const T &b, const F &f) {
@@ -43,8 +44,8 @@ public:
     };
 
     struct LeafNode_gpu {
-        float density[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
-        uint32_t material[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+        float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
+        uint32_t material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
     };
 
 private:
@@ -111,8 +112,8 @@ private:
         }
     };
 
-    typedef InnerNode<Voxel, SPACE_PARTITIONING> InnerNode_t;
-    typedef LeafNode<Voxel, SPACE_PARTITIONING> LeafNode_t;
+    typedef LeafNode<Voxel, SPACE_PARTITIONING_LEAF> LeafNode_t;
+    typedef InnerNode<Voxel, SPACE_PARTITIONING, SPACE_PARTITIONING, SPACE_PARTITIONING, LeafNode_t> InnerNode_t;
 
     glm::uvec3 mDim;
     std::vector<std::vector<std::vector<Density> > > mVolume;

@@ -57,12 +57,9 @@ public:
     };
 
     struct TracerVertex {
-        glm::vec4 p0;
+        glm::vec4 p0;           //p0.xyz; material
         glm::vec4 p1;
         glm::vec4 p2;
-        glm::vec4 c0;
-        glm::vec4 c1;
-        glm::vec4 c2;
     };
 
     struct RandomState {

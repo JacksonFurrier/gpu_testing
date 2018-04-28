@@ -2,6 +2,7 @@
 
 #define M_PI 3.1415926535897932384626433832795
 #define SPACE_PARTITIONING 2
+#define SPACE_PARTITIONING_LEAF 4
 
 //layout (local_size_x = 64) in;
 
@@ -23,20 +24,21 @@ layout(std430, set = 0, binding = 0) readonly buffer PhotonBlock {
 } photons;
 
 
+
 layout(std430) struct InnerNode {
 	int nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
 };
 
 layout(std430) struct LeafNode {
-	float density[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
-	uint material[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+	float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
+	uint material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
 };
 
 layout(std430, set = 0, binding = 1) readonly buffer InnerVolumeBlock {
-	uvec4 dim;
+	ivec4 dim;		//dim.xyz, starting index: 0->none, (+)->inner node, (-)->leafnode
 	vec4 size;
-	InnerNode nodes[];
-} innnervolume;
+	InnerNode blocks[];
+} innervolume;
 
 layout(std430, set = 0, binding = 2) readonly buffer LeafVolumeBlock {
 	LeafNode voxels[];
@@ -61,9 +63,6 @@ layout(std430) struct TracerVertices {
 	vec4 p0;
 	vec4 p1;
 	vec4 p2;
-	vec4 c0;
-	vec4 c1;
-	vec4 c2;
 };
 
 layout(std430, set = 0, binding = 4) readonly buffer VertexBlock {
@@ -79,6 +78,15 @@ layout(std430, set = 0, binding = 5) buffer RandomBlock {
 	RandomState values[];
 } random;
 
+layout(std430) struct Material {
+	//float roughness;
+    vec4 albedo;
+    vec4 specular;
+};
+
+layout(std430, set = 0, binding = 6) readonly buffer MaterialBlock {
+	Material data[];
+} materials;
 
 RandomState randomState;
 float rand() {
@@ -183,7 +191,7 @@ uvec3 getSign(vec3 invDir) {
 	return sign;
 }
 
-vec4 raycast(vec3 pos, vec3 dir, out vec3 albedo) {		//(normal, distance)
+vec4 raycast(vec3 pos, vec3 dir, out uint mat) {		//(normal, distance)
 	vec4 hit = vec4(0, 0, 0, INFINITY);
 	uint index = 0;
 	for (int i = 0; i < vertices.size.x; ++i) {
@@ -202,45 +210,82 @@ vec4 raycast(vec3 pos, vec3 dir, out vec3 albedo) {		//(normal, distance)
 	w1 = 1.f / (w1 + 0.00001f);
 	w2 = 1.f / (w2 + 0.00001f);
 	w3 = 1.f / (w3 + 0.00001f);
-	albedo = (vertices.data[index].c0.xyz * w1 + vertices.data[index].c1.xyz * w2 + vertices.data[index].c2.xyz * w3) / (w1+w2+w3);
+	//albedo = (vertices.data[index].c0.xyz * w1 + vertices.data[index].c1.xyz * w2 + vertices.data[index].c2.xyz * w3) / (w1+w2+w3);
+	mat = uint(vertices.data[index].p0.w);
 	return hit;
 }
 
-float sampleVolume(vec3 uvs) 
+int lastleaf = -1;
+vec3 lastposa = vec3(0);
+vec3 lastposb = vec3(0);
+
+void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material) 
 {
-	return 0;
-	/*uvs /= volume.size.xyz;
+	uvs /= innervolume.size.xyz;
 	
-	if(uvs.x<-0.001 || uvs.y<-0.001 || uvs.z<-0.001 ||
-      uvs.x>1.001 || uvs.y>1.001 || uvs.z>1.001)
-    	return 0.0;
-	
-	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(volume.dim), vec3(volume.dim)-1.0));
+	density = 0;
+	material = 0;
+
+	if(uvs.x<0 || uvs.y<0 || uvs.z<0 ||
+      uvs.x>=1 || uvs.y>=1 || uvs.z>=1) 
+    	return;
+
+	int node;
+	if (lastleaf > -1 && uvs.x >= lastposa.x && uvs.x < lastposb.x && uvs.y >= lastposa.y && uvs.y < lastposb.y && uvs.z >= lastposa.z && uvs.z < lastposb.z) {
+		node = lastleaf;
+		uvs = (uvs-lastposa)/(lastposb-lastposa);
+	} else {
+		lastleaf = -1;
+		lastposa = vec3(0);
+		lastposb = vec3(1);
+		vec3 subspace = vec3(1) / vec3(SPACE_PARTITIONING);		//vec3 is used, because the SPACE_PARTITIONING could vary on different axises
+
+
+		node = innervolume.dim.w;		//starting node
+		while (node > 0) {		//existing inner node (not leaf, not nullptr)
+			vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
+			uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
+			node = innervolume.blocks[node-1].nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+			uvs = (uvs - subspace * intCoord) / subspace;
+			lastposb *= subspace;
+			lastposa += lastposb * intCoord;
+		}
+		if (node == 0) return;
+
+		//leaf
+		node = -node - 1;
+		lastleaf = node;
+		lastposb += lastposa;
+	}
+	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING_LEAF), vec3(SPACE_PARTITIONING_LEAF)-0.5));
 	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
-	return volume.data[intCoord.z * volume.dim.x * volume.dim.y + intCoord.y * volume.dim.x + intCoord.x];*/
+	density = leafvolume.voxels[node].density[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
+	material = leafvolume.voxels[node].material[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
+	density = material == 0 ? 0 : density;
 }
 
-float getDensity(vec3 cubePos)
+vec3 getSurfaceNormal(vec3 pos, vec3 dir) {
+	vec3 normal = pos;
+	normal *= innervolume.dim.xyz;
+	normal -= ivec3(normal);
+	normal -= 0.5f;
+	normal -= dir*0.25f;
+	normal /= max(max(abs(normal.x),abs(normal.y)), abs(normal.z));
+	normal = ivec3(normal);
+	return normal; 
+}
+
+vec3 getScattering(inout Material material) {
+	return material.albedo.xyz;
+}
+
+vec3 getAbsorption(inout Material material) {
+	return material.specular.xyz;
+}
+
+bool isSolid(inout Material material, float density)
 {
-	float density = sampleVolume(cubePos);
-
-	//float density = sin(cubePos.x / SCALE) * sin(cubePos.y / SCALE) * sin(cubePos.z / SCALE) > 0.8 ? 1 : 0;
-	
-	//vec3 d = cubePos - vec3(1, 1, 2);
-	//float density = length(d) < 2 ? 1 : 0;
-	
-	//float density = 0;
-	
-	return density;
-}
-
-vec3 getScattering(vec3 pos) {
-	return 25.0*vec3(0.25,0.5,1.0);			//standard bunny values
-	//return 25.0*vec3(1.0,1.0,0.0);
-}
-
-vec3 getAbsorption(vec3 pos) {
-	return 0.0 * vec3(0.75,0.5,0.0);			//standard bunny values
+	return density > 0 && material.albedo.w > 0;
 }
 
 vec3 SampleScatteringDirection(vec3 pos, vec3 dir) {
@@ -254,7 +299,7 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 	surface = vec3(0);
 	bool stored = false;
 	bool gone = false;
-	vec3 aabb[2] = {vec3(0,0,0), innnervolume.size.xyz};
+	vec3 aabb[2] = {vec3(0,0,0), innervolume.size.xyz};
 	int bounce = 0;
 	bool directlight = true;
 	//vec3 energy_tmp = vec3(1,1,1);					//If the photon leaves the scene, the previous scattering point will be used to store the photon (problem: energy conservation)
@@ -262,8 +307,10 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 	while (!stored && !gone && bounce <= BOUNCELIMIT && length(energy) > 0) {
 		bounce++;
 		bool isscattered = false;
-		vec3 albedo;
-		vec4 hit = raycast(pos, dir, albedo);
+		bool solid = false;
+		//vec3 albedo;
+		uint mat;
+		vec4 hit = raycast(pos, dir, mat);
 		vec3 invDir = 1.0f/dir;
 		vec2 vol = Ray_AABBIntersection(aabb, pos, invDir, hit.w, getSign(invDir));
 		/*if (vol.x < vol.y) pos = pos + dir*vol.y;
@@ -273,14 +320,26 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 		//vec3 move = dir * STEPSIZE;
 		for (float dist = vol.x; dist < vol.y; dist += STEPSIZE) {//the photon goes through the volume
 			vec3 ps = pos + dir*dist;
-			float density = getDensity(ps);
-			vec3 absorbed = getAbsorption(ps);
-			vec3 scattered = getScattering(ps);
+
+			uint material;
+			float density;
+			sampleVolume(ps, dir, density, material);
+			Material m = materials.data[material];
+			solid = isSolid(m, density);
+			if (solid) {
+				hit.xyz = getSurfaceNormal(ps, dir);
+				hit.w = dist;
+				mat = material;
+				break;
+			}
+
+			vec3 absorbed = getAbsorption(m);
+			vec3 scattered = getScattering(m);
 			vec3 total = absorbed + scattered;
 			vec3 extinction = exp(-density * total * STEPSIZE);
-			/*absorbed = vec3(total.x > 0 ? absorbed.x/total.x : 0,
-							total.y > 0 ? absorbed.y/total.y : 0,
-							total.z > 0 ? absorbed.z/total.z : 0) * extinction;*/
+			//absorbed = vec3(total.x > 0 ? absorbed.x/total.x : 0,
+							//total.y > 0 ? absorbed.y/total.y : 0,
+							//total.z > 0 ? absorbed.z/total.z : 0) * extinction;
 			scattered = vec3(total.x > EPSILON ? scattered.x/total.x : 0,
 							 total.y > EPSILON ? scattered.y/total.y : 0,
 							 total.z > EPSILON ? scattered.z/total.z : 0) * (vec3(1)-extinction);
@@ -332,7 +391,8 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 				energy /= p;
 				surface = hit.xyz;
 			} else {			//transmit
-				energy *= albedo;
+				Material m = materials.data[mat];
+				energy *= m.albedo.xyz;
 				//energy_tmp = albedo / (1.f-p);
 				//energy *= albedo / (1.f-p);
 				energy /= (1.f-p);

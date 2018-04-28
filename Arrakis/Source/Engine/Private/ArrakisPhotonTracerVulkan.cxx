@@ -12,7 +12,7 @@
     #define M_PI 3.14159265358979323846
 #endif
 
-ArrakisPhotonTracerVulkan::ArrakisPhotonTracerVulkan(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, uint32_t aMaxPhotonCount, bool aVolumeOnly, VkDevice &aDevice, ArrakisRenderContextVulkan::tPtr aRenderContext, const std::vector<VkMemoryPropertyFlags> *aMemoryFlags, VkBuffer aInnerVolumeBuffer, VkBuffer aLeafVolumeBuffer, const VkPipelineVertexInputStateCreateInfo &aVertexInputInfo, const VkPipelineInputAssemblyStateCreateInfo &aInputAssemblyInfo) : 
+ArrakisPhotonTracerVulkan::ArrakisPhotonTracerVulkan(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, uint32_t aMaxPhotonCount, bool aVolumeOnly, VkDevice &aDevice, ArrakisRenderContextVulkan::tPtr aRenderContext, const std::vector<VkMemoryPropertyFlags> *aMemoryFlags, VkBuffer aInnerVolumeBuffer, VkBuffer aLeafVolumeBuffer, VkBuffer aMaterialBuffer, const VkPipelineVertexInputStateCreateInfo &aVertexInputInfo, const VkPipelineInputAssemblyStateCreateInfo &aInputAssemblyInfo) : 
     ArrakisPhotonTracer(aLightManager, aMeshManager, aMaxPhotonCount, aVolumeOnly),
     mDevice(aDevice),
     mShaderManager(std::make_shared<ArrakisShaderManagerVulkan>()),
@@ -20,6 +20,7 @@ ArrakisPhotonTracerVulkan::ArrakisPhotonTracerVulkan(const ArrakisLightManager &
     mInnerVolumeBuffer(aInnerVolumeBuffer),
     mLeafVolumeBuffer(aLeafVolumeBuffer),
     mVertexInputInfo(aVertexInputInfo),
+    mMaterialBuffer(aMaterialBuffer),
     mInputAssemblyInfo(aInputAssemblyInfo)
 {
     SetUpVulkan(*aMemoryFlags);
@@ -109,13 +110,13 @@ void ArrakisPhotonTracerVulkan::TracePhotons(uint32_t aNumPhotons, std::vector<T
         for (uint32_t i = 0; i < mMeshManager->GetNumPrimitives(); ++i) {
             TracerVertex v;
             auto &face = mMeshManager->GetPrimitives().mFace[i];
-            v.p0 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v0].x, mMeshManager->GetPrimitives().mPosition[face.v0].y, mMeshManager->GetPrimitives().mPosition[face.v0].z, 0);
+            v.p0 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v0].x, mMeshManager->GetPrimitives().mPosition[face.v0].y, mMeshManager->GetPrimitives().mPosition[face.v0].z, mMeshManager->GetPrimitives().mMaterials[face.v0]);
             v.p1 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v1].x, mMeshManager->GetPrimitives().mPosition[face.v1].y, mMeshManager->GetPrimitives().mPosition[face.v1].z, 0);
             v.p2 = glm::vec4(mMeshManager->GetPrimitives().mPosition[face.v2].x, mMeshManager->GetPrimitives().mPosition[face.v2].y, mMeshManager->GetPrimitives().mPosition[face.v2].z, 0);
 
-            v.c0 = glm::vec4(mMeshManager->GetPrimitives().mColor[face.v0].r, mMeshManager->GetPrimitives().mColor[face.v0].g, mMeshManager->GetPrimitives().mColor[face.v0].b, 0);
-            v.c1 = glm::vec4(mMeshManager->GetPrimitives().mColor[face.v1].r, mMeshManager->GetPrimitives().mColor[face.v1].g, mMeshManager->GetPrimitives().mColor[face.v1].b, 0);
-            v.c2 = glm::vec4(mMeshManager->GetPrimitives().mColor[face.v2].r, mMeshManager->GetPrimitives().mColor[face.v2].g, mMeshManager->GetPrimitives().mColor[face.v2].b, 0);
+            //v.c0 = glm::vec4(mMeshManager->GetPrimitives().mColor[face.v0].r, mMeshManager->GetPrimitives().mColor[face.v0].g, mMeshManager->GetPrimitives().mColor[face.v0].b, 0);
+            //v.c1 = glm::vec4(mMeshManager->GetPrimitives().mColor[face.v1].r, mMeshManager->GetPrimitives().mColor[face.v1].g, mMeshManager->GetPrimitives().mColor[face.v1].b, 0);
+            //v.c2 = glm::vec4(mMeshManager->GetPrimitives().mColor[face.v2].r, mMeshManager->GetPrimitives().mColor[face.v2].g, mMeshManager->GetPrimitives().mColor[face.v2].b, 0);
             vVertices.push_back(v);
         }
 
@@ -505,6 +506,7 @@ void ArrakisPhotonTracerVulkan::WriteDescriptorSet()
     MakeDescriptorWriteInfo(3, mTraceBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(4, mTracerVertices, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(5, mRandomBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    MakeDescriptorWriteInfo(6, mMaterialBuffer, mTraceDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(0, mVMapBuffer, mVisibilityMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(1, mVMBitStageBuffer, mVisibilityMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(0, mVMBitStageBuffer, mVMapBuilderDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
@@ -575,7 +577,7 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorSets()
 void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayouts()
 {
     CreateDescriptorSetLayout(mEmitDescriptorSetLayout, {1,1,1,1}, {VK_SHADER_STAGE_COMPUTE_BIT, VK_SHADER_STAGE_COMPUTE_BIT, VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
-    CreateDescriptorSetLayout(mTraceDescriptorSetLayout, {1,1,1,1,1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
+    CreateDescriptorSetLayout(mTraceDescriptorSetLayout, {1,1,1,1,1,1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
     CreateDescriptorSetLayout(mVisibilityMapDescriptorSetLayout, {1, 1}, {VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT});
     CreateDescriptorSetLayout(mVMapBuilderDescriptorSetLayout, {1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
 }

@@ -5,7 +5,7 @@
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName)
     : mRenderContext(std::make_shared<ArrakisRenderContextVulkan>()),
       mRenderInfo(std::make_shared<ArrakisRenderInfo>(aApplicationName, mRenderContext)),
-      mWindowHandlerW32(std::make_shared<ArrakisWindowHandlerW32>(aApplicationName, 1280, 1024, mRenderInfo)),
+      mWindowHandlerW32(std::make_shared<ArrakisWindowHandlerW32>(aApplicationName, 1920, 1080, mRenderInfo)),
       mRenderVulkan(std::make_shared<ArrakisRenderObjectVulkan>(std::thread::hardware_concurrency(), mRenderInfo, 2, mRenderContext)),
 	  mComputeVulkan(std::make_shared<ArrakisComputeObjectVulkan>(mRenderInfo, mRenderContext)),
 	  mGUI(std::make_shared<ArrakisImGui>()),

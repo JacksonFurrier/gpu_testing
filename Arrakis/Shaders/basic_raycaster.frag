@@ -9,11 +9,12 @@
 //const int NITER = 3;
 #define KNN_k 100
 #define SPACE_PARTITIONING 2
+#define SPACE_PARTITIONING_LEAF 4
 
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
 const float SHADOWRANGE = 3;
-const float photonrange = 0.10f;
+const float photonrange = 0.03f;
 
 in vec4 gl_FragCoord;
 
@@ -30,8 +31,8 @@ layout(std430) struct InnerNode {
 };
 
 layout(std430) struct LeafNode {
-	float density[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
-	uint material[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
+	float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
+	uint material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
 };
 
 layout(std430, set = 0, binding = 1) readonly buffer InnerVolumeBlock {
@@ -132,14 +133,23 @@ void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material)
 		lastleaf = node;
 		lastposb += lastposa;
 	}
-	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
+	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING_LEAF), vec3(SPACE_PARTITIONING_LEAF)-0.5));
 	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
-	density = leafvolume.voxels[node].density[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
-	material = leafvolume.voxels[node].material[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+	density = leafvolume.voxels[node].density[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
+	material = leafvolume.voxels[node].material[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
 	density = material == 0 ? 0 : density;
 }
 
-
+vec3 getSurfaceNormal(vec3 pos, vec3 dir) {
+	vec3 normal = pos;
+	normal *= innervolume.dim.xyz;
+	normal -= ivec3(normal);
+	normal -= 0.5f;
+	normal -= dir*0.25f;
+	normal /= max(max(abs(normal.x),abs(normal.y)), abs(normal.z));
+	normal = ivec3(normal);
+	return normal; 
+}
 
 
 
@@ -433,7 +443,7 @@ void main()
 				if (isSolid(mat, density)) {
 					intersection = pos;
 					surfacematerial = material;
-					surfacenormal = vec3(0,0,-1);
+					surfacenormal = getSurfaceNormal(intersection, r.d);
 					break;
 				} else {
 					vec3 sampleExtinction = max(vec3(0.0000000001), density * getExtinction(mat));
@@ -442,7 +452,7 @@ void main()
 						float near2, far2;
 						vec3 Ldir = normalize(lights.data[i].pos.xyz-pos);
 						if (cube(pos, Ldir, near2, far2)) {
-							vec3 shadow = getTransmittance(pos+Ldir*near, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW, false);
+							vec3 shadow = getTransmittance(pos+Ldir*near2, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW, false);
 							//shadow = vec3(0.1);
 							float Ldist = length(lights.data[i].pos.xyz - pos);
 							float Lattenuation = distanceAttenuation(Ldist);
@@ -456,9 +466,9 @@ void main()
 						
 					}
 					//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
-					vec3 photons_energy = vec3(0);
+					//vec3 photons_energy = vec3(0);
 					//KnnVolume(pos, photonrange, KNN_k, photons_energy);
-					scatteredLuminance += photons_energy * transmittance;
+					//scatteredLuminance += photons_energy * transmittance;
 					// Evaluate transmittance to view independentely
 					transmittance *= exp(-sampleExtinction * STEPSIZE);
 				}
@@ -481,7 +491,7 @@ void main()
 		float cos_term = clamp(dot(Ldir, surfacenormal), 0, 1);
 		if (cos_term > 0 && cube(intersection, Ldir, near, far)) {
 			vec3 shadow = getTransmittance(intersection+Ldir*near, Ldir, min(min(SHADOWRANGE, Ldist), far)-near, STEPSIZE_SHADOW, true);
-			//shadow = vec3(far);
+			//shadow = vec3(1);
 			float Lattenuation = distanceAttenuation(Ldist);
 
 			color2 += lights.data[i].color.xyz * Lattenuation * shadow * cos_term;
@@ -491,7 +501,7 @@ void main()
 	
 	vec3 photons_energy;
 	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
-	//KnnVolume(intersection, photonrange, photons_energy);
+	KnnVolume(intersection, photonrange, photons_energy);
 	color2 += photons_energy;
 
 	color2 *= m.albedo.xyz;		//albedo is applied to surface photons here

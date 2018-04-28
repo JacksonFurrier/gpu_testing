@@ -10,7 +10,7 @@
 #endif
 
 
-#define PHOTON_COUNT (128)
+#define PHOTON_COUNT (5000)
 
 
 ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive)
@@ -111,17 +111,17 @@ void ArrakisRenderingPrimitiveVulkan::CommandbufferDraw(VkCommandBuffer aCommand
     {
         const auto &vDraw = mDrawCommands[0]; //hard coded not correct right now
         vkCmdDrawIndexed(aCommandBuffer, vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
-        //mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
+        mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
 
     if (aMesh == ArrakisRenderingPrimitive::PRIMITIVE::ARRAKIS)
     {
         const auto &vDraw = mDrawCommands[0]; //hard coded not correct right now
         vkCmdDrawIndexed(aCommandBuffer, vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
-        //mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
+        mPhotonTracer->SetVertices(vDraw.indexCount, vDraw.instanceCount, vDraw.firstIndex, vDraw.vertexOffset, vDraw.firstInstance);
     }
     //std::cout<<"asd"<<std::endl;
-    //mPhotonTracer->CreatePhotonMap(nullptr);        //no need to copy photons
+    mPhotonTracer->CreatePhotonMap(nullptr);        //no need to copy photons
     //std::cout<<"asd2"<<std::endl;
     //mPhotonTracer->UpdatePhotons(mPhotons, &mMeshManager);
     //std::cout<<"asd3"<<std::endl;
@@ -374,7 +374,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
 
 
     mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, mMeshManager, PHOTON_COUNT, false, aDevice, aRenderContext, &aMemoryFlags, 
-                                                                mInnerVolumeBuffer, mLeafVolumeBuffer, GetVertexInputState(), GetInputAssemblyState()); //I don't like being here **mPhotonTracer cries**
+                                                                mInnerVolumeBuffer, mLeafVolumeBuffer, mMaterialBuffer, GetVertexInputState(), GetInputAssemblyState()); //I don't like being here **mPhotonTracer cries**
     mPhotonTracer->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
 }
 
