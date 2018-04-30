@@ -451,19 +451,18 @@ void main()
 					for (int i = 0; i < lights.config.x; ++i) {
 						float near2, far2;
 						vec3 Ldir = normalize(lights.data[i].pos.xyz-pos);
+						vec3 shadow = vec3(1);
 						if (cube(pos, Ldir, near2, far2)) {
-							vec3 shadow = getTransmittance(pos+Ldir*near2, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW, false);
+							shadow = getTransmittance(pos+Ldir*near2, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW, false);
 							//shadow = vec3(0.1);
-							float Ldist = length(lights.data[i].pos.xyz - pos);
-							float Lattenuation = distanceAttenuation(Ldist);
-							
-							
-							vec3 S = lights.data[i].color.xyz * Lattenuation * shadow * density * getScattering(mat);
-							vec3 Sint = (S - S * exp(-sampleExtinction * STEPSIZE)) / sampleExtinction;
-							scatteredLuminance += transmittance * Sint;
 						}
-
+						float Ldist = length(lights.data[i].pos.xyz - pos);
+						float Lattenuation = distanceAttenuation(Ldist);
 						
+						
+						vec3 S = lights.data[i].color.xyz * Lattenuation * shadow * density * getScattering(mat);
+						vec3 Sint = (S - S * exp(-sampleExtinction * STEPSIZE)) / sampleExtinction;
+						scatteredLuminance += transmittance * Sint;
 					}
 					//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
 					//vec3 photons_energy = vec3(0);
@@ -484,18 +483,19 @@ void main()
 
 	Material m = materials.data[surfacematerial];
 	vec3 color2 = vec3(0,0,0);
+	//color2 = m.albedo.xyz;
 	for (int i = 0; i < lights.config.x; ++i) {
 		vec3 Ldir = lights.data[i].pos.xyz - intersection;
 		float Ldist = length(Ldir);
 		Ldir /= Ldist;
 		float cos_term = clamp(dot(Ldir, surfacenormal), 0, 1);
+		vec3 shadow = vec3(1);
 		if (cos_term > 0 && cube(intersection, Ldir, near, far)) {
-			vec3 shadow = getTransmittance(intersection+Ldir*near, Ldir, min(min(SHADOWRANGE, Ldist), far)-near, STEPSIZE_SHADOW, true);
+			shadow = getTransmittance(intersection+Ldir*near, Ldir, min(min(SHADOWRANGE, Ldist), far)-near, STEPSIZE_SHADOW, true);
 			//shadow = vec3(1);
-			float Lattenuation = distanceAttenuation(Ldist);
-
-			color2 += lights.data[i].color.xyz * Lattenuation * shadow * cos_term;
 		}
+		float Lattenuation = distanceAttenuation(Ldist);
+		color2 += lights.data[i].color.xyz * Lattenuation * shadow * cos_term;
 
 	}
 	
