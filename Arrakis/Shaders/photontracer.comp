@@ -24,6 +24,10 @@ layout(std430, set = 0, binding = 0) readonly buffer PhotonBlock {
 } photons;
 
 
+layout(std430) struct SphericalHarmonics {
+	vec4 constant;                  //TODO: use vec3
+	vec4 coefficients[9];
+};
 
 layout(std430) struct InnerNode {
 	int nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
@@ -32,6 +36,8 @@ layout(std430) struct InnerNode {
 layout(std430) struct LeafNode {
 	float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
 	uint material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
+	SphericalHarmonics lighting[8];
+	vec4 position;
 };
 
 layout(std430, set = 0, binding = 1) readonly buffer InnerVolumeBlock {
@@ -336,18 +342,20 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 			vec3 absorbed = getAbsorption(m);
 			vec3 scattered = getScattering(m);
 			vec3 total = absorbed + scattered;
-			vec3 extinction = exp(-density * total * STEPSIZE);
+			vec3 transmitted = exp(-density * total * STEPSIZE);
 			//absorbed = vec3(total.x > 0 ? absorbed.x/total.x : 0,
 							//total.y > 0 ? absorbed.y/total.y : 0,
 							//total.z > 0 ? absorbed.z/total.z : 0) * extinction;
 			scattered = vec3(total.x > EPSILON ? scattered.x/total.x : 0,
 							 total.y > EPSILON ? scattered.y/total.y : 0,
-							 total.z > EPSILON ? scattered.z/total.z : 0) * (vec3(1)-extinction);
+							 total.z > EPSILON ? scattered.z/total.z : 0) * (vec3(1)-transmitted);
 			//absorbed = extinction * absorbed/total;
 			//absorbed = ;		//???
 			//scattered = ;		//???
-			float totalenergy = (length(energy*scattered) + length(energy*extinction));
-			float p = totalenergy > 0 ? length(energy*scattered) / totalenergy : 0;
+			float scatteredenergy = length(energy*scattered);
+			float unabsorbed = (scatteredenergy + length(energy*transmitted));
+			float p = unabsorbed > 0 ? scatteredenergy / unabsorbed : 0;
+			//p = 0.1;
 			float r = rand();
 			if (r < p) {	//scattered
 				//energy  *= 0;
@@ -355,6 +363,7 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 				pos = ps;							//TODO: position could be sampled in the current intervall [dist-STEPSIZE; dist]
 				float p2 = directlight ? 0 :
 						(bounce > BOUNCELIMIT ? 1 : 0.5f);
+				//p2 = 1;
 				float r2 = rand();
 				if (r2 < p2) {		//store
 					energy *= scattered;
@@ -370,7 +379,7 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 				break;
 				//bounce > 1
 			} else {			//transmitted
-				energy *= extinction / (1.f-p);
+				energy *= transmitted / (1.f-p);
 			}
 			//stored = true;
 			//energy = (energy*extinction) / length(energy);

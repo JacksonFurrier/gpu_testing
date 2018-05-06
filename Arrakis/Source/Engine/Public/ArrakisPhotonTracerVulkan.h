@@ -19,6 +19,7 @@ public:
 
     ArrakisPhotonTracerVulkan(  const ArrakisLightManager &aLightManager, 
                                 const ArrakisMeshManager &aMeshManager,
+                                const ArrakisVolumeData &aVolume,
                                 uint32_t aMaxPhotonCount,
                                 bool aVolumeOnly,
                                 VkDevice &aDevice, 
@@ -42,6 +43,7 @@ protected:
     virtual void TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer);
     virtual void CreateVisibilityMap();
     virtual void BuildBalanced3DTree(uint32_t aNumPhotons);
+    virtual void BakeLight(uint32_t aLeafCount);
 
 private:
 
@@ -76,6 +78,7 @@ private:
     const uint32_t NUM_BLOCKS_TRACE = 7;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t NUM_BLOCKS_VMBUILDER = 2;
+    const uint32_t NUM_BLOCKS_LIGHTMAP = 3;
     const uint32_t mVMapWidth = 32;        // 2^n;  mVMapWidth = mVMapHeight
     const uint32_t mVMapHeight = 32;
 
@@ -144,20 +147,25 @@ private:
     VkPipelineLayout mVisibilityMapPipelineLayout;
     VkPipeline mVMapBuilderPipeline;
     VkPipelineLayout mVMapBuilderPipelineLayout;
+    VkPipeline mLightMapPipeline;
+    VkPipelineLayout mLightMapPipelineLayout;
     VkPipelineShaderStageCreateInfo mEmitShaderStage;
     VkPipelineShaderStageCreateInfo mTraceShaderStage;
     VkPipelineShaderStageCreateInfo mVMapVertexShaderStage;
     VkPipelineShaderStageCreateInfo mVMapFragmentShaderStage;
     VkPipelineShaderStageCreateInfo mVMapBuilderShaderStage;
+    VkPipelineShaderStageCreateInfo mLightMapShaderStage;
     VkDescriptorSetLayout mEmitDescriptorSetLayout;
     VkDescriptorSetLayout mTraceDescriptorSetLayout;
     VkDescriptorSetLayout mVisibilityMapDescriptorSetLayout;
     VkDescriptorSetLayout mVMapBuilderDescriptorSetLayout;
+    VkDescriptorSetLayout mLightMapDescriptorSetLayout;
     VkDescriptorPool mDescriptorPool;
     VkDescriptorSet mEmitDescriptorSet;
     VkDescriptorSet mTraceDescriptorSet;
     VkDescriptorSet mVisibilityMapDescriptorSet;
     VkDescriptorSet mVMapBuilderDescriptorSet;
+    VkDescriptorSet mLightMapDescriptorSet;
     VkBuffer mEmissionParamBuffer;
     VkBuffer mPhotonBuffer;
     VkBuffer mLightSourceBuffer;

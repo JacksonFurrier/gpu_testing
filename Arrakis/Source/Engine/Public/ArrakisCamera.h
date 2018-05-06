@@ -24,6 +24,7 @@ struct ArrakisCamera{
 
     glm::mat4 mViewProjection;
     glm::vec3 mRotate;
+    glm::ivec4 mOptions;
 
     float mZoom, mZoomSpeed, mRotateSpeed;
 
@@ -33,7 +34,7 @@ private:
     ArrakisCamera()
     : mEyePos(0.5, 0.5, -2), mCenter(0.5f, 0.5f, 0.5f), mUp(0.0f, 1.0f, 0.0f),
         mZoom(0.0f), mZoomSpeed(0.3f), mRotateSpeed(0.02f), mViewProjection(),
-        mRotate(0.0f) //beware
+        mRotate(0.0f), mOptions(0) //beware
     {        
     }
 

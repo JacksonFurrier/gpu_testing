@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 namespace shaderparams{
 
@@ -10,6 +11,7 @@ struct ArrakisShaderParamBlock {
     float mModel[4 * 4];
     float mViewProjection[4 * 4];
     float mCameraPos[4];
+    int32_t mOptions[4];
 };
 
 } // namespace

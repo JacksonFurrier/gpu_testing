@@ -149,6 +149,7 @@ ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(Node *aNode
     LeafNode_t *vLeaf = dynamic_cast<LeafNode_t*>(aNode);
     if (vLeaf != nullptr) {       //leaf
         LeafNode_gpu *l = &aLeafNodes[aLeafLocation];
+        l->position = glm::vec4(aNode->position);
         VolumeIndex vRet = -(++aLeafLocation);  //aLeafLocation is already incremented -> 0 = nullptr, indexing starts at -1 and is decreasing (for leaves)
         for (uint32_t x = 0; x < LeafNode_t::sSIZEX; ++x) {
             for (uint32_t y = 0; y < LeafNode_t::sSIZEY; ++y) {
@@ -313,11 +314,15 @@ void ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer)
 
 ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const  //ugly, but simple
 {
+    glm::vec4 vPosition(aFrom / glm::vec3(GetDimensions()), (aTo.x-aFrom.x) / GetDimensions().x);
+    //std::cout<<vPosition.x<<" "<<vPosition.y<<" "<<vPosition.z<<std::endl;
+    //glm::vec4 vPosition(0.5f);
     if ((uint32_t)(aTo.x - aFrom.x) <= LeafNode_t::sSIZEX &&
         (uint32_t)(aTo.y - aFrom.y) <= LeafNode_t::sSIZEY &&
         (uint32_t)(aTo.z - aFrom.z) <= LeafNode_t::sSIZEZ) {        //leaf
         LeafNode_t *vLeaf = new LeafNode_t();
         vLeaf->uniform = true;
+        vLeaf->position = vPosition;
         bool empty = true;
         for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
             for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {
@@ -338,6 +343,7 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
         } else return vLeaf;
     } else {                                                        //inner node
         InnerNode_t *vNode = new InnerNode_t();
+        vNode->position = vPosition;
         bool empty = true;
         bool uniform = true;
         for (uint32_t ix = 0; ix < InnerNode_t::sSIZEX; ++ix) {
@@ -365,6 +371,7 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
             if (uniform) {
                 LeafNode_t *vLeaf = new LeafNode_t();
                 vLeaf->uniform = true;
+                vLeaf->position = vPosition;
                 for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
                     for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {
                         for (uint32_t iz = 0; iz < LeafNode_t::sSIZEZ; ++iz) {
@@ -375,7 +382,10 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
                 }
                 delete vNode;
                 return vLeaf;
-            } else return vNode;
+            } else {
+                vNode->position = vPosition;
+                return vNode;
+            }
         }
     }
 }

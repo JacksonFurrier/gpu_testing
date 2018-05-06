@@ -72,7 +72,6 @@ set(SOURCES
 	Source/Engine/Private/ArrakisTools.cxx
 	Source/Engine/Private/ArrakisTimeManager.cxx
 	Source/Engine/Private/ArrakisMain.cxx
-	Source/Engine/Private/ArrakisLightmap.cxx
 	Source/Engine/Private/ArrakisMaterialManager.cxx
 	)
 	
@@ -161,7 +160,6 @@ set(HEADERS
 	Source/Engine/Public/ArrakisPhotonTracerVulkan.h
 	Source/Engine/Public/ArrakisTools.h
 	Source/Engine/Public/ArrakisTimeManager.h
-	Source/Engine/Public/ArrakisLightmap.h
 	Source/Engine/Public/ArrakisMaterialManager.h
     )
 

@@ -10,7 +10,7 @@
 #endif
 
 
-#define PHOTON_COUNT (5000)
+#define PHOTON_COUNT (50000)
 
 
 ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive)
@@ -34,7 +34,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
 
     mMaterials.AddMaterial("solidwhite", ArrakisMaterial(true, 0, glm::vec3(1), glm::vec3(0)));
     mMaterials.AddMaterial("transparentgray", ArrakisMaterial(false, 0, glm::vec3(0.6), glm::vec3(0)));
-    mMaterials.AddMaterial("transparentgray_dense", ArrakisMaterial(false, 0, glm::vec3(30), glm::vec3(30)));
+    mMaterials.AddMaterial("transparentgray_dense", ArrakisMaterial(false, 0, glm::vec3(5), glm::vec3(0)));
     mMaterials.AddMaterial("solid_brown", ArrakisMaterial(true, 0, glm::vec3(0.2,0.1,0.04), glm::vec3(0)));
 
     mMaterials.AddMaterial("solidred", ArrakisMaterial(true, 0, glm::vec3(1,0,0), glm::vec3(0)));
@@ -77,7 +77,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     vTransfer.mMaterials[0] = 0;
     vTransfer.mMaterials[0.2f] = mMaterials.GetIndex("transparentgray");
-    vTransfer.mMaterials[10] = mMaterials.GetIndex("solid_brown");
+    vTransfer.mMaterials[10] = mMaterials.GetIndex("transparentgray_dense");
     mVolumeData.GenerateNTree(vTransfer);
     std::cout<<"Voxels: "<<mVolumeData.VoxelCount()<<" / "<<mVolumeData.GetDimensions().x*mVolumeData.GetDimensions().y*mVolumeData.GetDimensions().z<<std::endl;
     std::cout<<"Volume depth: "<<mVolumeData.VolumeDepth()<<std::endl;
@@ -373,7 +373,7 @@ void ArrakisRenderingPrimitiveVulkan::AllocateResources(VkDevice aDevice, const 
     vkUnmapMemory(aDevice, mMemory);//hope it will be good
 
 
-    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, mMeshManager, PHOTON_COUNT, false, aDevice, aRenderContext, &aMemoryFlags, 
+    mPhotonTracer = std::make_shared<ArrakisPhotonTracerVulkan>(mLightManager, mMeshManager, mVolumeData, PHOTON_COUNT, false, aDevice, aRenderContext, &aMemoryFlags, 
                                                                 mInnerVolumeBuffer, mLeafVolumeBuffer, mMaterialBuffer, GetVertexInputState(), GetInputAssemblyState()); //I don't like being here **mPhotonTracer cries**
     mPhotonTracer->SetVertexInfo(0, mVertexBuffer, mIndexBuffer, mIndexType);
 }

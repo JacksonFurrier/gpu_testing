@@ -39,6 +39,11 @@ public:
 
     typedef int32_t VolumeIndex;
 
+    struct SphericalHarmonics {
+        glm::vec4 constant;                  //TODO: use vec3
+        glm::vec4 coefficients[9];
+    };
+
     struct InnerNode_gpu {
 	    VolumeIndex nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
     };
@@ -46,6 +51,8 @@ public:
     struct LeafNode_gpu {
         float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
         uint32_t material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
+        SphericalHarmonics lighting[8];
+        glm::vec4 position;             //(0,0,0) corner position; size
     };
 
 private:
@@ -58,6 +65,7 @@ private:
         virtual uint32_t Depth() const = 0;
         virtual uint32_t InnerCount() const = 0;
         virtual uint32_t LeafCount() const = 0;
+        glm::vec4 position;             //(0,0,0) corner position; size
     };
 
     template <class Value, int SIZEX, int SIZEY = SIZEX, int SIZEZ = SIZEX>

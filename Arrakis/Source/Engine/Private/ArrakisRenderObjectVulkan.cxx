@@ -378,6 +378,7 @@ void ArrakisRenderObjectVulkan::DrawObject(const ArrakisRenderingSimulation::Obj
     memcpy(vParams->mModel, glm::value_ptr(aObject.mModel), sizeof(aObject.mModel));
     memcpy(vParams->mViewProjection, glm::value_ptr(vArrakisCamera.mViewProjection), sizeof(vArrakisCamera.mViewProjection));
     memcpy(vParams->mCameraPos, glm::value_ptr(vArrakisCamera.mEyePos), sizeof(vArrakisCamera.mEyePos));
+    memcpy(vParams->mOptions, glm::value_ptr(vArrakisCamera.mOptions), sizeof(vArrakisCamera.mOptions));
 
     std::array<uint32_t, 6> pDesc = {aObject.mFrameDataOffset, 0, 0, 0, 0, 0};
 

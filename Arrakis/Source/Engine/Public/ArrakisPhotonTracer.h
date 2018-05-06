@@ -8,6 +8,7 @@
 #include "ArrakisLightManager.h"
 #include "ArrakisMeshManager.h"
 #include "ArrakisTimeManager.h"
+#include "ArrakisVolumeData.h"
 #include <vector>
 
 class ArrakisPhotonTracer {
@@ -66,7 +67,7 @@ public:
         float value;
     };
 
-    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMeshManager(&aMeshManager), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
+    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, const ArrakisVolumeData &aVolume, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMeshManager(&aMeshManager), mVolume(&aVolume), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
     virtual ~ArrakisPhotonTracer() {}
 
     void CreatePhotonMap(std::vector<TraceData> *aBuffer, uint32_t aSceneHash = 1);
@@ -78,6 +79,7 @@ protected:
 
     const ArrakisLightManager *mLightManager;
     const ArrakisMeshManager *mMeshManager;
+    const ArrakisVolumeData *mVolume;
     const uint32_t mMaxPhotonCount;
     const bool mVolumeOnly; //Photons will only be sent towards the volume. Photons still collide with meshes, if they get through the volume
 
@@ -85,4 +87,5 @@ protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution) = 0;
     virtual void TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer) = 0;
     virtual void BuildBalanced3DTree(uint32_t aNumPhotons) = 0;
+    virtual void BakeLight(uint32_t aLeafCount) = 0;
 };

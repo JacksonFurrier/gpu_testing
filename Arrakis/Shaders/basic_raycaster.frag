@@ -7,14 +7,15 @@
 
 //#define NHIST 2
 //const int NITER = 3;
-#define KNN_k 100
 #define SPACE_PARTITIONING 2
 #define SPACE_PARTITIONING_LEAF 4
+
+#define DEBUG
 
 const float STEPSIZE = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
 const float SHADOWRANGE = 3;
-const float photonrange = 0.03f;
+const float photonrange = 0.003f;
 
 in vec4 gl_FragCoord;
 
@@ -24,7 +25,13 @@ layout(std140, set = 0, binding = 0) readonly buffer param_block {
 	mat4 model;
 	mat4 view_projection;
 	vec4 campos;
+	ivec4 options;
 } params;
+
+layout(std430) struct SphericalHarmonics {
+	vec4 constant;                  //TODO: use vec3
+	vec4 coefficients[9];
+};
 
 layout(std430) struct InnerNode {
 	int nodes[SPACE_PARTITIONING*SPACE_PARTITIONING*SPACE_PARTITIONING];
@@ -33,6 +40,8 @@ layout(std430) struct InnerNode {
 layout(std430) struct LeafNode {
 	float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
 	uint material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
+	SphericalHarmonics lighting[8];
+	vec4 position;
 };
 
 layout(std430, set = 0, binding = 1) readonly buffer InnerVolumeBlock {
@@ -93,9 +102,22 @@ int lastleaf = -1;
 vec3 lastposa = vec3(0);
 vec3 lastposb = vec3(0);
 
+SphericalHarmonics interpolate(vec3 uvs, in SphericalHarmonics samples[8])			//using Trilinear interpolation
+{
+	SphericalHarmonics ret;
+	vec4 c00 = samples[0].constant*(1.0-uvs.x) + samples[4].constant*uvs.x;
+	vec4 c01 = samples[1].constant*(1.0-uvs.x) + samples[5].constant*uvs.x;
+	vec4 c10 = samples[2].constant*(1.0-uvs.x) + samples[6].constant*uvs.x;
+	vec4 c11 = samples[3].constant*(1.0-uvs.x) + samples[7].constant*uvs.x;
 
+	vec4 c0 = c00 * (1.0-uvs.y) + c10 * uvs.y;
+	vec4 c1 = c10 * (1.0-uvs.y) + c11 * uvs.y;
 
-void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material) 
+	ret.constant = c0 * (1.0-uvs.z) + c1*uvs.z;
+	return ret;
+}
+
+void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material, out SphericalHarmonics sh) 
 {
 	uvs /= innervolume.size.xyz;
 	
@@ -138,6 +160,15 @@ void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material)
 	density = leafvolume.voxels[node].density[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
 	material = leafvolume.voxels[node].material[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
 	density = material == 0 ? 0 : density;
+#ifdef DEBUG
+	if (params.options.x == 0) {
+#endif
+	sh = interpolate(uvs, leafvolume.voxels[node].lighting);
+#ifdef DEBUG
+	} else {
+		sh.constant = vec4(0);
+	}
+#endif
 }
 
 vec3 getSurfaceNormal(vec3 pos, vec3 dir) {
@@ -204,7 +235,8 @@ vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize, bool soli
 
 			uint material;
 			float density;
-			sampleVolume(p, dir, density, material);
+			SphericalHarmonics sh;
+			sampleVolume(p, dir, density, material, sh);
 			Material m = materials.data[material];
 			solid = isSolid(m, density);
 			trans = solid && !solid_last ? vec3(0) : trans * exp(-density * getExtinction(m) * stepsize);
@@ -330,41 +362,16 @@ void gatherPhotonsSurface(vec3 pos, vec3 dir, vec3 normal, float r, out vec3 ene
 	energy /= 4.f/3.f * M_PI * r*r*r;		//just for now
 }*/
 
-void KnnVolume(vec3 pos, float r, out vec3 energy)
+void FindPhoton(vec3 pos, float r, int startpos, out vec3 energy)
 {
 	energy = vec3(0);
 	int nodestack[25];			//TODO use shared memory
-	int dummyPhotonArray[KNN_k];
-	float dummyPhotonDist[KNN_k];
-	int numphotons = 0;
 	int stackptr = 0;
 	nodestack[stackptr++] = -1;
-	int node = 0;
+	int node = startpos;
 	while (node >= 0) {
 		TracedPhoton photon = traced.data[node];
-		bool validPhoton = isPhotonValidVolume(photon, pos, r);
-		if (validPhoton) {
-			if (numphotons < KNN_k) {
-				dummyPhotonArray[numphotons] = node;
-				dummyPhotonDist[numphotons] = sqLength(photon.position.xyz - pos);
-				numphotons++;
-			} else {
-				int maxindex = 0;
-				float maxdist = dummyPhotonDist[0];
-				for (int i = 1; i < numphotons; ++i) {
-					if (dummyPhotonDist[i] > maxdist) {
-						maxdist = dummyPhotonDist[i];
-						maxindex = i;
-					}
-				}
-				float dist = sqLength(photon.position.xyz - pos);
-				if (maxdist > dist) {
-					dummyPhotonArray[maxindex] = node;
-					dummyPhotonDist[maxindex] = dist;
-				}
-				r = min(sqrt(maxdist), r);
-			}
-		}
+		if (isPhotonValidVolume(photon, pos, r)) energy += photon.energy.xyz;
 		int space = photon.data.w;
 		float diff = pos[space] - photon.position[space];
 		bool left = photon.data.y != -1 && diff <= r;
@@ -382,10 +389,8 @@ void KnnVolume(vec3 pos, float r, out vec3 energy)
 				);
 		}
 	}
-	for (int i = 0; i < numphotons; ++i) {
-		energy += traced.data[dummyPhotonArray[i]].energy.xyz;
-	}
-	energy /= (M_PI * r*r);
+	//energy /= (M_PI * r*r);
+	if (length(energy) > 0) energy = normalize(energy);
 }
 
 
@@ -436,7 +441,8 @@ void main()
 			vec3 pos = r.o + r.d*t;
 			uint material;
 			float density;
-			sampleVolume(pos, r.d, density, material);
+			SphericalHarmonics sh;
+			sampleVolume(pos, r.d, density, material, sh);
 			Material mat = materials.data[material];
 			if (density > 0) {
 			
@@ -465,9 +471,14 @@ void main()
 						scatteredLuminance += transmittance * Sint;
 					}
 					//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
-					//vec3 photons_energy = vec3(0);
-					//KnnVolume(pos, photonrange, KNN_k, photons_energy);
-					//scatteredLuminance += photons_energy * transmittance;
+#ifdef DEBUG
+					if (params.options.y == 1) {
+						vec3 photons_energy = vec3(1);
+						FindPhoton(pos, photonrange, traced.offsets.y, photons_energy);
+						scatteredLuminance += photons_energy * transmittance;
+					}
+#endif
+					scatteredLuminance += sh.constant.xyz * transmittance;
 					// Evaluate transmittance to view independentely
 					transmittance *= exp(-sampleExtinction * STEPSIZE);
 				}
@@ -498,13 +509,23 @@ void main()
 		color2 += lights.data[i].color.xyz * Lattenuation * shadow * cos_term;
 
 	}
-	
-	vec3 photons_energy;
+
 	//gatherPhotonsSurface(intersection, r.d, vertnormal, photonrange, photons_energy);			//TODO implement the surface version here
-	KnnVolume(intersection, photonrange, photons_energy);
-	color2 += photons_energy;
+	//KnnVolume(intersection, photonrange, photons_energy);
+	//color2 += photons_energy;
 
 	color2 *= m.albedo.xyz;		//albedo is applied to surface photons here
+
+
+#ifdef DEBUG
+	if (params.options.y == 1) {
+		vec3 photons_energy = vec3(0);
+		FindPhoton(intersection, photonrange, 0, photons_energy);
+		color2 += photons_energy;
+	}
+#endif
+
+
 	color2 *= transmittance;
 
 
