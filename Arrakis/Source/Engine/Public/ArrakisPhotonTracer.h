@@ -57,6 +57,11 @@ public:
         glm::vec4 domainMax;
     };
 
+    struct IrradianceCacheEntry {
+        glm::ivec4 data;            //photonindex, left child, next node, space partitioning
+        ArrakisVolumeData::SphericalHarmonics sh;
+    };
+
     struct TracerVertex {
         glm::vec4 p0;           //p0.xyz; material
         glm::vec4 p1;
@@ -67,7 +72,7 @@ public:
         float value;
     };
 
-    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, const ArrakisVolumeData &aVolume, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMeshManager(&aMeshManager), mVolume(&aVolume), mMaxPhotonCount(aMaxPhotonCount), mVolumeOnly(aVolumeOnly) {}
+    ArrakisPhotonTracer(const ArrakisLightManager &aLightManager, const ArrakisMeshManager &aMeshManager, const ArrakisVolumeData &aVolume, uint32_t aMaxPhotonCount, bool aVolumeOnly) : mLightManager(&aLightManager), mMeshManager(&aMeshManager), mVolume(&aVolume), mMaxPhotonCount(aMaxPhotonCount), mMaxIGCount(IGCount(aMaxPhotonCount)), mVolumeOnly(aVolumeOnly) {}
     virtual ~ArrakisPhotonTracer() {}
 
     void CreatePhotonMap(std::vector<TraceData> *aBuffer, uint32_t aSceneHash = 1);
@@ -75,12 +80,15 @@ public:
 
 protected:
 
+    virtual uint32_t IGCount(uint32_t aPhotons) const {return aPhotons/4;}
+
     uint32_t mSceneHash = 0;
 
     const ArrakisLightManager *mLightManager;
     const ArrakisMeshManager *mMeshManager;
     const ArrakisVolumeData *mVolume;
     const uint32_t mMaxPhotonCount;
+    const uint32_t mMaxIGCount;
     const bool mVolumeOnly; //Photons will only be sent towards the volume. Photons still collide with meshes, if they get through the volume
 
     virtual void CreateVisibilityMap() = 0;

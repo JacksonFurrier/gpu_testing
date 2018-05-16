@@ -540,8 +540,8 @@ void ArrakisPhotonTracerVulkan::SetUpVulkan(const std::vector<VkMemoryPropertyFl
 void ArrakisPhotonTracerVulkan::CreateBufferMemories(const std::vector<VkMemoryPropertyFlags>& aMemoryFlags)
 {
     CreateBufferMemory(aMemoryFlags, 
-        {mEmissionParamBuffer, mPhotonBuffer, mLightSourceBuffer, mTraceBuffer, mVMapBuffer, mVMBitStageBuffer, mVMBitParamBuffer, mTracerVertices, mRandomBuffer},
-        {&mEmissionParamMemOffset, &mPhotonMemOffset, &mLightSourceMemOffset, &mTraceMemOffset, &mVMapMemOffset, &mVMBitMemOffset, &mVMBitParamMemOffset, &mTracerVerticesMemOffset, &mRandomOffset}
+        {mEmissionParamBuffer, mPhotonBuffer, mLightSourceBuffer, mTraceBuffer, mVMapBuffer, mVMBitStageBuffer, mVMBitParamBuffer, mTracerVertices, mRandomBuffer, mIGBuffer},
+        {&mEmissionParamMemOffset, &mPhotonMemOffset, &mLightSourceMemOffset, &mTraceMemOffset, &mVMapMemOffset, &mVMBitMemOffset, &mVMBitParamMemOffset, &mTracerVerticesMemOffset, &mRandomOffset, &mIGOffset}
     );
 }
 
@@ -555,6 +555,8 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mLightSourceBuffer, mLightSourceSize);
     mTraceSize = sizeof(ArrakisPhotonTracer::TraceData) * mMaxPhotonCount + sizeof(glm::ivec4);
     CreateBuffer(mTraceBuffer, mTraceSize);
+    mIGSize = sizeof(ArrakisPhotonTracer::IrradianceCacheEntry) * mMaxIGCount + sizeof(glm::ivec4);
+    CreateBuffer(mIGBuffer, mIGSize);
     mVMapSize = sizeof(CameraData);
     CreateBuffer(mVMapBuffer, mVMapSize);
     //n^2 + n^2/4 + n^2/16 ... = n^2 * (1 + q + q^2 + ...) = n^2 * 1/(1-q)

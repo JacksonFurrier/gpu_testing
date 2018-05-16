@@ -71,6 +71,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
                 }
             }
         }
+        around = 26;
         if (around == 26) return 10*f;
         else return 0.2f * f;
     });

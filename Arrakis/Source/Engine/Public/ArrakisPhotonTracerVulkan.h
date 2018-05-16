@@ -178,6 +178,7 @@ private:
     VkBuffer mTracerVertices;
     VkBuffer mRandomBuffer;
     VkBuffer mMaterialBuffer;
+    VkBuffer mIGBuffer;
     VkDeviceMemory mMemory;
     VkDeviceSize mEmissionParamSize;
     VkDeviceSize mPhotonSize;
@@ -187,6 +188,7 @@ private:
     VkDeviceSize mVMBitSize;
     VkDeviceSize mTracerVerticesSize;
     VkDeviceSize mRandomSize;
+    VkDeviceSize mIGSize;
     uint32_t  mVMBitCount_perSide;
     VkDeviceSize mVMBitParamSize;
 
@@ -199,6 +201,7 @@ private:
     VkDeviceSize mVMBitParamMemOffset;
     VkDeviceSize mTracerVerticesMemOffset;
     VkDeviceSize mRandomOffset;
+    VkDeviceSize mIGOffset;
 
 
     VkRenderPass mLightCameraRenderPass;

@@ -111,9 +111,10 @@ SphericalHarmonics interpolate(vec3 uvs, in SphericalHarmonics samples[8])			//u
 	vec4 c11 = samples[3].constant*(1.0-uvs.x) + samples[7].constant*uvs.x;
 
 	vec4 c0 = c00 * (1.0-uvs.y) + c10 * uvs.y;
-	vec4 c1 = c10 * (1.0-uvs.y) + c11 * uvs.y;
+	vec4 c1 = c01 * (1.0-uvs.y) + c11 * uvs.y;
 
 	ret.constant = c0 * (1.0-uvs.z) + c1*uvs.z;
+	//ret.constant = c0;
 	return ret;
 }
 
