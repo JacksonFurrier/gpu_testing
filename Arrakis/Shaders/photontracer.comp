@@ -36,7 +36,8 @@ layout(std430) struct InnerNode {
 layout(std430) struct LeafNode {
 	float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
 	uint material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
-	SphericalHarmonics lighting[8];
+	//SphericalHarmonics lighting[8];
+	uvec4 lightingData;
 	vec4 position;
 };
 

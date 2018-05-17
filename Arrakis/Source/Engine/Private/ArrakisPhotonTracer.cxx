@@ -28,7 +28,7 @@ void ArrakisPhotonTracer::CreatePhotonMap(std::vector<TraceData> *aBuffer, uint3
 
     BuildBalanced3DTree(vPhotons);
 
-    BakeLight(mVolume->LeafCount());
+    BakeLight(mVolume->getIGCount());
 
     mSceneHash = aSceneHash;
 }

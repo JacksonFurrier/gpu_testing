@@ -150,6 +150,7 @@ ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(Node *aNode
     if (vLeaf != nullptr) {       //leaf
         LeafNode_gpu *l = &aLeafNodes[aLeafLocation];
         l->position = glm::vec4(aNode->position);
+        l->lightingData = vLeaf->mCacheData;
         VolumeIndex vRet = -(++aLeafLocation);  //aLeafLocation is already incremented -> 0 = nullptr, indexing starts at -1 and is decreasing (for leaves)
         for (uint32_t x = 0; x < LeafNode_t::sSIZEX; ++x) {
             for (uint32_t y = 0; y < LeafNode_t::sSIZEY; ++y) {
@@ -309,8 +310,14 @@ bool ArrakisVolumeData::TransferFunction::IsUniform(const ArrakisVolumeData::Vox
 void ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer)
 {
     mParentNode = GenerateNTree(aTransfer, glm::vec3(0,0,0), glm::vec3(GetDimensions()));
+    uint32_t vOffset = 0;
+    mParentNode->InitCache(vOffset);
 }
 
+glm::uvec3 ArrakisVolumeData::GetLightCacheResolution(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const
+{
+    return glm::uvec3((aTo-aFrom)*(float)MAX_CACHEENTRY_PER_AXIS / glm::vec3(GetDimensions()));
+}
 
 ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const  //ugly, but simple
 {
@@ -323,6 +330,7 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
         LeafNode_t *vLeaf = new LeafNode_t();
         vLeaf->uniform = true;
         vLeaf->position = vPosition;
+        vLeaf->mCacheData = glm::uvec4(GetLightCacheResolution(aTransfer, aFrom, aTo), 0);
         bool empty = true;
         for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
             for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {

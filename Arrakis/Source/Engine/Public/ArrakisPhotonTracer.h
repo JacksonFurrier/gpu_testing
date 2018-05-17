@@ -58,7 +58,8 @@ public:
     };
 
     struct IrradianceCacheEntry {
-        glm::ivec4 data;            //photonindex, left child, next node, space partitioning
+        //glm::ivec4 data;            //photonindex, left child, next node, space partitioning
+        glm::vec4 pos;
         ArrakisVolumeData::SphericalHarmonics sh;
     };
 
@@ -88,7 +89,7 @@ protected:
     const ArrakisMeshManager *mMeshManager;
     const ArrakisVolumeData *mVolume;
     const uint32_t mMaxPhotonCount;
-    const uint32_t mMaxIGCount;
+    const uint32_t mMaxIGCount;     //TODO: remove ot use this
     const bool mVolumeOnly; //Photons will only be sent towards the volume. Photons still collide with meshes, if they get through the volume
 
     virtual void CreateVisibilityMap() = 0;

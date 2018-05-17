@@ -224,12 +224,12 @@ void ArrakisPhotonTracerVulkan::ComputeEmission(uint32_t aOffset, uint32_t aCoun
 
     VkResult U_ASSERT_ONLY vResult;
 
-    uint8_t *vData;
+    /*uint8_t *vData;
     vResult = vkMapMemory(mDevice, mMemory, mVMBitMemOffset, mVMBitSize, 0, reinterpret_cast<void **>(&vData));
     float *vBufferData = reinterpret_cast<float *>(vData + sizeof(glm::uvec4));
     assert(vResult == VK_SUCCESS);
 
-    /*float prev = -1;
+    float prev = -1;
     for (int i = 0; i < 6*mVMBitCount_perSide; ++i) {
 
         if (i % mVMBitCount_perSide == 0) std::cout<<"side beginning"<<std::endl;
@@ -339,6 +339,36 @@ void ArrakisPhotonTracerVulkan::WriteLightSources()
     assert(vResult == VK_SUCCESS);
 
     mLightManager->Write(vBufferData);
+
+    vkUnmapMemory(mDevice, mMemory);
+}
+
+void ArrakisPhotonTracerVulkan::WriteIGPositions()
+{
+    VkResult U_ASSERT_ONLY vResult;
+
+    IrradianceCacheEntry *vBufferData;
+    vResult = vkMapMemory(mDevice, mMemory, mIGOffset, mIGSize, 0, reinterpret_cast<void **>(&vBufferData));
+    assert(vResult == VK_SUCCESS);
+    std::vector<std::pair<glm::uvec4, glm::vec4>> vCacheData;
+    mVolume->ListLeaves(vCacheData);
+
+    for (auto c : vCacheData) {
+        glm::uvec3 size = glm::uvec3(c.first);
+        for (uint32_t x = 0; x < size.x; ++x) {
+            for (uint32_t y = 0; y < size.y; ++y) {
+                for (uint32_t z = 0; z < size.z; ++z) {
+                    uint32_t offset = c.first.w;
+                    glm::vec4 pos = c.second;
+                    glm::vec3 diff = glm::vec3(pos.w) / glm::vec3(size-glm::uvec3(1));
+                    vBufferData[offset + x*size.y*size.z + y*size.z + z].pos = glm::vec4(glm::vec3(pos) + diff*glm::vec3(x,y,z), 1);
+                }
+            }
+        }
+    }
+    /*for (uint32_t i = 0; i < mMaxPhotonCount; ++i) {
+        vBufferData[i].value = (float)(i+1) / (float)mMaxPhotonCount;
+    }*/
 
     vkUnmapMemory(mDevice, mMemory);
 }
@@ -511,9 +541,10 @@ void ArrakisPhotonTracerVulkan::WriteDescriptorSet()
     MakeDescriptorWriteInfo(1, mVMBitStageBuffer, mVisibilityMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(0, mVMBitStageBuffer, mVMapBuilderDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
     MakeDescriptorWriteInfo(1, mVMBitParamBuffer, mVMapBuilderDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
-    MakeDescriptorWriteInfo(0, mInnerVolumeBuffer, mLightMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
-    MakeDescriptorWriteInfo(1, mLeafVolumeBuffer, mLightMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
-    MakeDescriptorWriteInfo(2, mTraceBuffer, mLightMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    //MakeDescriptorWriteInfo(0, mInnerVolumeBuffer, mLightMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    //MakeDescriptorWriteInfo(1, mLeafVolumeBuffer, mLightMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    MakeDescriptorWriteInfo(0, mTraceBuffer, mLightMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
+    MakeDescriptorWriteInfo(1, mIGBuffer, mLightMapDescriptorSet, vDescriptorBufferInfo[vIndex], vDesctiptorWrites[vIndex]); vIndex++;
 
 
     vkUpdateDescriptorSets(mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, VK_NULL_HANDLE);
@@ -555,7 +586,8 @@ void ArrakisPhotonTracerVulkan::CreateBuffers()
     CreateBuffer(mLightSourceBuffer, mLightSourceSize);
     mTraceSize = sizeof(ArrakisPhotonTracer::TraceData) * mMaxPhotonCount + sizeof(glm::ivec4);
     CreateBuffer(mTraceBuffer, mTraceSize);
-    mIGSize = sizeof(ArrakisPhotonTracer::IrradianceCacheEntry) * mMaxIGCount + sizeof(glm::ivec4);
+    //TODO: calculate IG count
+    mIGSize = sizeof(ArrakisPhotonTracer::IrradianceCacheEntry) * mVolume->getIGCount() + sizeof(glm::ivec4);
     CreateBuffer(mIGBuffer, mIGSize);
     mVMapSize = sizeof(CameraData);
     CreateBuffer(mVMapBuffer, mVMapSize);
@@ -587,7 +619,7 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorSetLayouts()
     CreateDescriptorSetLayout(mTraceDescriptorSetLayout, {1,1,1,1,1,1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
     CreateDescriptorSetLayout(mVisibilityMapDescriptorSetLayout, {1, 1}, {VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT});
     CreateDescriptorSetLayout(mVMapBuilderDescriptorSetLayout, {1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
-    CreateDescriptorSetLayout(mLightMapDescriptorSetLayout, {1,1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
+    CreateDescriptorSetLayout(mLightMapDescriptorSetLayout, {1,1}, {VK_SHADER_STAGE_COMPUTE_BIT,VK_SHADER_STAGE_COMPUTE_BIT});
 }
 
 void ArrakisPhotonTracerVulkan::CreatePipelineLayouts()
@@ -1018,11 +1050,11 @@ void ArrakisPhotonTracerVulkan::CreateDescriptorPool()
 
     VkDescriptorPoolSize vDescriptorPoolSize = {};
     vDescriptorPoolSize.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-    vDescriptorPoolSize.descriptorCount = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP + NUM_BLOCKS_VMBUILDER;
+    vDescriptorPoolSize.descriptorCount = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP + NUM_BLOCKS_VMBUILDER+NUM_BLOCKS_LIGHTMAP;
 
     VkDescriptorPoolCreateInfo vDescriptorPoolInfo = {};
     vDescriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    vDescriptorPoolInfo.maxSets = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP + NUM_BLOCKS_VMBUILDER;
+    vDescriptorPoolInfo.maxSets = NUM_BLOCKS_EMIT+NUM_BLOCKS_TRACE + NUM_BLOCKS_VISMAP + NUM_BLOCKS_VMBUILDER+NUM_BLOCKS_LIGHTMAP;
     vDescriptorPoolInfo.poolSizeCount = 1;
     vDescriptorPoolInfo.pPoolSizes = &vDescriptorPoolSize;
 
@@ -1382,11 +1414,15 @@ void ArrakisPhotonTracerVulkan::GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSiz
     memsize = VK_WHOLE_SIZE;
 }
 
-void ArrakisPhotonTracerVulkan::BakeLight(uint32_t aLeafCount)
+void ArrakisPhotonTracerVulkan::BakeLight(uint32_t aCount)
 {
     std::cout<<"bake"<<std::endl;
     {
+        ArrakisTimer vTimer(ArrakisTimer::TimerData("Write sh positions - temporary", "Tracing photons"));
+        WriteIGPositions();
+    }
+    {
         ArrakisTimer vTimer(ArrakisTimer::TimerData("Baking", "Tracing photons"));
-        RunCumputeShader(mLightMapPipeline, mLightMapPipelineLayout, mLightMapDescriptorSet, aLeafCount, 1, 1, NUM_BLOCKS_LIGHTMAP);
+        RunCumputeShader(mLightMapPipeline, mLightMapPipelineLayout, mLightMapDescriptorSet, aCount, 1, 1, NUM_BLOCKS_LIGHTMAP);
     }
 }

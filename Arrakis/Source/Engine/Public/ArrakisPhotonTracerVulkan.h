@@ -43,7 +43,7 @@ protected:
     virtual void TracePhotons(uint32_t aNumPhotons, std::vector<TraceData> *aBuffer);
     virtual void CreateVisibilityMap();
     virtual void BuildBalanced3DTree(uint32_t aNumPhotons);
-    virtual void BakeLight(uint32_t aLeafCount);
+    virtual void BakeLight(uint32_t aCount);
 
 private:
 
@@ -78,7 +78,7 @@ private:
     const uint32_t NUM_BLOCKS_TRACE = 7;
     const uint32_t NUM_BLOCKS_VISMAP = 2;
     const uint32_t NUM_BLOCKS_VMBUILDER = 2;
-    const uint32_t NUM_BLOCKS_LIGHTMAP = 3;
+    const uint32_t NUM_BLOCKS_LIGHTMAP = 2;
     const uint32_t mVMapWidth = 32;        // 2^n;  mVMapWidth = mVMapHeight
     const uint32_t mVMapHeight = 32;
 
@@ -110,6 +110,7 @@ private:
     void WriteVMBitDim(const glm::uvec4 &aData);
     void WriteVMBitParam(const BitMapParams &aData);
     void WriteTracerVertices(const std::vector<TracerVertex> &aVertices);
+    void WriteIGPositions();
 
     void RunCumputeShader(VkPipeline &aPipeline, VkPipelineLayout &aPipelineLayout, VkDescriptorSet &aDescriptorSet, uint32_t aWorkgroupX, uint32_t aWorkgroupY, uint32_t aWorkgroupZ, uint32_t aNumblocks);
 

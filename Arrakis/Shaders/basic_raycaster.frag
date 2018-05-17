@@ -40,7 +40,8 @@ layout(std430) struct InnerNode {
 layout(std430) struct LeafNode {
 	float density[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
 	uint material[SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF*SPACE_PARTITIONING_LEAF];
-	SphericalHarmonics lighting[8];
+	//SphericalHarmonics lighting[8];
+	uvec4 lightingData;
 	vec4 position;
 };
 
@@ -164,7 +165,7 @@ void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material, out 
 #ifdef DEBUG
 	if (params.options.x == 0) {
 #endif
-	sh = interpolate(uvs, leafvolume.voxels[node].lighting);
+	//sh = interpolate(uvs, leafvolume.voxels[node].lighting);
 #ifdef DEBUG
 	} else {
 		sh.constant = vec4(0);
