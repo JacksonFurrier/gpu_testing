@@ -58,9 +58,9 @@ void ArrakisVolumeData::LoadBunny()
     }
 }
 
-void ArrakisVolumeData::LoadEmpty()
+void ArrakisVolumeData::LoadEmpty(const glm::uvec3 &aDim)
 {
-    SetDimensions(glm::uvec3(1,1,1));
+    SetDimensions(aDim);
     for (uint32_t i = 0; i < mDim.x; ++i) {
         for (uint32_t j = 0; j < mDim.y; ++j) {
             for (uint32_t k = 0; k < mDim.z; ++k) {
@@ -331,6 +331,7 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
         vLeaf->uniform = true;
         vLeaf->position = vPosition;
         vLeaf->mCacheData = glm::uvec4(GetLightCacheResolution(aTransfer, aFrom, aTo), 0);
+        //std::cout<<vLeaf->mCacheData.x<<" "<<vLeaf->mCacheData.y<<" "<<vLeaf->mCacheData.z<<std::endl;
         bool empty = true;
         for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
             for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {

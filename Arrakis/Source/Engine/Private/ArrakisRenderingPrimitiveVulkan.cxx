@@ -45,8 +45,10 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f), mMaterials.GetIndex("solidwhite"), mMaterials.GetIndex("solidred"), mMaterials.GetIndex("solidgreen"));
     //mMeshManager.GeneratePhotons(PHOTON_COUNT);
 
-    //mVolumeData.LoadEmpty();
-    mVolumeData.LoadBunny();
+    mVolumeData.LoadEmpty(glm::uvec3(32,32,32));
+    mVolumeData.SetVoxel(1, glm::uvec3(16,16,16));
+    //mVolumeData.LoadTest();
+    //mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
     //mVolumeData.LoadFromFolder("D:/Models/Softneta/Anonymized20171129/series-000000");
     //mVolumeData.LoadTest(glm::uvec3(32, 32, 32));
@@ -493,4 +495,9 @@ void ArrakisRenderingPrimitiveVulkan::GetMaterialBuffer(VkBuffer &buffer, VkDevi
     buffer = mMaterialBuffer;
     offset = 0;
     memsize = VK_WHOLE_SIZE;
+}
+
+void ArrakisRenderingPrimitiveVulkan::GetCacheBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
+{
+    mPhotonTracer->GetCacheBuffer(buffer, offset, memsize);
 }

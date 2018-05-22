@@ -37,6 +37,7 @@ public:
 
 
     void GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
+    void GetCacheBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize);
 
 protected:
     virtual void EmitPhotons(const std::vector<uint32_t> &aDistribution);

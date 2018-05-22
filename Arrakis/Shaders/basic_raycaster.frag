@@ -9,10 +9,11 @@
 //const int NITER = 3;
 #define SPACE_PARTITIONING 2
 #define SPACE_PARTITIONING_LEAF 4
+#define INFINITY 100000
 
 #define DEBUG
 
-const float STEPSIZE = 0.01;
+const vec2 stepsize_limit = vec2(0.005, 0.05);
 const float STEPSIZE_SHADOW = 0.05;
 const float SHADOWRANGE = 3;
 const float photonrange = 0.003f;
@@ -90,6 +91,15 @@ layout(std430, set = 0, binding = 5) readonly buffer MaterialBlock {
 	Material data[];
 } materials;
 
+layout(std430) struct IrradianceCacheEntry {
+	vec4 pos;
+	SphericalHarmonics sh;
+};
+
+layout(std430, set = 0, binding = 6) readonly buffer IrradianceCacheBlock {
+	IrradianceCacheEntry entries[];
+} irradiance;
+
 layout(location = 0) out vec4 fragcolor;
 
 layout(location = 0) in vec3 vertcolor;
@@ -102,24 +112,73 @@ layout(location = 3) in flat uint in_material;
 int lastleaf = -1;
 vec3 lastposa = vec3(0);
 vec3 lastposb = vec3(0);
+vec3 lastscale = vec3(1);
 
-SphericalHarmonics interpolate(vec3 uvs, in SphericalHarmonics samples[8])			//using Trilinear interpolation
+float lerp(float a, float b, float f ) {return (b-a)*f + a;}
+
+bool cube(vec3 org, vec3 dir, vec3 size, out float near, out float far)	
 {
-	SphericalHarmonics ret;
-	vec4 c00 = samples[0].constant*(1.0-uvs.x) + samples[4].constant*uvs.x;
-	vec4 c01 = samples[1].constant*(1.0-uvs.x) + samples[5].constant*uvs.x;
-	vec4 c10 = samples[2].constant*(1.0-uvs.x) + samples[6].constant*uvs.x;
-	vec4 c11 = samples[3].constant*(1.0-uvs.x) + samples[7].constant*uvs.x;
+	org /= size;
+	dir = normalize(dir/size);
+	//org /= SCALE;
+	//dir /= SCALE;
+	// compute intersection of ray with all six bbox planes
+	vec3 invR = 1.0/dir;
+	vec3 tbot = invR * (0.0f - org);
+	vec3 ttop = invR * (1.0f - org);
+	
+	// re-order intersections to find smallest and largest on each axis
+	vec3 tmin = min (ttop, tbot);
+	vec3 tmax = max (ttop, tbot);
+	
+	// find the largest tmin and the smallest tmax
+	vec2 t0 = max(tmin.xx, tmin.yz);
+	near = max(t0.x, t0.y);
+	t0 = min(tmax.xx, tmax.yz);
+	far = min(t0.x, t0.y);
+
+	// check for hit
+	near = near < 0 ? 0 : near;
+	return near < far;// && far > 0.0;
+}
+
+SphericalHarmonics interpolate(vec3 uvs, uvec3 cachesize, uint cacheoffset, vec4 leafpos)			//using Trilinear interpolation
+{
+	uvs = max(vec3(0), min(uvs, vec3(1)));
+	uvec3 pos = uvec3(uvs*(cachesize-1));
+	uvs = (uvs - vec3(pos)/vec3(cachesize-1)) * vec3(cachesize-1);
+	
+
+
+	vec4 c000 = irradiance.entries[cacheoffset + pos.x*cachesize.y*cachesize.z + pos.y*cachesize.z + pos.z].sh.constant;
+	vec4 c001 = irradiance.entries[cacheoffset + pos.x*cachesize.y*cachesize.z + pos.y*cachesize.z + (pos.z+1)].sh.constant;
+	vec4 c010 = irradiance.entries[cacheoffset + pos.x*cachesize.y*cachesize.z + (pos.y+1)*cachesize.z + pos.z].sh.constant;
+	vec4 c011 = irradiance.entries[cacheoffset + pos.x*cachesize.y*cachesize.z + (pos.y+1)*cachesize.z + (pos.z+1)].sh.constant;
+	vec4 c100 = irradiance.entries[cacheoffset + (pos.x+1)*cachesize.y*cachesize.z + pos.y*cachesize.z + pos.z].sh.constant;
+	vec4 c101 = irradiance.entries[cacheoffset + (pos.x+1)*cachesize.y*cachesize.z + pos.y*cachesize.z + (pos.z+1)].sh.constant;
+	vec4 c110 = irradiance.entries[cacheoffset + (pos.x+1)*cachesize.y*cachesize.z + (pos.y+1)*cachesize.z + pos.z].sh.constant;
+	vec4 c111 = irradiance.entries[cacheoffset + (pos.x+1)*cachesize.y*cachesize.z + (pos.y+1)*cachesize.z + (pos.z+1)].sh.constant;
+
+	vec4 c00 = c000*(1.0-uvs.x) + c100*uvs.x;
+	vec4 c01 = c001*(1.0-uvs.x) + c101*uvs.x;
+	vec4 c10 = c010*(1.0-uvs.x) + c110*uvs.x;
+	vec4 c11 = c011*(1.0-uvs.x) + c111*uvs.x;
 
 	vec4 c0 = c00 * (1.0-uvs.y) + c10 * uvs.y;
 	vec4 c1 = c01 * (1.0-uvs.y) + c11 * uvs.y;
 
+	SphericalHarmonics ret;
 	ret.constant = c0 * (1.0-uvs.z) + c1*uvs.z;
 	//ret.constant = c0;
+
+	/*ret.constant.xyz = uvs*leafpos.w + irradiance.entries[cacheoffset + pos.x*cachesize.y*cachesize.z + pos.y*cachesize.z + pos.z].pos.xyz;
+
+	ret.constant.z = lerp(0.2f,0.7f,ret.constant.z);
+	ret.constant.xyz /= 40;*/
 	return ret;
 }
 
-void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material, out SphericalHarmonics sh) 
+float sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material, out SphericalHarmonics sh) //return possible step distance
 {
 	uvs /= innervolume.size.xyz;
 	
@@ -127,8 +186,11 @@ void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material, out 
 	material = 0;
 
 	if(uvs.x<0 || uvs.y<0 || uvs.z<0 ||
-      uvs.x>=1 || uvs.y>=1 || uvs.z>=1) 
-    	return;
+      uvs.x>=1 || uvs.y>=1 || uvs.z>=1) {
+		  float near, far;
+		  bool hit = cube(uvs, dir, vec3(1), near, far);
+		  return hit ? near : INFINITY;				//return distance to the volume
+	  }
 
 	int node;
 	if (lastleaf > -1 && uvs.x >= lastposa.x && uvs.x < lastposb.x && uvs.y >= lastposa.y && uvs.y < lastposb.y && uvs.z >= lastposa.z && uvs.z < lastposb.z) {
@@ -139,24 +201,32 @@ void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material, out 
 		lastposa = vec3(0);
 		lastposb = vec3(1);
 		vec3 subspace = vec3(1) / vec3(SPACE_PARTITIONING);		//vec3 is used, because the SPACE_PARTITIONING could vary on different axises
-
+		lastscale = vec3(1);
 
 		node = innervolume.dim.w;		//starting node
 		while (node > 0) {		//existing inner node (not leaf, not nullptr)
 			vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING), vec3(SPACE_PARTITIONING)-0.5));
 			uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
 			node = innervolume.blocks[node-1].nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
-			uvs = (uvs - subspace * intCoord) / subspace;
+			uvs = (uvs - subspace * vec3(intCoord)) / subspace;
+			lastscale *= subspace;
 			lastposb *= subspace;
 			lastposa += lastposb * intCoord;
 		}
-		if (node == 0) return;
+		if (node == 0) {
+			float near, far;
+			bool hit = cube(uvs, dir, vec3(1), near, far);
+			far = length(dir*far*lastscale);						//if the subspace is not a cube: far *= length(dir*far*lastscale)
+			return hit ? far : 0;				//return distance to the end of the empty space
+			//return 0;
+		}
 
 		//leaf
 		node = -node - 1;
 		lastleaf = node;
 		lastposb += lastposa;
 	}
+	vec3 leaf_subspace = vec3(1) / vec3(SPACE_PARTITIONING_LEAF);
 	vec3 voxelUvs = max(vec3(0.0),min(uvs*vec3(SPACE_PARTITIONING_LEAF), vec3(SPACE_PARTITIONING_LEAF)-0.5));
 	uvec3 intCoord = uvec3(voxelUvs.x, voxelUvs.y, voxelUvs.z);
 	density = leafvolume.voxels[node].density[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
@@ -165,12 +235,17 @@ void sampleVolume(vec3 uvs, vec3 dir, out float density, out uint material, out 
 #ifdef DEBUG
 	if (params.options.x == 0) {
 #endif
-	//sh = interpolate(uvs, leafvolume.voxels[node].lighting);
+	sh = interpolate(uvs, leafvolume.voxels[node].lightingData.xyz, leafvolume.voxels[node].lightingData.w, leafvolume.voxels[node].position);
 #ifdef DEBUG
 	} else {
 		sh.constant = vec4(0);
 	}
 #endif
+	float near, far;
+	bool hit = cube((uvs - leaf_subspace * vec3(intCoord)) / leaf_subspace, dir, vec3(1), near, far);
+	far = length(dir*far*lastscale*leaf_subspace);
+	//return hit ? far : 0;				//return distance to the end of the leaf
+	return 0;
 }
 
 vec3 getSurfaceNormal(vec3 pos, vec3 dir) {
@@ -187,11 +262,6 @@ vec3 getSurfaceNormal(vec3 pos, vec3 dir) {
 
 
 
-
-
-
-
-float lerp(in float a, in float b, in float f) {return (b-a)*f + a;}
 
 struct Ray {
 	vec3 o;
@@ -229,7 +299,9 @@ vec3 getExtinction(inout Material material) {
 vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize, bool solid_last) {
 	vec3 trans = vec3(1.0);
 	bool solid = false;
-	for(float t=stepsize; t < range && !solid; t+=stepsize)
+	float t=stepsize;
+	float laststepsize = stepsize;
+	while(t < range && !solid)
 	{
 			vec3 p = pos + t*dir;
 
@@ -238,41 +310,21 @@ vec3 getTransmittance(vec3 pos, vec3 dir, float range, float stepsize, bool soli
 			uint material;
 			float density;
 			SphericalHarmonics sh;
-			sampleVolume(p, dir, density, material, sh);
+			float distance = sampleVolume(p, dir, density, material, sh);
 			Material m = materials.data[material];
 			solid = isSolid(m, density);
-			trans = solid && !solid_last ? vec3(0) : trans * exp(-density * getExtinction(m) * stepsize);
+
+			float step = max(stepsize, distance);
+
+			trans = solid && !solid_last ? vec3(0) : trans * exp(-density * getExtinction(m) * laststepsize);
 			solid_last = solid;
+
+			 t += step;
+			 laststepsize = step;
 	}
 	return trans;
 }
 
-
-bool cube(vec3 org, vec3 dir, out float near, out float far)
-{
-	org /= innervolume.size.xyz;
-	dir /= innervolume.size.xyz;
-	//org /= SCALE;
-	//dir /= SCALE;
-	// compute intersection of ray with all six bbox planes
-	vec3 invR = 1.0/dir;
-	vec3 tbot = invR * (0.0f - org);
-	vec3 ttop = invR * (1.0f - org);
-	
-	// re-order intersections to find smallest and largest on each axis
-	vec3 tmin = min (ttop, tbot);
-	vec3 tmax = max (ttop, tbot);
-	
-	// find the largest tmin and the smallest tmax
-	vec2 t0 = max(tmin.xx, tmin.yz);
-	near = max(t0.x, t0.y);
-	t0 = min(tmax.xx, tmax.yz);
-	far = min(t0.x, t0.y);
-
-	// check for hit
-	near = near < 0 ? 0 : near;
-	return near < far;// && far > 0.0;
-}
 
 vec3 lerp(vec3 a, vec3 b, float f) {
 	return (b-a)*f + a;
@@ -302,67 +354,6 @@ bool hitDomain(vec3 dmin, vec3 dmax, vec3 pos, float r)				//sphere-rectangle in
 }
 
 float sqLength(vec3 v) {return dot(v,v);}
-
-/*void dummyKnnVolume(vec3 pos, float r0, int k, out vec3 energy)
-{
-	energy = vec3(0);
-	float rmin = 0;
-	float rmax = r0;
-	int hist[NHIST];
-	float lastr=1;
-	int nodestack[25];
-	for (int i = 0; i < NITER; ++i) {
-		energy = vec3(0);
-		float r = rmax;
-		float dr = rmax-rmin;
-		for (int j = 0; j < NHIST; ++j) hist[j] = 0;
-
-		lastr = r;
-		int node = 0;
-		while (node >= 0) {
-			TracedPhoton photon = traced.data[node];
-			//energy = isPhotonValidVolume(photon, pos, dir, r) ? energy+photon.energy.xyz : energy;
-			int index = int(max(length(pos-photon.position.xyz) - rmin, 0.0f)/dr*NHIST);
-			if (isPhotonValidVolume(photon, pos, r))  {
-				hist[index]++;
-				energy += photon.energy.xyz;
-			}
-			node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
-		}
-		int j = 0;
-		int sum = 0;
-		while (j < NHIST && sum+hist[j] < k) {
-			j++;
-			sum += hist[j];
-		}
-		rmax = rmin + dr*(j+1)/NHIST;
-		rmin = rmin + dr*j/NHIST;
-	}
-	energy /= 4.f/3.f * M_PI * lastr*lastr*lastr;
-}*/
-
-/*void gatherPhotonsVolume(vec3 pos, vec3 dir, float r, out vec3 energy)
-{
-	energy = vec3(0);
-	int node = 0;
-	while (node >= 0) {
-		TracedPhoton photon = traced.data[node];
-		energy = isPhotonValidVolume(photon, pos, r) ? energy+photon.energy.xyz : energy;
-		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
-	}
-	energy /= 4.f/3.f * M_PI * r*r*r;		//sphere volume, TODO: precompute this
-}
-
-void gatherPhotonsSurface(vec3 pos, vec3 dir, vec3 normal, float r, out vec3 energy) {
-	energy = vec3(0);
-	int node = 0;
-	while (node >= 0) {
-		TracedPhoton photon = traced.data[node];
-		energy = isPhotonValidSurface(photon, pos, dir, normal, r) ? energy+ (photon.energy.xyz*clamp(dot(normal, -photon.direction.xyz), 0, 1)) : energy;
-		node = (hitDomain(photon.domainMin.xyz, photon.domainMax.xyz, pos, r) && traced.data[node].data.y != -1) ? traced.data[node].data.y : traced.data[node].data.z;		//child or next
-	}
-	energy /= 4.f/3.f * M_PI * r*r*r;		//just for now
-}*/
 
 void FindPhoton(vec3 pos, float r, int startpos, out vec3 energy)
 {
@@ -436,15 +427,18 @@ void main()
 	vec3 scatteredLuminance = vec3(0.0,0.0,0.0);
 	vec3 transmittance = vec3(1.0);
 
-	if (cube(r.o, r.d, near, far)) {
+	if (cube(r.o, r.d, innervolume.size.xyz, near, far)) {
 		far = min(far, length(worldpos-r.o));
-		for(float t = near; t < far; t += STEPSIZE)
+		float t = near+stepsize_limit.x;
+		float laststepsize = stepsize_limit.x;
+		while(t < far)
 		{
 			vec3 pos = r.o + r.d*t;
 			uint material;
 			float density;
 			SphericalHarmonics sh;
-			sampleVolume(pos, r.d, density, material, sh);
+			float distance = sampleVolume(pos, r.d, density, material, sh);
+			float step = min(max(distance, stepsize_limit.x),stepsize_limit.y);
 			Material mat = materials.data[material];
 			if (density > 0) {
 			
@@ -460,7 +454,7 @@ void main()
 						float near2, far2;
 						vec3 Ldir = normalize(lights.data[i].pos.xyz-pos);
 						vec3 shadow = vec3(1);
-						if (cube(pos, Ldir, near2, far2)) {
+						if (cube(pos, Ldir, innervolume.size.xyz, near2, far2)) {
 							shadow = getTransmittance(pos+Ldir*near2, Ldir, min(min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), far2)-near2, STEPSIZE_SHADOW, false);
 							//shadow = vec3(0.1);
 						}
@@ -469,7 +463,7 @@ void main()
 						
 						
 						vec3 S = lights.data[i].color.xyz * Lattenuation * shadow * density * getScattering(mat);
-						vec3 Sint = (S - S * exp(-sampleExtinction * STEPSIZE)) / sampleExtinction;
+						vec3 Sint = (S - S * exp(-sampleExtinction * laststepsize)) / sampleExtinction;
 						scatteredLuminance += transmittance * Sint;
 					}
 					//gatherPhotonsVolume(pos, photonrange, photons_energy);			//TODO implement the surface version here
@@ -482,11 +476,12 @@ void main()
 #endif
 					scatteredLuminance += sh.constant.xyz * transmittance;
 					// Evaluate transmittance to view independentely
-					transmittance *= exp(-sampleExtinction * STEPSIZE);
+					transmittance *= exp(-sampleExtinction * laststepsize);
 				}
 				
 			}
-
+			t += step;
+			laststepsize = step;
 		}
 
 		// Apply volumetric on scene
@@ -503,7 +498,7 @@ void main()
 		Ldir /= Ldist;
 		float cos_term = clamp(dot(Ldir, surfacenormal), 0, 1);
 		vec3 shadow = vec3(1);
-		if (cos_term > 0 && cube(intersection, Ldir, near, far)) {
+		if (cos_term > 0 && cube(intersection, Ldir, innervolume.size.xyz, near, far)) {
 			shadow = getTransmittance(intersection+Ldir*near, Ldir, min(min(SHADOWRANGE, Ldist), far)-near, STEPSIZE_SHADOW, true);
 			//shadow = vec3(1);
 		}

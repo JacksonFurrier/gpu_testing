@@ -380,7 +380,7 @@ void ArrakisRenderObjectVulkan::DrawObject(const ArrakisRenderingSimulation::Obj
     memcpy(vParams->mCameraPos, glm::value_ptr(vArrakisCamera.mEyePos), sizeof(vArrakisCamera.mEyePos));
     memcpy(vParams->mOptions, glm::value_ptr(vArrakisCamera.mOptions), sizeof(vArrakisCamera.mOptions));
 
-    std::array<uint32_t, 6> pDesc = {aObject.mFrameDataOffset, 0, 0, 0, 0, 0};
+    std::array<uint32_t, 7> pDesc = {aObject.mFrameDataOffset, 0, 0, 0, 0, 0, 0};
 
     vkCmdBindDescriptorSets(aCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
                             mRenderContext->mPipelineLayout, 0, 1, &aFrameData.mDescriptorSet, pDesc.size(), pDesc.data());
@@ -575,7 +575,7 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
 {
     VkResult U_ASSERT_ONLY vResult;
 
-    const int vBufferCount = 6;
+    const int vBufferCount = 7;
 
     VkDescriptorPoolSize vDescriptorPoolSize = {};
     vDescriptorPoolSize.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
@@ -701,12 +701,28 @@ void ArrakisRenderObjectVulkan::CreateDescriptorSets()
         vDesctiptorWrite_Materials.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         vDesctiptorWrite_Materials.pBufferInfo = &vDescriptorBufferInfo[vIndex*vBufferCount+5];
 
+
+
+        VkDescriptorBufferInfo vDescriptorBuffer_Cache = {};
+        mRenderingPrimitive.GetCacheBuffer(vDescriptorBuffer_Cache.buffer, vDescriptorBuffer_Cache.offset, vDescriptorBuffer_Cache.range);
+        vDescriptorBufferInfo[vIndex*vBufferCount + 6] = vDescriptorBuffer_Cache;
+
+        VkWriteDescriptorSet vDesctiptorWrite_Cache = {};
+        vDesctiptorWrite_Cache.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        vDesctiptorWrite_Cache.dstSet = vData.mDescriptorSet;
+        vDesctiptorWrite_Cache.dstBinding = 6;
+        vDesctiptorWrite_Cache.dstArrayElement = 0;
+        vDesctiptorWrite_Cache.descriptorCount = 1;
+        vDesctiptorWrite_Cache.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        vDesctiptorWrite_Cache.pBufferInfo = &vDescriptorBufferInfo[vIndex*vBufferCount+6];
+
         vDesctiptorWrites[vIndex*vBufferCount] = vDesctiptorWrite;
         vDesctiptorWrites[vIndex*vBufferCount + 1] = vDesctiptorWrite_InnerVolume;
         vDesctiptorWrites[vIndex*vBufferCount + 2] = vDesctiptorWrite_LeafVolume;
         vDesctiptorWrites[vIndex*vBufferCount + 3] = vDesctiptorWrite_Light;
         vDesctiptorWrites[vIndex*vBufferCount + 4] = vDesctiptorWrite_Photonmap;
         vDesctiptorWrites[vIndex*vBufferCount + 5] = vDesctiptorWrite_Materials;
+        vDesctiptorWrites[vIndex*vBufferCount + 6] = vDesctiptorWrite_Cache;
     }
 
     vkUpdateDescriptorSets(mRenderContext->mDevice, static_cast<uint32_t>(vDesctiptorWrites.size()), vDesctiptorWrites.data(), 0, nullptr);

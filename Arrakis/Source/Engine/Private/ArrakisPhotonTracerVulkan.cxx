@@ -353,6 +353,8 @@ void ArrakisPhotonTracerVulkan::WriteIGPositions()
     std::vector<std::pair<glm::uvec4, glm::vec4>> vCacheData;
     mVolume->ListLeaves(vCacheData);
 
+    //std::cout<<"asd"<<std::endl;
+
     for (auto c : vCacheData) {
         glm::uvec3 size = glm::uvec3(c.first);
         for (uint32_t x = 0; x < size.x; ++x) {
@@ -361,7 +363,10 @@ void ArrakisPhotonTracerVulkan::WriteIGPositions()
                     uint32_t offset = c.first.w;
                     glm::vec4 pos = c.second;
                     glm::vec3 diff = glm::vec3(pos.w) / glm::vec3(size-glm::uvec3(1));
+                    //diff = glm::vec3(0);
                     vBufferData[offset + x*size.y*size.z + y*size.z + z].pos = glm::vec4(glm::vec3(pos) + diff*glm::vec3(x,y,z), 1);
+                    //std::cout<<offset + x*size.y*size.z + y*size.z + z<<std::endl;
+                    //std::cout<<vBufferData[offset + x*size.y*size.z + y*size.z + z].pos.x<<" "<<vBufferData[offset + x*size.y*size.z + y*size.z + z].pos.y<<" "<<vBufferData[offset + x*size.y*size.z + y*size.z + z].pos.z<<std::endl;
                 }
             }
         }
@@ -1410,6 +1415,13 @@ void ArrakisPhotonTracerVulkan::BuildBalanced3DTree(std::vector<TraceData> &aBuf
 void ArrakisPhotonTracerVulkan::GetPhotonmapBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
 {
     buffer = mTraceBuffer;
+    offset = 0;
+    memsize = VK_WHOLE_SIZE;
+}
+
+void ArrakisPhotonTracerVulkan::GetCacheBuffer(VkBuffer &buffer, VkDeviceSize &offset, VkDeviceSize &memsize)
+{
+    buffer = mIGBuffer;
     offset = 0;
     memsize = VK_WHOLE_SIZE;
 }

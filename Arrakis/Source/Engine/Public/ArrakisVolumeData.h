@@ -10,7 +10,7 @@
 
 #define SPACE_PARTITIONING 2
 #define SPACE_PARTITIONING_LEAF 4
-#define MAX_CACHEENTRY_PER_AXIS 16
+#define MAX_CACHEENTRY_PER_AXIS 32
 
 template <class T, class F>
 T lerp(const T &a, const T &b, const F &f) {
@@ -170,7 +170,8 @@ public:
     glm::uvec3 GetDimensions() const {return mDim;}
     void SetDimensions(const glm::uvec3 &aDim);
     void LoadBunny();
-    void LoadEmpty();
+    void SetVoxel(const Density &aDensity, const glm::uvec3 &aPos) {mVolume[aPos.x][aPos.y][aPos.z] = aDensity;}
+    void LoadEmpty(const glm::uvec3 &aDim);
     void LoadTest(const glm::uvec3 &aDim);
     void LoadFromFiles(const std::vector<std::string> &aFilenames);
     void LoadFromFile(const std::string &aFoldername, const std::string &aFilename);
