@@ -114,6 +114,9 @@ LRESULT ArrakisWindowHandlerW32::HandleMessage(UINT aMsg, WPARAM aWParam, LPARAM
         case 'P':
             vKey = ArrakisInput::KEY_P;
             break;
+        case 'L':
+            vKey = ArrakisInput::KEY_L;
+            break;
         default:
             vKey = ArrakisInput::KEY_UNKNOWN;
             break;

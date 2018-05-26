@@ -26,6 +26,7 @@ namespace ArrakisInput{
         KEY_RIGHT,
         KEY_SPACE,
         KEY_P,
+        KEY_L,
     };
 
     enum class Mouse
@@ -81,6 +82,10 @@ inline void ArrakisInputHandler::MoveCamera(ArrakisCamera& aCamera, ArrakisInput
     case ArrakisInput::Key::KEY_P:
         //aCamera = true;
         aCamera.mOptions.y = !aCamera.mOptions.y;
+        break;
+    case ArrakisInput::Key::KEY_L:
+        //aCamera = true;
+        aCamera.mOptions.z = !aCamera.mOptions.z;
         break;
     default:
         break;
