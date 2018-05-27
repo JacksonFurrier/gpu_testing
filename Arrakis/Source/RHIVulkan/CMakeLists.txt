@@ -17,7 +17,7 @@ target_include_directories(ArrakisRHIVulkan PUBLIC
             ${PROJECT_SOURCE_DIR}/Arrakis/Source/RHI/Public
                                             PRIVATE
             ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty
-            ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI            
+            ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI
 )
 
 set_target_properties(ArrakisRHIVulkan PROPERTIES

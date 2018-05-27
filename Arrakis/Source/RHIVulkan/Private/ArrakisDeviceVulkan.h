@@ -16,6 +16,7 @@ public:
 
     void InitDevice();
     void CreateDevice();
+    const VkDevice GetDevice() const;
 
 #ifdef VULKAN_DEVICE_GROUP_ENABLED
     void CreateDeviceGroup(const VkInstance& aInstance);

@@ -1,5 +1,6 @@
 #pragma once
 #include <arrakisrhi_export.h>
+#include "ArrakisBuffer.h"
 
 //Interface
 class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
@@ -122,7 +123,12 @@ public:
 
     virtual void RHICreateGraphicsPipelineState() = 0;
 
-    virtual void RHICreateBuffer() = 0;
+    template<typename T>
+    virtual void RHICreateBuffer(const ArrakisBuffer<T>&& aBuffer, uint64_t aSize) = 0;
+
+    template<typename T, class Derived>
+    virtual ArrakisBuffer<T, Derived>* RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) = 0;
+
     virtual void RHICreateIndexBuffer() = 0;
     virtual void RHICreateVertexBuffer() = 0; //copy, transfer etc...
     virtual void RHICreateSampler() = 0;

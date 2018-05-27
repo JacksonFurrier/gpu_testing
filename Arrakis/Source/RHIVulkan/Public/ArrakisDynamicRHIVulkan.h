@@ -1,7 +1,6 @@
 #pragma once
 #include "ArrakisDynamicRHI.h"
 #include "ArrakisRHIVulkanPrivate.h"
-
 #include <vector>
 
 //why to wrap them in another class?
@@ -17,46 +16,60 @@ public:
      ArrakisDynamicRHIVulkan();
     ~ArrakisDynamicRHIVulkan();
 
-    void RHIInit() override;
-    void RHIPostInit() override {}
-    void RHIShutdown() override;
+    void RHIInit() final override;
+    void RHIPostInit() final override {}
+    void RHIShutdown() final override;
 
     void InitInstance();
 
-    void RHICreateSmaplerState() override;
-    void RHICreateRasterizerState() override;
-    void RHICreateBlendState() override;
-    void RHIDepthStencilState() override;
-    void RHICreateVertexShader() override;
-    void RHICreateTessControlShader() override;
-    void RHICreateTessEvalShader() override;
-    void RHICreateGeometryShader() override;
-    void RHICreatePixelShader() override;
-    void RHICreateFragmentShader() override;
-    void RHICreateComputeShader() override;
-    void RHICreateComputeFence() override;
-    void RHICreateGraphicsPipelineState() override;
-    void RHICreateBuffer() override;
-    void RHICreateIndexBuffer() override;
-    void RHICreateVertexBuffer() override;
-    void RHICreateSampler() override;
-    void RHICreateTexture() override;
-    void RHICreateTexture3D() override;
-    void RHICreateTexture2D() override;
-    void RHICreateTexture2DArray() override;
-    void RHICreateShaderResourceView() override;
-    void RHIUpdateTexture2D() override;
-    void RHIUpdateTexture3D() override;
-    void RHICreateViewport() override;
-    void RHIResizeViewport() override;
-    void RHISuspendRendering() override;
-    void RHIResumeRendering() override;
-    bool RHIIsRenderingSuspended() override;
-    void RHIGetSupportResolution() override;
-    void RHIExecuteCommandList() override;
+    void RHICreateSmaplerState() final override;
+    void RHICreateRasterizerState() final override;
+    void RHICreateBlendState() final override;
+    void RHIDepthStencilState() final override;
+    void RHICreateVertexShader() final override;
+    void RHICreateTessControlShader() final override;
+    void RHICreateTessEvalShader() final override;
+    void RHICreateGeometryShader() final override;
+    void RHICreatePixelShader() final override;
+    void RHICreateFragmentShader() final override;
+    void RHICreateComputeShader() final override;
+    void RHICreateComputeFence() final override;
+    void RHICreateGraphicsPipelineState() final override;
 
-    ArrakisComputeContext* RHIGetDefaultComputeContext() override;
-    ArrakisRenderContext* RHIGetDefaultContext() override;
+    template<typename T>
+    void RHICreateBuffer(const ArrakisBuffer<T>&& aBuffer, uint64_t aSize) final override
+    {
+
+    }
+
+    template<typename T, class Derived>
+    virtual ArrakisBuffer<T, Derived>* RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) final override    
+    {
+    //ha-ha we can optimize this with an allocator :)    
+    return new ArrakisBuffer< uint32_t, ArrakisBufferVulkan >(aType, aDescriptorIndex, aBindingIndex,
+                                                              new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aSize));
+    }
+
+    void RHICreateIndexBuffer() final override;
+    void RHICreateVertexBuffer() final override;
+    void RHICreateSampler() final override;
+    void RHICreateTexture() final override;
+    void RHICreateTexture3D() final override;
+    void RHICreateTexture2D() final override;
+    void RHICreateTexture2DArray() final override;
+    void RHICreateShaderResourceView() final override;
+    void RHIUpdateTexture2D() final override;
+    void RHIUpdateTexture3D() final override;
+    void RHICreateViewport() final override;
+    void RHIResizeViewport() final override;
+    void RHISuspendRendering() final override;
+    void RHIResumeRendering() final override;
+    bool RHIIsRenderingSuspended() final override;
+    void RHIGetSupportResolution() final override;
+    void RHIExecuteCommandList() final override;
+
+    ArrakisComputeContext* RHIGetDefaultComputeContext() final override;
+    ArrakisRenderContext* RHIGetDefaultContext() final override;
 
 protected:
 

@@ -2,7 +2,7 @@
 #include "ArrakisFrameGraphResource.h"
 #include <memory>
 
-enum class ArrakisShaderStage
+enum class ArrakisShaderStage : uint8_t
 {
     VERTEX,
     TESSELATION_CONTROL,

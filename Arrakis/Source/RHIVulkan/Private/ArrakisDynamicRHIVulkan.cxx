@@ -1,4 +1,5 @@
 #include "ArrakisDynamicRHIVulkan.h"
+#include "ArrakisBufferVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -61,10 +62,6 @@ void ArrakisDynamicRHIVulkan::RHICreateComputeFence()
 }
 
 void ArrakisDynamicRHIVulkan::RHICreateGraphicsPipelineState()
-{
-}
-
-void ArrakisDynamicRHIVulkan::RHICreateBuffer()
 {
 }
 

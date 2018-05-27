@@ -157,3 +157,11 @@ void ArrakisDeviceVulkan::CreateDevice()
 
   #endif
 }
+
+const VkDevice ArrakisDeviceVulkan::GetDevice() const
+{
+  if(mDevice != VK_NULL_HANDLE)  
+    return mDevice;      
+  else
+    return nullptr;
+}
