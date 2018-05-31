@@ -46,8 +46,9 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     //mMeshManager.GeneratePhotons(PHOTON_COUNT);
 
     mVolumeData.LoadEmpty(glm::uvec3(32,32,32));
-    for (int32_t x = 8; x < 24; ++x) for (int32_t y = 8; y < 24; ++y) for (int32_t z = 8; z < 24; ++z)
-        mVolumeData.SetVoxel(1, glm::uvec3(x,y,z));
+    //for (int32_t x = 8; x < 24; ++x) for (int32_t y = 8; y < 24; ++y) for (int32_t z = 8; z < 24; ++z)
+        //mVolumeData.SetVoxel(1, glm::uvec3(x,y,z));
+    mVolumeData.SetVoxel(1, glm::uvec3(16,16,16));
     //mVolumeData.LoadTest();
     //mVolumeData.LoadBunny();
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");

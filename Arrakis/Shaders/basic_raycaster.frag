@@ -134,6 +134,8 @@ struct RayState {
 	float density;
 	uint material;
 	vec3 luminance;
+	vec3 spacesize;
+	vec3 spacepos;
 };
 
 uvec3 getSign(vec3 invDir) {
@@ -171,10 +173,13 @@ bool cube(vec3 org, vec3 dir, out float near, out float far)
 }
 
 
-SphericalHarmonics interpolate(vec3 uvs, vec3 end, uvec3 cachesize, uint cacheoffset, vec4 leafpos)			//using Trilinear interpolation
+SphericalHarmonics interpolate(vec3 start, vec3 end, uvec3 cachesize, uint cacheoffset, vec4 leafpos)			//using Trilinear interpolation
 {
-	uvs = vec3(0.5);
-	uvs = max(vec3(0), min(uvs, vec3(1)));
+	start = (start-leafpos.xyz) / leafpos.w;
+	end = (end-leafpos.xyz) / leafpos.w;
+
+
+	vec3 uvs = max(vec3(0), min((start+end)/2, vec3(1)));
 	uvec3 pos = uvec3(uvs*(cachesize-1));
 	uvs = (uvs - vec3(pos)/vec3(cachesize-1)) * vec3(cachesize-1);
 	
@@ -199,12 +204,27 @@ SphericalHarmonics interpolate(vec3 uvs, vec3 end, uvec3 cachesize, uint cacheof
 
 	SphericalHarmonics ret;
 	ret.constant = c0 * (1.0-uvs.z) + c1*uvs.z;
+
+
+	//x = (uvs*(1-t)+uvs2*t)
+	/*float t = 0;
+	ret.constant =
+	  c000 * (1.0-((uvs*(1-t)+uvs2*t)).x) * (1.0-(uvs*(1-t)+uvs2*t).y)	* (1.0-(uvs*(1-t)+uvs2*t).z)
+	+ c100 * (uvs*(1-t)+uvs2*t).x		 * (1.0-(uvs*(1-t)+uvs2*t).y)	* (1.0-(uvs*(1-t)+uvs2*t).z) 
+	+ c010 * (1.0-(uvs*(1-t)+uvs2*t).x) * (uvs*(1-t)+uvs2*t).y		* (1.0-(uvs*(1-t)+uvs2*t).z)
+	+ c110 * (uvs*(1-t)+uvs2*t).x		 * (uvs*(1-t)+uvs2*t).y		* (1.0-(uvs*(1-t)+uvs2*t).z)
+	+ c001 * (1.0-(uvs*(1-t)+uvs2*t).x) * (1.0-(uvs*(1-t)+uvs2*t).y)	* (uvs*(1-t)+uvs2*t).z
+	+ c101 * (uvs*(1-t)+uvs2*t).x		 * (1.0-(uvs*(1-t)+uvs2*t).y)	* (uvs*(1-t)+uvs2*t).z
+	+ c011 * (1.0-(uvs*(1-t)+uvs2*t).x) * (uvs*(1-t)+uvs2*t).y		* (uvs*(1-t)+uvs2*t).z
+	+ c111 * (uvs*(1-t)+uvs2*t).x		 * (uvs*(1-t)+uvs2*t).y		* (uvs*(1-t)+uvs2*t).z;*/
+
+	
 	//ret.constant = c0;
 
-	/*ret.constant.xyz = uvs*leafpos.w + irradiance.entries[cacheoffset + pos.x*cachesize.y*cachesize.z + pos.y*cachesize.z + pos.z].pos.xyz;
+	//ret.constant.xyz = end; //uvs*leafpos.w + irradiance.entries[cacheoffset + pos.x*cachesize.y*cachesize.z + pos.y*cachesize.z + pos.z].pos.xyz;
 
-	ret.constant.z = lerp(0.2f,0.7f,ret.constant.z);
-	ret.constant.xyz /= 40;*/
+	//ret.constant.z = lerp(0.2f,0.7f,ret.constant.z);
+	//ret.constant.xyz /= 40;
 
 
 	//ret = irradiance
@@ -257,7 +277,7 @@ vec3 getExtinction(inout Material material) {
 	return getScattering(material) + getAbsorption(material);
 }
 
-bool GetRayState(vec3 origin, vec3 dir, float near, float far, out RayState state) {
+bool GetRayState(vec3 origin, vec3 dir, float near, float far, inout RayState state) {
 	origin += dir*near;
 	float maxdistance = far-near;
 	//origin = origin; //innervolume.dim.xyz*origin/innervolume.size.xyz;
@@ -283,6 +303,8 @@ bool GetRayState(vec3 origin, vec3 dir, float near, float far, out RayState stat
 	//dir = normalize(dir/innervolume.size.xyz);
 	state.luminance = vec3(0);	//TODO: calc luminance
 	state.lastlight = INFINITY;
+	state.spacepos = vec3(0);
+	state.spacesize = vec3(0);
 	return ret;
 }
 
@@ -313,12 +335,19 @@ float EstimatePushDistance(vec3 spaceposa, vec3 spaceposb, inout RayState state,
 	return min(steplimit.x, state.range);
 }
 
+bool inside(vec3 pos, vec3 a, vec3 b)
+{
+	return pos.x >= a.x && pos.x < b.x &&
+		pos.y >= a.y && pos.y < b.y &&
+		pos.z >= a.z && pos.z < b.z;
+}
+
 bool StepState(inout RayState state, vec2 steplimit) {
 
+	vec3 pos_last = state.pos;
 	//state.pos_last = state.pos;
 	//vec3 pos = state.pos;
-	vec3 spacesize = innervolume.size.xyz;
-	if (state.pos.x >= spacesize.x || state.pos.y >= spacesize.y || state.pos.z >= spacesize.z) {
+	if (!inside(state.pos, vec3(0), innervolume.size.xyz)) {
 		state.distance = stepsize_limit.x;
 		state.pos = state.pos + state.dir*state.distance;
 		state.density = 0;
@@ -327,44 +356,64 @@ bool StepState(inout RayState state, vec2 steplimit) {
 		//state.lastlight += state.distance;
 		return state.range > 0;
 	}
-	vec3 spacepos = vec3(0);
-	state.node = innervolume.dim.w;		//starting node
-	while (state.node > 0) {		//existing inner node (not leaf, not nullptr)
-		uvec3 intCoord = uvec3(SPACE_PARTITIONING * (state.pos-spacepos) / spacesize);
-		intCoord = min(uvec3(SPACE_PARTITIONING-1), max(intCoord, uvec3(0)));
-		state.node = innervolume.blocks[state.node-1].nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
-		spacesize /= SPACE_PARTITIONING;
-		spacepos += spacesize*intCoord;
-		//pos = pos - spacepos;
+	if (!inside(state.pos, state.spacepos, state.spacepos+state.spacesize)) {
+		state.spacesize = innervolume.size.xyz;
+		state.spacepos = vec3(0);
+		state.node = innervolume.dim.w;		//starting node
+		while (state.node > 0) {		//existing inner node (not leaf, not nullptr)
+			uvec3 intCoord = uvec3(SPACE_PARTITIONING * (state.pos-state.spacepos) / state.spacesize);
+			intCoord = min(uvec3(SPACE_PARTITIONING-1), max(intCoord, uvec3(0)));
+			state.node = innervolume.blocks[state.node-1].nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING + intCoord.y * SPACE_PARTITIONING + intCoord.x];
+			state.spacesize /= SPACE_PARTITIONING;
+			state.spacepos += state.spacesize*intCoord;
+			//pos = pos - spacepos;
+		}
 	}
 	if (state.node == 0) { //empty space
-		float near, far;
 		//vec2 hit = Ray_AABBIntersection({vec3(spacepos), vec3(spacepos+spacesize)}, state.pos, state.invDir, state.range, state.dirSign);
 		//far = length(dir*far*lastscale);
 		//state.distance =  hit.x<hit.y ? hit.y : INFINITY;			//first hit has to be inside => there is a hit
-		state.distance = EstimatePushDistance(spacepos, spacepos+spacesize, state, steplimit);
-		state.pos = PushPosition(state.pos, state.dir, state.distance, spacepos, spacesize);
+		state.distance = EstimatePushDistance(state.spacepos, state.spacepos+state.spacesize, state, steplimit);
+		state.pos = PushPosition(state.pos, state.dir, state.distance, state.spacepos, state.spacesize);
 		state.density = 0;
 		state.material = 0;
 	} else { //leaf
 		int node = -state.node - 1;
-		uvec3 intCoord = uvec3(SPACE_PARTITIONING_LEAF * (state.pos-spacepos) / spacesize);
+		vec3 p = ((state.pos-state.spacepos) / state.spacesize);
+		uvec3 intCoord = uvec3(SPACE_PARTITIONING_LEAF*p);
+		//uvec3 intCoord = uvec3(1);
 		intCoord = min(uvec3(SPACE_PARTITIONING_LEAF-1), max(intCoord, uvec3(0)));
 		state.density = leafvolume.voxels[node].density[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
 		state.material = leafvolume.voxels[node].material[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
 		state.density = state.material == 0 ? 0 : state.density;
 
-		spacesize /= SPACE_PARTITIONING_LEAF;
-		spacepos += spacesize*intCoord;
+		/*if (intCoord == uvec3(3)) {
+			state.density = 50;
+			state.material = 3;
+		}*/
+
+		state.density = 4*p.x/4;
+		//state.density = 4*p.x/4;
+		state.material = 3;
+
+		/*if (intCoord.x < 0 || intCoord.x >= SPACE_PARTITIONING_LEAF || intCoord.y < 0 || intCoord.y >= SPACE_PARTITIONING_LEAF || intCoord.z < 0 || intCoord.z >= SPACE_PARTITIONING_LEAF) {
+			state.density = 1;
+			state.material = 1;
+		}*/
+
+		vec3 spacesize = state.spacesize / SPACE_PARTITIONING_LEAF;
+		vec3 spacepos = state.spacepos + state.spacesize*intCoord;
 		//pos = pos - spacepos;
 		state.distance = EstimatePushDistance(spacepos, spacepos+spacesize, state, steplimit);
 		state.pos = PushPosition(state.pos, state.dir, state.distance, spacepos, spacesize);
+
+		
 	}
 
-
+	bool ret = state.range > 0;
 	state.range -= state.distance;
 	//state.lastlight += state.distance;
-	return state.range > 0;
+	return ret;
 }
 
 vec3 getSurfaceNormal(vec3 pos, vec3 dir) {
@@ -429,6 +478,8 @@ void FindPhoton(vec3 pos, float r, int startpos, out vec3 energy)
 }
 
 vec3 getTransmittance(vec3 pos, vec3 dir, float range, bool solid_last) {
+	//if (pos.x > 0.25 && pos.x < 0.75 && pos.y > 0.25 && pos.y < 0.75) return vec3(1);
+	//else return vec3(0);
 	vec3 trans = vec3(1.0);
 	bool solid = false;
 	RayState rayState;
@@ -505,7 +556,7 @@ void integrate(inout RayState rayState, out vec3 transmittance, out vec3 scatter
 		S = rayState.luminance;
 	}
 	SphericalHarmonics sh;
-	getLighting(sh, rayState.pos-rayState.dir*rayState.distance, rayState.pos, rayState.node);
+	getLighting(sh, rayState.pos-rayState.dir*rayState.distance, rayState.pos, -rayState.node - 1);
 	S += sh.constant.xyz;
 	scatteredLuminance = (S - S * exp(-sampleExtinction * rayState.distance)) / sampleExtinction;
 	//scatteredLuminance += sh.constant.xyz;
@@ -522,6 +573,9 @@ void main()
 	Ray r;
 	r.o = vec3(params.campos);
 	r.d = normalize(worldpos-r.o);
+
+	//fragcolor = vec4(pow(sin(r.d*2*M_PI*10),vec3(2)),1);		//TODO
+	//return;
 
 	
 	vec3 intersection = worldpos;
@@ -567,6 +621,8 @@ void main()
 			}
 		}
 		color = transmittance*color + scatteredLuminance;
+		//fragcolor = vec4(transmittance,1);
+		//return;
 	}
 	//if (cube(r.o, r.d, innervolume.size.xyz, near, far)) {
 		/*far = min(far, length(worldpos-r.o));

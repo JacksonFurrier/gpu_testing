@@ -9,8 +9,10 @@
 const float INFINITY = 999999;
 const float EPSILON = 0.00001f;
 const float STEPSIZE = 0.01;
-const int BOUNCELIMIT = 1;
+const int BOUNCELIMIT = 2;
 const float BIAS = 0.0001f;
+const float VOLUME_STORE = 0.8f;
+const float SURFACE_STORE = 0;
 
 layout(std430) struct Photon {
 	//uint lightSourceId;
@@ -363,7 +365,7 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 				energy /= p;
 				pos = ps;							//TODO: position could be sampled in the current intervall [dist-STEPSIZE; dist]
 				float p2 = directlight ? 0 :
-						(bounce > BOUNCELIMIT ? 1 : 0.5f);
+						(bounce > BOUNCELIMIT ? 1 : VOLUME_STORE);
 				//p2 = 1;
 				float r2 = rand();
 				if (r2 < p2) {		//store
@@ -392,7 +394,7 @@ bool trace(inout vec3 pos, inout vec3 energy, inout vec3 dir, out vec3 surface)	
 			//energy *= energy_tmp;
 			
 			float p = directlight ? 0 :
-						(bounce > BOUNCELIMIT ? 1 : 0.5f);					//At each surface-bounce, half of the photons will be stored, other half transmitted
+						(bounce > BOUNCELIMIT ? 1 : SURFACE_STORE);					//At each surface-bounce, half of the photons will be stored, other half transmitted
 			//float p = 1;
 			float r = rand();
 			pos += BIAS*hit.xyz;
