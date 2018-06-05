@@ -81,6 +81,41 @@ void ArrakisVolumeData::LoadFromFolder(const std::string &aFoldername)
     LoadFromFiles(vFilenames);
 }
 
+void ArrakisVolumeData::Load(const ArrakisVolueConfig &aConfig, const std::string &aName)
+{
+    const ArrakisVolueConfig::VolumeData data = aConfig[aName];
+    LoadFromRawFile(data.filename, data.width, data.height, data.depth, data.bits);
+}
+
+void ArrakisVolumeData::LoadFromRawFile(const std::string &aFilename, uint32_t aWidth, uint32_t aHeight, uint32_t aDepth, uint32_t aBits)
+{
+    SetDimensions(glm::uvec3(aWidth, aHeight, aDepth));
+    std::ifstream in(aFilename.c_str(), std::ios::binary);
+    uint32_t vVoxels = aWidth*aHeight*aDepth;
+    uint32_t vSize = vVoxels*(aBits/8);
+    char *buffer = new char[vSize];
+    in.read (buffer,vSize);
+    assert((bool)in);
+
+    uint32_t vBytes = aBits/8;
+    uint32_t vMax = 1<<(aBits);
+    float vMaxValue = 0;
+    for (uint32_t i = 0; i*vBytes < vSize; i++) {
+        uint32_t value = 0;
+        for (uint32_t j = 0; j < vBytes; ++j) {
+            value += (unsigned char)buffer[i*vBytes+vBytes-1-j] << (j*8);
+        }
+        float fvalue = (float)value/vMax;
+        uint32_t z = i % aDepth;
+        uint32_t y = (i/aDepth) % aHeight;
+        uint32_t x = (i/aDepth/aHeight);// % vVoxels;
+        mVolume[x][y][z] = fvalue;
+        vMaxValue = max(vMaxValue, fvalue);
+    }
+
+    delete [] buffer;
+}
+
 void ArrakisVolumeData::LoadFromFile(const std::string &aFoldername, const std::string &aFilename)
 {
     std::ifstream vInFile(aFilename.c_str());
@@ -290,13 +325,13 @@ void ArrakisVolumeData::Load(const std::string aFilename)
 ArrakisVolumeData::Voxel ArrakisVolumeData::TransferFunction::Get(float aValue) const {
     Voxel vRet;
     vRet.material = 0;
-    vRet.density = 0;
+    vRet.density = aValue;
     float vDiff = std::numeric_limits<float>::infinity();
     for (auto &v : mMaterials) {
         if (std::abs(v.first - aValue) < vDiff) {
             vDiff = std::abs(v.first - aValue);
             vRet.material = v.second;
-            vRet.density = 1;
+            //vRet.density = 1;
         }
     }
     return vRet;
@@ -312,7 +347,10 @@ void ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer)
 {
     mParentNode = GenerateNTree(aTransfer, glm::vec3(0,0,0), glm::vec3(GetDimensions()));
     uint32_t vOffset = 0;
-    if (mParentNode != nullptr) mParentNode->InitCache(vOffset);
+    if (mParentNode != nullptr) {
+        mParentNode->InitCache(vOffset);
+        std::cout<<"The volume is empty"<<std::endl;
+    }
 }
 
 glm::uvec3 ArrakisVolumeData::GetLightCacheResolution(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const

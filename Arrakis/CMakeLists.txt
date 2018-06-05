@@ -73,6 +73,7 @@ set(SOURCES
 	Source/Engine/Private/ArrakisTimeManager.cxx
 	Source/Engine/Private/ArrakisMain.cxx
 	Source/Engine/Private/ArrakisMaterialManager.cxx
+	Source/Engine/Private/ArrakisVolumeConfig.cxx
 	)
 	
 set(SOURCES_GLOBAL ${SOURCES} PARENT_SCOPE)
@@ -161,6 +162,7 @@ set(HEADERS
 	Source/Engine/Public/ArrakisTools.h
 	Source/Engine/Public/ArrakisTimeManager.h
 	Source/Engine/Public/ArrakisMaterialManager.h
+	Source/Engine/Public/ArrakisVolumeConfig.h
     )
 
 if(CMAKE_DEBUG)

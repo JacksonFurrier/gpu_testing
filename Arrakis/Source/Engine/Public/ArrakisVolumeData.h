@@ -7,6 +7,7 @@
 #include <limits>
 #include "glm/glm.hpp"
 #include "ArrakisMaterialManager.h"
+#include "ArrakisVolumeConfig.h"
 
 #define SPACE_PARTITIONING 2
 #define SPACE_PARTITIONING_LEAF 4
@@ -176,8 +177,10 @@ public:
     void LoadFromFiles(const std::vector<std::string> &aFilenames);
     void LoadFromFile(const std::string &aFoldername, const std::string &aFilename);
     void LoadFromFolder(const std::string &aFoldername);
+    void LoadFromRawFile(const std::string &aFilename, uint32_t aWidth, uint32_t aHeight, uint32_t aDepth, uint32_t aBits);
     void Write(uint8_t *aInnerPtr, uint8_t *aLeafPtr) const;
     void GenerateNTree(const TransferFunction &aTransfer);
+    void Load(const ArrakisVolueConfig &aConfig, const std::string &aName);
     uint32_t getIGCount() const {assert(mParentNode != nullptr); return mParentNode->getLightDataCount();}
     VkDeviceSize GetInnerBufferSize() const;
     VkDeviceSize GetLeafBufferSize() const;

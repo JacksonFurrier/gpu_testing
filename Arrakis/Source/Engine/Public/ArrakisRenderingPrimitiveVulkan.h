@@ -12,6 +12,7 @@
 #include "ArrakisPhotonTracer.h"
 #include "ArrakisPhotonTracerVulkan.h"
 #include "ArrakisMaterialManager.h"
+#include "ArrakisVolumeConfig.h"
 
 class ArrakisRenderingPrimitiveVulkan{
 public:
@@ -112,4 +113,6 @@ private:
 
     std::vector<ArrakisPhotonTracer::TraceData> mPhotons;
     VkDevice mDevice;
+
+    ArrakisVolueConfig mVolumeConfig;    
 };

@@ -19,7 +19,8 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
       mVertexInputAttrs(ArrakisRenderingPrimitiveVulkan::VertexInputAttributes()),
       mVertexInputState(),
       mInputAssemblyState(ArrakisRenderingPrimitiveVulkan::InputAssemblyState()),
-      mIndexType(ArrakisRenderingPrimitiveVulkan::IndexType())
+      mIndexType(ArrakisRenderingPrimitiveVulkan::IndexType()),
+      mVolumeConfig("D:/Models/volumes.json")
 {   
     mVertexInputState.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
     mVertexInputState.vertexBindingDescriptionCount = 1;
@@ -33,7 +34,7 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
 
     mMaterials.AddMaterial("solidwhite", ArrakisMaterial(true, 0, glm::vec3(1), glm::vec3(0)));
-    mMaterials.AddMaterial("transparentgray", ArrakisMaterial(false, 0, glm::vec3(0.6), glm::vec3(0)));
+    mMaterials.AddMaterial("transparentgray", ArrakisMaterial(false, 0, glm::vec3(10), glm::vec3(0)));
     mMaterials.AddMaterial("transparentgray_dense", ArrakisMaterial(false, 0, glm::vec3(5), glm::vec3(0)));
     mMaterials.AddMaterial("solid_brown", ArrakisMaterial(true, 0, glm::vec3(0.2,0.1,0.04), glm::vec3(0)));
 
@@ -44,13 +45,14 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.GenerateBoundingBox(50, glm::vec3(0.7f));
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f), mMaterials.GetIndex("solidwhite"), mMaterials.GetIndex("solidred"), mMaterials.GetIndex("solidgreen"));
     //mMeshManager.GeneratePhotons(PHOTON_COUNT);
-
-    mVolumeData.LoadEmpty(glm::uvec3(32,32,32));
-    //for (int32_t x = 8; x < 24; ++x) for (int32_t y = 8; y < 24; ++y) for (int32_t z = 8; z < 24; ++z)
-        //mVolumeData.SetVoxel(1, glm::uvec3(x,y,z));
-    mVolumeData.SetVoxel(1, glm::uvec3(16,16,16));
+    std::cout<<"Loading volume"<<std::endl;
+    //mVolumeData.LoadEmpty(glm::uvec3(32,32,32));
+    //for (int32_t x = 9; x < 23; ++x) for (int32_t y = 9; y < 23; ++y) for (int32_t z = 9; z < 23; ++z)
+    //    mVolumeData.SetVoxel(1, glm::uvec3(x,y,z));
+    //mVolumeData.SetVoxel(1, glm::uvec3(16,16,16));
     //mVolumeData.LoadTest();
     //mVolumeData.LoadBunny();
+    mVolumeData.Load(mVolumeConfig, "fuel");
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
     //mVolumeData.LoadFromFolder("D:/Models/Softneta/Anonymized20171129/series-000000");
     //mVolumeData.LoadTest(glm::uvec3(32, 32, 32));
@@ -61,7 +63,7 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     //mVolumeData.Load("D:/Models/Generated/small_series-000000");
     //mVolumeData.Map([](ArrakisVolumeData::Density x) { x=24.0f*(x - 0.4f); return exp(x)/(exp(x)+1.0f);});
 
-    mVolumeData.MapCoordinate([this](ArrakisVolumeData::Density f, int32_t x, int32_t y, int32_t z) -> ArrakisVolumeData::Density {
+    /*mVolumeData.MapCoordinate([this](ArrakisVolumeData::Density f, int32_t x, int32_t y, int32_t z) -> ArrakisVolumeData::Density {
         if (f == 0) return f;
         int around = 0;
         for (int xi = -1; xi <= 1; ++xi) {
@@ -78,11 +80,12 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
         around = 26;
         if (around == 26) return 10*f;
         else return 0.2f * f;
-    });
+    });*/
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
-    vTransfer.mMaterials[0] = 0;
-    vTransfer.mMaterials[0.2f] = mMaterials.GetIndex("transparentgray");
-    vTransfer.mMaterials[10] = mMaterials.GetIndex("transparentgray_dense");
+    vTransfer.mMaterials[0] = mMaterials.GetIndex("transparentgray");
+    //vTransfer.mMaterials[0.2f] = mMaterials.GetIndex("transparentgray");
+    //vTransfer.mMaterials[10] = mMaterials.GetIndex("transparentgray_dense");
+    std::cout<<"Generating volume hierarchi"<<std::endl;
     mVolumeData.GenerateNTree(vTransfer);
     std::cout<<"Voxels: "<<mVolumeData.VoxelCount()<<" / "<<mVolumeData.GetDimensions().x*mVolumeData.GetDimensions().y*mVolumeData.GetDimensions().z<<std::endl;
     std::cout<<"Volume depth: "<<mVolumeData.VolumeDepth()<<std::endl;
