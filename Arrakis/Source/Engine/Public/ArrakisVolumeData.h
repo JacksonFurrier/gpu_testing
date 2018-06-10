@@ -157,7 +157,7 @@ private:
 
     void ResizeVolume(const glm::uvec3 &aDim);
 
-    Node* GenerateNTree(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const;
+    Node* GenerateNTree(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo, float aMinDensity) const;
     VolumeIndex SerialzeInnerNodes(Node *aNode, InnerNode_gpu *aInnerNodes, LeafNode_gpu *aLeafNodes, uint32_t &aInnerLocation, uint32_t &aLeafLocation) const;
     glm::uvec3 GetLightCacheResolution(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const;
 
@@ -179,7 +179,7 @@ public:
     void LoadFromFolder(const std::string &aFoldername);
     void LoadFromRawFile(const std::string &aFilename, uint32_t aWidth, uint32_t aHeight, uint32_t aDepth, uint32_t aBits);
     void Write(uint8_t *aInnerPtr, uint8_t *aLeafPtr) const;
-    void GenerateNTree(const TransferFunction &aTransfer);
+    void GenerateNTree(const TransferFunction &aTransfer, float aMinDensity);
     void Load(const ArrakisVolueConfig &aConfig, const std::string &aName);
     uint32_t getIGCount() const {assert(mParentNode != nullptr); return mParentNode->getLightDataCount();}
     VkDeviceSize GetInnerBufferSize() const;

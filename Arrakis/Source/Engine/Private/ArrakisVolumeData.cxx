@@ -100,6 +100,20 @@ void ArrakisVolumeData::LoadFromRawFile(const std::string &aFilename, uint32_t a
     uint32_t vBytes = aBits/8;
     uint32_t vMax = 1<<(aBits);
     float vMaxValue = 0;
+    for (uint32_t x = 0; x < aWidth; ++x) {
+        for (uint32_t y = 0; y < aHeight; ++y) {
+            for (uint32_t z = 0; z < aDepth; ++z) {
+                uint32_t value = 0;
+                uint32_t vOffset = x*aHeight*aDepth + y*aDepth + z;
+                for (uint32_t j = 0; j < vBytes; ++j) {
+                    value += (unsigned char)buffer[vOffset*vBytes+vBytes-1-j] << (j*8);
+                }
+                float fvalue = (float)value/vMax;
+                mVolume[x][y][z] = fvalue;
+                vMaxValue = max(vMaxValue, fvalue);
+            }
+        }
+    }
     for (uint32_t i = 0; i*vBytes < vSize; i++) {
         uint32_t value = 0;
         for (uint32_t j = 0; j < vBytes; ++j) {
@@ -343,9 +357,9 @@ bool ArrakisVolumeData::TransferFunction::IsUniform(const ArrakisVolumeData::Vox
     return v1.material == v2.material && std::abs(v1.density-v2.density) <= mDensityTolerance;
 }
 
-void ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer)
+void ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer, float aMinDensity)
 {
-    mParentNode = GenerateNTree(aTransfer, glm::vec3(0,0,0), glm::vec3(GetDimensions()));
+    mParentNode = GenerateNTree(aTransfer, glm::vec3(0,0,0), glm::vec3(GetDimensions()), aMinDensity);
     uint32_t vOffset = 0;
     if (mParentNode != nullptr) {
         mParentNode->InitCache(vOffset);
@@ -358,7 +372,7 @@ glm::uvec3 ArrakisVolumeData::GetLightCacheResolution(const TransferFunction &aT
     return glm::uvec3((aTo-aFrom)*(float)MAX_CACHEENTRY_PER_AXIS / glm::vec3(GetDimensions()));
 }
 
-ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo) const  //ugly, but simple
+ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction &aTransfer, const glm::vec3 &aFrom, const glm::vec3 &aTo, float aMinDensity) const  //ugly, but simple
 {
     glm::vec4 vPosition(aFrom / glm::vec3(GetDimensions()), (aTo.x-aFrom.x) / GetDimensions().x);
     //std::cout<<vPosition.x<<" "<<vPosition.y<<" "<<vPosition.z<<" "<<vPosition.w<<std::endl;
@@ -381,7 +395,8 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
                     vLeaf->at(ix, iy, iz) = aTransfer.Get(f);
                     //vLeaf->at(ix, iy, iz).material = (ix+iy+iz) % 2 == 0 ? 0 : 1;
                     if (!aTransfer.IsUniform(vLeaf->at(ix, iy, iz), vLeaf->at(0, 0, 0))) vLeaf->uniform = false;
-                    if (vLeaf->at(ix, iy, iz).material != ArrakisMaterialManager::EmptyMaterial) empty = false;
+                    //if (vLeaf->at(ix, iy, iz).material != ArrakisMaterialManager::EmptyMaterial) empty = false;
+                    if (vLeaf->at(ix, iy, iz).density > aMinDensity) empty = false;
                 }
             }
         }
@@ -399,13 +414,16 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(const TransferFunction
                 for (uint32_t iz = 0; iz < InnerNode_t::sSIZEZ; ++iz) {
                     Node *vChild = GenerateNTree(aTransfer, 
                                                 lerp(aFrom, aTo, glm::vec3(ix  , iy  , iz  ) / glm::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY, InnerNode_t::sSIZEZ)),
-                                                lerp(aFrom, aTo, glm::vec3(ix+1, iy+1, iz+1) / glm::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY, InnerNode_t::sSIZEZ)));
+                                                lerp(aFrom, aTo, glm::vec3(ix+1, iy+1, iz+1) / glm::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY, InnerNode_t::sSIZEZ)),
+                                                aMinDensity);
                     if (vChild != nullptr) {
                         empty = false;
                         if (uniform) {
                             LeafNode_t *vLeaf = dynamic_cast<LeafNode_t*>(vChild);
                             LeafNode_t *vFirst = dynamic_cast<LeafNode_t*>(vNode->at(0,0,0));
-                            if (vLeaf == nullptr || vFirst == nullptr || !vLeaf->uniform || !vFirst->uniform || !aTransfer.IsUniform(vLeaf->at(0, 0, 0), vFirst->at(0, 0, 0))) uniform = false;
+                            if (vLeaf == nullptr || vFirst == nullptr || !vLeaf->uniform || !vFirst->uniform || !aTransfer.IsUniform(vLeaf->at(0, 0, 0), vFirst->at(0, 0, 0))) {
+                                uniform = false;
+                            }
                         }
                     }
                     vNode->at(ix, iy, iz) = vChild;
