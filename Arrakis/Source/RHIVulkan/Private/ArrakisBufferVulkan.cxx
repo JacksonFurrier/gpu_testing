@@ -27,3 +27,10 @@ uint64_t ArrakisBufferVulkan::MapBufferType(const ArrakisBufferType& aType) cons
     if(aType == ArrakisBufferType::STORAGE)
         return VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
 }
+
+void ArrakisBufferVulkan::Bind(const ArrakisDeviceVulkan* aDevice, VkDeviceMemory aMemory, const VkDeviceSize aOffset) const
+{
+    VkResult U_ASSERT_ONLY vResult;
+    vResult = vkBindBufferMemory(aDevice->GetDevice(), mBuffer, aMemory, aOffset);
+    assert(vResult == VK_SUCCESS);
+}

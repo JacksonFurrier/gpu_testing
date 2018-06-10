@@ -36,20 +36,9 @@ public:
     void RHICreateComputeFence() final override;
     void RHICreateGraphicsPipelineState() final override;
 
-    template<typename T>
-    void RHICreateBuffer(const ArrakisBuffer<T>&& aBuffer, uint64_t aSize) final override
-    {
-
-    }
-
-    template<typename T, class Derived>
-    virtual ArrakisBuffer<T, Derived>* RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) final override    
-    {
-    //ha-ha we can optimize this with an allocator :)    
-    return new ArrakisBuffer< uint32_t, ArrakisBufferVulkan >(aType, aDescriptorIndex, aBindingIndex,
-                                                              new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aSize));
-    }
-
+    void RHICreateBuffer(const ArrakisFrameGraphResource&& aBuffer, uint64_t aSize) final override;
+    ArrakisFrameGraphResource* RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) final override;
+    
     void RHICreateIndexBuffer() final override;
     void RHICreateVertexBuffer() final override;
     void RHICreateSampler() final override;

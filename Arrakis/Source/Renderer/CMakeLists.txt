@@ -1,8 +1,9 @@
 add_library(ArrakisRenderer SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraph.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphAssembler.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBlackBoard.cxx            
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisImGuiRenderModule.cxx            
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBlackBoard.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisImGuiRenderModule.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisPhotonTracerModule.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBuilder.cxx
             #${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
 )

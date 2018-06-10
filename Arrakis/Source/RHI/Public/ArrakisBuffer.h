@@ -1,5 +1,6 @@
 #pragma once
 #include "ArrakisFrameGraphMutableResource.h"
+#include <stdint.h>
 
 enum class ArrakisBufferType : uint8_t
 {
@@ -13,26 +14,26 @@ enum class ArrakisBufferType : uint8_t
     UNDEFINED
 };
 
-template< typename T, class TDerived >
+template<typename T>
 class ArrakisBuffer : public ArrakisFrameGraphResource
 {
 public:
-    using tDataType = T;
-
+    using type = T;
+    
     ArrakisBuffer()
      : mSize(0),
        mType(ArrakisBufferType::UNDEFINED),
        mDescriptorCount(0),
-       mBufferImpl(nullptr)
+       ArrakisFrameGraphResource(sizeof(T))
     {
     }
 
-    ArraksiBuffer(ArrakisBufferType&& aType, const uint32_t aDescriptorIndex, const uint32_t& aBindingIndex, const TDerived* aDerived)
+    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aDescriptorIndex, const uint32_t& aBindingIndex)
      : mSize(0),
        mType(aType),
-       mDescriptorIndex(aDescriptorIndex)
-       mBufferImpl(aDerived)
-    {        
+       mDescriptorIndex(aDescriptorIndex),
+       mBindingIndex(aBindingIndex)
+    {
     }
 
     void AddType(const T& aType)
@@ -69,16 +70,10 @@ private:
     T mData;
 
     uint64_t mSize;
-    uint32_t mSetIndex;
-    uint32_t mBindingIndex;
-
-    ArrakisBufferType mType;
     
-    const TDerived* mBufferImpl;
+    uint32_t mDescriptorCount;
+    uint32_t mDescriptorIndex;
+    uint32_t mBindingIndex;
+    
+    ArrakisBufferType mType;
 };
-
-template <typename T>
-ArrakisBuffer<T>::ArrakisBuffer() 
- : ArrakisFrameGraphResource(sizeof(T))
-{
-}

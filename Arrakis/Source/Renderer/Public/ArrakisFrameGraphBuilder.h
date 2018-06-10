@@ -26,6 +26,8 @@ public:
     ArrakisFrameGraphResource* ReadInput(const std::vector<ArrakisShaderTransformed*>& aShaders);
     ArrakisFrameGraphMutableResource* UseRenderTarget(const std::vector<ArrakisShaderTransformed*>& aShaders);
 
+    void CreateResources(const std::vector<ArrakisShaderTransformed*>& aShaders) const;
+
     //interface to create resources for non-automatic creation
     void CreateTexture();
     void CreateBuffer();

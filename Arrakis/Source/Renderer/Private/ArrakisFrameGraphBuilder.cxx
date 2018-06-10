@@ -1,5 +1,6 @@
 #include "ArrakisFrameGraphBuilder.h"
 
+#include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHI/Public/ArrakisShaderTransformed.h"
 #include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 
@@ -62,7 +63,7 @@ public:
         return vInput ? vInput : nullptr;
     }
 
-    ArrakisFrameGraphMutableResource* UseRenderTarget(const std::vector<ArrakisShaderTransformed*>& aShaders)
+    ArrakisFrameGraphMutableResource* UseRenderTarget(const std::vector<ArrakisShaderTransformed*>& aShaders) //here emit WriteDescriptorSets, CreatePipelineLayouts!
     {
         return nullptr;
     }
@@ -70,6 +71,31 @@ public:
     void Build(const ArrakisFrameGraph& aFrameGraph)
     {
         
+    }
+
+    void CreateResources(const std::vector<ArrakisShaderTransformed*>& aShaders)
+    {        
+        auto* vInputResource = shader->GetInput();
+        while(vInputResource != nullptr)
+        {
+            if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInputResource); vBuffer != nullptr)
+            { 
+                gDynamicRHI->RHICreateBuffer<>(vBuffer->GetType); //how to set size? how to wire in RHI?
+            }
+            vInputResource = vInputResource.mNext;
+        }
+
+        auto* vOutPutResource = shader->GetOutput();
+        while(vOutPutResource != nullptr)
+        {        
+            if(dynamic_cast<ArrakisBuffer*>(vOutPutResource))
+            {
+                gDynamicRHI->RHICreateBuffer();
+            }
+            vOutPutResource = vOutPutResource.mNext;
+        }
+
+        //finished here
     }
 
 };
@@ -100,6 +126,11 @@ ArrakisFrameGraphResource* ArrakisFrameGraphBuilder::ReadInput(const std::vector
 ArrakisFrameGraphMutableResource* ArrakisFrameGraphBuilder::UseRenderTarget(const std::vector<ArrakisShaderTransformed*>& aShaders)
 {
     return mImpl->UseRenderTarget(aShaders);
+}
+
+void ArrakisFrameGraphBuilder::CreateResources(const std::vector<ArrakisShaderTransformed*>& aShaders) const
+{
+    mImpl->CreateResources(aShaders);
 }
 
 void ArrakisFrameGraphBuilder::Build(const ArrakisFrameGraph& aFrameGraph)

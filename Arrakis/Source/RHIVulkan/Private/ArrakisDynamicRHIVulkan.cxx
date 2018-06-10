@@ -126,6 +126,17 @@ bool ArrakisDynamicRHIVulkan::RHIIsRenderingSuspended()
     return false;
 }
 
+void ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisFrameGraphResource&& aBuffer, uint64_t aSize)
+{
+
+}
+
+ArrakisFrameGraphResource* ArrakisDynamicRHIVulkan::RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
+                                                                    const uint32_t& aBindingIndex, uint64_t aSize)
+{
+    return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aSize);
+}
+    
 void ArrakisDynamicRHIVulkan::RHIGetSupportResolution()
 {
 }
