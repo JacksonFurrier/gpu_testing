@@ -2,12 +2,22 @@
 #include <vector> //get rid of this shite
 #include <vulkan/vulkan.h>
 #include "ArrakisDeviceVulkan.h"
+#include "ArrakisShaderTransformed.h"
+#include "ArrakisBuffer.h"
+#include "ArrakisDescriptorSetLayout.h"
 
-class ArrakisDescriptorSetLayoutVulkan
+class ArrakisDescriptorSetLayoutVulkan : public ArrakisDescriptorSetLayout
 {
 public:
-    ArrakisDescriptorSetLayoutVulkan(const ArrakisDeviceVulkan* aDevice, const std::vector<VkDescriptorType>& aDescriptorTypes, 
-                                     const std::vector<uint32_t>& aDescriptorCounts, const std::vector<VkShaderStageFlags>& aStageFlags);
+    ArrakisDescriptorSetLayoutVulkan(const ArrakisDeviceVulkan* aDevice, const std::vector<ArrakisBufferType> aTypes, 
+                                     const uint32_t aDescriptorCount, const ArrakisShaderStage aStage);
+
+    VkShaderStageFlags MapToVulkanShaderStageFlags(const ArrakisShaderStage aStage) const; //might move to a utility namespace
+
+    VkDescriptorType MapToVulkanType(const ArrakisBufferType aType) const;
+
+
+    virtual ~ArrakisDescriptorSetLayoutVulkan(){}
 
     VkDescriptorSetLayout mLayout;
 };

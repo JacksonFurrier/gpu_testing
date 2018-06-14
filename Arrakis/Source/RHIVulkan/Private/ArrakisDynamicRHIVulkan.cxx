@@ -1,5 +1,8 @@
 #include "ArrakisDynamicRHIVulkan.h"
 #include "ArrakisBufferVulkan.h"
+#include "ArrakisDescriptorSetVulkan.h"
+#include "ArrakisDescriptorSetLayoutVulkan.h"
+#include "ArrakisDescriptorPoolVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -125,14 +128,32 @@ bool ArrakisDynamicRHIVulkan::RHIIsRenderingSuspended()
 {
     return false;
 }
-
-void ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisFrameGraphResource&& aBuffer, uint64_t aSize)
+ArrakisDescriptorSet* ArrakisDynamicRHIVulkan::RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout,
+                                                                     const uint32_t aCount)
 {
-
+    return new ArrakisDescriptorSetVulkan(mDevice, dynamic_cast<const ArrakisDescriptorPoolVulkan*>(aPool),
+                                          dynamic_cast<const ArrakisDescriptorSetLayoutVulkan*>(aLayout), aCount);
 }
 
-ArrakisFrameGraphResource* ArrakisDynamicRHIVulkan::RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
-                                                                    const uint32_t& aBindingIndex, uint64_t aSize)
+
+ArrakisDescriptorSetLayout* ArrakisDynamicRHIVulkan::RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
+                                                                                  const ArrakisShaderStage aStage)
+{
+    return new ArrakisDescriptorSetLayoutVulkan(mDevice, aTypes, aDescriptorCount, aStage);
+}
+
+ArrakisDescriptorPool* ArrakisDynamicRHIVulkan::RHICreateDescriptorPool(const uint32_t aSize)
+{
+    return new ArrakisDescriptorPoolVulkan(mDevice, aSize);
+}
+
+void ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize)
+{
+    //do nothing;
+}
+
+ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
+                                                        const uint32_t& aBindingIndex, uint64_t aSize)
 {
     return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aSize);
 }

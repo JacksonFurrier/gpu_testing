@@ -20,8 +20,12 @@ target_include_directories(ArrakisRenderer PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/Private
 )
 
+find_library(ArrakisRHI_Static NAMES
+             ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
+)
+
 set_target_properties(ArrakisRenderer  
                      PROPERTIES 
                      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
 
-target_link_libraries(ArrakisRenderer) # PRIVATE ${ArrakisRHI_Static})
+target_link_libraries(ArrakisRenderer ArrakisRHI)

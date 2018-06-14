@@ -34,3 +34,13 @@ void ArrakisBufferVulkan::Bind(const ArrakisDeviceVulkan* aDevice, VkDeviceMemor
     vResult = vkBindBufferMemory(aDevice->GetDevice(), mBuffer, aMemory, aOffset);
     assert(vResult == VK_SUCCESS);
 }
+
+void ArrakisBufferVulkan::UploadData()
+{
+
+}
+
+void ArrakisBufferVulkan::DownloadData()
+{
+
+}

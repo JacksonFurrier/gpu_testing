@@ -36,8 +36,17 @@ public:
     void RHICreateComputeFence() final override;
     void RHICreateGraphicsPipelineState() final override;
 
-    void RHICreateBuffer(const ArrakisFrameGraphResource&& aBuffer, uint64_t aSize) final override;
-    ArrakisFrameGraphResource* RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) final override;
+    virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout,
+                                                         const uint32_t aCount ) final override;
+
+    ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
+                                                             const ArrakisShaderStage aStage) final override;
+
+    ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) final override;
+
+    void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize) final override;
+
+    ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) final override;
     
     void RHICreateIndexBuffer() final override;
     void RHICreateVertexBuffer() final override;

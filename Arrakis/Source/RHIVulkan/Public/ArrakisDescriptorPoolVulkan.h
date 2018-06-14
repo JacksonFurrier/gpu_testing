@@ -1,8 +1,9 @@
 #pragma once
 #include <vulkan/vulkan.h>
 #include "ArrakisDeviceVulkan.h"
+#include "ArrakisDescriptorPool.h"
 
-class ArrakisDescriptorPoolVulkan
+class ArrakisDescriptorPoolVulkan : public ArrakisDescriptorPool
 {
 public:
     ArrakisDescriptorPoolVulkan();

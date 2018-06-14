@@ -4,7 +4,7 @@
 #include "ArrakisDeviceVulkan.h"
 #include <vulkan/vulkan.h>
 
-class ArrakisBufferVulkan
+class ArrakisBufferVulkan : public ArrakisBuffer
 {
 public:
     ArrakisBufferVulkan() {}
@@ -15,6 +15,10 @@ public:
     inline uint64_t MapBufferType(const ArrakisBufferType& aType) const;
 
     void Bind(const ArrakisDeviceVulkan* aDevice, VkDeviceMemory aMemory, const VkDeviceSize aOffset) const;
+
+    void UploadData() final override;
+
+    void DownloadData() final override;
 
 private:
     VkBuffer mBuffer;

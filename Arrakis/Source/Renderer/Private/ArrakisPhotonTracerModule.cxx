@@ -1,6 +1,6 @@
 #include <functional>
 
-#include "ArrakisPohotonTracerModule.h"
+#include "ArrakisPhotonTracerModule.h"
 #include "ArrakisFrameGraph.h"
 #include "ArrakisFrameGraphBlackBoard.h"
 #include "RHI/Public/ArrakisFrameGraphResource.h"
@@ -16,14 +16,14 @@ namespace ArrakisPhotonTracerModule
     };
 };
 
-ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders)
+ArrakisFrameGraphResource* ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders)
 {    
-    const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisImGuiRenderData>("PhotonTracer",
+    const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisPhotonTracerData>("PhotonTracer",
         [&](ArrakisFrameGraphBuilder& aBuilder) // Setup - Compile
         {
-            ArrakisFrameGraphResource* vResource = aBuilder.CreateResources(aShaders);            
+            aBuilder.CreateResources(aShaders);            
         },
-        [=](const ArrakisImGuiRenderData& aData, const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext) //Execute
+        [=](const ArrakisPhotonTracerData& aData, const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext) //Execute
         {
             DispatchPhotonTracer(aRenderContext, aResources);
         }
@@ -33,8 +33,8 @@ ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddPhotonTracerPass(Arrakis
 }
 
 //High level description and ordering of draw commands
-void ArrakisImGuiRenderModule::DispatchPhotonTracer(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource)
+void ArrakisPhotonTracerModule::DispatchPhotonTracer(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource)
 {
     //kick off rendering to RHI
-    aRenderContext->RHIDispatchComputeShader(aRenderPassResource); //decide what to do here(dispatch shader or submit commandbuffer or run pipeline?)
+    //aRenderContext->RHIDispatchComputeShader(aRenderPassResource); //decide what to do here(dispatch shader or submit commandbuffer or run pipeline?)
 }

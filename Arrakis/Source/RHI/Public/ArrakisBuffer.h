@@ -14,17 +14,28 @@ enum class ArrakisBufferType : uint8_t
     UNDEFINED
 };
 
+struct ArrakisBufferBlock
+{
+
+};
+
 template<typename T>
+struct ArrakisBufferBlockContainer : public ArrakisBufferBlock
+{
+    using type = T; //TODO: delegate up type
+};
+
 class ArrakisBuffer : public ArrakisFrameGraphResource
 {
 public:
-    using type = T;
-    
+
     ArrakisBuffer()
      : mSize(0),
        mType(ArrakisBufferType::UNDEFINED),
        mDescriptorCount(0),
-       ArrakisFrameGraphResource(sizeof(T))
+       mDescriptorIndex(0),
+       mBindingIndex(0),
+       ArrakisFrameGraphResource(sizeof(ArrakisBufferBlock))
     {
     }
 
@@ -32,17 +43,13 @@ public:
      : mSize(0),
        mType(aType),
        mDescriptorIndex(aDescriptorIndex),
-       mBindingIndex(aBindingIndex)
+       mBindingIndex(aBindingIndex),
+       mDescriptorCount(0)
     {
     }
 
-    void AddType(const T& aType)
-    {
-        mData = aType;
-    }
-
-    void UploadData();
-    void DownloadData();
+    virtual void UploadData() = 0;
+    virtual void DownloadData() = 0;
 
     //Size query and override is necessary
     const uint64_t& GetSize() const
@@ -65,15 +72,15 @@ public:
     {
         mType = aType;
     }
-    
-private:
-    T mData;
 
+    const uint32_t mDescriptorCount;
+    const uint32_t mDescriptorIndex;
+    const uint32_t mBindingIndex;
+
+private:
     uint64_t mSize;
     
-    uint32_t mDescriptorCount;
-    uint32_t mDescriptorIndex;
-    uint32_t mBindingIndex;
-    
+    ArrakisBufferBlock* mData;
+
     ArrakisBufferType mType;
 };

@@ -1,6 +1,11 @@
 #pragma once
 #include <arrakisrhi_export.h>
 #include "ArrakisBuffer.h"
+#include "ArrakisShaderTransformed.h"
+#include "ArrakisDescriptorPool.h"
+#include "ArrakisDescriptorSetLayout.h"
+#include "ArrakisDescriptorSet.h"
+#include <vector>
 
 //Interface
 class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
@@ -124,9 +129,12 @@ public:
 
     virtual void RHICreateGraphicsPipelineState() = 0;
 
-    virtual void RHICreateBuffer(const ArrakisFrameGraphResource&& aBuffer, uint64_t aSize) = 0;
+    virtual void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize) = 0;
     
-    virtual ArrakisFrameGraphResource* RHICreateBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) = 0;
+    virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout, const uint32_t aCount ) = 0;
+    virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes, const ArrakisShaderStage aStage) = 0;
+    virtual ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) = 0;
+    virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) = 0;
 
     virtual void RHICreateIndexBuffer() = 0;
     virtual void RHICreateVertexBuffer() = 0; //copy, transfer etc...
