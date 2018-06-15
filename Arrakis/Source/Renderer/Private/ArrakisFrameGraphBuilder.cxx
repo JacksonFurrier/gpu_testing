@@ -81,7 +81,7 @@ public:
             vTotalDescCount += shader->mDescriptorCount;
         }
 
-        auto vDescPool = gDynamicRHI->RHICreateDescriptorPool(vTotalDescCount); //ad type checking here!
+        auto vDescriptorPool = gDynamicRHI->RHICreateDescriptorPool(vTotalDescCount); //ad type checking here!
 
         for(const auto shader : aShaders)
         {            
@@ -109,7 +109,7 @@ public:
             auto vDescSetLayout = gDynamicRHI->RHICreateDescriptorSetLayout(shader->mDescriptorCount, vBufferTypes, shader->GetStage());// will need better design!
 
             //traverse resources and allocate them
-            auto* vInputResource = shader->GetInput();
+            vInputResource = shader->GetInput();
             while(vInputResource != nullptr)
             {
                 if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInputResource); vBuffer != nullptr)
@@ -121,7 +121,7 @@ public:
                 vInputResource = vInputResource->mNext;
             }
 
-            auto* vOutPutResource = shader->GetOutput();
+            vOutPutResource = shader->GetOutput();
             while(vOutPutResource != nullptr)
             {        
                 if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vOutPutResource); vBuffer != nullptr)
