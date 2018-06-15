@@ -131,8 +131,7 @@ public:
                 vOutPutResource = vOutPutResource->mNext;
             }
         }
-    }
-
+    }    
 };
 
 

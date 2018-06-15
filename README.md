@@ -8,20 +8,14 @@ The repo of newer done, in all of its highness.
 
 ### Mandatory packages SDK ###
 * [Vulkan LunarG SDK](https://vulkan.lunarg.com/)
-* [DirectXShaderCompiler](https://github.com/Microsoft/DirectXShaderCompiler)
-* [GLSlang](https://github.com/KhronosGroup/glslang)
-* [SPIR-V Cross](https://github.com/KhronosGroup/SPIRV-Cross)
-* [Smol-V](https://github.com/aras-p/smol-v)
-* [facebook/zstd](https://github.com/JacksonFurrier/zstd)
-* [tinyfiledialogs]((https://www.jetbrains.com/idea/download/#section=windows))
-* [dearImGui](https://github.com/ocornut/imgui)
 * [Google test](https://github.com/google/googletest)
-* [Assimp?](https://github.com/assimp/assimp)
 * [glm](http://glm.g-truc.net/0.9.8/index.html)
 
 ### Sample environment set-up ###
- 
-	 
+
+Use whatever IDE as a weapon of choice
+
+
 
 ### Contact ###
 
