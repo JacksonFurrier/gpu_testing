@@ -1,6 +1,5 @@
 #pragma once
 #include <vector> //get rid of this shite
-#include <vulkan/vulkan.h>
 #include "ArrakisDeviceVulkan.h"
 #include "ArrakisShaderTransformed.h"
 #include "ArrakisBuffer.h"

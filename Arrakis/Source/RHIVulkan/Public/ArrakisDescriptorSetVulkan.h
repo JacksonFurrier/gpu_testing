@@ -1,5 +1,4 @@
 #pragma once
-#include <vulkan/vulkan.h>
 #include "ArrakisDescriptorSetLayoutVulkan.h"
 #include "ArrakisDescriptorPoolVulkan.h"
 #include "ArrakisDescriptorSet.h"

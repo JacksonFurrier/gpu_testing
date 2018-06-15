@@ -1,16 +1,15 @@
 #include "ArrakisDescriptorSetLayoutVulkan.h"
-#include <cassert>
+#include <algorithm>
 
 ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(const ArrakisDeviceVulkan* aDevice, const std::vector<ArrakisBufferType> aTypes, 
                                                                    const uint32_t aDescriptorCount, const ArrakisShaderStage aStage)
 {
-
     std::vector<uint32_t> vDescriptorCounts(aDescriptorCount);
-    vDescriptorCounts.fill(1);
+    std::fill(vDescriptorCounts.begin(), vDescriptorCounts.end(), 1);
 
     std::vector<VkShaderStageFlags> vStageFlags(aDescriptorCount);
-    vStageFlags.fill(MapToVulkanShaderStageFlags(aStage));
-
+    std::fill(vStageFlags.begin(), vStageFlags.end(), MapToVulkanShaderStageFlags(aStage));
+    
     std::vector<VkDescriptorType> vDescriptorTypes(aDescriptorCount);
     for(uint32_t i = 0; i < vDescriptorTypes.size(); ++i)
     {
@@ -19,8 +18,8 @@ ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(const Arrakis
 
     VkResult U_ASSERT_ONLY vResult;
 
-    std::vector<VkDescriptorSetLayoutBinding> vBindings(aDescriptorCounts.size());
-    for (uint32_t i = 0; i < aDescriptorCounts.size(); ++i) {
+    std::vector<VkDescriptorSetLayoutBinding> vBindings(vDescriptorCounts.size());
+    for (uint32_t i = 0; i < vDescriptorCounts.size(); ++i) {
         VkDescriptorSetLayoutBinding &vLayoutBindings = vBindings[i];
         vLayoutBindings.binding = i;
         vLayoutBindings.descriptorType = vDescriptorTypes[i];
@@ -34,7 +33,7 @@ ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(const Arrakis
     vLayoutInfo.pBindings = vBindings.data();
 
     vResult = vkCreateDescriptorSetLayout(aDevice->GetDevice(), &vLayoutInfo, nullptr, &mLayout);
-    assert(vResult == VK_SUCCESS);
+    assert:(vResult == VK_SUCCESS);
 }
 
 VkShaderStageFlags ArrakisDescriptorSetLayoutVulkan::MapToVulkanShaderStageFlags(const ArrakisShaderStage aStage) const

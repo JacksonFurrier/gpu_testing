@@ -1,7 +1,7 @@
 #pragma once
 
-#include "ArrakisRHIVulkanPrivate.h"
 #include "ArrakisConfigurationVulkan.h"
+#include "ArrakisRHIVulkanPrivate.h"
 #include <vector>
 
 class ArrakisQueueVulkan;
@@ -36,5 +36,4 @@ private:
 
     ArrakisQueueVulkan* mQueue;
     const bool mIsDeviceGroup = false;
-
 };

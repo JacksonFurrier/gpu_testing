@@ -1,0 +1,3 @@
+/build
+*.spv
+/Arrakis/Source/Renderer/Generated/.*h

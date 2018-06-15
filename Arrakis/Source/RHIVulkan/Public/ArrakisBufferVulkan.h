@@ -2,7 +2,6 @@
 
 #include "ArrakisBuffer.h"
 #include "ArrakisDeviceVulkan.h"
-#include <vulkan/vulkan.h>
 
 class ArrakisBufferVulkan : public ArrakisBuffer
 {

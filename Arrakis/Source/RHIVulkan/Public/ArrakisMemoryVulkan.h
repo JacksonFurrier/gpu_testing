@@ -1,6 +1,5 @@
 #pragma once
 #include "ArrakisDeviceVulkan.h"
-#include <vulkan/vulkan.h>
 #include <vector>
 
 namespace ArrakisBufferAllocatorVulkan

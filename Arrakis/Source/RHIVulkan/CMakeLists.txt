@@ -1,9 +1,9 @@
 add_library(ArrakisRHIVulkan SHARED 
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisBufferVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDebugVulkan.cxx
-            #${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorPoolVulkan.cxx
-            #${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorSetLayoutVulkan.cxx
-            #${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorSetVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorPoolVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorSetLayoutVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorSetVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDeviceVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDeviceVulkan.h
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDynamicRHIVulkan.cxx

@@ -8,9 +8,9 @@ ArrakisDescriptorSetVulkan::ArrakisDescriptorSetVulkan(const ArrakisDeviceVulkan
 
     VkDescriptorSetAllocateInfo vSetInfo = {};
     vSetInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-    vSetInfo.descriptorPool = aDescriptorPool.mPool;
+    vSetInfo.descriptorPool = aDescriptorPool->mPool;
     vSetInfo.descriptorSetCount = aDescSetCount;
-    vSetInfo.pSetLayouts = &aDescSetLayout.mLayout;
+    vSetInfo.pSetLayouts = &aDescSetLayout->mLayout;
 
     vResult = vkAllocateDescriptorSets(aDevice->GetDevice(), &vSetInfo, &mSet);
     assert(vResult == VK_SUCCESS);

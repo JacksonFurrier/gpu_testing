@@ -17,4 +17,5 @@
     //few more to come
 #endif
 
+#define VULKAN_DYNAMICALLYLOADED 1
 //some more global Vulkan API settings

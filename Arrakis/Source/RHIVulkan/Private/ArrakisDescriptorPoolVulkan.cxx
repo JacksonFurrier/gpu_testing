@@ -14,6 +14,7 @@ ArrakisDescriptorPoolVulkan::ArrakisDescriptorPoolVulkan() : mPool(nullptr)
 }
 
 ArrakisDescriptorPoolVulkan::ArrakisDescriptorPoolVulkan(const ArrakisDeviceVulkan* aDevice, uint64_t aSize)
+ : mPool(nullptr)
 {
     VkResult U_ASSERT_ONLY vResult;
 
