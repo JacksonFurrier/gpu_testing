@@ -33,7 +33,7 @@ ArrakisRenderingPrimitiveVulkan::ArrakisRenderingPrimitiveVulkan(MESH aPrimitive
 
 void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
 
-    mMaterials.AddMaterial("testmaterial", ArrakisMaterial(false, 0, glm::vec3(10), glm::vec3(0)));
+    //mMaterials.AddMaterial("testmaterial", ArrakisMaterial(false, 0, glm::vec3(10), glm::vec3(0)));
     mMaterials.AddMaterial("solidwhite", ArrakisMaterial(true, 0, glm::vec3(1), glm::vec3(0)));
     mMaterials.AddMaterial("transparentgray", ArrakisMaterial(false, 0, glm::vec3(5), glm::vec3(0)));
     mMaterials.AddMaterial("transparentgray_dense", ArrakisMaterial(false, 0, glm::vec3(10), glm::vec3(0)));
@@ -47,10 +47,10 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     mMeshManager.GenerateCornellBox(glm::vec3(1.05f), glm::vec3(0.5f), mMaterials.GetIndex("solidwhite"), mMaterials.GetIndex("solidred"), mMaterials.GetIndex("solidgreen"));
     //mMeshManager.GeneratePhotons(PHOTON_COUNT);
     std::cout<<"Loading volume"<<std::endl;
-    mVolumeData.LoadEmpty(glm::uvec3(32,32,32));
+    //mVolumeData.LoadEmpty(glm::uvec3(32,32,32));
     //for (int32_t x = 9; x < 23; ++x) for (int32_t y = 9; y < 23; ++y) for (int32_t z = 9; z < 23; ++z)
     //    mVolumeData.SetVoxel(1, glm::uvec3(x,y,z));
-    mVolumeData.SetVoxel(1, glm::uvec3(16,16,16));
+    //mVolumeData.SetVoxel(1, glm::uvec3(16,16,16));
     //mVolumeData.LoadTest();
     //mVolumeData.LoadBunny();
     mVolumeData.Load(mVolumeConfig, "fuel");

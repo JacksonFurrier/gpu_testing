@@ -391,7 +391,7 @@ void ReconstructVolume(inout RayState state, vec2 steplimit)
 {
 	vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
 	state.distance = fixedstepsize;
-	if (inside(state.pos, -voxelsize, innervolume.size.xyz)) {
+	if (inside(state.pos, vec3(0), innervolume.size.xyz-voxelsize)) {
 		//state.distance = fixedstepsize;
 		vec3 uvs = state.pos/voxelsize;
 		uvs -= floor(uvs);
@@ -423,9 +423,9 @@ void ReconstructVolume(inout RayState state, vec2 steplimit)
 			float c111 = SampleVolume(state.pos+vec3(1,1,1)*voxelsize, node, spacepos, spacesize);
 
 			state.normal = normalize(-vec3(
-				c100*(1-uvs.y)*(1-uvs.z) + c101*(1-uvs.y)*uvs.z + c110*uvs.y*(1-uvs.z) + c111*uvs.y*uvs.z - c000*(1-uvs.y)*(1-uvs.z) - c001*(1-uvs.y)*uvs.z - c010*uvs.y*(1-uvs.z) - c011*uvs.y*uvs.z,
+				-c000*(1-uvs.y)*(1-uvs.z) - c001*(1-uvs.y)*uvs.z - c010*uvs.y*(1-uvs.z)- c011*uvs.y*uvs.z + c100*(1-uvs.y)*(1-uvs.z) + c101*(1-uvs.y)*uvs.z + c110*uvs.y*(1-uvs.z) + c111*uvs.y*uvs.z,
 				-c000*(1-uvs.x)*(1-uvs.z) - c001*(1-uvs.x)*uvs.z + c010*(1-uvs.x)*(1-uvs.z) + c011*(1-uvs.x)*uvs.z - c100*uvs.x*(1-uvs.z) - c101*uvs.x*uvs.z + c110*uvs.x*(1-uvs.z) + c111*uvs.x*uvs.z,
-				-c000*(1-uvs.x)*(1-uvs.y) + c001*(1-uvs.x)*(1-uvs.y) - c010*(1-uvs.x)*uvs.y + c011*(uvs.x-1)*uvs.y * c100*uvs.x*(1-uvs.y) + c101*uvs.x*(1-uvs.y) - c110*uvs.x*uvs.y + c111*uvs.x*uvs.y
+				-c000*(1-uvs.x)*(1-uvs.y) + c001*(1-uvs.x)*(1-uvs.y) - c010*(1-uvs.x)*uvs.y + c011*(1-uvs.x)*uvs.y - c100*uvs.x*(1-uvs.y) + c101*uvs.x*(1-uvs.y) - c110*uvs.x*uvs.y + c111*uvs.x*uvs.y
 			));
 			
 
@@ -439,16 +439,16 @@ void ReconstructVolume(inout RayState state, vec2 steplimit)
 
 			state.density = c0 * (1.0-uvs.z) + c1*uvs.z;
 
-			//c000 * (1-x)(1-y)(1-z)
-			//c001 * (1-x)(1-y)z
-			//c010 * (1-x)y(1-z)
-			//c011 * (1-x)yz
-			//c100 * x(1-y)(1-z)
-			//c101 * x(1-y)z
-			//c110 * xy(1-z)
-			//c111 * xyz
+			//c000 * (1-x)*(1-y)*(1-z)
+			//c001 * (1-x)*(1-y)*z
+			//c010 * (1-x)*y*(1-z)
+			//c011 * (1-x)*y*z
+			//c100 * x*(1-y)*(1-z)
+			//c101 * x*(1-y)*z
+			//c110 * x*y*(1-z)
+			//c111 * x*y*z
 			//ddensity/dx = -c000*(1-y)*(1-z) - c001*(1-y)*z - c010*y*(1-z) - c011*y*z + c100*(1-y)*(1-z) + c101*(1-y)*z + c110*y*(1-z) + c111*y*z
-			//ddensity/xy = -c000*(1-x)*(1-z) - c001*(1-x)*z + c010*(1-x)*(1-z) + c011*(1-x)*z - c100*x*(1-z) - c101*x*z + c110*x*(1-z) + c111*x*z
+			//ddensity/dy = -c000*(1-x)*(1-z) - c001*(1-x)*z + c010*(1-x)*(1-z) + c011*(1-x)*z - c100*x*(1-z) - c101*x*z + c110*x*(1-z) + c111*x*z
 			//ddensity/dz = -c000*(1-x)*(1-y) + c001*(1-x)*(1-y) - c010*(1-x)*y + c011*(x-1)*y * c100*x*(1-y) + c101*x*(1-y) - c110*x*y + c111*x*y
 		} else {
 			//state.density = 0;
@@ -464,7 +464,7 @@ void ReconstructVolume(inout RayState state, vec2 steplimit)
 void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
 	vec3 voxelsize = innervolume.size.xyz / (innervolume.dim.xyz-1);
 	state.distance = fixedstepsize;
-	if (inside(state.pos, -voxelsize, innervolume.size.xyz)) {
+	if (inside(state.pos, vec3(0), innervolume.size.xyz-voxelsize)) {
 		state.density = SampleVolume(state.pos, state.node, state.spacepos, state.spacesize);
 	} else state.density = 0;
 }
