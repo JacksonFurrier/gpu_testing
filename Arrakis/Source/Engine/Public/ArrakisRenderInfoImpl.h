@@ -229,6 +229,15 @@ public:
 
         InitGraphics();
 
+        /*VkFormatFeatureFlags features = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT;
+        for (uint32_t i = 0; i < 185; ++i) {
+            VkFormatProperties props;
+            vkGetPhysicalDeviceFormatProperties(mRenderContext->mPhysicalDevice, VkFormat(i), &props);
+            if ((props.linearTilingFeatures & features) != features || (props.optimalTilingFeatures  & features) != features) {
+                std::cout << i << std::endl;
+            }
+        }*/
+
         return vResult;
     }
 private:

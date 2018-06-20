@@ -14,17 +14,22 @@
 
 #define DEBUG
 
-const float luminance_stepsize = 0.03;
+const float luminance_stepsize = 0.05;
 const float SHADOWRANGE = 3;
 const vec2 shadow_stepsize = vec2(0.05, SHADOWRANGE);
 
 const vec2 stepsize_limit = vec2(0.005, 0.05);
+const float min_stepsize = 0.0005;
 const float fixedstepsize = 0.01;
 const float STEPSIZE_SHADOW = 0.05;
 const float photonrange = 0.003f;
 const float earlyterminationlimit = 0.01f;
 
 in vec4 gl_FragCoord;
+
+layout(std430) struct TransferSettings {
+	vec4 options;
+};
 
 layout(std140, set = 0, binding = 0) readonly buffer param_block {
 	vec4 light_pos;
@@ -33,6 +38,7 @@ layout(std140, set = 0, binding = 0) readonly buffer param_block {
 	mat4 view_projection;
 	vec4 campos;
 	ivec4 options;
+	TransferSettings transfer;
 } params;
 
 layout(std430) struct SphericalHarmonics {
@@ -106,6 +112,7 @@ layout(std430, set = 0, binding = 6) readonly buffer IrradianceCacheBlock {
 	IrradianceCacheEntry entries[];
 } irradiance;
 
+
 layout(location = 0) out vec4 fragcolor;
 
 layout(location = 0) in vec3 vertcolor;
@@ -135,6 +142,9 @@ struct RayState {
 	uint material;
 	vec3 luminance;
 	vec3 normal;
+#ifdef DEBUG
+	uvec4 testdata;	//stepcount; reconstruct; interpolation count
+#endif
 };
 
 uvec3 getSign(vec3 invDir) {
@@ -305,6 +315,9 @@ bool GetRayState(vec3 origin, vec3 dir, float near, float far, inout RayState st
 	state.lastlight = INFINITY;
 	state.spacepos = vec3(0);
 	state.spacesize = vec3(0);
+#ifdef DEBUG
+	state.testdata = uvec4(0);
+#endif
 	return ret;
 }
 
@@ -382,7 +395,7 @@ bool isLeaf(int node) { return node < 0; }
 
 uint Transfer(float density)
 {
-	return density > 0.02
+	return density > params.transfer.options.x && density < params.transfer.options.y
 		? 1
 		: 0;
 }
@@ -391,7 +404,13 @@ void ReconstructVolume(inout RayState state, vec2 steplimit)
 {
 	vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
 	state.distance = fixedstepsize;
+
 	if (inside(state.pos, vec3(0), innervolume.size.xyz-voxelsize)) {
+
+
+#ifdef DEBUG
+		state.testdata.y = state.testdata.y+1;
+#endif
 		//state.distance = fixedstepsize;
 		vec3 uvs = state.pos/voxelsize;
 		uvs -= floor(uvs);
@@ -406,6 +425,11 @@ void ReconstructVolume(inout RayState state, vec2 steplimit)
 		//state.distance = min(fixedstepsize, state.range); //EstimateDistance(state.spacepos, sb, voxelsize, state, steplimit);
 		vec3 p = state.pos+voxelsize;
 		if (p.x >= sb.x || p.y >= sb.y || p.z >= sb.z || isLeaf(state.node)) {			//only interpolate if the other samples might be different
+
+
+#ifdef DEBUG
+			state.testdata.z = state.testdata.z+1;
+#endif
 			//state.density = c000 + 1;
 			//state.distance = min(fixedstepsize, state.range);
 			//return;
@@ -470,6 +494,10 @@ void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
 }
 
 bool StepState(inout RayState state, vec2 steplimit) {
+
+#ifdef DEBUG
+	state.testdata.x = state.testdata.x+1;
+#endif
 
 	ReconstructVolume(state, steplimit);
 	state.material = Transfer(state.density);
@@ -555,9 +583,6 @@ void FindPhoton(vec3 pos, float r, int startpos, out vec3 energy)
 }
 
 vec3 getTransmittance(vec3 pos, vec3 dir, float range, bool solid_last) {
-#ifdef DEBUG
-	if (params.options.z == 1) return vec3(1);
-#endif
 	//if (pos.x > 0.25 && pos.x < 0.75 && pos.y > 0.25 && pos.y < 0.75) return vec3(1);
 	//else return vec3(0);
 	vec3 trans = vec3(1.0);
@@ -601,7 +626,14 @@ vec3 collectLightSurface(vec3 pos, vec3 normal)
 		vec3 shadow = vec3(1);
 		float cos_term = clamp(dot(Ldir, normal), 0, 1);
 		if (cos_term > 0) {
-			shadow = getTransmittance(pos+Ldir, Ldir, min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), false);
+#ifdef DEBUG
+			if (params.options.z == 1) shadow = vec3(1);
+			else {
+#endif
+				shadow = getTransmittance(pos+Ldir, Ldir, min(SHADOWRANGE, length(lights.data[i].pos.xyz-pos)), false);
+#ifdef DEBUG
+			}
+#endif
 			//shadow = vec3(1);
 		}
 		float Ldist = length(lights.data[i].pos.xyz - pos);
@@ -706,8 +738,12 @@ void main()
 				transmittance *= tr;
 			}
 		}
-		//fragcolor = vec4(color,1);
-		//return;
+#ifdef DEBUG
+			if (params.options.w == 1) {
+				fragcolor = vec4(vec3(0.01)*rayState.testdata.xyz,1);
+				return;
+			}
+#endif
 
 		color = transmittance*color + scatteredLuminance;
 		//fragcolor = vec4(transmittance,1);

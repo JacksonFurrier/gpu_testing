@@ -53,7 +53,9 @@ void ArrakisRenderingPrimitiveVulkan::SetUpScene() {
     //mVolumeData.SetVoxel(1, glm::uvec3(16,16,16));
     //mVolumeData.LoadTest();
     //mVolumeData.LoadBunny();
-    mVolumeData.Load(mVolumeConfig, "fuel");
+    //mVolumeData.Load(mVolumeConfig, "fuel");
+    mVolumeData.Load(mVolumeConfig, "carp");
+    mVolumeData.SetDimensions(glm::uvec3(512,512,512));
     //mVolumeData.LoadFromFile("D:/Models/CT Angiogram/Data/", "D:/Models/CT Angiogram/Data/angiogram.txt");
     //mVolumeData.LoadFromFolder("D:/Models/Softneta/Anonymized20171129/series-000000");
     //mVolumeData.LoadFromFolder("D:/Models/CT Angiogram/Data/DICOM/PA0/ST0/SE1");

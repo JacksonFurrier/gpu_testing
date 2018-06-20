@@ -35,6 +35,7 @@ public:
         std::vector<VkCommandBuffer> mWorkerCmds;
 
         VkBuffer mBuffer;
+        VkBuffer mTransferBuffer;
         uint8_t* mBase;
         VkDescriptorSet mDescriptorSet;
     };

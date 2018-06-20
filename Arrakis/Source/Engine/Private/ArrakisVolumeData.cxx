@@ -100,33 +100,23 @@ void ArrakisVolumeData::LoadFromRawFile(const std::string &aFilename, uint32_t a
     uint32_t vBytes = aBits/8;
     uint32_t vMax = 1<<(aBits);
     float vMaxValue = 0;
-    for (uint32_t x = 0; x < aWidth; ++x) {
+    uint32_t vOffset = 0;
+    for (uint32_t z = 0; z < aDepth; ++z) {
         for (uint32_t y = 0; y < aHeight; ++y) {
-            for (uint32_t z = 0; z < aDepth; ++z) {
+            for (uint32_t x = 0; x < aWidth; ++x) {
+            
                 uint32_t value = 0;
-                uint32_t vOffset = x*aHeight*aDepth + y*aDepth + z;
+                //uint32_t vOffset = x + y*aWidth + z*aWidth*aHeight;
                 for (uint32_t j = 0; j < vBytes; ++j) {
                     value += (unsigned char)buffer[vOffset*vBytes+vBytes-1-j] << (j*8);
                 }
+                vOffset++;
                 float fvalue = (float)value/vMax;
                 mVolume[x][y][z] = fvalue;
                 vMaxValue = max(vMaxValue, fvalue);
             }
         }
     }
-    for (uint32_t i = 0; i*vBytes < vSize; i++) {
-        uint32_t value = 0;
-        for (uint32_t j = 0; j < vBytes; ++j) {
-            value += (unsigned char)buffer[i*vBytes+vBytes-1-j] << (j*8);
-        }
-        float fvalue = (float)value/vMax;
-        uint32_t z = i % aDepth;
-        uint32_t y = (i/aDepth) % aHeight;
-        uint32_t x = (i/aDepth/aHeight);// % vVoxels;
-        mVolume[x][y][z] = fvalue;
-        vMaxValue = max(vMaxValue, fvalue);
-    }
-
     delete [] buffer;
 }
 
