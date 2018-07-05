@@ -6,14 +6,9 @@ class ArrakisWindow
 {
 public:
 
-    ArrakisWindow(){}
+    ArrakisWindow();
 
-    ArrakisWindow(const char* aName, uint32_t aWidth, uint32_t aHeight) :
-        mName(aName),
-        mWidht(aWidth),
-        mHeight(aHeight)
-    {
-    }
+    ArrakisWindow(const char* aName, uint32_t aWidth, uint32_t aHeight){}
 
     //swap buffers functionality needed?
 
@@ -23,6 +18,9 @@ public:
     void* mWindowHandle;
 
 protected:
+
+    void InitWindow();
+
     uint32_t mWidht;
     uint32_t mHeight;
     const char* mName;

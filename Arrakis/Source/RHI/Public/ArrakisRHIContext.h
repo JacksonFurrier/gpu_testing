@@ -11,8 +11,8 @@ class ARRAKISRHI_EXPORT ArrakisRHIContext
 {
 public:
     ArrakisRHIContext();
-
     ~ArrakisRHIContext() = default;
+    
 protected:
     ArrakisComputeContext* mCompute;
     ArrakisRenderContext* mRender;
