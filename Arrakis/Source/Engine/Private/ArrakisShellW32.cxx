@@ -1,5 +1,6 @@
 #include "ArrakisShellW32.h"
 #include "ArrakisRHI.h"
+#include "ArrakisRHIContext.h"
 #include "Windows/LibraryUtilitiesWindows.h"
 
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName)    
@@ -13,9 +14,18 @@ void ArrakisShellW32::AddGameTime(float aTime)
 
 void ArrakisShellW32::InitRenderingEnvironment()
 {
-    //startup Renderer and RHI, mwam    
+    //startup Renderer and RHI, ugly but still prototype
     auto vArrakisRHIInit = Windows::LoadFunction<void (*)()>("ArrakisRHId.dll", "?ArrakisRHIInit@@YAXXZ");
     vArrakisRHIInit();
+
+    //get function to create a window
+    auto vArrakisCreateWindow = Windows::LoadFunction<ArrakisWindow* (*)(uint32_t, uint32_t, const char*, ArrakisWindow*)>("ArrakisRHId.dll",
+                                                                                                                           "?CreateWindow@@YAXXZ");
+    auto* vWindow = vArrakisCreateWindow(1920, 1080, "Arrakis", nullptr); //get here info about max resolution on current platform
+
+    //get function to create a context
+    auto vArrakisMakeContext = Windows::LoadFunction<void (*)(ArrakisWindow*)>("ArrakisRHId.dll", "?MakeContext@@YAXXZ");
+    vArrakisMakeContext(vWindow); //create context with current window
 }
 
 void ArrakisShellW32::Run()

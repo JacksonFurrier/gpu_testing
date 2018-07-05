@@ -101,7 +101,7 @@ public:
     //and further mor useless functionality...
 };
 
-
+class ArrakisWindow;
 //Huge interface
 class ARRAKISRHI_EXPORT ArrakisDynamicRHI
 {
@@ -150,8 +150,9 @@ public:
     virtual void RHIUpdateTexture2D() = 0;
     virtual void RHIUpdateTexture3D() = 0;
     
-    virtual void RHICreateViewport() = 0;
+    virtual ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow) = 0;
     virtual void RHIResizeViewport() = 0;//add functionality for pixel format
+    virtual void RHISetContext(ArrakisWindow* aWindow) = 0;
     //TODO: should have tick function?
 
     //For debug and user feeling
@@ -175,12 +176,25 @@ public:
 
 //Context based API....
 extern ARRAKISRHI_EXPORT ArrakisDynamicRHI* gDynamicRHI;
-extern ARRAKISRHI_EXPORT ArrakisRenderContext* gDefaultContext;
-extern ARRAKISRHI_EXPORT ArrakisComputeContext* gComputeContext;
 
 __forceinline class ArrakisRenderContext* GetRenderContext()
 {    
     return gDynamicRHI->RHIGetDefaultContext();
+}
+
+__forceinline ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
+{
+    return gDynamicRHI->RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
+}
+
+__forceinline void RHISetContext(ArrakisWindow* aWindow)
+{
+    gDynamicRHI->RHISetContext(aWindow);
+}
+
+__forceinline ArrakisComputeContext* RHIGetDefaultComputeContext()
+{
+    return gDynamicRHI->RHIGetDefaultComputeContext();
 }
 
 inline void DefragmentTexturePool()
