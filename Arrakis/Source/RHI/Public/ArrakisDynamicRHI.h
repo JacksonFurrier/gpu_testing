@@ -175,7 +175,8 @@ public:
 
 //Context based API....
 extern ARRAKISRHI_EXPORT ArrakisDynamicRHI* gDynamicRHI;
-
+extern ARRAKISRHI_EXPORT ArrakisRenderContext* gDefaultContext;
+extern ARRAKISRHI_EXPORT ArrakisComputeContext* gComputeContext;
 
 __forceinline class ArrakisRenderContext* GetRenderContext()
 {    

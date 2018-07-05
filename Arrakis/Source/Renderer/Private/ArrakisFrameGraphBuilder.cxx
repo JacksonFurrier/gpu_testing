@@ -80,11 +80,15 @@ public:
         {
             vTotalDescCount += shader->mDescriptorCount;
         }
-
         auto vDescriptorPool = gDynamicRHI->RHICreateDescriptorPool(vTotalDescCount); //ad type checking here!
 
+        std::vector<ArrakisDescriptorSetLayout*> vDescSetLayouts(vTotalDescCount); //support only one descset per shader?
+
+        bool vHasGraphicsShader = false; //set them later
+        bool vHasComputeShader = false; //set them later
+    
         for(const auto shader : aShaders)
-        {            
+        {
             //traverse all resources and map descriptor types
             std::vector<ArrakisBufferType> vBufferTypes;
             auto* vInputResource = shader->GetInput();
@@ -107,13 +111,14 @@ public:
                 vOutPutResource = vOutPutResource->mNext;
             }            
             auto vDescSetLayout = gDynamicRHI->RHICreateDescriptorSetLayout(shader->mDescriptorCount, vBufferTypes, shader->GetStage());// will need better design!
+            vDescSetLayouts.emplace_back(vDescSetLayout);
 
             //traverse resources and allocate them
             vInputResource = shader->GetInput();
             while(vInputResource != nullptr)
             {
                 if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInputResource); vBuffer != nullptr)
-                {                    
+                {
                     const uint32_t vDescSetCount = shader->mDescriptorCount;
                     gDynamicRHI->RHICreateDescriptorSet(vDescriptorPool, vDescSetLayout, vDescSetCount);
                     gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex, 0);
@@ -130,8 +135,21 @@ public:
                 }
                 vOutPutResource = vOutPutResource->mNext;
             }
+
+            // auto vPipelineLayout = gDynamicRHI->RHICreatePipelineLayout(vDescSetLayout);
+            // auto vShaderStage = gDynamicRHI->RHICReateShaderStage(vShader);
+            // auto vPipeline = gDynamicRHI->RHICreatePipeline(vPipelineLayout);
         }
-    }    
+
+        //good question here how these shall be created?
+        if(vHasGraphicsShader)
+            gDynamicRHI->RHICreateRenderPass();
+        
+        // if()
+        //     gDynamicRHI->RHICreateFrameBuffers(); //it shall be part of RHI
+        // else
+        //     gDynamicRHI->RHICreateFrameBuffer();  //it shall be part of RHI
+    }
 };
 
 
