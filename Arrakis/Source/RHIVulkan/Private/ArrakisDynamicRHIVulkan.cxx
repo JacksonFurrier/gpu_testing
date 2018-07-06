@@ -6,6 +6,7 @@
 #include "ArrakisWindowVulkan.h"
 #include "ArrakisPipelineLayoutVulkan.h"
 #include "ArrakisShaderStageInfoVulkan.h"
+#include "ArrakisPipelineVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -111,23 +112,19 @@ void ArrakisDynamicRHIVulkan::RHIUpdateTexture3D()
 {
 }
 
-ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
+ArrakisWindow* ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
 {
-    return new ArrakisWindowVulkan();
-}
-
-void RHIResizeViewport()
-{
-
-}
-
-void RHISetContext(ArrakisWindow* aWindow)
-{
-    
+    return nullptr;
 }
 
 void ArrakisDynamicRHIVulkan::RHIResizeViewport()
 {
+
+}
+
+void ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow)
+{
+    
 }
 
 void ArrakisDynamicRHIVulkan::RHISuspendRendering()
@@ -174,17 +171,17 @@ ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType&
 
 ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout)
 {
-    return new ArrakisPipelineLayoutVulkan(mDevice, aLayout);
+    return new ArrakisPipelineLayoutVulkan(mDevice, dynamic_cast<ArrakisDescriptorSetLayoutVulkan*>(aLayout));
 }
 
-ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*>& aLayouts)
+ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts)
 {
-    return new ArrakisPipelineLayoutVulkan(mDevice, aLayouts);
+    return nullptr;
 }
 
-ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts)
+ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout> aLayouts)
 {
-    return new ArrakisPipelineLayoutVulkan(mDevice, aLayouts);
+    return nullptr; //implement later on
 }
 
 ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(const ArrakisShaderTransformed* aShader)
@@ -201,6 +198,11 @@ ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(std::vecto
 {
     return new ArrakisShaderStageInfoVulkan(mDevice, aSPIRSource);
 }
+
+void ArrakisDynamicRHIVulkan::RHICreateRenderPass()
+{
+
+}
     
 void ArrakisDynamicRHIVulkan::RHIGetSupportResolution()
 {
@@ -216,6 +218,11 @@ ArrakisComputeContext* ArrakisDynamicRHIVulkan::RHIGetDefaultComputeContext()
 }
 
 ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext()
+{
+    return nullptr;
+}
+
+ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(ArrakisPipelineLayout* aLayout, ArrakisShaderStageInfo* aInfo)
 {
     return nullptr;
 }

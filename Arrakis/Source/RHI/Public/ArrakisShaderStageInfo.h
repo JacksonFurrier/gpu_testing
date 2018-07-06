@@ -5,4 +5,4 @@ class ArrakisShaderStageInfo
 public:
     ArrakisShaderStageInfo(){}
     virtual ~ArrakisShaderStageInfo(){}
-}
+};

@@ -1,5 +1,4 @@
 #include "ArrakisPipelineLayoutVulkan.h"
-#include <vulkan.h>
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #define U_ASSERT_ONLY __attribute__((unused))
@@ -20,7 +19,7 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     assert:(vResult == VK_SUCCESS);
 }
 
-ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan*>& aLayouts)
+ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan*> aLayouts)
 {
     VkResult U_ASSERT_ONLY vResult;
 
@@ -33,7 +32,7 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     assert:(vResult == VK_SUCCESS);
 }
 
-ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan>& aLayouts)
+ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan> aLayouts)
 {
     VkResult U_ASSERT_ONLY vResult;
 

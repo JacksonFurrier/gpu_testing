@@ -48,7 +48,7 @@ void ReadSPIRVFile(const char *path, std::vector<uint32_t>& aSPIRVSrc)
 	long vLength = ftell(vFile) / sizeof(uint32_t);
 	rewind(vFile);
 
-	std::vector<uint32_t> aSPIRVSrc(vLength);
+	aSPIRVSrc.resize(vLength);
 	if (fread(aSPIRVSrc.data(), sizeof(uint32_t), vLength, vFile) != size_t(vLength))
 		aSPIRVSrc.clear();
 

@@ -4,7 +4,7 @@
 #include "ArrakisShaderStageInfo.h"
 #include "ArrakisShaderTransformed.h"
 
-class ArrakisShaderStageInfoVulkan final : public ArrakisShaderStageInfo
+class ArrakisShaderStageInfoVulkan : public ArrakisShaderStageInfo
 {
 public:
     ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice);
@@ -12,8 +12,8 @@ public:
     ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, const char* aSrcPath);
     ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, std::vector<uint32_t>& aSPIRSource);
 
-    ~ArrakisShaderStageInfoVulkan();
+    ~ArrakisShaderStageInfoVulkan(){};
 
 private:
     VkPipelineShaderStageCreateInfo mStage;    
-}
+};

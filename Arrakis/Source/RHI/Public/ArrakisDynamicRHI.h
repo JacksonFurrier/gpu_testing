@@ -106,6 +106,7 @@ public:
 
 class ArrakisWindow;
 class ArrakisShaderStageInfo;
+class ArrakisPipeline;
 //Huge interface
 class ARRAKISRHI_EXPORT ArrakisDynamicRHI
 {
@@ -141,12 +142,16 @@ public:
     virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) = 0;    
     
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0; 
-    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*>& aLayouts) = 0;
-    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts) = 0; //get rid of vector -> slow compilation
+    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
+    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout> aLayouts) = 0; //get rid of vector -> slow compilation
 
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const ArrakisShaderTransformed* aShader);
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0;
+    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const ArrakisShaderTransformed* aShader) = 0;
+    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0; 
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) = 0; //later-on
+
+    virtual ArrakisPipeline* RHICreatePipeline(ArrakisPipelineLayout* aLayout, ArrakisShaderStageInfo* aInfo) = 0;
+    virtual void RHICreateRenderPass() = 0;
+
 
     virtual void RHICreateIndexBuffer() = 0;
     virtual void RHICreateVertexBuffer() = 0; //copy, transfer etc...

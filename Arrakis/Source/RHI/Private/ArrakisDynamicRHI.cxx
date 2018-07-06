@@ -1,4 +1,5 @@
 #include "ArrakisRHI.h"
+#include "ArrakisShaderStageInfo.h"
 
 ArrakisDynamicRHI* gDynamicRHI = nullptr;
 

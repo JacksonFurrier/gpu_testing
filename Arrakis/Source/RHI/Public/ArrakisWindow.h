@@ -24,4 +24,4 @@ protected:
     uint32_t mWidht;
     uint32_t mHeight;
     const char* mName;
-}
+};
