@@ -139,11 +139,12 @@ public:
     virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout, const uint32_t aCount ) = 0;
     virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes, const ArrakisShaderStage aStage) = 0;
     virtual ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) = 0;
-    virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) = 0;    
+    
+    virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
+                                           ArrakisBufferBlock* aBlock, uint64_t aSize = 0) = 0;
     
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0; 
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
-    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout> aLayouts) = 0; //get rid of vector -> slow compilation
 
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(const ArrakisShaderTransformed* aShader) = 0;
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0; 

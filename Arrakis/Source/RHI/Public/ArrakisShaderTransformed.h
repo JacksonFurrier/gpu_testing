@@ -21,7 +21,7 @@ public:
     using tPCrossShader = std::shared_ptr<tCrossShader>;
     using tConstPCrossShader = std::shared_ptr<const tCrossShader>;
 
-    ArrakisShaderTransformed(ArrakisShaderStage& aShaderStage, const uint32_t aDescCount) : mStage(aShaderStage), mDescriptorCount(aDescCount), mPath("") {}; //TODO
+    ArrakisShaderTransformed(ArrakisShaderStage aShaderStage, const uint32_t aDescCount) : mStage(aShaderStage), mDescriptorCount(aDescCount), mPath("") {}; //TODO
     ArrakisShaderTransformed() = delete;
 
     virtual void Execute() = 0;

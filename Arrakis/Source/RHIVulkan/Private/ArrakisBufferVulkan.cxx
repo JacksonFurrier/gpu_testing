@@ -8,7 +8,9 @@
 #endif
 
 ArrakisBufferVulkan::ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
-                                         const uint32_t& aBindingIndex, uint64_t aSize)
+                                         const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock, uint64_t aSize)
+                                        :
+                                         mData(aBlock)
 {
     VkResult U_ASSERT_ONLY vResult;
 

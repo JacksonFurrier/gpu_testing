@@ -35,16 +35,18 @@ public:
        mDescriptorCount(0),
        mDescriptorIndex(0),
        mBindingIndex(0),
-       ArrakisFrameGraphResource(sizeof(ArrakisBufferBlock))
+       ArrakisFrameGraphResource(sizeof(ArrakisBufferBlock))       
     {
     }
 
-    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aDescriptorIndex, const uint32_t& aBindingIndex)
+    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aDescriptorIndex,
+                  const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock)
      : mSize(0),
        mType(aType),
        mDescriptorIndex(aDescriptorIndex),
        mBindingIndex(aBindingIndex),
-       mDescriptorCount(0)
+       mDescriptorCount(0),
+       mData(aBlock)
     {
     }
 
@@ -77,7 +79,7 @@ public:
     const uint32_t mDescriptorIndex;
     const uint32_t mBindingIndex;
 
-private:
+protected:
     uint64_t mSize;
     
     ArrakisBufferBlock* mData;

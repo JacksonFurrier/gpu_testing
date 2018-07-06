@@ -46,12 +46,12 @@ public:
 
     void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize) final override;
 
-    ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) final override;
+    ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
+                                   ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
 
     ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) final override;
     ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) final override;
-    ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout> aLayouts) final override;
-
+    
     ArrakisShaderStageInfo* RHICreateShaderStage(const ArrakisShaderTransformed* aShader) final override;
     ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) final override;
     ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) final override;

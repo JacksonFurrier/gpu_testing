@@ -9,7 +9,7 @@ public:
     ArrakisBufferVulkan() {}
 
     ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
-                        const uint32_t& aBindingIndex, uint64_t aSize);
+                        const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock, uint64_t aSize);
 
     inline uint64_t MapBufferType(const ArrakisBufferType& aType) const;
 
