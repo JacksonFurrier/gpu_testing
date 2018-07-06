@@ -1,0 +1,19 @@
+#pragma once
+#include "ArrakisDeviceVulkan.h"
+#include "ArrakisPipelineLayout.h"
+#include "ArrakisDescriptorSetLayoutVulkan.h"
+#include <vector> //remove this later
+
+class ArrakisPipelineLayoutVulkan final : public ArrakisPipelineLayout
+{
+public:
+    ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice);
+    ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, ArrakisDescriptorSetLayoutVulkan* aLayout);
+    ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan*>& aLayout);
+    ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan>& aLayout);
+
+    ~ArrakisPipelineLayoutVulkan();
+
+private:
+    VkPipelineLayout mLayout;
+};

@@ -2,8 +2,7 @@ include(FetchContent)
 
 FetchContent_Declare(
   sdl2
-  URL https://www.libsdl.org/release/SDL2-2.0.8.zip.sig
-  URL_HASH 1528635D8053A57F77D1E08630A59377A7763BE6
+  URL https://www.libsdl.org/release/SDL2-2.0.8.zip
 )
 
 FetchContent_GetProperties(sdl2)

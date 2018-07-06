@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.9)
 LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake") 
 
 include(Toolchain)
+include(GetThirdParty)
 
 #Global settings for optimization 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)

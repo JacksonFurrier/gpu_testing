@@ -47,6 +47,9 @@ public:
     void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize) final override;
 
     ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) final override;
+
+    ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) final override;
+    ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts) final override;
     
     void RHICreateIndexBuffer() final override;
     void RHICreateVertexBuffer() final override;
@@ -58,8 +61,11 @@ public:
     void RHICreateShaderResourceView() final override;
     void RHIUpdateTexture2D() final override;
     void RHIUpdateTexture3D() final override;
-    void RHICreateViewport() final override;
+
+    ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow) final override;
     void RHIResizeViewport() final override;
+    void RHISetContext(ArrakisWindow* aWindow) final override;
+
     void RHISuspendRendering() final override;
     void RHIResumeRendering() final override;
     bool RHIIsRenderingSuspended() final override;

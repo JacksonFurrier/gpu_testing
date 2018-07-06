@@ -136,8 +136,8 @@ public:
                 vOutPutResource = vOutPutResource->mNext;
             }
 
-            // auto vPipelineLayout = gDynamicRHI->RHICreatePipelineLayout(vDescSetLayout);
-            // auto vShaderStage = gDynamicRHI->RHICReateShaderStage(vShader);
+            auto vPipelineLayout = gDynamicRHI->RHICreatePipelineLayout(vDescSetLayout);
+            auto vShaderStage = gDynamicRHI->RHICReateShaderStage(vShader);
             // auto vPipeline = gDynamicRHI->RHICreatePipeline(vPipelineLayout);
         }
 

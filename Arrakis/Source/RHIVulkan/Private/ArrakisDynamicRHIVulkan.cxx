@@ -3,6 +3,8 @@
 #include "ArrakisDescriptorSetVulkan.h"
 #include "ArrakisDescriptorSetLayoutVulkan.h"
 #include "ArrakisDescriptorPoolVulkan.h"
+#include "ArrakisWindowVulkan.h"
+#include "ArrakisPipelineLayoutVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -108,8 +110,19 @@ void ArrakisDynamicRHIVulkan::RHIUpdateTexture3D()
 {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateViewport()
+ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
 {
+    return new ArrakisWindowVulkan();
+}
+
+void RHIResizeViewport()
+{
+
+}
+
+void RHISetContext(ArrakisWindow* aWindow)
+{
+    
 }
 
 void ArrakisDynamicRHIVulkan::RHIResizeViewport()
@@ -156,6 +169,16 @@ ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType&
                                                         const uint32_t& aBindingIndex, uint64_t aSize)
 {
     return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aSize);
+}
+
+ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout)
+{
+    return new ArrakisPipelineLayoutVulkan(mDevice, aLayout);
+}
+
+ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts)
+{
+    return new ArrakisPipelineLayoutVulkan(mDevice, aLayouts);
 }
     
 void ArrakisDynamicRHIVulkan::RHIGetSupportResolution()
