@@ -138,7 +138,9 @@ public:
     virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes, const ArrakisShaderStage aStage) = 0;
     virtual ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) = 0;
     virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, uint64_t aSize) = 0;    
+    
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0; 
+    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*>& aLayouts) = 0;
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts) = 0; //get rid of vector -> slow compilation
 
     virtual void RHICreateIndexBuffer() = 0;

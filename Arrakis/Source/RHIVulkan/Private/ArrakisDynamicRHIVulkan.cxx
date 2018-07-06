@@ -171,12 +171,17 @@ ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType&
     return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aSize);
 }
 
-ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout)
+ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout)
 {
     return new ArrakisPipelineLayoutVulkan(mDevice, aLayout);
 }
 
-ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts)
+ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*>& aLayouts)
+{
+    return new ArrakisPipelineLayoutVulkan(mDevice, aLayouts);
+}
+
+ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts)
 {
     return new ArrakisPipelineLayoutVulkan(mDevice, aLayouts);
 }
