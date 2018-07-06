@@ -31,11 +31,14 @@ public:
     //virtual void SetInput(ArrakisFrameGraphResource* aResource) = 0;
     //virtual void SetOutput(ArrakisFrameGraphResource* aResource) = 0;
 
-    ArrakisShaderStage GetStage() const { return mStage; };
-    tConstPCrossShader GetShader() const { return mShader; };
+    ArrakisShaderStage GetStage() const { return mStage; }
+    tConstPCrossShader GetShader() const { return mShader; }
+
+    const char* const GetPath() const { return mPath; }
 
     const uint32_t mDescriptorCount;
 private:
     tPCrossShader mShader;
     const ArrakisShaderStage mStage;
+    const char* const mPath;
 };

@@ -20,27 +20,27 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     assert:(vResult == VK_SUCCESS);
 }
 
-ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan*>& aLayout)
+ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan*>& aLayouts)
 {
     VkResult U_ASSERT_ONLY vResult;
 
     VkPipelineLayoutCreateInfo vPipelineLayoutInfo = {};
     vPipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    vPipelineLayoutInfo.setLayoutCount = aLayout.size();
-    vPipelineLayoutInfo.pSetLayouts = &aLayout[0]->mLayout; //hacky-wacky
+    vPipelineLayoutInfo.setLayoutCount = aLayouts.size();
+    vPipelineLayoutInfo.pSetLayouts = &aLayouts[0]->mLayout; //hacky-wacky
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
     assert:(vResult == VK_SUCCESS);
 }
 
-ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan>& aLayout)
+ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan>& aLayouts)
 {
     VkResult U_ASSERT_ONLY vResult;
 
     VkPipelineLayoutCreateInfo vPipelineLayoutInfo = {};
     vPipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    vPipelineLayoutInfo.setLayoutCount = aLayout.size();
-    vPipelineLayoutInfo.pSetLayouts = &aLayout[0].mLayout; //hacky-wacky
+    vPipelineLayoutInfo.setLayoutCount = aLayouts.size();
+    vPipelineLayoutInfo.pSetLayouts = &aLayouts[0].mLayout; //hacky-wacky
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
     assert:(vResult == VK_SUCCESS);

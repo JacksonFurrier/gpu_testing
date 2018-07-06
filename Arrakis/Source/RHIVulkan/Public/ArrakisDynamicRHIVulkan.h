@@ -51,6 +51,10 @@ public:
     ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) final override;
     ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*>& aLayouts) final override;
     ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts) final override;
+
+    ArrakisShaderStageInfo* RHICreateShaderStage(const ArrakisShaderTransformed* aShader) final override;
+    ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) final override;
+    ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) final override;
     
     void RHICreateIndexBuffer() final override;
     void RHICreateVertexBuffer() final override;

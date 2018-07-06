@@ -137,7 +137,7 @@ public:
             }
 
             auto vPipelineLayout = gDynamicRHI->RHICreatePipelineLayout(vDescSetLayouts);
-            auto vShaderStage = gDynamicRHI->RHICReateShaderStage(vShader);
+            auto vShaderStage = gDynamicRHI->RHICreateShaderStage(shader);
             // auto vPipeline = gDynamicRHI->RHICreatePipeline(vPipelineLayout);
         }
 

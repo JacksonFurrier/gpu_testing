@@ -5,6 +5,7 @@
 #include "ArrakisDescriptorPoolVulkan.h"
 #include "ArrakisWindowVulkan.h"
 #include "ArrakisPipelineLayoutVulkan.h"
+#include "ArrakisShaderStageInfoVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -184,6 +185,21 @@ ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vec
 ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout>& aLayouts)
 {
     return new ArrakisPipelineLayoutVulkan(mDevice, aLayouts);
+}
+
+ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(const ArrakisShaderTransformed* aShader)
+{
+   return new ArrakisShaderStageInfoVulkan(mDevice, aShader);
+}
+
+ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(const char* aSrcPath)
+{
+    return new ArrakisShaderStageInfoVulkan(mDevice, aSrcPath);
+}
+
+ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource)
+{
+    return new ArrakisShaderStageInfoVulkan(mDevice, aSPIRSource);
 }
     
 void ArrakisDynamicRHIVulkan::RHIGetSupportResolution()
