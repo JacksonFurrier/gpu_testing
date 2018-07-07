@@ -77,7 +77,6 @@ include(GetShaderName)
 		OUTPUT_VARIABLE spirv_cross_ver)
 
 		#copy all generated shaders and their resources to the Renderer!
-		MESSAGE(STATUS "SHADER_NAME_RESOURCE_FINAL:" ${SHADER_NAME_RESOURCE_FINAL})
 		configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/${SHADER_NAME_FINAL}.h ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/Renderer/Generated/${SHADER_NAME_FINAL}.h COPYONLY)
 		configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/${SHADER_NAME_RESOURCE_FINAL}.h ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/Renderer/Generated/${SHADER_NAME_RESOURCE_FINAL}.h COPYONLY)
 

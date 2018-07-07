@@ -143,6 +143,9 @@ public:
     virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
                                            ArrakisBufferBlock* aBlock, uint64_t aSize = 0) = 0;
     
+    virtual ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation,
+                                                  ArrakisBufferBlock* aBlock, uint64_t aSize = 0) = 0;
+
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0; 
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
 

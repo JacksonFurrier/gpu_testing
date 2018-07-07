@@ -1,5 +1,6 @@
 #include "ArrakisFrameGraph.h"
 
+#include "RHI/Public/ArrakisDynamicRHI.h" //ANTIPATTERN - NOW ONLY PROTO
 #include "RHI/Public/ArrakisShaderTransformed.h" //ANTIPATTERN - NOW ONLY PROTO
 
 #include "LightmapbuilderComp.h"

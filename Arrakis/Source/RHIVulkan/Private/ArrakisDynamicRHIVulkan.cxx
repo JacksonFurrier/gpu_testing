@@ -164,9 +164,14 @@ void ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBuffer& aBuffer, uint
 }
 
 ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
-                                                        ArrakisBufferBlock* aBlock, uint64_t aSize = 0)
+                                                        ArrakisBufferBlock* aBlock, uint64_t aSize)
 {
-    return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aBlock, aSize);
+    return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aBlock, aSize);    
+}
+
+ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation, ArrakisBufferBlock* aBlock, uint64_t aSize)
+{
+    return new ArrakisBufferVulkan(mDevice, aType, aLocation, aBlock, aSize);
 }
 
 ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout)

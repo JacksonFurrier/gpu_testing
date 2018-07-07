@@ -19,7 +19,7 @@ public:
 
 protected:
 
-    void InitWindow();
+    void InitWindow(const char* aName, uint32_t aWidth, uint32_t aHeight);
 
     uint32_t mWidht;
     uint32_t mHeight;

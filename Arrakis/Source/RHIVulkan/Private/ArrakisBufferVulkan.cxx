@@ -7,10 +7,26 @@
     #define U_ASSERT_ONLY
 #endif
 
-ArrakisBufferVulkan::ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
-                                         const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock, uint64_t aSize)
-                                        :
-                                         mData(aBlock)
+ArrakisBufferVulkan::ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBufferType aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock, uint64_t aSize)
+    :
+     ArrakisBuffer(aType, aDescriptorIndex, aBindingIndex, aBlock)
+{
+    VkResult U_ASSERT_ONLY vResult;
+
+    VkBufferCreateInfo vBufferInfo = {};
+    vBufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    vBufferInfo.size = aSize;
+    vBufferInfo.usage = MapBufferType(aType);
+    vBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE; //handle this later
+
+    vResult = vkCreateBuffer( aDevice->GetDevice(), &vBufferInfo, nullptr, &mBuffer);
+    assert(vResult == VK_SUCCESS);
+}
+
+ArrakisBufferVulkan::ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBufferType aType,
+                                         const uint32_t aLocation, ArrakisBufferBlock* aBlock, uint64_t aSize)
+    : 
+     ArrakisBuffer(aType, aLocation, aBlock)
 {
     VkResult U_ASSERT_ONLY vResult;
 

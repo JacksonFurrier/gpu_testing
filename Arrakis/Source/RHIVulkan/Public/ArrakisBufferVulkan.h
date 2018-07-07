@@ -8,8 +8,9 @@ class ArrakisBufferVulkan : public ArrakisBuffer
 public:
     ArrakisBufferVulkan() {}
 
-    ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
-                        const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock, uint64_t aSize);
+    ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBufferType aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock, uint64_t aSize);
+
+    ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBufferType aType, const uint32_t aLocation, ArrakisBufferBlock* aBlock, uint64_t aSize);
 
     inline uint64_t MapBufferType(const ArrakisBufferType& aType) const;
 

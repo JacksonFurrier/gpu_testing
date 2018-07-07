@@ -2,7 +2,7 @@
 #include <iostream>
 
 #if defined(ARRAKIS_SDL)
-    #include <SDL.H>
+    #include <ThirdParty/SDL/SDL.H> //or smt
 #else
     #error "Window Handling API is not present!"
 #endif
@@ -17,11 +17,11 @@ ArrakisWindow::ArrakisWindow(const char* aName, uint32_t aWidth, uint32_t aHeigh
     mWidht(aWidth),
     mHeight(aHeight)
 {
-    InitWindow();
+    InitWindow(aName, aWidth, aHeight);
 }
 
 
-void ArrakisWindow::InitWindow() //propagate error up laters
+void ArrakisWindow::InitWindow(const char* aName, uint32_t aWidth, uint32_t aHeight) //propagate error up laters
 {
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
     {

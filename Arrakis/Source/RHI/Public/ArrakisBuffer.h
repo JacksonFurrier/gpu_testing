@@ -41,7 +41,7 @@ public:
     }
 
     //Storage buffer
-    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aDescriptorIndex,
+    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
                   const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock)
      : mSize(0),
        mType(aType),

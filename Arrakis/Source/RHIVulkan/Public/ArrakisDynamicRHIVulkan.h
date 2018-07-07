@@ -49,6 +49,9 @@ public:
     ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
                                    ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
 
+    ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation,
+                    ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
+
     ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) final override;
     ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) final override;
     
