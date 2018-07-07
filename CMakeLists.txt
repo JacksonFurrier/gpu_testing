@@ -68,13 +68,19 @@ include(GetShaderName)
 		string(CONCAT SHADER_NAME_FINAL ${SHADER_NAME_TRANS_FORMATTED} ${SHADER_TYPE_TRANS_FORMATTED})		
 		#End format string	
 		
+		#set resource filenames
+		set(SHADER_NAME_RESOURCE_FINAL "${SHADER_NAME_FINAL}Resources")
+
 		execute_process(COMMAND ${spirv_cross_cmd} --cpp --output ${SHADER_NAME_FINAL}.h ${shader_conv}
 		WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated
 		RESULT_VARIABLE spirv_cross_result
 		OUTPUT_VARIABLE spirv_cross_ver)
 
+		#copy all generated shaders and their resources to the Renderer!
+		MESSAGE(STATUS "SHADER_NAME_RESOURCE_FINAL:" ${SHADER_NAME_RESOURCE_FINAL})
 		configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/${SHADER_NAME_FINAL}.h ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/Renderer/Generated/${SHADER_NAME_FINAL}.h COPYONLY)
-		
+		configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/${SHADER_NAME_RESOURCE_FINAL}.h ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/Renderer/Generated/${SHADER_NAME_RESOURCE_FINAL}.h COPYONLY)
+
 		if(CMAKE_DEBUG)
 			MESSAGE(STATUS "shader_conv:" ${shader_conv})
 			MESSAGE(STATUS "glslang_validator_cmd:" ${glslang_validator_cmd})
