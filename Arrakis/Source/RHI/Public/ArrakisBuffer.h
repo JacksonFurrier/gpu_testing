@@ -35,10 +35,12 @@ public:
        mDescriptorCount(0),
        mDescriptorIndex(0),
        mBindingIndex(0),
-       ArrakisFrameGraphResource(sizeof(ArrakisBufferBlock))       
+       mLocation(0),
+       ArrakisFrameGraphResource(sizeof(ArrakisBufferBlock))
     {
     }
 
+    //Storage buffer
     ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aDescriptorIndex,
                   const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock)
      : mSize(0),
@@ -46,10 +48,26 @@ public:
        mDescriptorIndex(aDescriptorIndex),
        mBindingIndex(aBindingIndex),
        mDescriptorCount(0),
-       mData(aBlock)
+       mData(aBlock),
+       mLocation(0)
     {
     }
 
+    //Uniform buffer
+    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aLocation,
+                  ArrakisBufferBlock* aBlock)
+     : mSize(0),
+       mType(aType),
+       mDescriptorIndex(0),
+       mBindingIndex(0),
+       mDescriptorCount(0),
+       mData(aBlock),
+       mLocation(0)
+    {
+    }
+
+
+    
     virtual void UploadData() = 0;
     virtual void DownloadData() = 0;
 
@@ -74,11 +92,12 @@ public:
     {
         mType = aType;
     }
-
+    
     const uint32_t mDescriptorCount;
     const uint32_t mDescriptorIndex;
     const uint32_t mBindingIndex;
-
+    const uint32_t mLocation;
+    
 protected:
     uint64_t mSize;
     
