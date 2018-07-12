@@ -1,11 +1,11 @@
 #include "ArrakisWindow.h"
 #include <iostream>
 
-#if defined(ARRAKIS_SDL)
-    #include <ThirdParty/SDL/SDL.H> //or smt
-#else
-    #error "Window Handling API is not present!"
-#endif
+//#if defined(ARRAKIS_SDL)
+#include "SDL.h"
+//#else
+//    #error "Window Handling API is not present!"
+//#endif
 
 ArrakisWindow::ArrakisWindow()
 {
@@ -29,7 +29,7 @@ void ArrakisWindow::InitWindow(const char* aName, uint32_t aWidth, uint32_t aHei
 	    return;
     }
 
-    mWindowHandle = SDL_CREATEWindow(aName, 0, 0, aWidth, aHeight, SDL_WINDOW_SHOW);
+    mWindowHandle = SDL_CreateWindow(aName, 0, 0, aWidth, aHeight, SDL_INIT_VIDEO);
     if(mWindowHandle == nullptr)
     {
         std::cerr << "Initialization of window handler not working" << std::endl;
@@ -42,6 +42,6 @@ void ArrakisWindow::InitWindow(const char* aName, uint32_t aWidth, uint32_t aHei
 
 ArrakisWindow::~ArrakisWindow()
 {
-    SDL_DestroyWindow(mWindow);
+    SDL_DestroyWindow(static_cast<SDL_Window*>(mWindowHandle));
     SDL_Quit();
 }

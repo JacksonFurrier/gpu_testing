@@ -1,10 +1,8 @@
-cmake_minimum_required(VERSION 3.9)
+cmake_minimum_required(VERSION 3.11)
 
-LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake") 
+LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake/") 
 
 include(Toolchain)
-#include(GetThirdParty)
-include(FindThirdParty)
 
 #Global settings for optimization 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
@@ -32,7 +30,11 @@ endif(vEnableAMDOptimization)
 
 set(CMAKE_DEBUG_POSTFIX "d")
 
-project(Arrakis)
+project(Arrakis CXX)
+
+#include(GetThirdParty)
+include(ThirdPartyFind)
+
 add_subdirectory(Arrakis)
 
 #Add here code to generate C++ code from GLSL/HLSL

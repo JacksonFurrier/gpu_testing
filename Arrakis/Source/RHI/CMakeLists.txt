@@ -4,6 +4,7 @@ add_library(ArrakisRHI SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHI.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphResource.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDynamicRHIW32.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisWindow.cxx
 )
 
 include(GenerateExportHeader)
@@ -15,6 +16,7 @@ target_include_directories(ArrakisRHI PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/Public/ArrakisFrameGraphResource.h
                                       PUBLIC
             ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI #antipattern
+            ${SDL2_INCLUDE_DIR}
 )
 
 set_target_properties(ArrakisRHI
@@ -26,4 +28,4 @@ set_target_properties(ArrakisRHI
                      PROPERTIES 
                      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
 
-target_link_libraries(ArrakisRHI)
+target_link_libraries(ArrakisRHI PRIVATE ${SDL2_LIBRARY})

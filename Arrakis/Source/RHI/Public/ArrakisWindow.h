@@ -8,11 +8,11 @@ public:
 
     ArrakisWindow();
 
-    ArrakisWindow(const char* aName, uint32_t aWidth, uint32_t aHeight){}
+    ArrakisWindow(const char* aName, uint32_t aWidth, uint32_t aHeight);
 
     //swap buffers functionality needed?
 
-    virtual ~ArrakisWindow() = default;
+    virtual ~ArrakisWindow();
 
     ArrakisRHIContext* mContext;
     void* mWindowHandle;
