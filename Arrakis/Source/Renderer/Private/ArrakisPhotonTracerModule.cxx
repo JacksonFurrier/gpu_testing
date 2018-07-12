@@ -37,4 +37,5 @@ void ArrakisPhotonTracerModule::DispatchPhotonTracer(const ArrakisRenderContext*
 {
     //kick off rendering to RHI
     //aRenderContext->RHIDispatchComputeShader(aRenderPassResource); //decide what to do here(dispatch shader or submit commandbuffer or run pipeline?)
+    //ArrakisDispatchComputeShader();
 }

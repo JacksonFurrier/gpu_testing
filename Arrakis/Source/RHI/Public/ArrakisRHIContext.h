@@ -27,3 +27,8 @@ __forceinline void MakeContext(ArrakisWindow* aWindow)
 {
     return RHISetContext(aWindow); //simplification Context can contain render or compute caps too
 }
+
+__forceinline void ArrakisDispatchComputeShader() 
+{
+    
+}
