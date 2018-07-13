@@ -9,7 +9,6 @@ add_library(ArrakisRHIVulkan SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDynamicRHIVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisLayersVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisLoaderVulkan.cxx
-            #${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisMemoryVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHIVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHiVulkanPrivate.h
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisShaderStageInfoVulkan.cxx
