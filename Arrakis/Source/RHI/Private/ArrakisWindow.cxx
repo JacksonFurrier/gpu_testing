@@ -1,7 +1,7 @@
 #include "ArrakisWindow.h"
 #include <iostream>
 
-//#if defined(ARRAKIS_SDL)
+//#if defined(ARRAKIS_SDL2)
 #include "SDL.h"
 //#else
 //    #error "Window Handling API is not present!"

@@ -19,7 +19,7 @@ public:
     //setting execution, ordering, organizing
     virtual void RHIWaitComputeFence() = 0;
     virtual void RHISetComputeShader() = 0;
-    virtual void RHIDispatchComputeShader() = 0;
+    virtual void RHIDispatchComputeShader(uint32_t aGroupSizeX, uint32_t aGroupSizeY, uint32_t aGroupSizeZ) const = 0;
     virtual void RHIDispatchIndirectComputeShader() = 0;
 
 
@@ -198,22 +198,22 @@ public:
 //Context based API....
 extern ARRAKISRHI_EXPORT ArrakisDynamicRHI* gDynamicRHI;
 
-__forceinline class ArrakisRenderContext* GetRenderContext()
+inline class ArrakisRenderContext* GetRenderContext()
 {    
     return gDynamicRHI->RHIGetDefaultContext();
 }
 
-__forceinline ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
+inline ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
 {
     return gDynamicRHI->RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
 }
 
-__forceinline void RHISetContext(ArrakisWindow* aWindow)
+inline void RHISetContext(ArrakisWindow* aWindow)
 {
     gDynamicRHI->RHISetContext(aWindow);
 }
 
-__forceinline ArrakisComputeContext* RHIGetDefaultComputeContext()
+inline ArrakisComputeContext* RHIGetDefaultComputeContext()
 {
     return gDynamicRHI->RHIGetDefaultComputeContext();
 }

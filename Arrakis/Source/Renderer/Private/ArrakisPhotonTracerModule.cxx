@@ -5,7 +5,10 @@
 #include "ArrakisFrameGraphBlackBoard.h"
 #include "RHI/Public/ArrakisFrameGraphResource.h"
 #include "RHI/Public/ArrakisFrameGraphMutableResource.h"
+#include "RHI/Public/ArrakisRHI.h"
+#include "RHI/Public/ArrakisRHIContext.h"
 #include "ArrakisFrameGraphBuilder.h"
+
 
 namespace ArrakisPhotonTracerModule
 {    
@@ -36,6 +39,5 @@ ArrakisFrameGraphResource* ArrakisPhotonTracerModule::AddPhotonTracerPass(Arraki
 void ArrakisPhotonTracerModule::DispatchPhotonTracer(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource)
 {
     //kick off rendering to RHI
-    //aRenderContext->RHIDispatchComputeShader(aRenderPassResource); //decide what to do here(dispatch shader or submit commandbuffer or run pipeline?)
-    //ArrakisDispatchComputeShader();
+    DispatchComputeShader(aRenderContext, 64, 1, 1);
 }
