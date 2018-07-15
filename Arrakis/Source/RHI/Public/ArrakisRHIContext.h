@@ -13,6 +13,7 @@ public:
     ArrakisRHIContext();
     ~ArrakisRHIContext() = default;
     
+    virtual void AcquireBackBuffer() = 0;
 protected:
     ArrakisComputeContext* mCompute;
     ArrakisRenderContext* mRender;
@@ -31,4 +32,9 @@ inline void MakeContext(ArrakisWindow* aWindow)
 inline void DispatchComputeShader(const ArrakisRenderContext* aContext, uint32_t aGroupCountX = 0, uint32_t aGroupCountY = 0, uint32_t aGroupCountZ = 0) 
 {
     aContext->RHIDispatchComputeShader(aGroupCountX, aGroupCountY, aGroupCountZ);
+}
+
+inline void AcquireBackbuffer() 
+{
+    return RHIAcquireBackbuffer();
 }

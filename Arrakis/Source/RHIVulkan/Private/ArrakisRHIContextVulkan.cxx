@@ -2,9 +2,9 @@
 #include <assert.h>
 
 #if defined(NDEBUG) && defined(__GNUC__)
-#define U_ASSERT_ONLY __attribute__((unused))
+    #define U_ASSERT_ONLY __attribute__((unused))
 #else
-#define U_ASSERT_ONLY
+    #define U_ASSERT_ONLY
 #endif
 
 ArrakisRHIContextVulkan::ArrakisRHIContextVulkan()
@@ -40,4 +40,27 @@ void ArrakisRHIContextVulkan::CreateCommandPool()
 
     vResult = vkCreateCommandPool(vDevice->GetDevice(), &vPoolInfo, nullptr, &mGraphicsPool);
     assert(vResult == VK_SUCCESS);
+}
+
+void ArrakisRHIContextVulkan::AcquireBackBuffer()
+{    
+    VkResult U_ASSERT_ONLY vResult;
+    
+    if(false && mAcquiredBackbuffer.mAcquireSemaphore != VK_NULL_HANDLE)    
+        return;
+            
+    auto &vBuffer = mBackbuffers.front();
+
+    vResult = vkWaitForFences(mDevice->GetDevice(), 1, &vBuffer.mPresentFence, true, UINT64_MAX);
+    assert(vResult == VK_SUCCESS);
+
+    vResult = vkResetFences(mDevice->GetDevice(), 1, &vBuffer.mPresentFence);
+    assert(vResult == VK_SUCCESS);
+
+    vResult = vkAcquireNextImageKHR(mDevice->GetDevice(), mSwapchain, UINT64_MAX, vBuffer.mAcquireSemaphore, VK_NULL_HANDLE, &vBuffer.mImageIndex);
+    assert(vResult == VK_SUCCESS);
+
+    mAcquiredBackbuffer = vBuffer;
+    mBackbuffers.pop();
+    
 }

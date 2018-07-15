@@ -105,7 +105,7 @@ extern PFN_vkCmdBeginQuery vkCmdBeginQuery;
 extern PFN_vkCmdEndQuery vkCmdEndQuery;
 extern PFN_vkCmdResetQueryPool vkCmdResetQueryPool;
 extern PFN_vkCmdCopyQueryPoolResults vkCmdCopyQueryPoolResults;
-
+extern PFN_vkAcquireNextImageKHR vkAcquireNextImageKHR; //get swapchain image
 extern PFN_vkDestroySurfaceKHR vkDestroySurfaceKHR;
 
 

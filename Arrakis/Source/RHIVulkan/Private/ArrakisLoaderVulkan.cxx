@@ -102,5 +102,5 @@ PFN_vkCmdBeginQuery vkCmdBeginQuery;
 PFN_vkCmdEndQuery vkCmdEndQuery;
 PFN_vkCmdResetQueryPool vkCmdResetQueryPool;
 PFN_vkCmdCopyQueryPoolResults vkCmdCopyQueryPoolResults;
-
+PFN_vkAcquireNextImageKHR vkAcquireNextImageKHR;
 PFN_vkDestroySurfaceKHR vkDestroySurfaceKHR;

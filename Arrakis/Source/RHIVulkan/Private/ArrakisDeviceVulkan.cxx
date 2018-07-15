@@ -163,7 +163,7 @@ void ArrakisDeviceVulkan::CreateDevice()
   #endif
 }
 
-const VkDevice ArrakisDeviceVulkan::GetDevice() const
+const VkDevice ArrakisDeviceVulkan::GetDevice() const //inline him for opt.
 {
   if(mDevice != VK_NULL_HANDLE)  
     return mDevice;      

@@ -3,7 +3,7 @@
 #include "ArrakisBuffer.h"
 #include "ArrakisDeviceVulkan.h"
 
-class ArrakisBufferVulkan : public ArrakisBuffer
+class ArrakisBufferVulkan final : public ArrakisBuffer
 {
 public:
     ArrakisBufferVulkan() {}

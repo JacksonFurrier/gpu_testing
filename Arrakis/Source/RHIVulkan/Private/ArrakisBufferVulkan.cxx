@@ -19,7 +19,7 @@ ArrakisBufferVulkan::ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBu
     vBufferInfo.usage = MapBufferType(aType);
     vBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE; //handle this later
 
-    vResult = vkCreateBuffer( aDevice->GetDevice(), &vBufferInfo, nullptr, &mBuffer);
+    vResult = vkCreateBuffer(aDevice->GetDevice(), &vBufferInfo, nullptr, &mBuffer);
     assert(vResult == VK_SUCCESS);
 }
 
@@ -36,7 +36,7 @@ ArrakisBufferVulkan::ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBu
     vBufferInfo.usage = MapBufferType(aType);
     vBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE; //handle this later
 
-    vResult = vkCreateBuffer( aDevice->GetDevice(), &vBufferInfo, nullptr, &mBuffer);
+    vResult = vkCreateBuffer(aDevice->GetDevice(), &vBufferInfo, nullptr, &mBuffer);
     assert(vResult == VK_SUCCESS);
 }
 

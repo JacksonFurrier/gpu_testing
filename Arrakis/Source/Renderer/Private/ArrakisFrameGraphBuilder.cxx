@@ -121,7 +121,8 @@ public:
                 {
                     const uint32_t vDescSetCount = shader->mDescriptorCount;
                     gDynamicRHI->RHICreateDescriptorSet(vDescriptorPool, vDescSetLayout, vDescSetCount);
-                    gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex, 0);
+                    //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
+                    //it is auto allocated from shader
                 }
                 vInputResource = vInputResource->mNext;
             }
@@ -131,7 +132,8 @@ public:
             {        
                 if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vOutPutResource); vBuffer != nullptr)
                 {
-                    gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex, 0);
+                    //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
+                    //it is auto allocated from shader
                 }
                 vOutPutResource = vOutPutResource->mNext;
             }
@@ -146,9 +148,9 @@ public:
             gDynamicRHI->RHICreateRenderPass();
         
         // if()
-        //     gDynamicRHI->RHICreateFrameBuffers(); //it shall be part of RHI
+        //     gDynamicRHI->RHICreateFrameBuffers(); //Discuss with Zalan
         // else
-        //     gDynamicRHI->RHICreateFrameBuffer();  //it shall be part of RHI
+        //     gDynamicRHI->RHICreateFrameBuffer();  //Discuss with Zalan
     }
 };
 

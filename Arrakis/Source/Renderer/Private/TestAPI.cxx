@@ -19,8 +19,11 @@ void TestPhotonTracer()
     auto vPhotonEmission = new PhotonemissionComp();
     auto vPhotonTracerCom = new PhotontracerComp();
 
-    //define interdependencies
-    //TODO
+    //size must be set up before building entire framegraph!
+    
+    
     //define dependencies
     
+
+    //compile or defer-compile entire framegraph or framegraphs!
 }

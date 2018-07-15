@@ -6,4 +6,7 @@ public:
     ArrakisWindowVulkan();
 
     ~ArrakisWindowVulkan();
+
+private:
+    
 };

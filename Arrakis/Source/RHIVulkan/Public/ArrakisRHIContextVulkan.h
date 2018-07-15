@@ -3,6 +3,7 @@
 #include "ArrakisRHIVulkan.h"
 #include "ArrakisRHIContext.h"
 #include "ArrakisDeviceVulkan.h"
+#include <queue> //use namespace std{ class queue; } later
 
 class ArrakisRHIContextVulkan final : public ArrakisRHIContext
 {
@@ -11,11 +12,25 @@ public:
     ArrakisRHIContextVulkan();
     ~ArrakisRHIContextVulkan();
 
+    void AcquireBackBuffer();
 private:
 
-    void CreateCommandPool();
+    struct ArrakisBackbuffer
+    {
+        uint32_t mImageIndex;
 
-    ArrakisDeviceVulkan* mDevice;
+        VkSemaphore mAcquireSemaphore;
+        VkSemaphore mRenderSemaphore;
+        VkSemaphore mGuiRenderSemaphore;
+    
+        VkFence mPresentFence;
+    };
+
+    void CreateCommandPool();
+    void InitBackbuffers();
+
+    ArrakisDynamicRHIVulkan* mRHI;
+    const ArrakisDeviceVulkan* mDevice;
 
     union{
         std::vector<VkFramebuffer> mFrameBuffers;
@@ -27,10 +42,13 @@ private:
         VkRenderPass mRenderPass;
     };
 
+    std::queue<ArrakisBackbuffer> mBackbuffers;
+    ArrakisBackbuffer mAcquiredBackbuffer;
+
+    VkSwapchainKHR mSwapchain;
+
     VkCommandPool mGraphicsPool;
     VkCommandPool mComputePool;
-
-    ArrakisDynamicRHIVulkan* mRHI;
 
     friend class ArrakisDynamicRHIVulkan;
     friend class ArrakisDeviceVulkan;

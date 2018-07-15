@@ -134,7 +134,7 @@ public:
 
     virtual void RHICreateGraphicsPipelineState() = 0;
 
-    virtual void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize) = 0;
+    virtual void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize = 0) = 0;
     
     virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout, const uint32_t aCount ) = 0;
     virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes, const ArrakisShaderStage aStage) = 0;
@@ -216,6 +216,11 @@ inline void RHISetContext(ArrakisWindow* aWindow)
 inline ArrakisComputeContext* RHIGetDefaultComputeContext()
 {
     return gDynamicRHI->RHIGetDefaultComputeContext();
+}
+
+inline void RHIAcquireBackbuffer()
+{
+    //gDynamiRHI->RHIGetDefaultContext()->AcquireBackbuffer();
 }
 
 inline void DefragmentTexturePool()

@@ -259,7 +259,7 @@ void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(VkInstance aInstance) const
     vkCmdEndQuery = reinterpret_cast<PFN_vkCmdEndQuery>(vkGetInstanceProcAddr(aInstance, "vkCmdEndQuery"));
     vkCmdResetQueryPool = reinterpret_cast<PFN_vkCmdResetQueryPool>(vkGetInstanceProcAddr(aInstance, "vkCmdResetQueryPool"));
     vkCmdCopyQueryPoolResults = reinterpret_cast<PFN_vkCmdCopyQueryPoolResults>(vkGetInstanceProcAddr(aInstance, "vkCmdCopyQueryPoolResults"));
-
+    vkAcquireNextImageKHR = reinterpret_cast<PFN_vkAcquireNextImageKHR>(vkGetInstanceProcAddr(aInstance, "vkAcquireNextImageKHR"));
     vkDestroySurfaceKHR = reinterpret_cast<PFN_vkDestroySurfaceKHR>(vkGetInstanceProcAddr(aInstance, "vkDestroySurfaceKHR"));
 #else
     //TODO
