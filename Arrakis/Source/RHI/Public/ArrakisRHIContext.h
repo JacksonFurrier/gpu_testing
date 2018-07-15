@@ -14,6 +14,7 @@ public:
     ~ArrakisRHIContext() = default;
     
     virtual void AcquireBackBuffer() = 0;
+    //virtual void Present() = 0;
 protected:
     ArrakisComputeContext* mCompute;
     ArrakisRenderContext* mRender;
@@ -37,4 +38,9 @@ inline void DispatchComputeShader(const ArrakisRenderContext* aContext, uint32_t
 inline void AcquireBackbuffer() 
 {
     return RHIAcquireBackbuffer();
+}
+
+inline void Present()
+{
+    RHIEndFrame();
 }

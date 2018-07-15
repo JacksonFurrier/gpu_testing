@@ -13,6 +13,8 @@ public:
     ~ArrakisRHIContextVulkan();
 
     void AcquireBackBuffer();
+    void Present();
+    
 private:
 
     struct ArrakisBackbuffer
@@ -27,7 +29,7 @@ private:
     };
 
     void CreateCommandPool();
-    void InitBackbuffers();
+    void CreateBackbuffers();
 
     ArrakisDynamicRHIVulkan* mRHI;
     const ArrakisDeviceVulkan* mDevice;
@@ -44,6 +46,7 @@ private:
 
     std::queue<ArrakisBackbuffer> mBackbuffers;
     ArrakisBackbuffer mAcquiredBackbuffer;
+    uint32_t mBackbufferCount;
 
     VkSwapchainKHR mSwapchain;
 

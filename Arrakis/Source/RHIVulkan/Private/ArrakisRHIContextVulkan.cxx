@@ -10,6 +10,7 @@
 ArrakisRHIContextVulkan::ArrakisRHIContextVulkan()
 {
     CreateCommandPool();
+    CreateBackbuffers();
 }
 
 ArrakisRHIContextVulkan::~ArrakisRHIContextVulkan()
@@ -42,11 +43,41 @@ void ArrakisRHIContextVulkan::CreateCommandPool()
     assert(vResult == VK_SUCCESS);
 }
 
+void ArrakisRHIContextVulkan::CreateBackbuffers()
+{
+        VkResult U_ASSERT_ONLY vResult;
+        VkSemaphoreCreateInfo vSemaphoreInfo = {};
+        vSemaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+        VkFenceCreateInfo vFenceInfo = {};
+        vFenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+        vFenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+        
+        const uint32_t vCount = mBackbufferCount;
+        for (uint32_t i = 0; i < vCount; i++)
+        {
+            ArrakisBackbuffer vBuffer = {};
+            vResult = vkCreateSemaphore(mDevice->GetDevice(), &vSemaphoreInfo, nullptr, &vBuffer.mAcquireSemaphore);
+            assert(vResult == VK_SUCCESS);
+
+            vResult = vkCreateSemaphore(mDevice->GetDevice(), &vSemaphoreInfo, nullptr, &vBuffer.mRenderSemaphore);
+            assert(vResult == VK_SUCCESS);
+
+			vResult = vkCreateSemaphore(mDevice->GetDevice(), &vSemaphoreInfo, nullptr, &vBuffer.mGuiRenderSemaphore);
+			assert(vResult == VK_SUCCESS);
+
+            vResult = vkCreateFence(mDevice->GetDevice(), &vFenceInfo, nullptr, &vBuffer.mPresentFence);
+            assert(vResult == VK_SUCCESS);
+
+            mBackbuffers.push(vBuffer);
+        }
+}
+
 void ArrakisRHIContextVulkan::AcquireBackBuffer()
 {    
     VkResult U_ASSERT_ONLY vResult;
     
-    if(false && mAcquiredBackbuffer.mAcquireSemaphore != VK_NULL_HANDLE)    
+    if(false && mAcquiredBackbuffer.mAcquireSemaphore != VK_NULL_HANDLE)
         return;
             
     auto &vBuffer = mBackbuffers.front();
@@ -62,5 +93,28 @@ void ArrakisRHIContextVulkan::AcquireBackBuffer()
 
     mAcquiredBackbuffer = vBuffer;
     mBackbuffers.pop();
+}
+
+void ArrakisRHIContextVulkan::Present()
+{
+    // UpdateCamera(); just a placeholder for now on
+    VkResult U_ASSERT_ONLY vResult;
     
+    const auto &vBuffer = mAcquiredBackbuffer;
+
+    VkPresentInfoKHR vPresentInfo = {};
+    vPresentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+    vPresentInfo.waitSemaphoreCount = 1;
+    vPresentInfo.pWaitSemaphores = &vBuffer.mGuiRenderSemaphore;
+    vPresentInfo.swapchainCount = 1;
+    vPresentInfo.pSwapchains = &mSwapchain;
+    vPresentInfo.pImageIndices = &vBuffer.mImageIndex;
+
+    //vResult = vkQueuePresentKHR(mPresentQueue, &vPresentInfo);
+    assert(vResult == VK_SUCCESS);
+
+    //vResult = vkQueueSubmit(mPresentQueue, 0, nullptr, vBuffer.mPresentFence);
+    assert(vResult == VK_SUCCESS);
+
+    mBackbuffers.push(vBuffer);
 }

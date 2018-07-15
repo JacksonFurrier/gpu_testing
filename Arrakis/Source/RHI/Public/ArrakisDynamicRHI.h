@@ -220,7 +220,13 @@ inline ArrakisComputeContext* RHIGetDefaultComputeContext()
 
 inline void RHIAcquireBackbuffer()
 {
-    //gDynamiRHI->RHIGetDefaultContext()->AcquireBackbuffer();
+    //gDynamicRHI->RHIGetDefaultContext()->AcquireBackbuffer();
+}
+
+inline void RHIEndFrame()
+{
+    auto vContext = gDynamicRHI->RHIGetDefaultContext();
+    vContext->RHIEndFrame();
 }
 
 inline void DefragmentTexturePool()
