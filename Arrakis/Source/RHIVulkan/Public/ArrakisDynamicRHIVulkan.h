@@ -116,6 +116,8 @@ protected:
 #endif
 
     uint32_t mPresentCount;
+
+    friend class ArrakisRHIContextVulkan;
 };
 
 ARRAKISRHI_EXPORT ArrakisDynamicRHI* CreateRHI();

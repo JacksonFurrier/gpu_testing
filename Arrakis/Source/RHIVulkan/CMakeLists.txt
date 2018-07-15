@@ -13,6 +13,7 @@ add_library(ArrakisRHIVulkan SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHiVulkanPrivate.h
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisShaderStageInfoVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisPipelineLayoutVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHIContextVulkan.cxx
 )
 
 include(GenerateExportHeader)

@@ -12,6 +12,9 @@ public:
     ~ArrakisRHIContextVulkan();
 
 private:
+
+    void CreateCommandPool();
+
     ArrakisDeviceVulkan* mDevice;
 
     union{
@@ -24,6 +27,12 @@ private:
         VkRenderPass mRenderPass;
     };
 
-    ArrakisDynamicRHI* mRHI;
+    VkCommandPool mGraphicsPool;
+    VkCommandPool mComputePool;
+
+    ArrakisDynamicRHIVulkan* mRHI;
+
+    friend class ArrakisDynamicRHIVulkan;
+    friend class ArrakisDeviceVulkan;
 };
 

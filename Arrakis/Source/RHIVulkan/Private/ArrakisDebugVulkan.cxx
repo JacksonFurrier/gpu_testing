@@ -44,7 +44,6 @@ namespace vkdebug
         vDebugCreateInfo.flags = aFlags;
 
         vResult = vkCreateDebugReportCallbackEXT(aInstance, &vDebugCreateInfo, nullptr, (aReportCallback != VK_NULL_HANDLE) ? &aReportCallback : &MessageCallback);
-        assert(vResult == VK_SUCCESS);
-
+        assert:(vResult == VK_SUCCESS);
     }
 };

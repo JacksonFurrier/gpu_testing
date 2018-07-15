@@ -3,6 +3,14 @@
 #include "ArrakisConfigurationVulkan.h"
 #include "ArrakisRHIVulkanPrivate.h"
 #include <vector>
+#include <array>
+
+enum QueueIndex : uint8_t
+{
+    Graphics = 0,
+    Compute = 1,
+    Transfer = 2
+};
 
 class ArrakisQueueVulkan;
 class ArrakisDeviceVulkan
@@ -33,7 +41,10 @@ private:
     VkPhysicalDeviceFeatures mPhysDeviceFeatures;
 
     std::vector<VkQueueFamilyProperties> mQueueProps;
+    std::array<uint32_t, 3> mQueueFamily;
 
     ArrakisQueueVulkan* mQueue;
     const bool mIsDeviceGroup = false;
+
+    friend class ArrakisRHIContextVulkan;
 };

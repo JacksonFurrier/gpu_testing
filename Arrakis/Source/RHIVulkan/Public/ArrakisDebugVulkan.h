@@ -5,7 +5,6 @@
 #include <string>
 #include <cstring>
 #include <fstream>
-#include <assert.h>
 #include <stdio.h>
 #include <vector>
 #ifdef _WIN32

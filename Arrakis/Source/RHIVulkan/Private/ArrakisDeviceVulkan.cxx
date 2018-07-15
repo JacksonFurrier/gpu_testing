@@ -1,6 +1,5 @@
 #include "ArrakisDeviceVulkan.h"
-#include <cassert>
-#include <array>
+#include <assert.h>
 
 ArrakisDeviceVulkan::ArrakisDeviceVulkan(VkPhysicalDevice aDevice) 
     : mPhysDevice(aDevice),
@@ -129,23 +128,29 @@ void ArrakisDeviceVulkan::CreateDevice()
   std::array<float, 3> vQueuePriorities = { 0.0, 1.0f, 1.0f };
   std::array<VkDeviceQueueCreateInfo, 3>  vQueueInfos = {};
 
-  vQueueInfos[0].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-  vQueueInfos[0].pNext = nullptr;
-  vQueueInfos[0].queueCount = 1;
-  vQueueInfos[0].pQueuePriorities = &vQueuePriorities[0];
-  vQueueInfos[0].queueFamilyIndex = vGraphicsQueueFamily;
+  const uint8_t vGraphics = QueueIndex::Graphics;
+  const uint8_t vCompute = QueueIndex::Compute;
+  const uint8_t vTransfer = QueueIndex::Transfer;
 
-  vQueueInfos[1].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-  vQueueInfos[1].pNext = nullptr;
-  vQueueInfos[1].queueCount = 1;
-  vQueueInfos[1].pQueuePriorities = &vQueuePriorities[1];
-  vQueueInfos[1].queueFamilyIndex = vComputeQueueFamily;
+  vQueueInfos[vGraphics].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+  vQueueInfos[vGraphics].pNext = nullptr;
+  vQueueInfos[vGraphics].queueCount = 1;
+  vQueueInfos[vGraphics].pQueuePriorities = &vQueuePriorities[0];
+  vQueueInfos[vGraphics].queueFamilyIndex = vGraphicsQueueFamily;
+
+  vQueueInfos[vCompute].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+  vQueueInfos[vCompute].pNext = nullptr;
+  vQueueInfos[vCompute].queueCount = 1;
+  vQueueInfos[vCompute].pQueuePriorities = &vQueuePriorities[1];
+  vQueueInfos[vCompute].queueFamilyIndex = vComputeQueueFamily;
   
-  vQueueInfos[2].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-  vQueueInfos[2].pNext = nullptr;
-  vQueueInfos[2].queueCount = 1;
-  vQueueInfos[2].pQueuePriorities = &vQueuePriorities[2];
-  vQueueInfos[2].queueFamilyIndex = vTransferQueueFamily;
+  vQueueInfos[vTransfer].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+  vQueueInfos[vTransfer].pNext = nullptr;
+  vQueueInfos[vTransfer].queueCount = 1;
+  vQueueInfos[vTransfer].pQueuePriorities = &vQueuePriorities[2];
+  vQueueInfos[vTransfer].queueFamilyIndex = vTransferQueueFamily;
+
+  mQueueFamily = { vGraphicsQueueFamily, vComputeQueueFamily, vTransferQueueFamily };
 
   vDeviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(vQueueInfos.size());
   vDeviceCreateInfo.pQueueCreateInfos = &vQueueInfos[0];

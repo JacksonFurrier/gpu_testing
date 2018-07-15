@@ -18,7 +18,7 @@ protected:
     ArrakisRenderContext* mRender;
 };
 
-inline ArrakisWindow* CreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
+inline ArrakisWindow* ContextCreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
 {
     return RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
 }
