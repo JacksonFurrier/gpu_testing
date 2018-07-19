@@ -68,7 +68,7 @@ message("<FindSDL2.cmake>")
 
 SET(SDL2_SEARCH_PATHS
 	"${CMAKE_BINARY_DIR}/_deps/sdl2-src/include"
-	"${CMAKE_BINARY_DIR}/_deps/sdl2-src/lib/x64/SDL2.lib"		
+	"${CMAKE_BINARY_DIR}/_deps/sdl2-src/lib/x64"
 	${SDL2_PATH}
 )
 
@@ -79,6 +79,8 @@ FIND_PATH(SDL2_INCLUDE_DIR SDL.h
 	PATHS ${SDL2_SEARCH_PATHS}
 )
 
+set(SDL2_LIBRARY_TEMP "${CMAKE_BINARY_DIR}/_deps/sdl2-src/lib/x64/SDL2.lib")
+
 FIND_LIBRARY(SDL2_LIBRARY_TEMP
 	NAMES SDL2d
 	HINTS
@@ -86,8 +88,6 @@ FIND_LIBRARY(SDL2_LIBRARY_TEMP
 	PATH_SUFFIXES lib64 lib
 	PATHS ${SDL2_SEARCH_PATHS}
 )
-
-message(STATUS "Here is the temp lib ${SDL2_LIBRARY_TEMP}")
 
 IF(NOT SDL2_BUILDING_LIBRARY)
 	IF(NOT ${SDL2_INCLUDE_DIR} MATCHES ".framework")
