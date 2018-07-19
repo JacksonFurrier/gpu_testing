@@ -32,7 +32,7 @@ set(CMAKE_DEBUG_POSTFIX "d")
 
 project(Arrakis CXX)
 
-#include(GetThirdParty)
+include(ThirdPartyGet)
 include(ThirdPartyFind)
 
 add_subdirectory(Arrakis)

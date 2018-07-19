@@ -67,8 +67,8 @@
 message("<FindSDL2.cmake>")
 
 SET(SDL2_SEARCH_PATHS
-	"D:/Adam/Experiments/SDL2-2.0.8/include"
-	"D:/Adam/Experiments/SDL2-2.0.8/build"
+	"${CMAKE_BINARY_DIR}/_deps/sdl2-src/include"
+	"${CMAKE_BINARY_DIR}/_deps/sdl2-src/lib/x64/SDL2.lib"		
 	${SDL2_PATH}
 )
 
