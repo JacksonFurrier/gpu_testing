@@ -34,6 +34,7 @@ project(Arrakis CXX)
 
 include(ThirdPartyGet)
 include(ThirdPartyFind)
+configure_file("${CMAKE_BINARY_DIR}/_deps/sdl2-src/lib/x64/SDL2.dll" "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine/SDL2.dll" COPYONLY) #copy SDL2 dll
 
 add_subdirectory(Arrakis)
 
