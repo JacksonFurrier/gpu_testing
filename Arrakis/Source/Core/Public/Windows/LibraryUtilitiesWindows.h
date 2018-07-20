@@ -11,7 +11,7 @@ namespace Windows
     {    
         HMODULE vLib = ::LoadLibrary(aLibraryName.c_str());
         if(!vLib) {
-            std::cout << " Can't load library " << std::endl;
+            std::cout << " Can't load library "<< aLibraryName << std::endl;
             assert(false);
         }
         

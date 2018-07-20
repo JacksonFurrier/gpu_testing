@@ -20,12 +20,12 @@ protected:
     ArrakisRenderContext* mRender;
 };
 
-inline ArrakisWindow* ContextCreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
+inline ARRAKISRHI_EXPORT ArrakisWindow* ContextCreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
 {
     return RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
 }
 
-inline void MakeContext(ArrakisWindow* aWindow)
+inline ARRAKISRHI_EXPORT void MakeContext(ArrakisWindow* aWindow)
 {
     return RHISetContext(aWindow); //simplification Context can contain render or compute caps too
 }

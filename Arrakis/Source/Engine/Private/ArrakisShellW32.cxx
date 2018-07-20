@@ -20,11 +20,11 @@ void ArrakisShellW32::InitRenderingEnvironment()
 
     //get function to create a window
     auto vArrakisCreateWindow = Windows::LoadFunction<ArrakisWindow* (*)(uint32_t, uint32_t, const char*, ArrakisWindow*)>("ArrakisRHId.dll",
-                                                                                                                           "?CreateWindow@@YAXXZ");
+                                                                                                                           "?ContextCreateWindow@@YAPEAVArrakisWindow@@IIPEBDPEAX@Z");
     auto* vWindow = vArrakisCreateWindow(1920, 1080, "Arrakis", nullptr); //get here info about max resolution on current platform
 
     //get function to create a context
-    auto vArrakisMakeContext = Windows::LoadFunction<void (*)(ArrakisWindow*)>("ArrakisRHId.dll", "?MakeContext@@YAXXZ");
+    auto vArrakisMakeContext = Windows::LoadFunction<void (*)(ArrakisWindow*)>("ArrakisRHId.dll", "?MakeContext@@YAXPEAVArrakisWindow@@@Z");
     vArrakisMakeContext(vWindow); //create context with current window
 }
 
