@@ -11,4 +11,4 @@ include_directories(../Source/ThirdParty)
 
 add_subdirectory(AML)
 
-add_test(NAME "Linalg" COMMAND linalgtest)
+add_test(NAME "AML" COMMAND amltest)

@@ -1,4 +1,3 @@
 
-add_executable(linalgtest Unit/linalg.cxx)
-
-target_compile_options(linalgtest PRIVATE /GX)
+add_executable(amltest Unit/amltest.cxx)
+target_compile_options(amltest PRIVATE /GX)
