@@ -1,8 +1,11 @@
 #pragma once
 
-#include "../setup.hpp"
+#include "AML//setup.hpp"
 
 namespace AML {
+
+    template <typename, uint32_t>
+    class vec;
 
     template <typename Type>
     class vec<Type, 3> {    //vec3
@@ -42,8 +45,29 @@ namespace AML {
         FUNC_DECL vec<Type, 3>& operator/=(const vec<Type, 3> &other);
         template <typename Scalar> FUNC_DECL vec<Type, 3>& operator/=(const Scalar &value);
         template <typename OtherType> FUNC_DECL vec<Type, 3>& operator/=(const vec<OtherType, 3> &other);
+
+        FUNC_DECL vec<Type, 3>& operator=(const vec<Type, 3> &other);
+        template <typename Scalar> FUNC_DECL vec<Type, 3>& operator=(const Scalar &value);
+        template <typename OtherType> FUNC_DECL vec<Type, 3>& operator=(const vec<OtherType, 3> &other);
+
+        FUNC_DECL bool operator==(const vec<Type, 3> &other) const;
+        template <typename Scalar> FUNC_DECL bool operator==(const Scalar &value) const;
+        template <typename OtherType> FUNC_DECL bool operator==(const vec<OtherType, 3> &other) const;
+
+        FUNC_DECL bool operator!=(const vec<Type, 3> &other) const {return !(*this == other);}
+        template <typename Scalar> FUNC_DECL bool operator!=(const Scalar &value) const {return !(*this == value);}
+        template <typename OtherType> FUNC_DECL bool operator!=(const vec<OtherType, 3> &other) const {return !(*this == other);}
+
+        FUNC_DECL Type& operator[](uint32_t i);
+        FUNC_DECL const Type& operator[](uint32_t i) const;
+
+        FUNC_DECL vec<Type, 3> operator-() const {return vec<Type, 3>(-x,-y,-z);}
+
+        FUNC_DECL Type sumElements() const;
+        FUNC_DECL Type length() const;
+        FUNC_DECL Type sqLength() const;
     };
 
 }
 
-#include "vec3.inl"
+#include "AML/vec/vec3.inl"
