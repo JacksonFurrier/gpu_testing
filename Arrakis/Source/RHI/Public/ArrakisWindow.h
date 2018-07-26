@@ -1,8 +1,9 @@
 #pragma once
 #include <stdint.h>
+#include <arrakisrhi_export.h>
 
 class ArrakisRHIContext;
-class ArrakisWindow
+class ARRAKISRHI_EXPORT ArrakisWindow
 {
 public:
 
