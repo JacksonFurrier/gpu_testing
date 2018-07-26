@@ -113,10 +113,10 @@ void ArrakisRenderContextVulkan::Present()
     vPresentInfo.pSwapchains = &mSwapchain;
     vPresentInfo.pImageIndices = &vBuffer.mImageIndex;
 
-    //vResult = vkQueuePresentKHR(mPresentQueue, &vPresentInfo);
+    vResult = vkQueuePresentKHR(mPresentQueue, &vPresentInfo);
     assert(vResult == VK_SUCCESS);
 
-    //vResult = vkQueueSubmit(mPresentQueue, 0, nullptr, vBuffer.mPresentFence);
+    vResult = vkQueueSubmit(mPresentQueue, 0, nullptr, vBuffer.mPresentFence);
     assert(vResult == VK_SUCCESS);
 
     mBackbuffers.push(vBuffer);

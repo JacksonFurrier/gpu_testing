@@ -110,6 +110,7 @@ private:
     VkCommandPool mComputePool;
 
     VkCommandBuffer mCommandBuffer; //placeholder for now
+    VkQueue mPresentQueue;
 
     friend class ArrakisDynamicRHIVulkan;
     friend class ArrakisDeviceVulkan;

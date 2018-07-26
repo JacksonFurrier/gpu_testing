@@ -26,11 +26,19 @@ void ArrakisShellW32::InitRenderingEnvironment()
     //get function to create a context
     auto vArrakisMakeContext = Windows::LoadFunction<void (*)(ArrakisWindow*)>("ArrakisRHId.dll", "?MakeContext@@YAXPEAVArrakisWindow@@@Z");
     vArrakisMakeContext(vWindow); //create context with current window
+
+    //Load and Start render jobs!
+    // auto vArrakisStartRenderJobs = Windows::LoadFunction<void (*)(StartRenderJobs*)>("ArrakisRendererd.dll", "?StartRenderJobs@@YAXPEAVArrakisWindow@@@Z")
+    // vArrakisStartRenderJobs();
 }
 
 void ArrakisShellW32::Run()
 {
-    //Kick off rendering, computation, AI, UI
+    while(true)
+    {
+        //MSG passing here
+
+    }
 }
 
 void ArrakisShellW32::Quit()
