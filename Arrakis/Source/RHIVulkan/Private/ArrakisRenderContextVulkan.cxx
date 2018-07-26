@@ -1,4 +1,4 @@
-#include "ArrakisRHIContextVulkan.h"
+#include "ArrakisArrakisRenderContextVulkan::RHIContextVulkan.h"
 #include <assert.h>
 
 #if defined(NDEBUG) && defined(__GNUC__)
@@ -7,18 +7,18 @@
     #define U_ASSERT_ONLY
 #endif
 
-ArrakisRHIContextVulkan::ArrakisRHIContextVulkan()
+ArrakisRenderContextVulkan::ArrakisArrakisRenderContextVulkan::RHIContextVulkan()
 {
     CreateCommandPool();
     CreateBackbuffers();
 }
 
-ArrakisRHIContextVulkan::~ArrakisRHIContextVulkan()
+ArrakisRenderContextVulkan::~ArrakisArrakisRenderContextVulkan::RHIContextVulkan()
 {
 
 }
 
-void ArrakisRHIContextVulkan::CreateCommandPool()
+void ArrakisRenderContextVulkan::CreateCommandPool()
 {    
     VkResult U_ASSERT_ONLY vResult;
 
@@ -26,7 +26,7 @@ void ArrakisRHIContextVulkan::CreateCommandPool()
     const uint8_t vCompute = QueueIndex::Compute;
     const uint8_t vTransfer = QueueIndex::Transfer;
 
-    const auto* vDevice = mRHI->mDevice;
+    const auto* vDevice = mArrakisRenderContextVulkan::RHI->mDevice;
 
     VkCommandPoolCreateInfo vPoolInfo = {};
     vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -43,7 +43,7 @@ void ArrakisRHIContextVulkan::CreateCommandPool()
     assert(vResult == VK_SUCCESS);
 }
 
-void ArrakisRHIContextVulkan::CreateBackbuffers()
+void ArrakisRenderContextVulkan::CreateBackbuffers()
 {
         VkResult U_ASSERT_ONLY vResult;
         VkSemaphoreCreateInfo vSemaphoreInfo = {};
@@ -73,7 +73,7 @@ void ArrakisRHIContextVulkan::CreateBackbuffers()
         }
 }
 
-void ArrakisRHIContextVulkan::AcquireBackBuffer()
+void ArrakisRenderContextVulkan::AcquireBackBuffer()
 {    
     VkResult U_ASSERT_ONLY vResult;
     
@@ -95,7 +95,7 @@ void ArrakisRHIContextVulkan::AcquireBackBuffer()
     mBackbuffers.pop();
 }
 
-void ArrakisRHIContextVulkan::Present()
+void ArrakisRenderContextVulkan::Present()
 {
     // UpdateCamera(); just a placeholder for now on
     VkResult U_ASSERT_ONLY vResult;
@@ -117,4 +117,193 @@ void ArrakisRHIContextVulkan::Present()
     assert(vResult == VK_SUCCESS);
 
     mBackbuffers.push(vBuffer);
+}
+
+void ArrakisRenderContextVulkan::RHIWaitComputeFence()
+{
+    
+}
+
+
+void ArrakisRenderContextVulkan::RHISetComputeShader()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIDispatchComputeShader(uint32_t aGroupSizeX, uint32_t aGroupSizeY, uint32_t aGroupSizeZ) const
+{
+    vkDispatch
+}
+
+void ArrakisRenderContextVulkan::RHIDispatchIndirectComputeShader()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetShaderTexture()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetShaderSampler()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetShaderBuffer()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetShaderParameter()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIPushEvent()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIPopEvent()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISubmitCommandsHint()
+{
+
+} //submission of command buffer to the GPU
+
+void ArrakisRenderContextVulkan::RHISetMultipleViewports()
+{
+
+} //TODO:  VR/AR
+
+void ArrakisRenderContextVulkan::RHICopyToResolveTarget()
+{
+
+} // Explicitly resolves from readable -> writable
+
+void ArrakisRenderContextVulkan::RHITransitionResources()
+{
+
+} // Explicit transition from Gfx -> Gfx and Gfx -> Compute 
+
+// For rendering and some interactions with compute
+void ArrakisRenderContextVulkan::RHIBeginFrame()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIEndFrame()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIBeginScene()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIEndScene()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetStreamSource()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetRasterizerState()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetViewPort()
+{
+
+}
+void ArrakisRenderContextVulkan::RHISetStereoViewport()
+{
+
+} //TODO: VR/AR
+
+void SetScissorRect()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetDepthStencilState()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetBlendState()
+{
+
+}
+void ArrakisRenderContextVulkan::RHISetBlendFactor()
+{
+
+}
+
+//additional settings
+void ArrakisRenderContextVulkan::RHISetShaderResourceViewParameter()
+{
+
+}
+
+//setting render targets
+void ArrakisRenderContextVulkan::RHISetRenderTargets()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetRenderTarget()
+{
+
+} //Do we really need this?
+
+void ArrakisRenderContextVulkan::RHISetRenderTargetsAndClear()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHISetRenderTargetAndClear()
+{
+
+}
+
+//target setting functions
+void ArrakisRenderContextVulkan::RHIBindClearMRTValues()
+{
+
+}
+
+//drawing commands
+void ArrakisRenderContextVulkan::RHIDrawPrimitive()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIDrawPrimitiveIndirect()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIDrawIndexedIndirect()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIDrawIndexedPrimitive()
+{
+
+}
+
+void ArrakisRenderContextVulkan::RHIDrawIndexedPrimitiveIndirect()
+{
+
 }

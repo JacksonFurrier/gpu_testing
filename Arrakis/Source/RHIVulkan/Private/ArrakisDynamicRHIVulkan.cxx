@@ -7,6 +7,7 @@
 #include "ArrakisPipelineLayoutVulkan.h"
 #include "ArrakisShaderStageInfoVulkan.h"
 #include "ArrakisPipelineVulkan.h"
+#include "ArrakisRenderContextVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -114,7 +115,7 @@ void ArrakisDynamicRHIVulkan::RHIUpdateTexture3D()
 
 ArrakisWindow* ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
 {
-    return nullptr;
+    return new ArrakisWindow(aTitle, aWidth, aHeight);
 }
 
 void ArrakisDynamicRHIVulkan::RHIResizeViewport()
@@ -222,7 +223,7 @@ ArrakisComputeContext* ArrakisDynamicRHIVulkan::RHIGetDefaultComputeContext()
 
 ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext()
 {
-    return nullptr;
+    return new ArrakisRenderContextVulkan();
 }
 
 ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(ArrakisPipelineLayout* aLayout, ArrakisShaderStageInfo* aInfo)
