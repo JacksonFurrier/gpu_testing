@@ -50,7 +50,7 @@ public:
                                    ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
 
     ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation,
-                    ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
+                                          ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
 
     ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) final override;
     ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) final override;
@@ -117,7 +117,7 @@ protected:
 
     uint32_t mPresentCount;
 
-    friend class ArrakisRHIContextVulkan;
+    friend class ArrakisRenderContextVulkan;
 };
 
 ARRAKISRHI_EXPORT ArrakisDynamicRHI* CreateRHI();

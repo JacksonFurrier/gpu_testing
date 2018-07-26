@@ -9,7 +9,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
 {
 public:
 
-    ArrakisRenderContextVulkan();
+    ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* aRHI);
     ~ArrakisRenderContextVulkan();
 
     void AcquireBackBuffer();
@@ -108,6 +108,8 @@ private:
 
     VkCommandPool mGraphicsPool;
     VkCommandPool mComputePool;
+
+    VkCommandBuffer mCommandBuffer; //placeholder for now
 
     friend class ArrakisDynamicRHIVulkan;
     friend class ArrakisDeviceVulkan;

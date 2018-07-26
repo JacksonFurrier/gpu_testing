@@ -1,4 +1,4 @@
-#include "ArrakisArrakisRenderContextVulkan::RHIContextVulkan.h"
+#include "ArrakisRenderContextVulkan.h"
 #include <assert.h>
 
 #if defined(NDEBUG) && defined(__GNUC__)
@@ -7,13 +7,16 @@
     #define U_ASSERT_ONLY
 #endif
 
-ArrakisRenderContextVulkan::ArrakisArrakisRenderContextVulkan::RHIContextVulkan()
+ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* aRHI)
+ : mRHI(aRHI),
+   mDevice(aRHI->mDevice),
+   mBackbufferCount( 2 ) //default
 {
     CreateCommandPool();
     CreateBackbuffers();
 }
 
-ArrakisRenderContextVulkan::~ArrakisArrakisRenderContextVulkan::RHIContextVulkan()
+ArrakisRenderContextVulkan::~ArrakisRenderContextVulkan()
 {
 
 }
@@ -26,7 +29,7 @@ void ArrakisRenderContextVulkan::CreateCommandPool()
     const uint8_t vCompute = QueueIndex::Compute;
     const uint8_t vTransfer = QueueIndex::Transfer;
 
-    const auto* vDevice = mArrakisRenderContextVulkan::RHI->mDevice;
+    const auto* vDevice = mRHI->mDevice;
 
     VkCommandPoolCreateInfo vPoolInfo = {};
     vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -132,7 +135,7 @@ void ArrakisRenderContextVulkan::RHISetComputeShader()
 
 void ArrakisRenderContextVulkan::RHIDispatchComputeShader(uint32_t aGroupSizeX, uint32_t aGroupSizeY, uint32_t aGroupSizeZ) const
 {
-    vkDispatch
+    vkCmdDispatch(mCommandBuffer, aGroupSizeX, aGroupSizeY, aGroupSizeZ);
 }
 
 void ArrakisRenderContextVulkan::RHIDispatchIndirectComputeShader()
@@ -230,7 +233,7 @@ void ArrakisRenderContextVulkan::RHISetStereoViewport()
 
 } //TODO: VR/AR
 
-void SetScissorRect()
+void ArrakisRenderContextVulkan::SetScissorRect()
 {
 
 }

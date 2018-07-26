@@ -46,5 +46,5 @@ private:
     ArrakisQueueVulkan* mQueue;
     const bool mIsDeviceGroup = false;
 
-    friend class ArrakisRHIContextVulkan;
+    friend class ArrakisRenderContextVulkan;
 };
