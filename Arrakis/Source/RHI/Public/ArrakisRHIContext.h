@@ -11,6 +11,7 @@ class ARRAKISRHI_EXPORT ArrakisRHIContext
 {
 public:
     ArrakisRHIContext();
+    ArrakisRHIContext(ArrakisRenderContext* aRenderContext);
     ~ArrakisRHIContext() = default;
     
     virtual void AcquireBackBuffer() = 0;

@@ -5,3 +5,8 @@ ArrakisRHIContext::ArrakisRHIContext()
 {
 }
 
+ArrakisRHIContext::ArrakisRHIContext(ArrakisRenderContext* aRenderContext)
+ : mRender(aRenderContext)
+{
+
+}

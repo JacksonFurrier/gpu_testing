@@ -36,6 +36,7 @@ include(ThirdPartyGet)
 include(ThirdPartyFind)
 configure_file("${CMAKE_BINARY_DIR}/_deps/sdl2-src/lib/x64/SDL2.dll" "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine/SDL2.dll" COPYONLY) #copy SDL2 dll
 
+enable_testing()
 add_subdirectory(Arrakis)
 
 #Add here code to generate C++ code from GLSL/HLSL
@@ -113,50 +114,3 @@ if(CMAKE_DEBUG)
 			MESSAGE(STATUS "converted_shader_files: " ${CONVERTED_SHADER_FILES})
 			MESSAGE(STATUS "converted_shader_files_relative: " ${converted_shader_files_relative})
 endif()
-
-# set(unit_test_files ${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/cube_test.cxx)
-
-# add_executable(ArrakisTest ${converted_shader_files_relative} ${unit_test_files} ${pipeline_files})
-
-# set_property(TARGET ArrakisTest PROPERTY FOLDER ArrakisTest)
-
-# add_library(spirv_cross_cored STATIC IMPORTED)
-# set_target_properties(spirv_cross_cored PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-core.lib")
-
-# add_library(spirv_cross_cpp STATIC IMPORTED)
-# set_target_properties(spirv_cross_cpp PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-cpp.lib")
-	
-# add_library(spirv_cross_glsl STATIC IMPORTED)
-# set_target_properties(spirv_cross_glsl PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-glsl.lib")
-
-# add_library(spirv_cross_msl STATIC IMPORTED)
-# set_target_properties(spirv_cross_msl PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/vulkan/spirv-cross-msl.lib")
-
-# add_library(gmockd STATIC IMPORTED)
-# set_target_properties(gmockd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmockd.lib")
-
-# add_library(gmock_maind STATIC IMPORTED)
-# set_target_properties(gmock_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gmock_maind.lib")
-
-# add_library(gtestd STATIC IMPORTED)
-# set_target_properties(gtestd PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtestd.lib")
-
-# add_library(gtest_maind STATIC IMPORTED)
-# set_target_properties(gtest_maind PROPERTIES IMPORTED_LOCATION  "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty/googletest/gtest_maind.lib")
-
-# target_link_libraries(ArrakisTest spirv_cross_cored spirv_cross_cpp spirv_cross_glsl spirv_cross_msl gtestd gtest_maind gmockd gmock_maind)
-
-# add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/)
-# source_group("Pipeline" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Pipeline/*")
-# source_group("Shaders" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Generated/*")
-# source_group("Tests" REGULAR_EXPRESSION "${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/Unit_Tests/*")
-
-# target_include_directories(
-# ArrakisTest PUBLIC 
-# $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/ThirdParty>
-# $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Test/>
-# $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Arrakis/Source/RHI/Public>
-# )
-
-
-

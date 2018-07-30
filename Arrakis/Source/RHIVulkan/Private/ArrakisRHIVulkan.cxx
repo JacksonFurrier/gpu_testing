@@ -87,6 +87,10 @@ void ArrakisDynamicRHIVulkan::InitInstance()
             mDevices.push_back(vDevice);
             vIndex++;
         }
+        if(mDevice == nullptr && mDevices.size() > 0)
+        {
+            mDevice = mDevices[ 0 ];
+        }
     
 #endif
     }

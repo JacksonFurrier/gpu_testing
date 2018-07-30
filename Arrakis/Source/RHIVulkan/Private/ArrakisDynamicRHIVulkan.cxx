@@ -8,6 +8,7 @@
 #include "ArrakisShaderStageInfoVulkan.h"
 #include "ArrakisPipelineVulkan.h"
 #include "ArrakisRenderContextVulkan.h"
+#include "ArrakisRHIContextVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -125,7 +126,8 @@ void ArrakisDynamicRHIVulkan::RHIResizeViewport()
 
 void ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow)
 {
-    
+    auto* vContext = new ArrakisRHIContextVulkan(RHIGetDefaultContext());
+    aWindow->mContext = vContext;
 }
 
 void ArrakisDynamicRHIVulkan::RHISuspendRendering()
@@ -141,7 +143,7 @@ bool ArrakisDynamicRHIVulkan::RHIIsRenderingSuspended()
     return false;
 }
 ArrakisDescriptorSet* ArrakisDynamicRHIVulkan::RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout,
-                                                                     const uint32_t aCount)
+                                                                      const uint32_t aCount)
 {
     return new ArrakisDescriptorSetVulkan(mDevice, static_cast<const ArrakisDescriptorPoolVulkan*>(aPool),
                                           static_cast<const ArrakisDescriptorSetLayoutVulkan*>(aLayout), aCount);
@@ -223,7 +225,7 @@ ArrakisComputeContext* ArrakisDynamicRHIVulkan::RHIGetDefaultComputeContext()
 
 ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext()
 {
-    return new ArrakisRenderContextVulkan();
+    return new ArrakisRenderContextVulkan(this);
 }
 
 ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(ArrakisPipelineLayout* aLayout, ArrakisShaderStageInfo* aInfo)
