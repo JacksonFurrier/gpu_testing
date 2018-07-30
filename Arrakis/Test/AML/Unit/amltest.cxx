@@ -86,76 +86,6 @@ std::vector<std::array<Type, 4>> generateVec4() {
 }
 
 
-template <typename T, uint32_t length>
-void TestSimd(const std::vector<std::tuple<T,T>> &values)
-{
-    for (const auto& v : values) {
-        T lhsv, rhsv;
-        lhsv = std::get<0>(v);
-        rhsv = std::get<1>(v);
-        std::vector<T> res(length);
-        std::vector<T> lhs(length, lhsv);
-        std::vector<T> rhs(length, rhsv);
-
-        add<length>(res.data(), lhs.data(), rhs.data());
-        for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv + rhsv));
-
-        subtract<length>(res.data(), lhs.data(), rhs.data());
-        for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv - rhsv));
-
-        multiply<length>(res.data(), lhs.data(), rhs.data());
-        for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv * rhsv));
-
-        if (rhsv != 0) {
-            divide<length>(res.data(), lhs.data(), rhs.data());
-            for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv / rhsv));
-        }
-
-        REQUIRE(sum<length>(lhs.data()) == lhsv*length);
-
-        res = lhs;
-        add<length>(res.data(), res.data(), rhs.data());
-        for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv + rhsv));
-
-        res = lhs;
-        subtract<length>(res.data(), res.data(), rhs.data());
-        for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv - rhsv));
-
-        res = lhs;
-        multiply<length>(res.data(), res.data(), rhs.data());
-        for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv * rhsv));
-
-        if (rhsv != 0) {
-            res = lhs;
-            divide<length>(res.data(), res.data(), rhs.data());
-            for (const auto& r : res) REQUIRE(r == static_cast<T>(lhsv / rhsv));
-        }
-    }
-}
-
-template <typename T>
-void TestSimdAuto(const std::vector<std::tuple<T,T>> &values)
-{
-    TestSimd<T, 1>(values);
-    TestSimd<T, 2>(values);
-    TestSimd<T, 3>(values);
-    TestSimd<T, 4>(values);
-    TestSimd<T, 8>(values);
-    TestSimd<T, 21>(values);
-    TestSimd<T, 23>(values);
-    TestSimd<T, 27>(values);
-    TestSimd<T, 28>(values);
-    TestSimd<T, 32>(values);
-}
-
-TEST_CASE("Simd", "[Simd]")
-{
-    TestSimdAuto<uint32_t>({{0,0}, {1,0}, {0,1}, {19354354,1943543}, {29354354,2943543}});
-    TestSimdAuto<int32_t>({{0,0}, {1,0}, {0,1}, {-1,0}, {0,-1}, {19354354,1943543}, {19354354,-1943543}, {-19354354,-1943543}});
-    TestSimdAuto<float>({{0.f, 0.f}, {0.f, 1.f}, {1.f, 0.f}, {0.f, -1.f}, {-1.f, 0.f}});
-    TestSimdAuto<double>({{0., 0.}, {0., 1.}, {1., 0.}, {0., -1.}, {-1., 0.}});
-}
-
 template <typename Type, typename CastTo>
 void TestVec3()
 {
@@ -426,6 +356,16 @@ void TestVec3()
             }
         }
     }
+
+    SECTION("Conversion") {
+        for (const auto& v : vecs) {
+            vec<CastTo, 3> other;
+            other = static_cast<vec<CastTo, 3>>(v);
+            REQUIRE(other.x == static_cast<CastTo>(v.x));
+            REQUIRE(other.y == static_cast<CastTo>(v.y));
+            REQUIRE(other.z == static_cast<CastTo>(v.z));
+        }
+    }
 }
 
 TEST_CASE("Vec3", "[Vec3]" ) {
@@ -587,12 +527,12 @@ void TestVec4()
             auto [x,y,z,w] = av;
             for (const auto& v : values) {
                 if (v[0] == 0 || v[1] == 0 || v[2] == 0 || v[3] == 0) continue;
-                /*x /= v[0]; y /= v[1]; z /= v[2]; w /= v[3];        ///= vec
+                x /= v[0]; y /= v[1]; z /= v[2]; w /= v[3];        ///= vec
                 av /= vec4t(v[0], v[1], v[2], v[3]);
                 REQUIRE(av.x == x);
                 REQUIRE(av.y == y);
                 REQUIRE(av.z == z);
-                REQUIRE(av.w == w);*/
+                REQUIRE(av.w == w);
 
                 x /= v[0]; y /= v[0]; z /= v[0]; w /= v[0];        ///= scalar
                 av /= v[0];
@@ -674,6 +614,17 @@ void TestVec4()
             REQUIRE(isZero(length(v)-dot(v,n)));
         }
     }
+
+    SECTION("Conversion") {
+        for (const auto& v : vecs) {
+            vec<CastTo, 4> other;
+            other = static_cast<vec<CastTo, 4>>(v);
+            REQUIRE(other.x == static_cast<CastTo>(v.x));
+            REQUIRE(other.y == static_cast<CastTo>(v.y));
+            REQUIRE(other.z == static_cast<CastTo>(v.z));
+            REQUIRE(other.w == static_cast<CastTo>(v.w));
+        }
+    }
     
 }
 
@@ -683,4 +634,200 @@ TEST_CASE("Vec4", "[Vec4]" ) {
     TestVec4<uint32_t,float>();
     TestVec4<int32_t,float>();
     TestVec4<double,double>();
+}
+
+template <typename Type, typename Type2, uint32_t m, uint32_t n>
+mat<Type, m, n> addMatrices(const mat<Type, m, n> &lhs, const mat<Type2, m, n> &rhs)
+{
+    mat<Type, m, n> ret;
+    for (uint32_t i = 0; i < m; ++i) {
+        for (uint32_t j = 0; j < n; ++j) {
+            ret[i][j] = lhs[i][j] + rhs[i][j];
+        }
+    }
+    return ret;
+}
+
+template <typename Type, typename Type2, uint32_t m, uint32_t n>
+mat<Type, m, n> subMatrices(const mat<Type, m, n> &lhs, const mat<Type2, m, n> &rhs)
+{
+    mat<Type, m, n> ret;
+    for (uint32_t i = 0; i < m; ++i) {
+        for (uint32_t j = 0; j < n; ++j) {
+            ret[i][j] = lhs[i][j] - rhs[i][j];
+        }
+    }
+    return ret;
+}
+
+template <typename Type, typename Type2, uint32_t m, uint32_t n, uint32_t o>
+mat<Type, m, o> mulMatrices(const mat<Type, m, n> &lhs, const mat<Type2, n, o> &rhs)
+{
+    mat<Type, m, o> ret;
+    for (uint32_t i = 0; i < m; ++i) {
+        for (uint32_t j = 0; j < o; ++j) {
+            ret[i][j] = 0;
+            for (uint32_t k = 0; k < n; ++k) {
+                ret[i][j] += lhs[i][k] * rhs[k][j];
+            }
+        }
+    }
+    return ret;
+}
+
+template <typename Type, typename CastTo>
+void TestMat4x4() {
+
+    using mat4x4 = mat<Type, 4, 4>;
+    using vec4t = vec<Type, 4>;
+
+    std::vector<std::array<Type, 4>> values = generateVec4<Type>();
+    REQUIRE(values.size() > 0);
+    std::vector<vec4t> vecs;
+
+    for (const auto& v : values) vecs.push_back(vec4t(v[0], v[1], v[2], v[3]));
+
+    std::vector<mat4x4> mats = {
+        mat4x4(
+            1, 0, 0, 0,
+            0, 1, 0, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1
+        ),
+        mat4x4(
+            1, 0, 0, 1,
+            0, 1, 0, 1,
+            0, 0, 1, 1,
+            0, 0, 0, 1
+        ),
+        mat4x4(
+            1, 0, 0, 0,
+            1, 1, 0, 0,
+            1, 0, 1, 0,
+            1, 0, 0, 1
+        ),
+        mat4x4(
+            1, 1, 0, 0,
+            1, 1, 0, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1
+        ),
+        mat4x4(
+            1, 2, 3, 4,
+            5, 6, 7, 8,
+            9,10,11,12,
+            13,14,15,16
+        )
+    };
+
+
+    SECTION("Constructin") {
+        mat4x4 I;
+        REQUIRE(I[0] == vec<Type,4>(1,0,0,0));
+        REQUIRE(I[1] == vec<Type,4>(0,1,0,0));
+        REQUIRE(I[2] == vec<Type,4>(0,0,1,0));
+        REQUIRE(I[3] == vec<Type,4>(0,0,0,1));
+        mat4x4 A(
+            1, 2, 3, 4,
+            5, 6, 7, 8,
+            9,10,11,12,
+            13,14,15,16
+        );
+        REQUIRE(A[0] == vec<Type,4>(1, 2, 3, 4));
+        REQUIRE(A[1] == vec<Type,4>(5, 6, 7, 8));
+        REQUIRE(A[2] == vec<Type,4>(9,10,11,12));
+        REQUIRE(A[3] == vec<Type,4>(13,14,15,16));
+        auto B = -A;
+        REQUIRE(B[0] == vec<Type,4>(- 1,- 2,- 3,- 4));
+        REQUIRE(B[1] == vec<Type,4>(- 5,- 6,- 7,- 8));
+        REQUIRE(B[2] == vec<Type,4>(- 9,-10,-11,-12));
+        REQUIRE(B[3] == vec<Type,4>(-13,-14,-15,-16));
+    }
+
+    SECTION("operator==/!=") {
+        for (const auto& mat1 : mats) {
+            REQUIRE(mat1 == mat1);
+            REQUIRE(!(mat1 != mat1));
+            mat<CastTo, 4, 4> other = mat1;
+            REQUIRE(mat1 == other);
+            for (const auto& mat2 : mats) {
+                REQUIRE((&mat1 == &mat2) == (mat1 == mat2));
+                REQUIRE((mat1 != mat2) != (mat1 == mat2));
+            }
+        }
+    }
+
+    SECTION("operator+=") {
+        for (const auto& mat1 : mats) {
+            for (const auto& mat2 : mats) {
+                auto tmp = mat1;
+                tmp += mat2;
+                REQUIRE(tmp == addMatrices(mat1, mat2));
+
+                tmp = mat1;
+                mat<CastTo, 4, 4> tmp2 = mat2;
+                tmp += tmp2;
+                REQUIRE(tmp == addMatrices(mat1, tmp2));
+            }
+        }
+    }
+
+    SECTION("operator-=") {
+        for (const auto& mat1 : mats) {
+            for (const auto& mat2 : mats) {
+                auto tmp = mat1;
+                tmp -= mat2;
+                REQUIRE(tmp == subMatrices(mat1, mat2));
+
+                tmp = mat1;
+                mat<CastTo, 4, 4> tmp2 = mat2;
+                tmp -= tmp2;
+                REQUIRE(tmp == subMatrices(mat1, tmp2));
+            }
+        }
+    }
+
+    SECTION("operator*=") {
+        for (const auto& mat1 : mats) {
+            for (const auto& mat2 : mats) {
+                auto tmp = mat1;
+                tmp *= mat2;
+                REQUIRE(tmp == mulMatrices(mat1, mat2));
+
+                tmp = mat1;
+                mat<CastTo, 4, 4> tmp2 = mat2;
+                tmp *= tmp2;
+                REQUIRE(tmp == mulMatrices(mat1, tmp2));
+            }
+        }
+    }
+
+    SECTION("Transpose") {
+        mat4x4 A(
+            1, 2, 3, 4,
+            5, 6, 7, 8,
+            9,10,11,12,
+            13,14,15,16
+        );
+        auto B = transpose(A);
+        REQUIRE(B[0] == vec<Type,4>(1, 5, 9,13));
+        REQUIRE(B[1] == vec<Type,4>(2, 6,10,14));
+        REQUIRE(B[2] == vec<Type,4>(3, 7,11,15));
+        REQUIRE(B[3] == vec<Type,4>(4, 8,12,16));
+    }
+
+    SECTION("Determinant") {
+        
+    }
+
+    SECTION("Inverse") {
+        
+    }
+}
+
+TEST_CASE("Mat4x4", "[Mat4x4]") {
+    TestMat4x4<float,double>();
+    TestMat4x4<uint32_t,float>();
+    TestMat4x4<int32_t,float>();
+    TestMat4x4<double,double>();
 }

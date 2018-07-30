@@ -1,6 +1,6 @@
 #pragma once
 
-#include "AML//setup.hpp"
+#include "AML/setup.hpp"
 
 namespace AML {
 
@@ -8,7 +8,7 @@ namespace AML {
     class vec;
 
     template <typename Type>
-    class vec<Type, 3> {    //vec3
+    class alignas(16) vec<Type, 3> {    //vec3
         static const uint32_t dim = 3;
         using type = vec<Type, 3>;
         using value_type = Type;
@@ -57,6 +57,8 @@ namespace AML {
         FUNC_DECL bool operator!=(const vec<Type, 3> &other) const {return !(*this == other);}
         template <typename Scalar> FUNC_DECL bool operator!=(const Scalar &value) const {return !(*this == value);}
         template <typename OtherType> FUNC_DECL bool operator!=(const vec<OtherType, 3> &other) const {return !(*this == other);}
+
+        template <typename OtherType> FUNC_DECL operator vec<OtherType, 3>() const {return vec<OtherType, 4>(static_cast<OtherType>(x), static_cast<OtherType>(y), static_cast<OtherType>(z)); }
 
         FUNC_DECL Type& operator[](uint32_t i);
         FUNC_DECL const Type& operator[](uint32_t i) const;

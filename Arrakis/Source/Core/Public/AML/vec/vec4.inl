@@ -27,7 +27,7 @@ namespace AML {
     //Operators
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 4>& vec<Type, 4>::operator+=(const vec<Type, 4> &other) {
-        add<4>(&x, &x, &other.x);
+        add<4, type>(&x, &x, &other.x);
         return *this;
     }
 
@@ -55,7 +55,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 4>& vec<Type, 4>::operator-=(const vec<Type, 4> &other) {
-        subtract<4>(&x, &x, &other.x);
+        subtract<4, type>(&x, &x, &other.x);
         //x -= static_cast<Type>(other.x);    //TODO
         //y -= static_cast<Type>(other.y);
         //z -= static_cast<Type>(other.z);
@@ -88,7 +88,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 4>& vec<Type, 4>::operator*=(const vec<Type, 4> &other) {
-        multiply<4>(&x, &x, &other.x);
+        multiply<4, type>(&x, &x, &other.x);
         return *this;
     }
 
@@ -117,7 +117,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 4>& vec<Type, 4>::operator/=(const vec<Type, 4> &other) {
-        divide<4>(&x, &x, &other.x);
+        divide<4, type>(&x, &x, &other.x);
         /*x /= static_cast<Type>(other.x);
         y /= static_cast<Type>(other.y);
         z /= static_cast<Type>(other.z);
@@ -213,7 +213,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER Type vec<Type, 4>::sumElements() const {
-        return sum<4>(&x);
+        return sum<4, type>(&x);
     }
 
     template <typename Type>

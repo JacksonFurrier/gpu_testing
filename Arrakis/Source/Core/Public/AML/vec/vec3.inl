@@ -30,7 +30,7 @@ namespace AML {
     //Operators
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 3>& vec<Type, 3>::operator+=(const vec<Type, 3> &other) {
-        add<3>(&x, &x, &other.x);
+        add<3, type>(&x, &x, &other.x);
         return *this;
     }
 
@@ -56,7 +56,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 3>& vec<Type, 3>::operator-=(const vec<Type, 3> &other) {
-        subtract<3>(&x, &x, &other.x);
+        subtract<3, type>(&x, &x, &other.x);
         return *this;
     }
 
@@ -83,7 +83,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 3>& vec<Type, 3>::operator*=(const vec<Type, 3> &other) {
-        multiply<3>(&x, &x, &other.x);
+        multiply<3, type>(&x, &x, &other.x);
         return *this;
     }
 
@@ -110,7 +110,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER vec<Type, 3>& vec<Type, 3>::operator/=(const vec<Type, 3> &other) {
-        divide<3>(&x, &x, &other.x);
+        divide<3, type>(&x, &x, &other.x);
         return *this;
     }
 
@@ -197,7 +197,7 @@ namespace AML {
 
     template <typename Type>
     FUNC_QUALIFIER Type vec<Type, 3>::sumElements() const {
-        return sum<3>(&x);
+        return sum<3, type>(&x);
     }
 
     template <typename Type>
