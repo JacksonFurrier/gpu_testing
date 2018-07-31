@@ -8,8 +8,6 @@
 
 #define TYPEREF_TO_REGTYPE(operation, regtype, res, lhs, rhs) operation(*reinterpret_cast<regtype*>(res), *reinterpret_cast<const regtype*>(lhs), *reinterpret_cast<const regtype*>(rhs))
 
-//TODO use _mm_load_ps
-
 namespace AML {
 
     constexpr uint32_t Get2Exponent(uint32_t n) {

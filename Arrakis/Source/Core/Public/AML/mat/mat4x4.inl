@@ -82,8 +82,9 @@ namespace AML {
     }
 
     template <typename Type>
-    FUNC_QUALIFIER mat<Type, 4, 4> mat<Type, 4, 4>::operator*(const mat<Type, 4, 4> &other)
+    FUNC_QUALIFIER mat<Type, 4, 4> mat<Type, 4, 4>::mul(const mat<Type, 4, 4> &other) const
     {
+        //https://stackoverflow.com/questions/18499971/efficient-4x4-matrix-multiplication-c-vs-assembly
         using row = mat<Type, 4, 4>::rowtype;
         mat<Type, 4, 4> ret;
         for (uint32_t i = 0; i < 4; ++i) {

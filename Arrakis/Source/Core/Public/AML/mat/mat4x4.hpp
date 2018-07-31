@@ -41,7 +41,7 @@ namespace AML {
         FUNC_DECL type& operator*=(const type &other);
         template <typename Scalar> FUNC_DECL type& operator*=(const Scalar &value);
         template <typename OtherType> FUNC_DECL type& operator*=(const mat<OtherType, 4, 4> &other);
-        FUNC_DECL type operator*(const mat<Type, 4, 4> &other);
+        FUNC_DECL type mul(const mat<Type, 4, 4> &other) const;
 
         //FUNC_DECL type& operator/=(const type &other);
         //template <typename Scalar> FUNC_DECL type& operator/=(const Scalar &value);

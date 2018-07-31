@@ -10,6 +10,7 @@
 
 #include "AML/aml.hpp"
 #include "glm/glm.hpp"
+#include "Timer.h"
 
 using namespace AML;
 
@@ -798,6 +799,12 @@ void TestMat4x4() {
                 mat<CastTo, 4, 4> tmp2 = mat2;
                 tmp *= tmp2;
                 REQUIRE(tmp == mulMatrices(mat1, tmp2));
+
+                vec<Type, 4> v = mat2[0];
+                vec<Type, 4> v2 = mat1*v;
+                for (uint32_t i = 0; i < 4; ++i) {
+                    REQUIRE(v2[i] == v[0]*mat1[i][0] + v[1]*mat1[i][1] + v[2]*mat1[i][2] + v[3]*mat1[i][3]);
+                }
             }
         }
     }
@@ -817,11 +824,19 @@ void TestMat4x4() {
     }
 
     SECTION("Determinant") {
-        
+        for (const auto& m : mats) {
+            glm::mat4 gm(
+                glm::vec4(m[0][0], m[1][0], m[2][0], m[3][0]),
+                glm::vec4(m[0][1], m[1][1], m[2][1], m[3][1]),
+                glm::vec4(m[0][2], m[1][2], m[2][2], m[3][2]),
+                glm::vec4(m[0][3], m[1][3], m[2][3], m[3][3])
+            );
+            //REQUIRE(determinant(m) == determinant(gm)); TODO
+        }
     }
 
     SECTION("Inverse") {
-        
+        //TODO
     }
 }
 
@@ -830,4 +845,233 @@ TEST_CASE("Mat4x4", "[Mat4x4]") {
     TestMat4x4<uint32_t,float>();
     TestMat4x4<int32_t,float>();
     TestMat4x4<double,double>();
+}
+
+template <typename Vec>
+void CheckResults(const Vec &v) {
+    //for (volatile uint32_t i = 0; i < v.size(); ++i) {
+        //volatile uint32_t j = i;
+        //REQUIRE(v[i] == v[j]);
+    //}
+}
+
+#define TEST_OPERATION(name, platform, vectype, input, output, operation) \
+{ Timer operationtimer(TimerData(name, platform, {buildtype, vectype})); \
+    for (volatile uint32_t i = 0; i < input.size(); ++i) { \
+        const auto & [a, b] = input[i]; \
+        output[i] = a operation b; \
+    } \
+} \
+CheckResults(output);
+
+#define TEST_FUNCTION_1ARG(name, platform, vectype, input, output, func, convert) \
+{ Timer operationtimer(TimerData(name, platform, {buildtype, vectype})); \
+    for (volatile uint32_t i = 0; i < input.size(); ++i) { \
+        const auto & [a, b] = input[i]; \
+        output[i] = convert(func(a)); \
+    } \
+} \
+CheckResults(output);
+
+#define TEST_FUNCTION_2ARG(name, platform, vectype, input, output, func, convert) \
+{ Timer operationtimer(TimerData(name, platform, {buildtype, vectype})); \
+    for (volatile uint32_t i = 0; i < input.size(); ++i) { \
+        const auto & [a, b] = input[i]; \
+        output[i] = convert(func(a, b)); \
+    } \
+} \
+CheckResults(output);
+
+TEST_CASE("Glm vs AML", "[glmvsaml]") {
+    using vec4f = vec<float, 4>;
+    using vec3f = vec<float, 3>;
+    using mat4f = mat<float, 4, 4>;
+
+    TimeStat timestat("glmvsaml.csv", "glmvsaml_persistent.csv");
+    Timer testcase(TimerData("Glm vs AML", "all", {}));
+    uint32_t rep = 100;
+    std::vector<glm::vec3> glmvec3 = {
+        glm::vec3(0,0,0),
+        glm::vec3(1,0,0),
+        glm::vec3(0,1,0),
+        glm::vec3(0,0,1),
+        glm::vec3(1,1,0),
+        glm::vec3(0,1,1),
+        glm::vec3(1,1,1),
+        glm::vec3(-1,0,0),
+        glm::vec3(0,-1,0),
+        glm::vec3(0,0,-1),
+        glm::vec3(100,100,100)
+    };
+    std::vector<glm::vec4> glmvec4 = {
+        glm::vec4(0,0,0,0),
+        glm::vec4(1,0,0,0),
+        glm::vec4(0,1,0,0),
+        glm::vec4(0,0,1,0),
+        glm::vec4(0,0,0,1),
+        glm::vec4(1,1,1,1),
+        glm::vec4(-1,0,0,0),
+        glm::vec4(0,-1,0,0),
+        glm::vec4(0,0,-1,0),
+        glm::vec4(0,0,0,-1),
+        glm::vec4(100,100,100,100)
+    };
+    std::vector<vec3f> amlvec3;
+    std::vector<vec4f> amlvec4;
+
+    for (const auto& itr : glmvec3) amlvec3.push_back(vec3f(itr.x, itr.y, itr.z));
+    for (const auto& itr : glmvec4) amlvec4.push_back(vec4f(itr.x, itr.y, itr.z, itr.w));
+
+    REQUIRE(glmvec3.size() > 0);
+    REQUIRE(glmvec4.size() > 0);
+    REQUIRE(amlvec3.size() == glmvec3.size());
+    REQUIRE(amlvec4.size() == glmvec4.size());
+
+    std::vector<std::pair<glm::vec3, glm::vec3>> glmvec3_tied;
+    std::vector<std::pair<glm::vec4, glm::vec4>> glmvec4_tied;
+    std::vector<std::pair<vec3f, vec3f>> amlvec3_tied;
+    std::vector<std::pair<vec4f, vec4f>> amlvec4_tied;
+    for (uint32_t i = 0; i < 100; ++i) {    //make some more data
+        for (const auto& itr : glmvec3) for (const auto& itr2 : glmvec3) glmvec3_tied.push_back(std::make_pair(itr, itr2));
+        for (const auto& itr : glmvec4) for (const auto& itr2 : glmvec4) glmvec4_tied.push_back(std::make_pair(itr, itr2));
+        for (const auto& itr : amlvec3) for (const auto& itr2 : amlvec3) amlvec3_tied.push_back(std::make_pair(itr, itr2));
+        for (const auto& itr : amlvec4) for (const auto& itr2 : amlvec4) amlvec4_tied.push_back(std::make_pair(itr, itr2));
+    }
+
+    REQUIRE(glmvec3_tied.size() > 0);
+    REQUIRE(glmvec4_tied.size() > 0);
+    REQUIRE(amlvec3_tied.size() > 0);
+    REQUIRE(amlvec4_tied.size() > 0);
+
+    std::vector<glm::vec3> glmvec3_res(glmvec3_tied.size());
+    std::vector<glm::vec4> glmvec4_res(glmvec4_tied.size());
+    std::vector<vec3f> amlvec3_res(amlvec3_tied.size());
+    std::vector<vec4f> amlvec4_res(amlvec4_tied.size());
+
+    REQUIRE(glmvec3_tied.size() == glmvec3_res.size());
+    REQUIRE(glmvec4_tied.size() == glmvec4_res.size());
+    REQUIRE(amlvec3_tied.size() == amlvec3_res.size());
+    REQUIRE(amlvec4_tied.size() == amlvec4_res.size());
+
+    std::vector<glm::mat4> glmmat4;
+    std::vector<mat4f> amlmat4;
+
+    for (const auto& v1 : glmvec4) {
+        for (const auto& v2 : glmvec4) {
+            for (const auto& v3 : glmvec4) {
+                for (const auto& v4 : glmvec4) { //hmm, lot of matrices...
+                    glmmat4.push_back(glm::mat4(v1, v2, v3, v4)); //These are coloumns, aml stores in rows
+                    amlmat4.push_back(mat4f(
+                        v1[0], v2[0], v3[0], v4[0],
+                        v1[1], v2[1], v3[1], v4[1],
+                        v1[2], v2[2], v3[2], v4[2],
+                        v1[3], v2[3], v3[3], v4[3]
+                    ));
+                }
+            }
+        }
+    }
+
+    REQUIRE(glmmat4.size() > 0);
+    REQUIRE(glmmat4.size() == amlmat4.size());
+
+    std::vector<std::pair<glm::mat4, glm::mat4>> glmmat4_tied;
+    std::vector<std::pair<mat4f, mat4f>> amlmat4_tied;
+    for (uint32_t i = 0; i < 1; ++i) {    //make some more data
+        for (const auto& itr : glmmat4)
+            //for (const auto& itr2 : glmmat4)
+                glmmat4_tied.push_back(std::make_pair(itr, itr));
+        for (const auto& itr : amlmat4) 
+            //for (const auto& itr2 : amlmat4)
+                amlmat4_tied.push_back(std::make_pair(itr, itr));
+    }
+
+    std::vector<glm::mat4> glmmat4_res(glmmat4_tied.size());
+    std::vector<mat4f> amlmat4_res(amlmat4_tied.size());
+
+    REQUIRE(glmmat4_tied.size() == glmmat4_res.size());
+    REQUIRE(amlmat4_tied.size() == amlmat4_res.size());
+
+    std::vector<std::pair<glm::mat4, glm::vec4>> glmmat4vec4_tied;
+    std::vector<std::pair<mat4f, vec4f>> amlmat4vec4_tied;
+
+    for (const auto& m : glmmat4) for (const auto& v : glmvec4) glmmat4vec4_tied.push_back(std::make_pair(m, v));
+    for (const auto& m : amlmat4) for (const auto& v : amlvec4) amlmat4vec4_tied.push_back(std::make_pair(m, v));
+
+    REQUIRE(glmmat4vec4_tied.size() == amlmat4vec4_tied.size());
+
+    std::vector<glm::vec4> glmmat4vec4_res(glmmat4vec4_tied.size());
+    std::vector<vec4f> amlmat4vec4_res(amlmat4vec4_tied.size());
+
+    std::string buildtype = "error";
+#ifdef DEBUG
+    buildtype = "debug";
+#else
+    buildtype = "release";
+#endif
+
+    for (volatile uint32_t repindex = 0; repindex < rep; ++repindex) {
+        { Timer timerall(TimerData("all", "glm", {buildtype, "includes timer creation"}));
+            std::string platform = "glm";
+            { Timer timervec3(TimerData("vec3", platform, {buildtype, "includes timer creation"}));
+                std::string vectype = "vec3";
+                TEST_OPERATION("+", platform, vectype, glmvec3_tied, glmvec3_res, +);
+                TEST_OPERATION("-", platform, vectype, glmvec3_tied, glmvec3_res, -);
+                TEST_OPERATION("*", platform, vectype, glmvec3_tied, glmvec3_res, *);
+                TEST_OPERATION("/", platform, vectype, glmvec3_tied, glmvec3_res, /);
+                TEST_FUNCTION_1ARG("normalize", platform, vectype, glmvec3_tied, glmvec3_res, normalize, glm::vec3);
+                TEST_FUNCTION_2ARG("dot", platform, vectype, glmvec3_tied, glmvec3_res, dot, glm::vec3);
+            }
+
+            { Timer timervec4(TimerData("vec4", platform, {buildtype, "includes timer creation"}));
+                std::string vectype = "vec4";
+                TEST_OPERATION("+", platform, vectype, glmvec4_tied, glmvec4_res, +);
+                TEST_OPERATION("-", platform, vectype, glmvec4_tied, glmvec4_res, -);
+                TEST_OPERATION("*", platform, vectype, glmvec4_tied, glmvec4_res, *);
+                TEST_OPERATION("/", platform, vectype, glmvec4_tied, glmvec4_res, /);
+                TEST_FUNCTION_1ARG("normalize", platform, vectype, glmvec4_tied, glmvec4_res, normalize, glm::vec4);
+                TEST_FUNCTION_2ARG("dot", platform, vectype, glmvec4_tied, glmvec4_res, dot, glm::vec4);
+            }
+
+            { Timer timervec4(TimerData("mat4", platform, {buildtype, "includes timer creation"}));
+                std::string vectype = "mat4";
+                TEST_OPERATION("+", platform, vectype, glmmat4_tied, glmmat4_res, +);
+                TEST_OPERATION("-", platform, vectype, glmmat4_tied, glmmat4_res, -);
+                TEST_OPERATION("*", platform, vectype, glmmat4_tied, glmmat4_res, *);
+                TEST_FUNCTION_1ARG("transpose", platform, vectype, glmmat4_tied, glmmat4_res, transpose, glm::mat4);
+                TEST_OPERATION("*vec4", platform, vectype, glmmat4vec4_tied, glmmat4vec4_res, *);
+            }
+        }
+        { Timer timerall(TimerData("all", "aml", {buildtype, "includes timer creation"}));
+            std::string platform = "aml";
+            { Timer timervec3(TimerData("vec3", platform, {buildtype, "includes timer creation"}));
+                std::string vectype = "vec3";
+                TEST_OPERATION("+", platform, vectype, amlvec3_tied, amlvec3_res, +);
+                TEST_OPERATION("-", platform, vectype, amlvec3_tied, amlvec3_res, -);
+                TEST_OPERATION("*", platform, vectype, amlvec3_tied, amlvec3_res, *);
+                TEST_OPERATION("/", platform, vectype, amlvec3_tied, amlvec3_res, /);
+                TEST_FUNCTION_1ARG("normalize", platform, vectype, amlvec3_tied, amlvec3_res, normalize, vec3f);
+                TEST_FUNCTION_2ARG("dot", platform, vectype, amlvec3_tied, amlvec3_res, dot, vec3f);
+            }
+
+            { Timer timervec4(TimerData("vec4", platform, {buildtype, "includes timer creation"}));
+                std::string vectype = "vec4";
+                TEST_OPERATION("+", platform, vectype, amlvec4_tied, amlvec4_res, +);
+                TEST_OPERATION("-", platform, vectype, amlvec4_tied, amlvec4_res, -);
+                TEST_OPERATION("*", platform, vectype, amlvec4_tied, amlvec4_res, *);
+                TEST_OPERATION("/", platform, vectype, amlvec4_tied, amlvec4_res, /);
+                TEST_FUNCTION_1ARG("normalize", platform, vectype, amlvec4_tied, amlvec4_res, normalize, vec4f);
+                TEST_FUNCTION_2ARG("dot", platform, vectype, amlvec4_tied, amlvec4_res, dot, vec4f);
+            }
+
+            { Timer timervec4(TimerData("mat4", platform, {buildtype, "includes timer creation"}));
+                std::string vectype = "mat4";
+                TEST_OPERATION("+", platform, vectype, amlmat4_tied, amlmat4_res, +);
+                TEST_OPERATION("-", platform, vectype, amlmat4_tied, amlmat4_res, -);
+                TEST_OPERATION("*", platform, vectype, amlmat4_tied, amlmat4_res, *);
+                TEST_FUNCTION_1ARG("transpose", platform, vectype, amlmat4_tied, amlmat4_res, transpose, mat4f);
+                TEST_OPERATION("*vec4", platform, vectype, amlmat4vec4_tied, amlmat4vec4_res, *);
+            }
+        }
+    }
 }
