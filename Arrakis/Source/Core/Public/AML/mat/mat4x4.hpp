@@ -15,7 +15,7 @@ namespace AML {
         static const uint32_t coloumns = 4;
         using type = mat<Type, 4, 4>;
         using value_type = Type;
-        rowtype mRows[coloumns];
+        rowtype mRows[rows];
     public:
         FUNC_DECL CONSTEXPR_CTOR mat();
 

@@ -4,8 +4,222 @@
 #include "AML/simd.h"
 
 namespace AML {
-    //template <typename Type, uint32_t dim>
-    //FUNC_DECL Type length(const vec<Type, dim> &vec) {}
+
+    //Member functions
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER CONSTEXPR_CTOR vec<Type, Dim>::vec() {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] = 0;
+        }
+    }
+
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER CONSTEXPR_CTOR vec<Type, Dim>::vec(const Type &value) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] = value;
+        }
+    }
+    /*template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER CONSTEXPR_CTOR vec<Type, Dim>::vec(const Type &value)
+    {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] = value;
+        }
+    }*/
+
+    /*template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER CONSTEXPR_CTOR vec<Type, Dim>::vec(const Type values[Dim])
+    {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] = values[i];
+        }
+    }*/
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator+=(const vec<Type, Dim> &other) {
+        add<Dim, type>(mValues, mValues, other.mValues);
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename Scalar>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator+=(const Scalar &value) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] += value;
+        }
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename OtherType>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator+=(const vec<OtherType, Dim> &other) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] += static_cast<Type>(other[i]);
+        }
+        return *this;
+    }
+
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator-=(const vec<Type, Dim> &other) {
+        subtract<Dim, type>(mValues, mValues, other.mValues);
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename Scalar>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator-=(const Scalar &value) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] -= value;
+        }
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename OtherType>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator-=(const vec<OtherType, Dim> &other) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] -= static_cast<Type>(other[i]);
+        }
+        return *this;
+    }
+
+
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator*=(const vec<Type, Dim> &other) {
+        multiply<Dim, type>(mValues, mValues, other.mValues);
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename Scalar>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator*=(const Scalar &value) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] *= value;
+        }
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename OtherType>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator*=(const vec<OtherType, Dim> &other) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] *= static_cast<Type>(other[i]);
+        }
+        return *this;
+    }
+
+
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator/=(const vec<Type, Dim> &other) {
+        divide<Dim, type>(mValues, mValues, other.mValues);
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename Scalar>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator/=(const Scalar &value) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] /= value;
+        }
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename OtherType>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator/=(const vec<OtherType, Dim> &other) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] /= static_cast<Type>(other[i]);
+        }
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator=(const vec<Type, Dim> &other) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] = other[i]; //value_type may use a copy constructor -> should not use memcpy
+        }
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename Scalar>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator=(const Scalar &value) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] = value;
+        }
+        return *this;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename OtherType>
+    FUNC_QUALIFIER vec<Type, Dim>& vec<Type, Dim>::operator=(const vec<OtherType, Dim> &other) {
+        for (uint32_t i = 0; i < Dim; ++i) {
+            mValues[i] = static_cast<Type>(other[i]);
+        }
+        return *this;
+    }
+
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER bool vec<Type, Dim>::operator==(const vec<Type, Dim> &other) const {
+        for (uint32_t i = 0; i < Dim; ++i) if (mValues[i] != other[i]) return false;
+        return true;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename Scalar>
+    FUNC_QUALIFIER bool vec<Type, Dim>::operator==(const Scalar &value) const {
+        for (uint32_t i = 0; i < Dim; ++i) if (mValues[i] != value) return false;
+        return true;
+    }
+
+    template <typename Type, uint32_t Dim>
+    template <typename OtherType>
+    FUNC_QUALIFIER bool vec<Type, Dim>::operator==(const vec<OtherType, Dim> &other) const {
+        for (uint32_t i = 0; i < Dim; ++i) if (mValues[i] != static_cast<Type>(other[i])) return false;
+        return true;
+    }
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER Type& vec<Type, Dim>::operator[](uint32_t i) {
+        #if USE_ASSERT
+            assert(i >= 0 && i < Dim);
+        #endif
+        return mValues[i];
+    }
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER const Type& vec<Type, Dim>::operator[](uint32_t i) const {
+        #if USE_ASSERT
+            assert(i >= 0 && i < Dim);
+        #endif
+        return mValues[i];
+    }
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER Type vec<Type, Dim>::sumElements() const {
+        return sum<Dim, type>(mValues);
+    }
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER Type vec<Type, Dim>::sqLength() const {
+        vec<Type, Dim> v(*this * *this);
+        return v.sumElements();
+    }
+
+    template <typename Type, uint32_t Dim>
+    FUNC_QUALIFIER Type vec<Type, Dim>::length() const {
+        return static_cast<Type>(sqrt(sqLength()));
+    }
+
+
+
+    //Function
 
     template <typename Type, uint32_t dim>
     FUNC_QUALIFIER vec<Type, dim> operator+(const vec<Type, dim> &v1, const vec<Type, dim> &v2)

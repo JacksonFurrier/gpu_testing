@@ -12,6 +12,8 @@
 #include "glm/glm.hpp"
 #include "Timer.h"
 
+//#define DO_PERFORMANCE_TEST
+
 using namespace AML;
 
 template <typename Type>
@@ -637,6 +639,123 @@ TEST_CASE("Vec4", "[Vec4]" ) {
     TestVec4<double,double>();
 }
 
+template <typename Type, typename CastTo, uint32_t N>
+void TestVectorN(const std::vector<double> &testvalues) {
+    REQUIRE(testvalues.size() > 0);
+    using vecnt = vec<Type, N>;
+    using othervecnt = vec<CastTo, N>;
+    std::vector<vecnt> vecs;
+    uint32_t count = 20;
+    for (uint32_t i = 0; i < count; ++i) {
+        vecnt v;
+        for (uint32_t j = 0; j < N; ++j) {
+            v[j] = testvalues[(i*j) % testvalues.size()];
+        }
+        vecs.push_back(v);
+    }
+    SECTION("Construction From Different type") {
+        for (const auto& itr : vecs) {
+            othervecnt o(itr);
+            REQUIRE(o == itr);
+        }
+    }
+    SECTION("operations") {
+        for (const auto& v1 : vecs) {
+            for (const auto& v2 : vecs) {
+                vecnt add = v1+v2;
+                vecnt sub = v1-v2;
+                vecnt mul = v1*v2;
+                vecnt div = v1/v2;
+                for (uint32_t i = 0; i < N; ++i) {
+                    REQUIRE(add[i] == v1[i]+v2[i]);
+                    REQUIRE(sub[i] == v1[i]-v2[i]);
+                    REQUIRE(mul[i] == v1[i]*v2[i]);
+                    if (v2[i] != 0) REQUIRE(div[i] == v1[i]/v2[i]);
+                }
+                auto scalar = v2[0];
+                add = v1+scalar;
+                sub = v1-scalar;
+                mul = v1*scalar;
+                div = v1/scalar;
+                for (uint32_t i = 0; i < N; ++i) {
+                    REQUIRE(add[i] == v1[i]+scalar);
+                    REQUIRE(sub[i] == v1[i]-scalar);
+                    REQUIRE(mul[i] == v1[i]*scalar);
+                    if (scalar != 0) REQUIRE(div[i] == v1[i]/scalar);
+                }
+            }
+        }
+    }
+
+    SECTION("dot") {
+        for (const auto& v1 : vecs) {
+            for (const auto& v2 : vecs) {
+                auto d = dot(v1, v2);
+                Type d2 = 0;
+                for (uint32_t i = 0; i < N; ++i) {
+                    d2 += v1[i]*v2[i];
+                }
+                REQUIRE(d == d2);
+            }
+        }
+    }
+
+    SECTION("length/distance") {
+        for (const auto& v1 : vecs) {
+            REQUIRE(isZero(v1.length() - length(v1)));
+            REQUIRE(isZero(v1.sqLength() - sqLength(v1)));
+            for (const auto& v2 : vecs) {
+                vecnt d = v1-v2;
+                REQUIRE(isZero(d.length()-distance(v1,v2)));
+            }
+        }
+    }
+
+    SECTION("normalize") {
+        for (const auto& v : vecs) {
+            if (isZero(length(v))) continue;
+            auto n = normalize(v);
+            REQUIRE(isZero(length(n)-1));
+            REQUIRE(isZero(length(v)-dot(v,n)));
+        }
+    }
+}
+
+TEST_CASE("General vector test", "[VecN]" ) {
+    std::vector<double> testvalues = {1, 2, 0, 3, 4, sqrt(2), 3.14159265, -1, -1000, 1222312};
+    TestVectorN<float,double, 2>(testvalues);
+    TestVectorN<uint32_t,float, 2>(testvalues);
+    TestVectorN<int32_t,float, 2>(testvalues);
+    TestVectorN<double,double, 2>(testvalues);
+
+    TestVectorN<float,double, 5>(testvalues);
+    TestVectorN<uint32_t,float, 5>(testvalues);
+    TestVectorN<int32_t,float, 5>(testvalues);
+    TestVectorN<double,double, 5>(testvalues);
+
+    TestVectorN<float,double, 6>(testvalues);
+    TestVectorN<uint32_t,float, 6>(testvalues);
+    TestVectorN<int32_t,float, 6>(testvalues);
+    TestVectorN<double,double, 6>(testvalues);
+
+    TestVectorN<float,double, 8>(testvalues);
+    TestVectorN<uint32_t,float, 8>(testvalues);
+    TestVectorN<int32_t,float, 8>(testvalues);
+    TestVectorN<double,double, 8>(testvalues);
+
+    SECTION("Construction") {
+        vec<float, 2> v(1);
+        REQUIRE(v[0] == 1);
+        REQUIRE(v[1] == 1);
+        vec<float, 5> v2(1,2,3,4,5);
+        REQUIRE(v2[0] == 1);
+        REQUIRE(v2[1] == 2);
+        REQUIRE(v2[2] == 3);
+        REQUIRE(v2[3] == 4);
+        REQUIRE(v2[4] == 5);
+    }
+}
+
 template <typename Type, typename Type2, uint32_t m, uint32_t n>
 mat<Type, m, n> addMatrices(const mat<Type, m, n> &lhs, const mat<Type2, m, n> &rhs)
 {
@@ -722,7 +841,7 @@ void TestMat4x4() {
     };
 
 
-    SECTION("Constructin") {
+    SECTION("Construction4x4") {
         mat4x4 I;
         REQUIRE(I[0] == vec<Type,4>(1,0,0,0));
         REQUIRE(I[1] == vec<Type,4>(0,1,0,0));
@@ -831,12 +950,28 @@ void TestMat4x4() {
                 glm::vec4(m[0][2], m[1][2], m[2][2], m[3][2]),
                 glm::vec4(m[0][3], m[1][3], m[2][3], m[3][3])
             );
-            //REQUIRE(determinant(m) == determinant(gm)); TODO
+            REQUIRE(determinant(m) == determinant(gm));
         }
     }
 
     SECTION("Inverse") {
-        //TODO
+        for (const auto& m : mats) {
+            if (determinant(m) == 0) continue; //not invertable
+            glm::mat4 gm(
+                glm::vec4(m[0][0], m[1][0], m[2][0], m[3][0]),
+                glm::vec4(m[0][1], m[1][1], m[2][1], m[3][1]),
+                glm::vec4(m[0][2], m[1][2], m[2][2], m[3][2]),
+                glm::vec4(m[0][3], m[1][3], m[2][3], m[3][3])
+            );
+            glm::mat4 glminverse = inverse(gm);
+            mat4x4 minverse = inverse(m);
+            //REQUIRE(determinant(m) == determinant(gm));
+            for (uint32_t i = 0; i < 4; ++i) {
+                for (uint32_t j = 0; j < 4; ++j) {
+                    REQUIRE(isZero(minverse[i][j] - glminverse[j][i]));
+                }
+            }
+        }
     }
 }
 
@@ -845,6 +980,128 @@ TEST_CASE("Mat4x4", "[Mat4x4]") {
     TestMat4x4<uint32_t,float>();
     TestMat4x4<int32_t,float>();
     TestMat4x4<double,double>();
+}
+
+template <typename Type, typename CastTo, uint32_t M, uint32_t N, uint32_t K>
+void TestMatMxN(const std::vector<double> &testvalues) {
+    using matmxn = mat<Type, M, N>;
+    using matnxm = mat<Type, N, M>;
+    using matnxk = mat<Type, N, K>;
+    using matmxk = mat<Type, M, K>;
+    using othermatmxn = mat<CastTo, M, N>;
+    using vecnt = vec<Type, N>;
+    using resultvecnt = vec<Type, M>;
+
+    std::vector<matmxn> mats;
+    std::vector<matnxk> nkmats;
+    std::vector<vecnt> vecs;
+    uint32_t count = 20;
+    for (uint32_t i = 0; i < count; ++i) {
+        vecnt v;
+        for (uint32_t j = 0; j < N; ++j) {
+            v[j] = testvalues[(i*j) % testvalues.size()];
+        }
+        vecs.push_back(v);
+    }
+    for (uint32_t i = 0; i < count; ++i) {
+        matmxn m;
+        for (uint32_t j = 0; j < M; ++j) {
+            m[j] = vecs[(i*j) % vecs.size()];   //the vecnt is the same as the rowtype of the matrix
+        }
+        mats.push_back(m);
+        matnxk m2;
+        for (uint32_t j = 0; j < N; ++j) for (uint32_t k = 0; k < K; ++k) {
+            m[j][k] = vecs[(i*k) % vecs.size()][j];   //the vecnt is the same as the rowtype of the matrix
+        }
+        nkmats.push_back(m2);
+    }
+    SECTION("Construction From Different type") {
+        for (const auto& itr : mats) {
+            othermatmxn o(itr);
+            REQUIRE(o == itr);
+        }
+    }
+    SECTION("operations") {
+        for (const auto& m1 : mats) {
+            for (const auto& m2 : mats) {
+                matmxn add = m1+m2;
+                matmxn sub = m1-m2;
+                for (uint32_t i = 0; i < N; ++i) for (uint32_t j = 0; j < M; ++j) {
+                    REQUIRE(add[j][i] == m1[j][i]+m2[j][i]);
+                    REQUIRE(sub[j][i] == m1[j][i]-m2[j][i]);
+                }
+                auto scalar = m2[0][0];
+                matmxn mul = m1*scalar;
+                for (uint32_t i = 0; i < N; ++i) for (uint32_t j = 0; j < M; ++j) {
+                    REQUIRE(mul[j][i] == m1[j][i]*scalar);
+                }
+            }
+            for (const auto& nkmat : nkmats) {
+                matmxk mul = m1 * nkmat;
+                REQUIRE(mulMatrices(m1, nkmat) == mul);
+            }
+            for (const auto& v : vecs) {
+                resultvecnt mul = m1 * v;
+                for (uint32_t i = 0; i < M; ++i) {
+                    Type sum = 0;
+                    for (uint32_t j = 0; j < N; ++j) {
+                        sum += m1[i][j] * v[j];
+                    }
+                    REQUIRE(sum == mul[i]);
+                }
+            }
+        }
+    }
+
+    SECTION("transpose") {
+        for (const auto& m : mats) {
+            matnxm tr = transpose(m);
+            for (uint32_t i = 0; i < M; ++i) {
+                for (uint32_t j = 0; j < N; ++j) {
+                    REQUIRE(m[i][j] == tr[j][i]);
+                }
+            }
+        }
+    }
+}
+
+TEST_CASE("MatMxN", "[MatMxN]") {
+
+    std::vector<double> testvalues = {1, 2, 0, 3, 4, sqrt(2), 3.14159265, -1, -1000, 1222312};
+
+    TestMatMxN<float,double, 2, 2, 2>(testvalues);
+    TestMatMxN<uint32_t,float, 2, 2, 2>(testvalues);
+    TestMatMxN<int32_t,float, 2, 2, 2>(testvalues);
+    TestMatMxN<double,double, 2, 2, 2>(testvalues);
+
+    TestMatMxN<float,double, 2, 3, 4>(testvalues);
+    TestMatMxN<uint32_t,float, 4, 3, 2>(testvalues);
+    TestMatMxN<int32_t,float, 3, 3, 3>(testvalues);
+    TestMatMxN<double,double, 6, 7, 8>(testvalues);
+
+    TestMatMxN<float,double, 2, 3, 4>(testvalues);
+
+    SECTION("Construction") {
+        mat<float, 2, 2> v(
+            1, 2,
+            3, 4
+        );
+        REQUIRE(v[0][0] == 1);
+        REQUIRE(v[0][1] == 2);
+        REQUIRE(v[1][0] == 3);
+        REQUIRE(v[1][1] == 4);
+        mat<float, 1, 3> v2(
+            1, 2, 3
+        );
+        REQUIRE(v2[0][0] == 1);
+        REQUIRE(v2[0][1] == 2);
+        REQUIRE(v2[0][2] == 3);
+
+        mat<float, 1, 1> m11(1);
+        REQUIRE(m11[0][0] == 1);
+        mat<double, 1, 1> m11_2(m11);
+        REQUIRE(m11_2[0][0] == 1);
+    }
 }
 
 template <typename Vec>
@@ -882,6 +1139,27 @@ CheckResults(output);
 } \
 CheckResults(output);
 
+template<typename T>
+mat<T, 4, 4> setall(const T&t) {
+    mat<T, 4, 4> ret(   t, t, t, t,
+                        t, t, t, t,
+                        t, t, t, t,
+                        t, t, t, t
+    );
+    return ret;
+}
+
+template<typename T>
+glm::mat4 glmsetall(const T&t) {
+    glm::mat4 ret(  t, t, t, t,
+                    t, t, t, t,
+                    t, t, t, t,
+                    t, t, t, t
+    );
+    return ret;
+}
+
+#ifdef DO_PERFORMANCE_TEST
 TEST_CASE("Glm vs AML", "[glmvsaml]") {
     using vec4f = vec<float, 4>;
     using vec3f = vec<float, 3>;
@@ -1040,6 +1318,8 @@ TEST_CASE("Glm vs AML", "[glmvsaml]") {
                 TEST_OPERATION("*", platform, vectype, glmmat4_tied, glmmat4_res, *);
                 TEST_FUNCTION_1ARG("transpose", platform, vectype, glmmat4_tied, glmmat4_res, transpose, glm::mat4);
                 TEST_OPERATION("*vec4", platform, vectype, glmmat4vec4_tied, glmmat4vec4_res, *);
+                TEST_FUNCTION_1ARG("determinant", platform, vectype, glmmat4_tied, glmmat4_res, determinant, glmsetall<float>);
+                TEST_FUNCTION_1ARG("inverse", platform, vectype, glmmat4_tied, glmmat4_res, inverse, glm::mat4);
             }
         }
         { Timer timerall(TimerData("all", "aml", {buildtype, "includes timer creation"}));
@@ -1071,7 +1351,10 @@ TEST_CASE("Glm vs AML", "[glmvsaml]") {
                 TEST_OPERATION("*", platform, vectype, amlmat4_tied, amlmat4_res, *);
                 TEST_FUNCTION_1ARG("transpose", platform, vectype, amlmat4_tied, amlmat4_res, transpose, mat4f);
                 TEST_OPERATION("*vec4", platform, vectype, amlmat4vec4_tied, amlmat4vec4_res, *);
+                TEST_FUNCTION_1ARG("determinant", platform, vectype, amlmat4_tied, amlmat4_res, determinant, setall<float>);
+                TEST_FUNCTION_1ARG("inverse", platform, vectype, amlmat4_tied, amlmat4_res, inverse, mat4f);
             }
         }
     }
 }
+#endif //DO_PERFORMANCE_TEST

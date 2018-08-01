@@ -11,7 +11,7 @@ namespace AML {
 
     //Constructors
     template <typename Type>
-    FUNC_QUALIFIER CONSTEXPR_CTOR vec<Type, 3>::vec() {}
+    FUNC_QUALIFIER CONSTEXPR_CTOR vec<Type, 3>::vec() : x(0), y(0), z(0) {}
 
     template <typename Type>
     FUNC_QUALIFIER CONSTEXPR_CTOR vec<Type, 3>::vec(const Type &value) : x(value), y(value), z(value) {}
