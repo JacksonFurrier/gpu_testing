@@ -5,8 +5,11 @@ add_library(ArrakisRenderer SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisImGuiRenderModule.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisPhotonTracerModule.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBuilder.cxx
-            #${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
 )
+
+include(GenerateExportHeader)
+generate_export_header(ArrakisRenderer)
 
 target_include_directories(ArrakisRenderer PUBLIC
             ${CMAKE_CURRENT_SOURCE_DIR}/Public
@@ -14,6 +17,7 @@ target_include_directories(ArrakisRenderer PUBLIC
             ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty #antipattern
             ${PROJECT_SOURCE_DIR}/Arrakis/Source #antipattern
             ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI
+            ${CMAKE_BINARY_DIR}/Arrakis/Source/Renderer #antipattern
 )
 
 target_include_directories(ArrakisRenderer PRIVATE
@@ -22,6 +26,11 @@ target_include_directories(ArrakisRenderer PRIVATE
 
 find_library(ArrakisRHI_Static NAMES
              ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
+)
+
+set_target_properties(ArrakisRenderer
+                      PROPERTIES
+                      DEFINE_SYMBOL "ArrakisRenderer_EXPORTS"
 )
 
 set_target_properties(ArrakisRenderer  

@@ -9,6 +9,7 @@ target_include_directories(Arrakis PRIVATE
                            ${PROJECT_SOURCE_DIR}/Arrakis/Source/RHI/Public
                            ${PROJECT_SOURCE_DIR}/Arrakis/Source/Core/Public
                            ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI #for export symbols
+                           ${CMAKE_BINARY_DIR}/Arrakis/Source/Renderer #for export symbols
 )
 
 if(WIN32)

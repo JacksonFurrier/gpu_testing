@@ -2,6 +2,7 @@
 #include "ArrakisRHI.h"
 #include "ArrakisRHIContext.h"
 #include "Windows/LibraryUtilitiesWindows.h"
+#include "ArrakisRenderer.h"
 
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName)    
 {
@@ -28,8 +29,8 @@ void ArrakisShellW32::InitRenderingEnvironment()
     vArrakisMakeContext(vWindow); //create context with current window
 
     //Load and Start render jobs!
-    // auto vArrakisStartRenderJobs = Windows::LoadFunction<void (*)(StartRenderJobs*)>("ArrakisRendererd.dll", "?StartRenderJobs@@YAXPEAVArrakisWindow@@@Z")
-    // vArrakisStartRenderJobs();
+    auto vArrakisStartRenderJobs = Windows::LoadFunction<void (*)()>("ArrakisRendererd.dll", "?StartRenderJobs@@YAXXZ");
+    vArrakisStartRenderJobs();
 }
 
 void ArrakisShellW32::Run()
@@ -38,6 +39,7 @@ void ArrakisShellW32::Run()
     {
         //MSG passing here
 
+        break; //just for testing
     }
 }
 
