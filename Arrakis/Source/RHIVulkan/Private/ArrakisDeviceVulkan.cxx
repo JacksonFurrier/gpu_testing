@@ -153,6 +153,7 @@ void ArrakisDeviceVulkan::CreateDevice()
   mQueueFamily = { vGraphicsQueueFamily, vComputeQueueFamily, vTransferQueueFamily };
 
   vDeviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(vQueueInfos.size());
+  if (vComputeQueueFamily == vTransferQueueFamily) vDeviceCreateInfo.queueCreateInfoCount = 2;  //TODO temporary solution
   vDeviceCreateInfo.pQueueCreateInfos = &vQueueInfos[0];
 
   vResult = vkCreateDevice(mPhysDevice, &vDeviceCreateInfo, nullptr, &mDevice);

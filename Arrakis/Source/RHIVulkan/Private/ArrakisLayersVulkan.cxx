@@ -40,7 +40,7 @@ static const char* gValidationLayersInstance[] =
 	"VK_LAYER_GOOGLE_unique_objects",
 #endif
 	"VK_LAYER_LUNARG_screenshot",
-	"VK_LAYER_LUNARG_vktrace",
+	//"VK_LAYER_LUNARG_vktrace",        TODO: this layer did not work, please check
 };
 
 // List of validation layers which we want to activate for the device
@@ -89,7 +89,7 @@ static const char* gInstanceExtensions[] =
 static const char* gDeviceExtensions[] =
 {
 #if _WIN32
-	VK_KHR_WIN32_SURFACE_EXTENSION_NAME,	// Lets see if it works at all!
+	VK_KHR_WIN32_SURFACE_EXTENSION_NAME,	// Lets see if it works at all! -- it does not. :(
 #endif
 	VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 };
@@ -177,7 +177,7 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<const c
 
 #ifdef VULKAN_HAS_DEBUGGING_ENABLED
 
-    for(const auto& vInstanceName : gRequiredLayersInstance)
+    for(const auto& vInstanceName : gValidationLayersInstance /*gRequiredLayersInstance*/)
     {
         for(uint32_t i = 0; i < vGlobalLayers.size(); ++i)
         {
@@ -206,8 +206,8 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(std::vector<const c
 }
 
 
-void ArrakisDeviceVulkan::GetDeviceExtensions(std::vector<const char*> aDeviceExtensions,
-                                              std::vector<const char*> aDeviceLayers, bool& aDebugMarkers)
+void ArrakisDeviceVulkan::GetDeviceExtensions(std::vector<const char*> &aDeviceExtensions,
+                                              std::vector<const char*> &aDeviceLayers, bool& aDebugMarkers)
 {
     std::vector<VkLayerProperties> vLayerProps;
     {
@@ -256,9 +256,9 @@ void ArrakisDeviceVulkan::GetDeviceExtensions(std::vector<const char*> aDeviceEx
 
     for (const auto& vDeviceExtension : gDeviceExtensions)
 	{
-		for (uint32_t i = 0; i < vLayerProps.size(); ++i)
+		for (uint32_t i = 0; i < vExtensions.mExtensionProps.size(); ++i)
 		{
-            if(std::strcmp(vDeviceExtension, vExtensions.mExtensionProps[i].extensionName) != 0)
+            if(std::strcmp(vDeviceExtension, vExtensions.mExtensionProps[i].extensionName) == 0)
             {
                 aDeviceExtensions.push_back(vDeviceExtension);
                 break;

@@ -129,7 +129,7 @@ void ArrakisDynamicRHIVulkan::CreateInstance()
     #endif
 
     vResult = vkCreateInstance(&vInstanceInfo, nullptr, &mInstance);    
-    assert:(vResult == VK_SUCCESS);
+    assert(vResult == VK_SUCCESS);
 
     VkDebugReportFlagsEXT vDebugReportFlags = VK_DEBUG_REPORT_ERROR_BIT_EXT |
                                               VK_DEBUG_REPORT_WARNING_BIT_EXT |

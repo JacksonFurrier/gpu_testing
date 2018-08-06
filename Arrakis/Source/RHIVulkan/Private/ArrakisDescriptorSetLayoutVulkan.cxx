@@ -1,5 +1,6 @@
 #include "ArrakisDescriptorSetLayoutVulkan.h"
 #include <algorithm>
+#include <cassert>
 
 ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(const ArrakisDeviceVulkan* aDevice, const std::vector<ArrakisBufferType> aTypes, 
                                                                    const uint32_t aDescriptorCount, const ArrakisShaderStage aStage)
@@ -33,7 +34,7 @@ ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(const Arrakis
     vLayoutInfo.pBindings = vBindings.data();
 
     vResult = vkCreateDescriptorSetLayout(aDevice->GetDevice(), &vLayoutInfo, nullptr, &mLayout);
-    assert:(vResult == VK_SUCCESS);
+    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
 }
 
 VkShaderStageFlags ArrakisDescriptorSetLayoutVulkan::MapToVulkanShaderStageFlags(const ArrakisShaderStage aStage) const

@@ -1,5 +1,6 @@
 #include "ArrakisShaderStageInfoVulkan.h"
 #include <fstream> //use self developed later
+#include <cassert>
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #define U_ASSERT_ONLY __attribute__((unused))
@@ -86,7 +87,7 @@ ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* 
     vModuleCreateInfo.pCode = vSPIRVSrc.data();
 
     vResult = vkCreateShaderModule(aDevice->GetDevice(), &vModuleCreateInfo, nullptr, &mStage.module);
-    assert:(vResult == VK_SUCCESS);
+    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
 }
 
 ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, const char* aSrcPath)

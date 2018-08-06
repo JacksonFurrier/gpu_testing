@@ -1,4 +1,5 @@
 #include "ArrakisPipelineLayoutVulkan.h"
+#include <cassert>
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #define U_ASSERT_ONLY __attribute__((unused))
@@ -16,7 +17,7 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     vPipelineLayoutInfo.pSetLayouts = nullptr;
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
-    assert:(vResult == VK_SUCCESS);
+    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
 }
 
 ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan*> aLayouts)
@@ -29,7 +30,7 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     vPipelineLayoutInfo.pSetLayouts = &aLayouts[0]->mLayout; //hacky-wacky
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
-    assert:(vResult == VK_SUCCESS);
+    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
 }
 
 ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan> aLayouts)
@@ -42,5 +43,5 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     vPipelineLayoutInfo.pSetLayouts = &aLayouts[0].mLayout; //hacky-wacky
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
-    assert:(vResult == VK_SUCCESS);
+    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
 }

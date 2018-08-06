@@ -19,9 +19,10 @@ namespace ArrakisPhotonTracerModule
     };
 };
 
-ArrakisFrameGraphResource* ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders)
-{    
-    const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisPhotonTracerData>("PhotonTracer",
+ArrakisModule ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders)
+{
+    const std::string vModuleName = "PhotonTracer";
+    const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisPhotonTracerData>(vModuleName,
         [&](ArrakisFrameGraphBuilder& aBuilder) // Setup - Compile
         {
             aBuilder.CreateResources(aShaders);            
@@ -31,8 +32,10 @@ ArrakisFrameGraphResource* ArrakisPhotonTracerModule::AddPhotonTracerPass(Arraki
             DispatchPhotonTracer(aRenderContext, aResources);
         }
     );
+    ArrakisModule ret{vModuleName, vRenderPassData.mInput, vRenderPassData.mOutput};
 
-    return vRenderPassData.mOutput;
+    //return vRenderPassData.mOutput;
+    return ret;
 }
 
 //High level description and ordering of draw commands

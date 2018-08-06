@@ -13,9 +13,12 @@ generate_export_header(ArrakisRenderer)
 
 target_include_directories(ArrakisRenderer PUBLIC
             ${CMAKE_CURRENT_SOURCE_DIR}/Public
-            ${CMAKE_CURRENT_SOURCE_DIR}/Generated
+            #${CMAKE_CURRENT_SOURCE_DIR}/Generated
+            ${CMAKE_CURRENT_SOURCE_DIR}/Generated_modified #just for testing
             ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty #antipattern
             ${PROJECT_SOURCE_DIR}/Arrakis/Source #antipattern
+            ${PROJECT_SOURCE_DIR}/Arrakis/Source/RHI/Public #antipattern
+            ${PROJECT_SOURCE_DIR}/Arrakis/Source/Core/Public
             ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI
             ${CMAKE_BINARY_DIR}/Arrakis/Source/Renderer #antipattern
 )

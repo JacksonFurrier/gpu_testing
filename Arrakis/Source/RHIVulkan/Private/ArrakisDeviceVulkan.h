@@ -30,8 +30,8 @@ public:
     void CreateDeviceGroup(const VkInstance& aInstance);
 #endif
 
-    void GetDeviceExtensions(std::vector<const char*> aDeviceExtensions,
-                             std::vector<const char*> aDeviceLayers, bool& aDebugMarkers);
+    void GetDeviceExtensions(std::vector<const char*> &aDeviceExtensions,
+                             std::vector<const char*> &aDeviceLayers, bool& aDebugMarkers);
 
 private:
 

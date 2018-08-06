@@ -4,8 +4,9 @@
 #include <functional>
 #include <type_traits>
 #include <vector>
+#include "ArrakisFrameGraphBuilder.h"
 
-class ArrakisFrameGraphBuilder;
+//class ArrakisFrameGraphBuilder;
 class ArrakisFrameGraphBlackBoard;
 class ArrakisRenderContext;
 class ArrakisRenderPassResource;

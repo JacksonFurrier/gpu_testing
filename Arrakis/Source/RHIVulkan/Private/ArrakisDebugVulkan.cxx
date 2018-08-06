@@ -43,7 +43,8 @@ namespace vkdebug
         vDebugCreateInfo.pfnCallback = reinterpret_cast<PFN_vkDebugReportCallbackEXT>(MyDebugReportCallback); //hope it works, magic, magic, magic
         vDebugCreateInfo.flags = aFlags;
 
+        assert(vkCreateDebugReportCallbackEXT != nullptr);
         vResult = vkCreateDebugReportCallbackEXT(aInstance, &vDebugCreateInfo, nullptr, (aReportCallback != VK_NULL_HANDLE) ? &aReportCallback : &MessageCallback);
-        assert:(vResult == VK_SUCCESS);
+        assert(vResult == VK_SUCCESS);
     }
 };

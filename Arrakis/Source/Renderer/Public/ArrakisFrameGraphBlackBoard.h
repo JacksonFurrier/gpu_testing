@@ -53,6 +53,8 @@ public:
         const auto vIt = mPassData.emplace(typeid(T),
                                            std::make_shared<ArrakisFrameGraphData>(ArrakisFrameGraphBlackBoardData<T>()));
         return T();
+        //const auto vData = vIt->second;
+        //return T{ vData->GetInput(), vData->GetOutput() };
     }
 
     template<class T>
