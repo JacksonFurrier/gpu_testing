@@ -17,6 +17,21 @@ class PhotontracerComp : public ArrakisShaderTransformed
 {
     
     public:
+
+    //input buffers (identified by readonly):
+    // * mvertices
+    // * mphotons
+    // * mvolume
+    //These buffers are created outside this module
+
+    //output buffers (writeonly):
+    // * mtraced
+    //These buffers should be created in this module
+
+    //inout buffers (-)
+    // * mrandom
+    //These buffers are also created earlier somewhere
+
     
     
     struct RandomBlock::RandomState randomState;

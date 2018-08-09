@@ -1,6 +1,5 @@
 #pragma once
 
-#include "ArrakisModule.h"
 #include <vector>
 
 class ArrakisFrameGraph;
@@ -18,7 +17,7 @@ namespace ArrakisPhotonTracerModule
 {
     struct ArrakisPhotonTracerData;
         
-    ArrakisModule AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders);
+    ArrakisFrameGraphResource* AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders);
 
     void DispatchPhotonTracer(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource);
 };

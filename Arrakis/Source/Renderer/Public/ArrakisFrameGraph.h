@@ -4,9 +4,8 @@
 #include <functional>
 #include <type_traits>
 #include <vector>
-#include "ArrakisFrameGraphBuilder.h"
 
-//class ArrakisFrameGraphBuilder;
+class ArrakisFrameGraphBuilder;
 class ArrakisFrameGraphBlackBoard;
 class ArrakisRenderContext;
 class ArrakisRenderPassResource;
@@ -43,6 +42,7 @@ namespace ArrakisFrameGraphTMP
 class ArrakisFrameGraph
 {
 public:
+    using ArrakisModuleHandle = std::string;
     ArrakisFrameGraph();
 
     template<class T, typename L1, typename L2>
@@ -61,11 +61,15 @@ public:
         }
     }
 
+    void Build();
+
+
     //it should have these types here
     //std::vector<> mResourceHandles;
     //std::vector<> mRenderPasses;
     //std::vector<> mResources; //Resources in registry
 private:
+    std::vector<ArrakisModuleHandle> mArrakisCallbacks;  //Stored in registration order
     //TODO: is it a good idea to unite the two callbacks? 
     void AddRenderModuleCallbacks(std::string aCallbackName, ArrakisFrameGraphTMP::ArrakisCallback&& aCallbacks);
 };
