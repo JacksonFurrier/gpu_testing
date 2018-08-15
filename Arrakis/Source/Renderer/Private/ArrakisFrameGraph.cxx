@@ -1,8 +1,10 @@
 #include "ArrakisFrameGraph.h"
 #include "ArrakisFrameGraphBuilder.h"
+#include "ArrakisModuleResource.h"
 
 #include <unordered_map>
 #include <memory>
+#include <cassert>
 
 static std::unordered_map<std::string, std::shared_ptr<ArrakisFrameGraphTMP::ArrakisCallback> > gArrakisFramegraphCallbacks;
 
@@ -12,17 +14,44 @@ ArrakisFrameGraph::ArrakisFrameGraph()
     
 }
 
-void ArrakisFrameGraph::AddRenderModuleCallbacks(std::string aCallbackName, ArrakisFrameGraphTMP::ArrakisCallback&& aCallbacks)                                            
+void ArrakisFrameGraph::AddRenderModuleCallbacks(std::string aCallbackName, std::shared_ptr<ArrakisFrameGraphTMP::ArrakisCallback> aCallbacks, const ArrakisModuleResources& aResources)                                            
 {
-    gArrakisFramegraphCallbacks.emplace(aCallbackName, std::make_shared<ArrakisFrameGraphTMP::ArrakisCallback>(aCallbacks));
+    gArrakisFramegraphCallbacks.emplace(aCallbackName, aCallbacks);
     mArrakisCallbacks.push_back(aCallbackName);
+    mResources.push_back(aResources);
 }
 
 void ArrakisFrameGraph::Build()
 {
     ArrakisFrameGraphBuilder vBuilder;
-    for (const auto& mModule : mArrakisCallbacks) {
-        auto mCallback = gArrakisFramegraphCallbacks.find(mModule)->second;
-        //((mCallback)(vBuilder);
+    for (uint32_t i = 0; i < mArrakisCallbacks.size(); ++i) {
+        auto mCallback = gArrakisFramegraphCallbacks.find(mArrakisCallbacks[i])->second;
+        mCallback->Build(vBuilder);
+        const ArrakisModuleResources &vResources = mResources[i];
+        for (uint32_t j = 0; j < i; ++j) { //protoype
+            const ArrakisModuleResources &vResources2 = mResources[j];
+            bool dependent = false;
+            for (const auto& itr : vResources.mInputs) {
+                if (vResources2.mOutputs.find(itr) != vResources2.mOutputs.end() ||
+                    vResources2.mInouts.find(itr) != vResources2.mInouts.end()) {
+                    dependent = true;
+                }
+            }
+            for (const auto& itr : vResources.mOutputs) {
+                assert(vResources2.mOutputs.find(itr) == vResources2.mOutputs.end());
+                assert(vResources2.mInouts.find(itr) == vResources2.mInouts.end());
+                assert(vResources2.mInouts.find(itr) == vResources2.mInouts.end());
+            }
+            for (const auto& itr : vResources.mInouts) {
+                if (vResources2.mOutputs.find(itr) != vResources2.mOutputs.end() ||
+                    vResources2.mInouts.find(itr) != vResources2.mInouts.end() ||
+                    vResources2.mInputs.find(itr) != vResources2.mInputs.end()) {
+                    dependent = true;
+                }
+            }
+            if (dependent) {
+                //TODO
+            }
+        }
     }
 }

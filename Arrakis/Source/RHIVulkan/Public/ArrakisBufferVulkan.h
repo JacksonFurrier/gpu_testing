@@ -2,6 +2,7 @@
 
 #include "ArrakisBuffer.h"
 #include "ArrakisDeviceVulkan.h"
+#include "ArrakisMemoryVulkan.h"
 
 class ArrakisBufferVulkan final : public ArrakisBuffer
 {
@@ -20,6 +21,15 @@ public:
 
     void DownloadData() final override;
 
+    VkBuffer getBuffer() const {return mBuffer;}
+
+    void Create(uint64_t&& aSize);
+
+    VkDescriptorType getDescriptorType() const;
+    static VkDescriptorType MapToVulkanType(const ArrakisBufferType aType);
+
 private:
+    ArrakisDeviceVulkan* mDevice;
     VkBuffer mBuffer;
+    ArrakisMemoryVulkan mMemory;
 };

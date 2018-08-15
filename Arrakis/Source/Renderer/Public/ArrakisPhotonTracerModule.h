@@ -13,11 +13,13 @@ class ArrakisRenderPassResource;
 
 class ArrakisShaderTransformed;
 
+class ArrakisModuleResources;
+
 namespace ArrakisPhotonTracerModule
 {
     struct ArrakisPhotonTracerData;
         
-    ArrakisFrameGraphResource* AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders);
+    void AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders, const ArrakisModuleResources& aResources);
 
     void DispatchPhotonTracer(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource);
 };

@@ -4,26 +4,29 @@
 
 namespace ArrakisBufferAllocatorVulkan
 {
-    void GetBufferMemoryRequirements(const VkDevice* aDevice, const VkBuffer* aBuffer, VkMemoryRequirements* aMemReq) const;
+    void GetBufferMemoryRequirements(const VkDevice aDevice, const VkBuffer aBuffer, VkMemoryRequirements* aMemReq); //VkBuffer and VkDevice are already pointers
 };
 
 namespace ArrakisImageAllocatorVulkan
 {
-    void GetBufferMemoryRequirements(const VkDevice* aDevice, const VkImage* aImage, VkMemoryRequirements* aMemReq) const;
+    void GetBufferMemoryRequirements(const VkDevice* aDevice, const VkImage* aImage, VkMemoryRequirements* aMemReq);
 };
 
 namespace ArrakisSparseImageAllocatorVulkan
 {
-    void GetBufferMemoryRequirements(const VkDevice* aDevice, const VkImage* aImage, VkMemoryRequirements* aMemReq) const;
+    void GetBufferMemoryRequirements(const VkDevice* aDevice, const VkImage* aImage, VkMemoryRequirements* aMemReq);
 };
 
-class ArrakisMemoryVulkan
+class ArrakisMemoryVulkan //TODO support multiple buffers, not just one
 {
 public:
     ArrakisMemoryVulkan();
     
-    void Allocate(const ArrakisDeviceVulkan* aDevice, uint64_t aSize, const std::vector<VkMemoryPropertyFlags>& aMemoryFlags,
-                  const VkDeviceSize* aOffset, const VkMemoryRequirements* aMemReq);
+    void Allocate(const ArrakisDeviceVulkan* aDevice, const VkMemoryRequirements* aMemReq);
+    
+    uint32_t findMemoryType(const ArrakisDeviceVulkan* aDevice, uint32_t typeFilter, VkMemoryPropertyFlags properties) const;
+
+    void Bind(const ArrakisDeviceVulkan* aDevice, const VkBuffer aBuffer, VkDeviceSize aOffset);
 
 private:
     VkDeviceMemory mMemory;

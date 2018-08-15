@@ -9,6 +9,7 @@
 #include "ArrakisPipelineVulkan.h"
 #include "ArrakisRenderContextVulkan.h"
 #include "ArrakisRHIContextVulkan.h"
+#include "ArrakisDescriptorWriteVulkan.h"
 
 ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
  mInstance(), 
@@ -150,10 +151,10 @@ ArrakisDescriptorSet* ArrakisDynamicRHIVulkan::RHICreateDescriptorSet(const Arra
 }
 
 
-ArrakisDescriptorSetLayout* ArrakisDynamicRHIVulkan::RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
+ArrakisDescriptorSetLayout* ArrakisDynamicRHIVulkan::RHICreateDescriptorSetLayout(const uint32_t aBindingCount, const std::vector<ArrakisBufferType> aTypes,
                                                                                   const ArrakisShaderStage aStage)
 {
-    return new ArrakisDescriptorSetLayoutVulkan(mDevice, aTypes, aDescriptorCount, aStage);
+    return new ArrakisDescriptorSetLayoutVulkan(mDevice, aTypes, aBindingCount, aStage);
 }
 
 ArrakisDescriptorPool* ArrakisDynamicRHIVulkan::RHICreateDescriptorPool(const uint32_t aSize)
@@ -228,7 +229,15 @@ ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext()
     return new ArrakisRenderContextVulkan(this);
 }
 
-ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(ArrakisPipelineLayout* aLayout, ArrakisShaderStageInfo* aInfo)
+ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*> &aInfo)
 {
-    return nullptr;
+    std::vector<ArrakisShaderStageInfoVulkan*> vStages; //really dodgy
+    for(auto layout : aInfo)
+        vStages.push_back(static_cast<ArrakisShaderStageInfoVulkan*>(layout));
+    return new ArrakisPipelineVulkan(mDevice, aType, static_cast<ArrakisPipelineLayoutVulkan*>(aLayout), vStages);
+}
+
+ArrakisDescriptorWrite* ArrakisDynamicRHIVulkan::RHICreateDescriptorWrite()
+{
+    return new ArrakisDescriptorWriteVulkan(mDevice);
 }

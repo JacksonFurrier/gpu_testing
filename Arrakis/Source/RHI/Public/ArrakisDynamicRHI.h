@@ -7,6 +7,8 @@
 #include "ArrakisDescriptorSetLayout.h"
 #include "ArrakisDescriptorSet.h"
 #include "ArrakisPipelineLayout.h"
+#include "ArrakisPipeline.h"
+#include "ArrakisDescriptorWrite.h"
 
 #include <vector>
 
@@ -139,6 +141,7 @@ public:
     virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout, const uint32_t aCount ) = 0;
     virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes, const ArrakisShaderStage aStage) = 0;
     virtual ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) = 0;
+    virtual ArrakisDescriptorWrite* RHICreateDescriptorWrite() = 0;
     
     virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
                                            ArrakisBufferBlock* aBlock, uint64_t aSize = 0) = 0;
@@ -153,7 +156,7 @@ public:
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0; 
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) = 0; //later-on
 
-    virtual ArrakisPipeline* RHICreatePipeline(ArrakisPipelineLayout* aLayout, ArrakisShaderStageInfo* aInfo) = 0;
+    virtual ArrakisPipeline* RHICreatePipeline(ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*> &aInfo) = 0;
     virtual void RHICreateRenderPass() = 0;
 
 

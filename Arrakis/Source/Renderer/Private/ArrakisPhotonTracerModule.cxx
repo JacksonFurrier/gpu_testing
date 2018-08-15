@@ -8,7 +8,7 @@
 #include "RHI/Public/ArrakisRHI.h"
 #include "RHI/Public/ArrakisRHIContext.h"
 #include "ArrakisFrameGraphBuilder.h"
-
+#include "ArrakisModuleResource.h"
 
 namespace ArrakisPhotonTracerModule
 {    
@@ -19,7 +19,7 @@ namespace ArrakisPhotonTracerModule
     };
 };
 
-ArrakisFrameGraphResource* ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders)
+void ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders, const ArrakisModuleResources& aResources)
 {
     const std::string vModuleName = "PhotonTracer";
     const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisPhotonTracerData>(vModuleName,
@@ -27,13 +27,14 @@ ArrakisFrameGraphResource* ArrakisPhotonTracerModule::AddPhotonTracerPass(Arraki
         {
             aBuilder.CreateResources(aShaders);            
         },
-        [=](const ArrakisPhotonTracerData& aData, const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext) //Execute
+        [=](const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext) //Execute
         {
             DispatchPhotonTracer(aRenderContext, aResources);
-        }
+        },
+        aResources
     );
 
-    return vRenderPassData.mOutput;
+    //return vRenderPassData.mOutput;
 }
 
 //High level description and ordering of draw commands

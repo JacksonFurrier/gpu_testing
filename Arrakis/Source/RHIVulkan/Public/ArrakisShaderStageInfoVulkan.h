@@ -14,6 +14,8 @@ public:
 
     ~ArrakisShaderStageInfoVulkan(){};
 
+    const VkPipelineShaderStageCreateInfo getStage() const { return mStage; }
+
 private:
     VkPipelineShaderStageCreateInfo mStage;    
 };

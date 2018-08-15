@@ -77,18 +77,24 @@ public:
     void CreateResources(const std::vector<ArrakisShaderTransformed*>& aShaders) //allocate buffers, desc sets, layouts etc
     {       
         uint32_t vTotalDescCount = 0;
-        for(const auto shader : aShaders)
+        ArrakisPipeline::PipelineType vPipelineType = ArrakisPipeline::GRAPHICSPIPELINE;
+        if (aShaders.size() == 1 && aShaders[0]->GetStage() == ArrakisShaderStage::COMPUTE) vPipelineType = ArrakisPipeline::COMPUTEPIPELINE;
+        vTotalDescCount = aShaders.size();  //one set / shader
+        /*for(const auto shader : aShaders)
         {
             vTotalDescCount += shader->mDescriptorCount;
-        }
+        }*/
         auto vDescriptorPool = gDynamicRHI->RHICreateDescriptorPool(vTotalDescCount); //ad type checking here!
 
-        std::vector<ArrakisDescriptorSetLayout*> vDescSetLayouts(vTotalDescCount); //support only one descset per shader?
+        std::vector<ArrakisDescriptorSetLayout*> vDescSetLayouts; //(vTotalDescCount); //support only one descset per shader?
+        std::vector<ArrakisShaderStageInfo*> vShaderStageInfos;
 
         bool vHasGraphicsShader = false; //set them later
         bool vHasComputeShader = false; //set them later
+
+        auto vWrites = gDynamicRHI->RHICreateDescriptorWrite();
     
-        for(const auto shader : aShaders)
+        for(const auto shader : aShaders) //inout resources
         {
             //traverse all resources and map descriptor types
             std::vector<ArrakisBufferType> vBufferTypes;
@@ -110,9 +116,23 @@ public:
                     vBufferTypes.emplace_back(vBuffer->GetType());
                 }
                 vOutPutResource = vOutPutResource->mNext;
-            }            
-            auto vDescSetLayout = gDynamicRHI->RHICreateDescriptorSetLayout(shader->mDescriptorCount, vBufferTypes, shader->GetStage());// will need better design!
+            }
+
+            auto* vInoutResource = shader->GetOutput();
+            while(vInoutResource != nullptr)
+            {        
+                if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInoutResource); vBuffer != nullptr)
+                {
+                    vBufferTypes.emplace_back(vBuffer->GetType());
+                }
+                vInoutResource = vInoutResource->mNext;
+            }       
+            auto vDescSetLayout = gDynamicRHI->RHICreateDescriptorSetLayout(shader->mBindingCount, vBufferTypes, shader->GetStage());// will need better design!
             vDescSetLayouts.emplace_back(vDescSetLayout);
+
+
+            //const uint32_t vDescSetCount = shader->mDescriptorCount;
+            auto vDescriptorSet = gDynamicRHI->RHICreateDescriptorSet(vDescriptorPool, vDescSetLayout, 1);
 
             //traverse resources and allocate them
             vInputResource = shader->GetInput();
@@ -120,10 +140,9 @@ public:
             {
                 if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInputResource); vBuffer != nullptr)
                 {
-                    const uint32_t vDescSetCount = shader->mDescriptorCount;
-                    gDynamicRHI->RHICreateDescriptorSet(vDescriptorPool, vDescSetLayout, vDescSetCount);
                     //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
                     //it is auto allocated from shader
+                    vWrites->Add(vDescriptorSet, vBuffer);
                 }
                 vInputResource = vInputResource->mNext;
             }
@@ -135,18 +154,33 @@ public:
                 {
                     //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
                     //it is auto allocated from shader
+                    vWrites->Add(vDescriptorSet, vBuffer);
                 }
                 vOutPutResource = vOutPutResource->mNext;
             }
 
-            auto vPipelineLayout = gDynamicRHI->RHICreatePipelineLayout(vDescSetLayouts);   //This should be vDescSetLayout (???)
+            vInoutResource = shader->GetOutput();
+            while(vInoutResource != nullptr)
+            {        
+                if(ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInoutResource); vBuffer != nullptr)
+                {
+                    //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
+                    //it is auto allocated from shader
+                    vWrites->Add(vDescriptorSet, vBuffer);
+                }
+                vInoutResource = vInoutResource->mNext;
+            }
             auto vShaderStage = gDynamicRHI->RHICreateShaderStage(shader);
-            auto vPipeline = gDynamicRHI->RHICreatePipeline(vPipelineLayout, vShaderStage);
+            vShaderStageInfos.emplace_back(vShaderStage);
         }
+        auto vPipelineLayout = gDynamicRHI->RHICreatePipelineLayout(vDescSetLayouts);
+        auto vPipeline = gDynamicRHI->RHICreatePipeline(vPipelineType, vPipelineLayout, vShaderStageInfos);
+
+        vWrites->Write();
 
         //good question here how these shall be created?
-        if(vHasGraphicsShader)
-            gDynamicRHI->RHICreateRenderPass();
+        //if(vHasGraphicsShader)
+        //    gDynamicRHI->RHICreateRenderPass();
         
         // if()
         //     gDynamicRHI->RHICreateFrameBuffers(); //Discuss with Zalan

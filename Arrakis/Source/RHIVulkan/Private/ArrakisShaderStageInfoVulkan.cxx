@@ -1,6 +1,8 @@
 #include "ArrakisShaderStageInfoVulkan.h"
 #include <fstream> //use self developed later
 #include <cassert>
+#include <string>
+#include <iostream>
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #define U_ASSERT_ONLY __attribute__((unused))
@@ -56,6 +58,26 @@ void ReadSPIRVFile(const char *path, std::vector<uint32_t>& aSPIRVSrc)
 	fclose(vFile);
 }
 
+void ReadGLSLFile(const char *path, std::string& aGLSL)
+{
+	FILE *vFile = fopen(path, "rb");
+	if (!vFile)
+	{
+		fprintf(stderr, "Failed to read GLSL File: %s\n", path);
+		return; //error here
+	}
+
+	fseek(vFile, 0, SEEK_END);
+	long vLength = ftell(vFile);
+	rewind(vFile);
+
+	aGLSL.resize(vLength);
+	if (fread(aGLSL.data(), sizeof(char), vLength, vFile) != size_t(vLength))
+		aGLSL.clear();
+
+	fclose(vFile);
+}
+
 ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice)
 {
 
@@ -63,9 +85,8 @@ ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* 
 
 ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, const ArrakisShaderTransformed* aShader)
 {
-    VkResult U_ASSERT_ONLY vResult;
 
-    std::vector<uint32_t> vSPIRVSrc;
+    VkResult U_ASSERT_ONLY vResult;
 
     mStage.sType =
         VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
@@ -75,28 +96,45 @@ ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* 
     mStage.stage = MapToVulkanShaderStageFlags(aShader->GetStage());
     mStage.pName = "main"; //get from reflected shader later!
 
+    std::vector<uint32_t> vSPIRVSrc;
+    if (std::string(aShader->GetPath()).find(".spv") != std::string::npos) {
+        ReadSPIRVFile(aShader->GetPath(), vSPIRVSrc);
+    } else {
+        std::string vGLSL;
+        ReadGLSLFile(aShader->GetPath(), vGLSL);
+
+        std::cerr<<"Cannot compile glsl to spirv currently"<<std::endl; // TODO
+    }
+
+    VkShaderModuleCreateInfo vCreateInfo = {};
+    vCreateInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    vCreateInfo.codeSize = vSPIRVSrc.size()*4;
+    vCreateInfo.pCode = reinterpret_cast<const uint32_t*>(vSPIRVSrc.data());
+    vResult = vkCreateShaderModule(aDevice->GetDevice(), &vCreateInfo, nullptr, &mStage.module);
+    assert(vResult == VK_SUCCESS);
+}
+
+ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, const char* aSrcPath)
+{
+    
+}
+
+ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, std::vector<uint32_t>& aSPIRSource)
+{
+    VkResult U_ASSERT_ONLY vResult;
+
     //caching shall call this function!
 
-    ReadSPIRVFile(aShader->GetPath(), vSPIRVSrc); //assumes that default we just use SPIRV shaders!
+    
 
     VkShaderModuleCreateInfo vModuleCreateInfo;    
     vModuleCreateInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     vModuleCreateInfo.pNext = nullptr;
     vModuleCreateInfo.flags = 0;
-    vModuleCreateInfo.codeSize = vSPIRVSrc.size() * sizeof(uint32_t);
-    vModuleCreateInfo.pCode = vSPIRVSrc.data();
+    vModuleCreateInfo.codeSize = aSPIRSource.size() * sizeof(uint32_t);
+    vModuleCreateInfo.pCode = aSPIRSource.data();
 
     vResult = vkCreateShaderModule(aDevice->GetDevice(), &vModuleCreateInfo, nullptr, &mStage.module);
-    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
-}
-
-ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, const char* aSrcPath)
-{
-    //TODO
-}
-
-ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, std::vector<uint32_t>& aSPIRSource)
-{
-    //TODO
+    assert(vResult == VK_SUCCESS);
 }
 

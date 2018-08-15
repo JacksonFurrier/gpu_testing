@@ -17,7 +17,7 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     vPipelineLayoutInfo.pSetLayouts = nullptr;
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
-    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
+    assert(vResult == VK_SUCCESS);
 }
 
 ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan*> aLayouts)
@@ -30,7 +30,7 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     vPipelineLayoutInfo.pSetLayouts = &aLayouts[0]->mLayout; //hacky-wacky
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
-    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
+    assert(vResult == VK_SUCCESS);
 }
 
 ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aDevice, std::vector<ArrakisDescriptorSetLayoutVulkan> aLayouts)
@@ -43,5 +43,5 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(ArrakisDeviceVulkan* aD
     vPipelineLayoutInfo.pSetLayouts = &aLayouts[0].mLayout; //hacky-wacky
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr , &mLayout);
-    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
+    assert(vResult == VK_SUCCESS);
 }

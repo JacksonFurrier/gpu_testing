@@ -11,6 +11,8 @@ public:
 
     ~ArrakisDescriptorSetVulkan(){} 
 
+    VkDescriptorSet getSet() const {return mSet;}
+
 private:
     VkDescriptorSet mSet;
 };

@@ -1,6 +1,20 @@
+#pragma once
+
+#include <vector>
+#include "ArrakisPipelineLayout.h"
+#include "ArrakisShaderStageInfo.h"
+
 class ArrakisPipeline
 {
 public:
-    ArrakisPipeline(){};
+
+    enum PipelineType {
+        GRAPHICSPIPELINE = 0,
+        COMPUTEPIPELINE = 1
+    };
+
+    ArrakisPipeline(PipelineType aType) : mType(aType) {};
     virtual ~ArrakisPipeline(){}
+private:
+    PipelineType mType;
 };

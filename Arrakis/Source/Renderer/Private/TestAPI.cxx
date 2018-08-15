@@ -9,6 +9,7 @@
 #include "PhotontracerComp.h"
 
 #include "ArrakisPhotonTracerModule.h"
+#include "ArrakisModuleResource.h"
 
 #include <vector>
 
@@ -17,8 +18,19 @@ static ArrakisFrameGraph gFrameGraph;
 void SetupPhotonTracer()
 {
     //setup shaders 
-    std::vector<ArrakisShaderTransformed*>  vShaders{ new PhotontracerComp() };
-    auto m = ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders);
+    auto vPhotonTracer = new PhotontracerComp();
+    std::vector<ArrakisShaderTransformed*>  vShaders{ vPhotonTracer };
+    ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders, ArrakisModuleResources{
+        {}, //input
+        {}, //output
+        {}  //inout
+    });
+
+    vPhotonTracer->getVertices()->Create(128);
+    vPhotonTracer->getVolume()->Create(128);
+    vPhotonTracer->getRandom()->Create(128);
+    vPhotonTracer->getTraced()->Create(128);
+    vPhotonTracer->getPhotons()->Create(128);
 
     gFrameGraph.Build();
     //ArrakisFrameGraphBuilder vBuilder;

@@ -82,6 +82,17 @@ public:
         mSize = aSize;
     }
 
+    virtual void Create(uint64_t&& aSize) = 0;
+    template <typename Type>
+    void CreateForType(uint32_t aCount) {Create(aCount*sizeof(Type));}
+
+    void Bind(const ArrakisBuffer* aBindTo)
+    {
+        mBoundBuffer = aBindTo;
+    }
+
+    bool HasOwnBuffer() const {return mBoundBuffer == nullptr;}
+
     //Type query and override is necessary
     const ArrakisBufferType& GetType() const
     {
@@ -104,4 +115,6 @@ protected:
     ArrakisBufferBlock* mData;
 
     ArrakisBufferType mType;
+
+    ArrakisBuffer const * mBoundBuffer = nullptr;
 };

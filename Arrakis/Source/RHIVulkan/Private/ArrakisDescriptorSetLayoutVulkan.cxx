@@ -1,20 +1,21 @@
 #include "ArrakisDescriptorSetLayoutVulkan.h"
+#include "ArrakisBufferVulkan.h"    //for type mapping
 #include <algorithm>
 #include <cassert>
 
 ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(const ArrakisDeviceVulkan* aDevice, const std::vector<ArrakisBufferType> aTypes, 
-                                                                   const uint32_t aDescriptorCount, const ArrakisShaderStage aStage)
+                                                                   const uint32_t aBindingCount, const ArrakisShaderStage aStage)
 {
-    std::vector<uint32_t> vDescriptorCounts(aDescriptorCount);
+    std::vector<uint32_t> vDescriptorCounts(aBindingCount);
     std::fill(vDescriptorCounts.begin(), vDescriptorCounts.end(), 1);
 
-    std::vector<VkShaderStageFlags> vStageFlags(aDescriptorCount);
+    std::vector<VkShaderStageFlags> vStageFlags(aBindingCount);
     std::fill(vStageFlags.begin(), vStageFlags.end(), MapToVulkanShaderStageFlags(aStage));
     
-    std::vector<VkDescriptorType> vDescriptorTypes(aDescriptorCount);
+    std::vector<VkDescriptorType> vDescriptorTypes(aBindingCount);
     for(uint32_t i = 0; i < vDescriptorTypes.size(); ++i)
     {
-        vDescriptorTypes[ i ] = MapToVulkanType(aTypes[i]);
+        vDescriptorTypes[ i ] = ArrakisBufferVulkan::MapToVulkanType(aTypes[i]);
     }
 
     VkResult U_ASSERT_ONLY vResult;
@@ -34,7 +35,7 @@ ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(const Arrakis
     vLayoutInfo.pBindings = vBindings.data();
 
     vResult = vkCreateDescriptorSetLayout(aDevice->GetDevice(), &vLayoutInfo, nullptr, &mLayout);
-    /*assert: was used here, but it turned out to be just a label, not an actual assert*/ assert(vResult == VK_SUCCESS);
+    assert(vResult == VK_SUCCESS);
 }
 
 VkShaderStageFlags ArrakisDescriptorSetLayoutVulkan::MapToVulkanShaderStageFlags(const ArrakisShaderStage aStage) const
@@ -42,13 +43,5 @@ VkShaderStageFlags ArrakisDescriptorSetLayoutVulkan::MapToVulkanShaderStageFlags
     if(aStage == ArrakisShaderStage::COMPUTE)
     {
         return VK_SHADER_STAGE_COMPUTE_BIT;
-    }
-}
-
-VkDescriptorType ArrakisDescriptorSetLayoutVulkan::MapToVulkanType(const ArrakisBufferType aType) const
-{
-    if(aType == ArrakisBufferType::STORAGE)
-    {
-        return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
     }
 }

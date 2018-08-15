@@ -13,8 +13,6 @@ public:
 
     VkShaderStageFlags MapToVulkanShaderStageFlags(const ArrakisShaderStage aStage) const; //might move to a utility namespace
 
-    VkDescriptorType MapToVulkanType(const ArrakisBufferType aType) const;
-
 
     virtual ~ArrakisDescriptorSetLayoutVulkan(){}
 

@@ -4,6 +4,7 @@ add_library(ArrakisRHIVulkan SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorPoolVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorSetLayoutVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorSetVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDescriptorWriteVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDeviceVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDeviceVulkan.h
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDynamicRHIVulkan.cxx
@@ -13,8 +14,10 @@ add_library(ArrakisRHIVulkan SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHiVulkanPrivate.h
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisShaderStageInfoVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisPipelineLayoutVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisPipelineVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRenderContextVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHIContextVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisMemoryVulkan.cxx
 )
 
 include(GenerateExportHeader)

@@ -37,7 +37,7 @@ class PhotontracerComp : public ArrakisShaderTransformed
     struct RandomBlock::RandomState randomState;
     
     explicit PhotontracerComp()
-     : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX ,0), 
+     : ArrakisShaderTransformed(ArrakisShaderStage::COMPUTE, 5, "build/photontracer.comp.spv"), 
     mvertices(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::STORAGE,0,3,new ArrakisBufferBlockContainer<VertexBlock>())),
     mvolume(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::STORAGE,0,1,new ArrakisBufferBlockContainer<VolumeBlock>())),
     mphotons(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::STORAGE,0,0,new ArrakisBufferBlockContainer<PhotonBlock>())),
@@ -46,12 +46,6 @@ class PhotontracerComp : public ArrakisShaderTransformed
     {
         mvertices->mNext = mvolume;
         mvolume->mNext = mphotons;
-
-        //TODO mrandom is the next element of two distinct elements, mPrev will not work
-        //mradnom is an inout buffer, it has to belong to both lists
-        mphotons->mNext = mrandom;
-
-        mtraced->mNext = mrandom;
     }
     
     ArrakisBuffer* mvertices;
@@ -59,6 +53,17 @@ class PhotontracerComp : public ArrakisShaderTransformed
     ArrakisBuffer* mphotons;
     ArrakisBuffer* mtraced;
     ArrakisBuffer* mrandom;
+
+    ArrakisBuffer*& getVertices() {return mvertices;}
+    ArrakisBuffer const * const & getVertices() const {return mvertices;}
+    ArrakisBuffer*& getVolume() {return mvolume;}
+    ArrakisBuffer const * const & getVolume() const {return mvolume;}
+    ArrakisBuffer*& getPhotons() {return mphotons;}
+    ArrakisBuffer const * const & getPhotons() const {return mphotons;}
+    ArrakisBuffer*& getTraced() {return mtraced;}
+    ArrakisBuffer const * const & getTraced() const {return mtraced;}
+    ArrakisBuffer*& getRandom() {return mrandom;}
+    ArrakisBuffer const * const & getRandom() const {return mrandom;}
     
     public:
     void Execute() override
@@ -74,5 +79,10 @@ class PhotontracerComp : public ArrakisShaderTransformed
     ArrakisFrameGraphResource* GetOutput() const override
     {
         return mtraced;
+    }
+
+    ArrakisFrameGraphResource* GetInout() const override
+    {
+        return mrandom;
     }
 };

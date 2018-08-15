@@ -43,6 +43,7 @@ public:
                                                              const ArrakisShaderStage aStage) final override;
 
     ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) final override;
+    ArrakisDescriptorWrite* RHICreateDescriptorWrite() final override;
 
     void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize = 0) final override;
 
@@ -59,7 +60,7 @@ public:
     ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) final override;
     ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) final override;
 
-    virtual ArrakisPipeline* RHICreatePipeline(ArrakisPipelineLayout* aLayout, ArrakisShaderStageInfo* aInfo) final override;
+    virtual ArrakisPipeline* RHICreatePipeline(ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*> &aInfo) final override;
     
     void RHICreateRenderPass() final override;
     

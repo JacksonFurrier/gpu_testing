@@ -21,12 +21,13 @@ public:
     using tPCrossShader = std::shared_ptr<tCrossShader>;
     using tConstPCrossShader = std::shared_ptr<const tCrossShader>;
 
-    ArrakisShaderTransformed(ArrakisShaderStage aShaderStage, const uint32_t aDescCount) : mStage(aShaderStage), mDescriptorCount(aDescCount), mPath("") {}; //TODO
+    ArrakisShaderTransformed(ArrakisShaderStage aShaderStage, const uint32_t aBindingCount, const char* const aPath) : mStage(aShaderStage), mBindingCount(aBindingCount), mPath(aPath) {}; //TODO
     ArrakisShaderTransformed() = delete;
 
     virtual void Execute() = 0;
     virtual ArrakisFrameGraphResource* GetInput() const = 0;
     virtual ArrakisFrameGraphResource* GetOutput() const = 0;
+    virtual ArrakisFrameGraphResource* GetInout() const = 0;
 
     //virtual void SetInput(ArrakisFrameGraphResource* aResource) = 0;
     //virtual void SetOutput(ArrakisFrameGraphResource* aResource) = 0;
@@ -36,7 +37,7 @@ public:
 
     const char* const GetPath() const { return mPath; }
 
-    const uint32_t mDescriptorCount;
+    const uint32_t mBindingCount;
 private:
     tPCrossShader mShader;
     const ArrakisShaderStage mStage;

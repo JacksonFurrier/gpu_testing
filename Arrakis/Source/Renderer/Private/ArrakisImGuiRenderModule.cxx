@@ -23,7 +23,7 @@ void ArrakisImGuiRenderModule::RenderGui(ArrakisFrameGraph& aFrameGraph, Arrakis
 
 ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(ArrakisFrameGraph& aFrameGraph, ArrakisImGuiRenderData& aRenderData)
 {
-    const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisImGuiRenderData>("GuiRenderPass",
+    /*const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisImGuiRenderData>("GuiRenderPass",
         [&](ArrakisFrameGraphBuilder& aBuilder, ArrakisImGuiRenderData& aData)
         {
             ArrakisFrameGraphResource* vResource = aBuilder.ReadInput(aRenderData.mInput);
@@ -35,16 +35,16 @@ ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(ArrakisFra
         [=](const ArrakisImGuiRenderData& aData, const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext)
         {
             DrawGui(aRenderContext, aResources);
-        }
+        },
     );
 
-    return vRenderPassData.mOutput;
+    return vRenderPassData.mOutput;*/
 }
 
 ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders)
 {
     //Decoupling data and process
-    const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisImGuiRenderData>("GuiRenderPass",
+    /*const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisImGuiRenderData>("GuiRenderPass",
         [&](ArrakisFrameGraphBuilder& aBuilder, ArrakisImGuiRenderData& aData) // Setup - Compile
         {
             ArrakisFrameGraphResource* vResource = aBuilder.ReadInput(aShaders);            
@@ -59,7 +59,7 @@ ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(ArrakisFra
         }
     );
 
-    return vRenderPassData.mOutput;
+    return vRenderPassData.mOutput;*/
 }
 
 //High level description and ordering of draw commands

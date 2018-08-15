@@ -33,12 +33,14 @@ public:
     void GetDeviceExtensions(std::vector<const char*> &aDeviceExtensions,
                              std::vector<const char*> &aDeviceLayers, bool& aDebugMarkers);
 
+    const VkPhysicalDeviceMemoryProperties& getMemProperties() const {return mMemProperties;}
 private:
 
     VkDevice mDevice;
     VkPhysicalDevice mPhysDevice;
     VkPhysicalDeviceProperties mPhysDeviceProps;
     VkPhysicalDeviceFeatures mPhysDeviceFeatures;
+    VkPhysicalDeviceMemoryProperties mMemProperties;
 
     std::vector<VkQueueFamilyProperties> mQueueProps;
     std::array<uint32_t, 3> mQueueFamily;

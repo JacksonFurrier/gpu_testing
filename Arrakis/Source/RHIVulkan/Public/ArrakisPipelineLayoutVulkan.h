@@ -14,6 +14,8 @@ public:
 
     ~ArrakisPipelineLayoutVulkan(){};
 
+    const VkPipelineLayout getLayout() const { return mLayout; }
+
 private:
     VkPipelineLayout mLayout;
 };

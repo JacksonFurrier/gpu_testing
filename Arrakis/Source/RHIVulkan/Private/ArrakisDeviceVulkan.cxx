@@ -159,6 +159,8 @@ void ArrakisDeviceVulkan::CreateDevice()
   vResult = vkCreateDevice(mPhysDevice, &vDeviceCreateInfo, nullptr, &mDevice);
   assert(vResult == VK_SUCCESS);
 
+  vkGetPhysicalDeviceMemoryProperties(mPhysDevice, &mMemProperties);
+
   #if VULKAN_HAS_DRAW_MARKERS_ENABLED
 
   #endif
