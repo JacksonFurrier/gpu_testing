@@ -30,7 +30,7 @@ endif(vEnableAMDOptimization)
 
 set(CMAKE_DEBUG_POSTFIX "d")
 
-project(Arrakis CXX)
+project(Arrakis LANGUAGES CXX)
 
 include(ThirdPartyGet)
 include(ThirdPartyFind)
