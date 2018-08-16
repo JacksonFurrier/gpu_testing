@@ -1,10 +1,10 @@
 #pragma once
-#include "ArrakisDeviceVulkan.h"
 #include "ArrakisDescriptorPool.h"
+#include "ArrakisDeviceVulkan.h"
 
 class ArrakisDescriptorPoolVulkan : public ArrakisDescriptorPool
 {
-public:
+  public:
     ArrakisDescriptorPoolVulkan();
     ArrakisDescriptorPoolVulkan(const ArrakisDeviceVulkan* aDevice, uint64_t aSize);
 

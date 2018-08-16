@@ -1,243 +1,211 @@
 #include "ArrakisDynamicRHIVulkan.h"
 #include "ArrakisBufferVulkan.h"
-#include "ArrakisDescriptorSetVulkan.h"
-#include "ArrakisDescriptorSetLayoutVulkan.h"
 #include "ArrakisDescriptorPoolVulkan.h"
-#include "ArrakisWindowVulkan.h"
-#include "ArrakisPipelineLayoutVulkan.h"
-#include "ArrakisShaderStageInfoVulkan.h"
-#include "ArrakisPipelineVulkan.h"
-#include "ArrakisRenderContextVulkan.h"
-#include "ArrakisRHIContextVulkan.h"
+#include "ArrakisDescriptorSetLayoutVulkan.h"
+#include "ArrakisDescriptorSetVulkan.h"
 #include "ArrakisDescriptorWriteVulkan.h"
+#include "ArrakisPipelineLayoutVulkan.h"
+#include "ArrakisPipelineVulkan.h"
+#include "ArrakisRHIContextVulkan.h"
+#include "ArrakisRenderContextVulkan.h"
+#include "ArrakisShaderStageInfoVulkan.h"
+#include "ArrakisWindowVulkan.h"
 
-ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan() :
- mInstance(), 
- mInstanceExtensions(),
- mInstanceLayers(),
- mViewports(),
- mDevices(),
- mDevice(nullptr),
- mApplicationName(),
- mPresentCount(0)
-{
+ArrakisDynamicRHIVulkan::ArrakisDynamicRHIVulkan()
+  : mInstance(),
+    mInstanceExtensions(),
+    mInstanceLayers(),
+    mViewports(),
+    mDevices(),
+    mDevice(nullptr),
+    mApplicationName(),
+    mPresentCount(0) {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateSmaplerState()
-{
+void ArrakisDynamicRHIVulkan::RHICreateSmaplerState() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateRasterizerState()
-{
+void ArrakisDynamicRHIVulkan::RHICreateRasterizerState() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateBlendState()
-{
+void ArrakisDynamicRHIVulkan::RHICreateBlendState() {
 }
 
-void ArrakisDynamicRHIVulkan::RHIDepthStencilState()
-{
+void ArrakisDynamicRHIVulkan::RHIDepthStencilState() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateVertexShader()
-{
+void ArrakisDynamicRHIVulkan::RHICreateVertexShader() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateTessControlShader()
-{
+void ArrakisDynamicRHIVulkan::RHICreateTessControlShader() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateTessEvalShader()
-{
+void ArrakisDynamicRHIVulkan::RHICreateTessEvalShader() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateGeometryShader()
-{
+void ArrakisDynamicRHIVulkan::RHICreateGeometryShader() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreatePixelShader()
-{
+void ArrakisDynamicRHIVulkan::RHICreatePixelShader() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateFragmentShader()
-{
+void ArrakisDynamicRHIVulkan::RHICreateFragmentShader() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateComputeShader()
-{
+void ArrakisDynamicRHIVulkan::RHICreateComputeShader() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateComputeFence()
-{
+void ArrakisDynamicRHIVulkan::RHICreateComputeFence() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateGraphicsPipelineState()
-{
+void ArrakisDynamicRHIVulkan::RHICreateGraphicsPipelineState() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateIndexBuffer()
-{
+void ArrakisDynamicRHIVulkan::RHICreateIndexBuffer() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateVertexBuffer()
-{
+void ArrakisDynamicRHIVulkan::RHICreateVertexBuffer() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateSampler()
-{
+void ArrakisDynamicRHIVulkan::RHICreateSampler() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateTexture()
-{
+void ArrakisDynamicRHIVulkan::RHICreateTexture() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateTexture3D()
-{
+void ArrakisDynamicRHIVulkan::RHICreateTexture3D() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateTexture2D()
-{
+void ArrakisDynamicRHIVulkan::RHICreateTexture2D() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateTexture2DArray()
-{
+void ArrakisDynamicRHIVulkan::RHICreateTexture2DArray() {
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateShaderResourceView()
-{
+void ArrakisDynamicRHIVulkan::RHICreateShaderResourceView() {
 }
 
-void ArrakisDynamicRHIVulkan::RHIUpdateTexture2D()
-{
+void ArrakisDynamicRHIVulkan::RHIUpdateTexture2D() {
 }
 
-void ArrakisDynamicRHIVulkan::RHIUpdateTexture3D()
-{
+void ArrakisDynamicRHIVulkan::RHIUpdateTexture3D() {
 }
 
-ArrakisWindow* ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
-{
+ArrakisWindow* ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_t aHeight,
+                                                        const char* aTitle, void* aWindow) {
     return new ArrakisWindow(aTitle, aWidth, aHeight);
 }
 
-void ArrakisDynamicRHIVulkan::RHIResizeViewport()
-{
-
+void ArrakisDynamicRHIVulkan::RHIResizeViewport() {
 }
 
-void ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow)
-{
+void ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow) {
     auto* vContext = new ArrakisRHIContextVulkan(RHIGetDefaultContext());
     aWindow->mContext = vContext;
 }
 
-void ArrakisDynamicRHIVulkan::RHISuspendRendering()
-{
+void ArrakisDynamicRHIVulkan::RHISuspendRendering() {
 }
 
-void ArrakisDynamicRHIVulkan::RHIResumeRendering()
-{
+void ArrakisDynamicRHIVulkan::RHIResumeRendering() {
 }
 
-bool ArrakisDynamicRHIVulkan::RHIIsRenderingSuspended()
-{
+bool ArrakisDynamicRHIVulkan::RHIIsRenderingSuspended() {
     return false;
 }
-ArrakisDescriptorSet* ArrakisDynamicRHIVulkan::RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout,
-                                                                      const uint32_t aCount)
-{
-    return new ArrakisDescriptorSetVulkan(mDevice, static_cast<const ArrakisDescriptorPoolVulkan*>(aPool),
-                                          static_cast<const ArrakisDescriptorSetLayoutVulkan*>(aLayout), aCount);
+ArrakisDescriptorSet* ArrakisDynamicRHIVulkan::RHICreateDescriptorSet(
+  const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout,
+  const uint32_t aCount) {
+    return new ArrakisDescriptorSetVulkan(
+      mDevice, static_cast<const ArrakisDescriptorPoolVulkan*>(aPool),
+      static_cast<const ArrakisDescriptorSetLayoutVulkan*>(aLayout), aCount);
 }
 
-
-ArrakisDescriptorSetLayout* ArrakisDynamicRHIVulkan::RHICreateDescriptorSetLayout(const uint32_t aBindingCount, const std::vector<ArrakisBufferType> aTypes,
-                                                                                  const ArrakisShaderStage aStage)
-{
+ArrakisDescriptorSetLayout* ArrakisDynamicRHIVulkan::RHICreateDescriptorSetLayout(
+  const uint32_t aBindingCount, const std::vector<ArrakisBufferType> aTypes,
+  const ArrakisShaderStage aStage) {
     return new ArrakisDescriptorSetLayoutVulkan(mDevice, aTypes, aBindingCount, aStage);
 }
 
-ArrakisDescriptorPool* ArrakisDynamicRHIVulkan::RHICreateDescriptorPool(const uint32_t aSize)
-{
+ArrakisDescriptorPool* ArrakisDynamicRHIVulkan::RHICreateDescriptorPool(const uint32_t aSize) {
     return new ArrakisDescriptorPoolVulkan(mDevice, aSize);
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize)
-{
+void ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize) {
     //do nothing;
 }
 
-ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
-                                                        ArrakisBufferBlock* aBlock, uint64_t aSize)
-{
-    return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aBlock, aSize);    
+ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType& aType,
+                                                        const uint32_t& aDescriptorIndex,
+                                                        const uint32_t& aBindingIndex,
+                                                        ArrakisBufferBlock* aBlock,
+                                                        uint64_t aSize) {
+    return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aBlock, aSize);
 }
 
-ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation, ArrakisBufferBlock* aBlock, uint64_t aSize)
-{
+ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateUniformBuffer(const ArrakisBufferType& aType,
+                                                               const uint32_t& aLocation,
+                                                               ArrakisBufferBlock* aBlock,
+                                                               uint64_t aSize) {
     return new ArrakisBufferVulkan(mDevice, aType, aLocation, aBlock, aSize);
 }
 
-ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout)
-{
-    return new ArrakisPipelineLayoutVulkan(mDevice, static_cast<ArrakisDescriptorSetLayoutVulkan*>(aLayout));
+ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(
+  ArrakisDescriptorSetLayout* aLayout) {
+    return new ArrakisPipelineLayoutVulkan(mDevice,
+                                           static_cast<ArrakisDescriptorSetLayoutVulkan*>(aLayout));
 }
 
-ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts)
-{
-    std::vector<ArrakisDescriptorSetLayoutVulkan*> vLayouts; //really dodgy
-    for(auto layout : aLayouts)
+ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(
+  std::vector<ArrakisDescriptorSetLayout*> aLayouts) {
+    std::vector<ArrakisDescriptorSetLayoutVulkan*> vLayouts;  //really dodgy
+    for (auto layout : aLayouts)
         vLayouts.push_back(static_cast<ArrakisDescriptorSetLayoutVulkan*>(layout));
 
     return new ArrakisPipelineLayoutVulkan(mDevice, vLayouts);
 }
 
-ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(const ArrakisShaderTransformed* aShader)
-{
-   return new ArrakisShaderStageInfoVulkan(mDevice, aShader);
+ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(
+  const ArrakisShaderTransformed* aShader) {
+    return new ArrakisShaderStageInfoVulkan(mDevice, aShader);
 }
 
-ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(const char* aSrcPath)
-{
+ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(const char* aSrcPath) {
     return new ArrakisShaderStageInfoVulkan(mDevice, aSrcPath);
 }
 
-ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource)
-{
+ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(
+  std::vector<uint32_t>& aSPIRSource) {
     return new ArrakisShaderStageInfoVulkan(mDevice, aSPIRSource);
 }
 
-void ArrakisDynamicRHIVulkan::RHICreateRenderPass()
-{
-}
-    
-void ArrakisDynamicRHIVulkan::RHIGetSupportResolution()
-{
+void ArrakisDynamicRHIVulkan::RHICreateRenderPass() {
 }
 
-void ArrakisDynamicRHIVulkan::RHIExecuteCommandList()
-{
+void ArrakisDynamicRHIVulkan::RHIGetSupportResolution() {
 }
 
-ArrakisComputeContext* ArrakisDynamicRHIVulkan::RHIGetDefaultComputeContext()
-{
+void ArrakisDynamicRHIVulkan::RHIExecuteCommandList() {
+}
+
+ArrakisComputeContext* ArrakisDynamicRHIVulkan::RHIGetDefaultComputeContext() {
     return nullptr;
 }
 
-ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext()
-{
+ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext() {
     return new ArrakisRenderContextVulkan(this);
 }
 
-ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*> &aInfo)
-{
-    std::vector<ArrakisShaderStageInfoVulkan*> vStages; //really dodgy
-    for(auto layout : aInfo)
+ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(
+  ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
+  const std::vector<ArrakisShaderStageInfo*>& aInfo) {
+    std::vector<ArrakisShaderStageInfoVulkan*> vStages;  //really dodgy
+    for (auto layout : aInfo)
         vStages.push_back(static_cast<ArrakisShaderStageInfoVulkan*>(layout));
-    return new ArrakisPipelineVulkan(mDevice, aType, static_cast<ArrakisPipelineLayoutVulkan*>(aLayout), vStages);
+    return new ArrakisPipelineVulkan(mDevice, aType,
+                                     static_cast<ArrakisPipelineLayoutVulkan*>(aLayout), vStages);
 }
 
-ArrakisDescriptorWrite* ArrakisDynamicRHIVulkan::RHICreateDescriptorWrite()
-{
+ArrakisDescriptorWrite* ArrakisDynamicRHIVulkan::RHICreateDescriptorWrite() {
     return new ArrakisDescriptorWriteVulkan(mDevice);
 }

@@ -5,13 +5,12 @@
 #include <memory>
 #include <thread>
 
-
 class ArrakisShellW32 : public ArrakisShell
 {
-public:
+  public:
     using tPtr = std::shared_ptr<ArrakisShellW32>;
     using tConstPtr = std::shared_ptr<const ArrakisShellW32>;
-    
+
     ArrakisShellW32(const std::string aApplicationName);
 
     void Run() override;
@@ -19,8 +18,7 @@ public:
 
     ~ArrakisShellW32();
 
-private:
-
+  private:
     void AddGameTime(float aTime);
     void InitRenderingEnvironment();
 };

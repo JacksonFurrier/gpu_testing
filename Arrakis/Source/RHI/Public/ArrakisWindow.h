@@ -1,12 +1,11 @@
 #pragma once
-#include <stdint.h>
 #include <arrakisrhi_export.h>
+#include <stdint.h>
 
 class ArrakisRHIContext;
 class ARRAKISRHI_EXPORT ArrakisWindow
 {
-public:
-
+  public:
     ArrakisWindow();
 
     ArrakisWindow(const char* aName, uint32_t aWidth, uint32_t aHeight);
@@ -18,8 +17,7 @@ public:
     ArrakisRHIContext* mContext;
     void* mWindowHandle;
 
-protected:
-
+  protected:
     void InitWindow(const char* aName, uint32_t aWidth, uint32_t aHeight);
 
     uint32_t mWidht;

@@ -1,9 +1,9 @@
 #include "ArrakisDescriptorSetVulkan.h"
 #include <cassert>
 
-ArrakisDescriptorSetVulkan::ArrakisDescriptorSetVulkan(const ArrakisDeviceVulkan* aDevice, const ArrakisDescriptorPoolVulkan* aDescriptorPool,
-                                                       const ArrakisDescriptorSetLayoutVulkan* aDescSetLayout, uint32_t aDescSetCount)
-{
+ArrakisDescriptorSetVulkan::ArrakisDescriptorSetVulkan(
+  const ArrakisDeviceVulkan* aDevice, const ArrakisDescriptorPoolVulkan* aDescriptorPool,
+  const ArrakisDescriptorSetLayoutVulkan* aDescSetLayout, uint32_t aDescSetCount) {
     VkResult U_ASSERT_ONLY vResult;
 
     VkDescriptorSetAllocateInfo vSetInfo = {};

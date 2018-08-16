@@ -11,28 +11,30 @@ public:
 };*/
 
 //template <typename ResourceType>
-class ArrakisModuleResource {
-    const void *mPtr;
-    const void *get() const {return mPtr;}
-public:
-    ArrakisModuleResource(const void *aPtr) : mPtr(aPtr) {}
+class ArrakisModuleResource
+{
+    const void* mPtr;
+    const void* get() const { return mPtr; }
 
-    bool operator==(const ArrakisModuleResource &rhs) const { return get() == rhs.get(); }
-    bool operator<(const ArrakisModuleResource &rhs) const { return get() < rhs.get(); }
+  public:
+    ArrakisModuleResource(const void* aPtr) : mPtr(aPtr) {}
+
+    bool operator==(const ArrakisModuleResource& rhs) const { return get() == rhs.get(); }
+    bool operator<(const ArrakisModuleResource& rhs) const { return get() < rhs.get(); }
 };
 
 struct ArrakisShaderTransformed;
 
-class ArrakisModuleResources {
-public:
+class ArrakisModuleResources
+{
+  public:
     std::set<ArrakisModuleResource> mInputs;
     std::set<ArrakisModuleResource> mOutputs;
     std::set<ArrakisModuleResource> mInouts;
     ArrakisModuleResources() = default;
-    ArrakisModuleResources (const std::vector<ArrakisShaderTransformed*>& aShaders);
-    ArrakisModuleResources(
-        const std::set<ArrakisModuleResource> &aInputs,
-        const std::set<ArrakisModuleResource> &aOutputs,
-        const std::set<ArrakisModuleResource> &aInouts)
-    : mInputs(aInputs), mOutputs(aOutputs), mInouts(aInouts) {}
+    ArrakisModuleResources(const std::vector<ArrakisShaderTransformed*>& aShaders);
+    ArrakisModuleResources(const std::set<ArrakisModuleResource>& aInputs,
+                           const std::set<ArrakisModuleResource>& aOutputs,
+                           const std::set<ArrakisModuleResource>& aInouts)
+      : mInputs(aInputs), mOutputs(aOutputs), mInouts(aInouts) {}
 };

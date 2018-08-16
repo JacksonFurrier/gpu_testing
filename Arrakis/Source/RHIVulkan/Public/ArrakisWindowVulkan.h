@@ -2,11 +2,10 @@
 
 class ArrakisWindowVulkan final : public ArrakisWindow
 {
-public:
+  public:
     ArrakisWindowVulkan();
 
     ~ArrakisWindowVulkan();
 
-private:
-    
+  private:
 };

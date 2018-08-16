@@ -3,7 +3,6 @@
 
 class ArrakisPipelineLayout
 {
-public:
-
+  public:
     virtual ~ArrakisPipelineLayout() = default;
 };

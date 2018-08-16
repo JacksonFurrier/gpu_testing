@@ -2,8 +2,6 @@
 
 class ArrakisRenderPassResource
 {
-public:
-    
-private:
-
+  public:
+  private:
 };

@@ -1,59 +1,65 @@
 #pragma once
 
 #include <chrono>
-#include <string>
-#include <map>
 #include <fstream>
-#include <vector> 
+#include <map>
+#include <string>
+#include <vector>
 
 struct TimerData {
-    std::string name;
-    std::string platform;
-    std::vector<std::string> data;
-    TimerData() {}
-    TimerData(const std::string &name, const std::string &platform, const std::vector<std::string> &data) : name(name), platform(platform), data(data) {}
+  std::string name;
+  std::string platform;
+  std::vector<std::string> data;
+  TimerData() {}
+  TimerData(const std::string &name, const std::string &platform,
+            const std::vector<std::string> &data)
+      : name(name), platform(platform), data(data) {}
 };
 
 bool operator<(const TimerData &lhs, const TimerData &rhs);
 
 class TimeStat {
-    const double unit = 1000;
-    struct Stat {
-        uint32_t count;
-        double total;
-        double min;
-        double max;
-    };
-    static TimeStat *instance;
-    bool mRecord;
-    std::string mFilename;
-    std::string mPerstantFile;
-    std::map<TimerData, Stat> mStats;
+  const double unit = 1000;
+  struct Stat {
+    uint32_t count;
+    double total;
+    double min;
+    double max;
+  };
+  static TimeStat *instance;
+  bool mRecord;
+  std::string mFilename;
+  std::string mPerstantFile;
+  std::map<TimerData, Stat> mStats;
 
-    void save(const std::map<TimerData, Stat> &data, const std::string &file) const;
+  void save(const std::map<TimerData, Stat> &data,
+            const std::string &file) const;
+
 public:
-    struct RecordData {
-        double sec;
-    };
+  struct RecordData {
+    double sec;
+  };
 
-    static TimeStat *getSingleton() {return instance;}
+  static TimeStat *getSingleton() { return instance; }
 
-    TimeStat(const std::string &aFilename = "", const std::string &aPerstantFile = "");
-    ~TimeStat();
+  TimeStat(const std::string &aFilename = "",
+           const std::string &aPerstantFile = "");
+  ~TimeStat();
 
-    void setRecording(bool enabled) {mRecord = enabled;}
-    void record(const TimerData &key, const RecordData &data);
+  void setRecording(bool enabled) { mRecord = enabled; }
+  void record(const TimerData &key, const RecordData &data);
 };
 
 class Timer {
-    using Time = std::chrono::high_resolution_clock;
-    const TimerData mData;
-    bool stopped;
-    Time::time_point mStartPoint;
-public:
-    Timer(const TimerData &aData);
-    ~Timer();
+  using Time = std::chrono::high_resolution_clock;
+  const TimerData mData;
+  bool stopped;
+  Time::time_point mStartPoint;
 
-    void start();
-    void stop();
+public:
+  Timer(const TimerData &aData);
+  ~Timer();
+
+  void start();
+  void stop();
 };

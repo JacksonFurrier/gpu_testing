@@ -3,24 +3,19 @@
 
 ArrakisDynamicRHI* gDynamicRHI = nullptr;
 
-void ArrakisRHIInit()
-{
-    if(!gDynamicRHI)
-    {
+void ArrakisRHIInit() {
+    if (!gDynamicRHI) {
         //check if we can render on this platform
         gDynamicRHI = PlatformCreateDynamicRHI();
-        if(gDynamicRHI)
-        {
+        if (gDynamicRHI) {
             gDynamicRHI->RHIInit();
             //set render and compute context
         }
-        else
-        {
+        else {
             //init software renderer, immediate mode
         }
     }
-    else
-    {
+    else {
         //report error
     }
 }

@@ -4,10 +4,9 @@
 
 class ArrakisFrameGraphMutableResource : public ArrakisFrameGraphResource
 {
-public:
+  public:
     ArrakisFrameGraphMutableResource() = default;
-    ~ArrakisFrameGraphMutableResource() override {};
-private:
-    
+    ~ArrakisFrameGraphMutableResource() override{};
 
+  private:
 };

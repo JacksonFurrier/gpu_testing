@@ -1,25 +1,25 @@
 #pragma once
 
-#include "ArrakisRHIVulkan.h"
-#include "ArrakisRHIContext.h"
+#include <queue>  //use namespace std{ class queue; } later
 #include "ArrakisDeviceVulkan.h"
-#include <queue> //use namespace std{ class queue; } later
+#include "ArrakisRHIContext.h"
+#include "ArrakisRHIVulkan.h"
 
 class ArrakisRenderContextVulkan final : public ArrakisRenderContext
 {
-public:
-
+  public:
     ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* aRHI);
     ~ArrakisRenderContextVulkan();
 
     void AcquireBackBuffer();
     void Present();
-        
+
     void RHIWaitComputeFence() override;
     void RHISetComputeShader() override;
-    void RHIDispatchComputeShader(uint32_t aGroupSizeX, uint32_t aGroupSizeY, uint32_t aGroupSizeZ) const override;
+    void RHIDispatchComputeShader(uint32_t aGroupSizeX, uint32_t aGroupSizeY,
+                                  uint32_t aGroupSizeZ) const override;
     void RHIDispatchIndirectComputeShader() override;
-    
+
     void RHISetShaderTexture() override;
     void RHISetShaderSampler() override;
     void RHISetShaderBuffer() override;
@@ -27,11 +27,12 @@ public:
 
     void RHIPushEvent() override;
     void RHIPopEvent() override;
-    void RHISubmitCommandsHint() override; //submission of command buffer to the GPU
+    void RHISubmitCommandsHint() override;  //submission of command buffer to the GPU
 
-    void RHISetMultipleViewports() override; //TODO:  VR/AR
-    void RHICopyToResolveTarget() override; // Explicitly resolves from readable -> writable
-    void RHITransitionResources() override; // Explicit transition from Gfx -> Gfx and Gfx -> Compute 
+    void RHISetMultipleViewports() override;  //TODO:  VR/AR
+    void RHICopyToResolveTarget() override;   // Explicitly resolves from readable -> writable
+    void RHITransitionResources()
+      override;  // Explicit transition from Gfx -> Gfx and Gfx -> Compute
 
     // For rendering and some interactions with compute
     void RHIBeginFrame() override;
@@ -43,7 +44,7 @@ public:
     void RHISetRasterizerState() override;
 
     void RHISetViewPort() override;
-    void RHISetStereoViewport() override; //TODO: VR/AR
+    void RHISetStereoViewport() override;  //TODO: VR/AR
     void SetScissorRect() override;
 
     void RHISetDepthStencilState() override;
@@ -56,11 +57,11 @@ public:
 
     //setting render targets
     void RHISetRenderTargets() override;
-    void RHISetRenderTarget() override; //Do we really need this?
+    void RHISetRenderTarget() override;  //Do we really need this?
 
     void RHISetRenderTargetsAndClear() override;
     void RHISetRenderTargetAndClear() override;
-    
+
     //target setting functions
     void RHIBindClearMRTValues() override;
 
@@ -70,9 +71,8 @@ public:
     void RHIDrawIndexedIndirect() override;
     void RHIDrawIndexedPrimitive() override;
     void RHIDrawIndexedPrimitiveIndirect() override;
-    
-private:
 
+  private:
     struct ArrakisBackbuffer
     {
         uint32_t mImageIndex;
@@ -80,7 +80,7 @@ private:
         VkSemaphore mAcquireSemaphore;
         VkSemaphore mRenderSemaphore;
         VkSemaphore mGuiRenderSemaphore;
-    
+
         VkFence mPresentFence;
     };
 
@@ -90,12 +90,14 @@ private:
     ArrakisDynamicRHIVulkan* mRHI;
     const ArrakisDeviceVulkan* mDevice;
 
-    union{
+    union
+    {
         std::vector<VkFramebuffer> mFrameBuffers;
         VkFramebuffer mFrameBuffer;
     };
 
-    union{
+    union
+    {
         std::vector<VkRenderPass> mRenderPasses;
         VkRenderPass mRenderPass;
     };
@@ -109,10 +111,9 @@ private:
     VkCommandPool mGraphicsPool;
     VkCommandPool mComputePool;
 
-    VkCommandBuffer mCommandBuffer; //placeholder for now
+    VkCommandBuffer mCommandBuffer;  //placeholder for now
     VkQueue mPresentQueue;
 
     friend class ArrakisDynamicRHIVulkan;
     friend class ArrakisDeviceVulkan;
 };
-

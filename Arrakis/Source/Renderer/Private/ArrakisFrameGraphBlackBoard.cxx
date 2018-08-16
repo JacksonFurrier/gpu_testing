@@ -1,16 +1,14 @@
 #include "ArrakisFrameGraphBlackBoard.h"
-#include "RHI/Public/ArrakisFrameGraphResource.h"
 #include "RHI/Public/ArrakisFrameGraphMutableResource.h"
+#include "RHI/Public/ArrakisFrameGraphResource.h"
 
-#include <unordered_map>
 #include <typeindex>
+#include <unordered_map>
 
-ArrakisFrameGraphBlackBoard::ArrakisFrameGraphBlackBoard()
-{
-        
+ArrakisFrameGraphBlackBoard::ArrakisFrameGraphBlackBoard() {
 }
 
-
-//TODO: 
+//TODO:
 std::unordered_map<std::type_index,
-    std::shared_ptr<ArrakisFrameGraphBlackBoardTMP::ArrakisFrameGraphData>> ArrakisFrameGraphBlackBoard::mPassData;
+                   std::shared_ptr<ArrakisFrameGraphBlackBoardTMP::ArrakisFrameGraphData>>
+  ArrakisFrameGraphBlackBoard::mPassData;

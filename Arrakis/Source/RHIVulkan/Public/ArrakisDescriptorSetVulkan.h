@@ -1,18 +1,20 @@
 #pragma once
-#include "ArrakisDescriptorSetLayoutVulkan.h"
 #include "ArrakisDescriptorPoolVulkan.h"
 #include "ArrakisDescriptorSet.h"
+#include "ArrakisDescriptorSetLayoutVulkan.h"
 
 class ArrakisDescriptorSetVulkan : public ArrakisDescriptorSet
 {
-public:
-    ArrakisDescriptorSetVulkan(const ArrakisDeviceVulkan* aDevice, const ArrakisDescriptorPoolVulkan* aDescriptorPool,
-                               const ArrakisDescriptorSetLayoutVulkan* aDescSetLayout, uint32_t aDescSetCount);
+  public:
+    ArrakisDescriptorSetVulkan(const ArrakisDeviceVulkan* aDevice,
+                               const ArrakisDescriptorPoolVulkan* aDescriptorPool,
+                               const ArrakisDescriptorSetLayoutVulkan* aDescSetLayout,
+                               uint32_t aDescSetCount);
 
-    ~ArrakisDescriptorSetVulkan(){} 
+    ~ArrakisDescriptorSetVulkan() {}
 
-    VkDescriptorSet getSet() const {return mSet;}
+    VkDescriptorSet getSet() const { return mSet; }
 
-private:
+  private:
     VkDescriptorSet mSet;
 };

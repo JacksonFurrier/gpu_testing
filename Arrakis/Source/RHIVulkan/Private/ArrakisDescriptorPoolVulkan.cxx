@@ -3,19 +3,17 @@
 //create macro for this
 #include <cassert>
 #if defined(NDEBUG) && defined(__GNUC__)
-    #define U_ASSERT_ONLY __attribute__((unused))
+#    define U_ASSERT_ONLY __attribute__((unused))
 #else
-    #define U_ASSERT_ONLY
+#    define U_ASSERT_ONLY
 #endif
 
-ArrakisDescriptorPoolVulkan::ArrakisDescriptorPoolVulkan() : mPool(nullptr)
-{
-
+ArrakisDescriptorPoolVulkan::ArrakisDescriptorPoolVulkan() : mPool(nullptr) {
 }
 
-ArrakisDescriptorPoolVulkan::ArrakisDescriptorPoolVulkan(const ArrakisDeviceVulkan* aDevice, uint64_t aSize)
- : mPool(nullptr)
-{
+ArrakisDescriptorPoolVulkan::ArrakisDescriptorPoolVulkan(const ArrakisDeviceVulkan* aDevice,
+                                                         uint64_t aSize)
+  : mPool(nullptr) {
     VkResult U_ASSERT_ONLY vResult;
 
     VkDescriptorPoolSize vDescriptorPoolSize = {};

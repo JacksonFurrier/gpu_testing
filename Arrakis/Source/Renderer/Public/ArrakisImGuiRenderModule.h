@@ -15,13 +15,16 @@ class ArrakisShaderTransformed;
 
 namespace ArrakisImGuiRenderModule
 {
-    struct ArrakisImGuiRenderData;
+struct ArrakisImGuiRenderData;
 
-    void RenderGui(ArrakisFrameGraph& aFrameGraph, ArrakisFrameGraphBlackBoard& aBlackBoard);
+void RenderGui(ArrakisFrameGraph& aFrameGraph, ArrakisFrameGraphBlackBoard& aBlackBoard);
 
-    //Support manual setup also, without shader generated resources
-    ArrakisFrameGraphResource* AddRenderGuiPass(ArrakisFrameGraph& aFrameGraph, ArrakisImGuiRenderData& aRenderData);
-    ArrakisFrameGraphResource* AddRenderGuiPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders);
+//Support manual setup also, without shader generated resources
+ArrakisFrameGraphResource* AddRenderGuiPass(ArrakisFrameGraph& aFrameGraph,
+                                            ArrakisImGuiRenderData& aRenderData);
+ArrakisFrameGraphResource* AddRenderGuiPass(ArrakisFrameGraph& aFrameGraph,
+                                            const std::vector<ArrakisShaderTransformed*>& aShaders);
 
-    void DrawGui(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource);
-};
+void DrawGui(const ArrakisRenderContext* aRenderContext,
+             const ArrakisRenderPassResource& aRenderPassResource);
+};  // namespace ArrakisImGuiRenderModule

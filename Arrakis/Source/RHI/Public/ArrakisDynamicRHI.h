@@ -2,28 +2,28 @@
 #include <arrakisrhi_export.h>
 
 #include "ArrakisBuffer.h"
-#include "ArrakisShaderTransformed.h"
 #include "ArrakisDescriptorPool.h"
-#include "ArrakisDescriptorSetLayout.h"
 #include "ArrakisDescriptorSet.h"
-#include "ArrakisPipelineLayout.h"
-#include "ArrakisPipeline.h"
+#include "ArrakisDescriptorSetLayout.h"
 #include "ArrakisDescriptorWrite.h"
+#include "ArrakisPipeline.h"
+#include "ArrakisPipelineLayout.h"
+#include "ArrakisShaderTransformed.h"
 
 #include <vector>
 
 //Interface
 class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
 {
-public:
+  public:
     virtual ~ArrakisComputeContext() = default;
-    
+
     //setting execution, ordering, organizing
     virtual void RHIWaitComputeFence() = 0;
     virtual void RHISetComputeShader() = 0;
-    virtual void RHIDispatchComputeShader(uint32_t aGroupSizeX, uint32_t aGroupSizeY, uint32_t aGroupSizeZ) const = 0;
+    virtual void RHIDispatchComputeShader(uint32_t aGroupSizeX, uint32_t aGroupSizeY,
+                                          uint32_t aGroupSizeZ) const = 0;
     virtual void RHIDispatchIndirectComputeShader() = 0;
-
 
     //setting resources
     virtual void RHISetShaderTexture() = 0;
@@ -34,24 +34,25 @@ public:
     //setting events, queues etc.
     virtual void RHIPushEvent() = 0;
     virtual void RHIPopEvent() = 0;
-    virtual void RHISubmitCommandsHint() = 0; //submission of command buffer to the GPU
+    virtual void RHISubmitCommandsHint() = 0;  //submission of command buffer to the GPU
 };
 
 //Interface
 class ArrakisRenderContext : public ArrakisComputeContext
 {
-public:
+  public:
     virtual ~ArrakisRenderContext() = default;
-    
+
     /*
      * Additional stuff for rendering context
      * 
      */
 
     //Resource and viewport settings
-    virtual void RHISetMultipleViewports() = 0; //TODO:  VR/AR
-    virtual void RHICopyToResolveTarget() = 0; // Explicitly resolves from readable -> writable
-    virtual void RHITransitionResources() = 0; // Explicit transition from Gfx -> Gfx and Gfx -> Compute 
+    virtual void RHISetMultipleViewports() = 0;  //TODO:  VR/AR
+    virtual void RHICopyToResolveTarget() = 0;   // Explicitly resolves from readable -> writable
+    virtual void
+      RHITransitionResources() = 0;  // Explicit transition from Gfx -> Gfx and Gfx -> Compute
 
     // For rendering and some interactions with compute
     virtual void RHIBeginFrame() = 0;
@@ -60,14 +61,12 @@ public:
     virtual void RHIEndScene() = 0;
 
     //Mutli gpu functionality
-    virtual void RHIBeginUpdateMultiFrameResource()
-    {
+    virtual void RHIBeginUpdateMultiFrameResource() {
         //empty
     }
 
-    virtual void RHIEndUpdateMultiFrameResource()
-    {
-        //empty       
+    virtual void RHIEndUpdateMultiFrameResource() {
+        //empty
     }
 
     //data caching and traffic
@@ -75,7 +74,7 @@ public:
     virtual void RHISetRasterizerState() = 0;
 
     virtual void RHISetViewPort() = 0;
-    virtual void RHISetStereoViewport() = 0; //TODO: VR/AR
+    virtual void RHISetStereoViewport() = 0;  //TODO: VR/AR
     virtual void SetScissorRect() = 0;
 
     virtual void RHISetDepthStencilState() = 0;
@@ -88,11 +87,11 @@ public:
 
     //setting render targets
     virtual void RHISetRenderTargets() = 0;
-    virtual void RHISetRenderTarget() = 0; //Do we really need this?
+    virtual void RHISetRenderTarget() = 0;  //Do we really need this?
 
     virtual void RHISetRenderTargetsAndClear() = 0;
     virtual void RHISetRenderTargetAndClear() = 0;
-    
+
     //target setting functions
     virtual void RHIBindClearMRTValues() = 0;
 
@@ -112,7 +111,7 @@ class ArrakisPipeline;
 //Huge interface
 class ARRAKISRHI_EXPORT ArrakisDynamicRHI
 {
-public:
+  public:
     virtual ~ArrakisDynamicRHI() {}
 
     virtual void RHIInit() = 0;
@@ -137,45 +136,58 @@ public:
     virtual void RHICreateGraphicsPipelineState() = 0;
 
     virtual void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize = 0) = 0;
-    
-    virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout, const uint32_t aCount ) = 0;
-    virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes, const ArrakisShaderStage aStage) = 0;
+
+    virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool,
+                                                         const ArrakisDescriptorSetLayout* aLayout,
+                                                         const uint32_t aCount) = 0;
+    virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(
+      const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
+      const ArrakisShaderStage aStage) = 0;
     virtual ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) = 0;
     virtual ArrakisDescriptorWrite* RHICreateDescriptorWrite() = 0;
-    
-    virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
+
+    virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType,
+                                           const uint32_t& aDescriptorIndex,
+                                           const uint32_t& aBindingIndex,
                                            ArrakisBufferBlock* aBlock, uint64_t aSize = 0) = 0;
-    
-    virtual ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation,
-                                                  ArrakisBufferBlock* aBlock, uint64_t aSize = 0) = 0;
 
-    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0; 
-    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
+    virtual ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType,
+                                                  const uint32_t& aLocation,
+                                                  ArrakisBufferBlock* aBlock,
+                                                  uint64_t aSize = 0) = 0;
 
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const ArrakisShaderTransformed* aShader) = 0;
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0; 
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) = 0; //later-on
+    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0;
+    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(
+      std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
 
-    virtual ArrakisPipeline* RHICreatePipeline(ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*> &aInfo) = 0;
+    virtual ArrakisShaderStageInfo* RHICreateShaderStage(
+      const ArrakisShaderTransformed* aShader) = 0;
+    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0;
+    virtual ArrakisShaderStageInfo* RHICreateShaderStage(
+      std::vector<uint32_t>& aSPIRSource) = 0;  //later-on
+
+    virtual ArrakisPipeline* RHICreatePipeline(
+      ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
+      const std::vector<ArrakisShaderStageInfo*>& aInfo) = 0;
     virtual void RHICreateRenderPass() = 0;
 
-
     virtual void RHICreateIndexBuffer() = 0;
-    virtual void RHICreateVertexBuffer() = 0; //copy, transfer etc...
+    virtual void RHICreateVertexBuffer() = 0;  //copy, transfer etc...
     virtual void RHICreateSampler() = 0;
 
     virtual void RHICreateTexture() = 0;
     virtual void RHICreateTexture3D() = 0;
     virtual void RHICreateTexture2D() = 0;
     virtual void RHICreateTexture2DArray() = 0;
-    
+
     virtual void RHICreateShaderResourceView() = 0;
 
     virtual void RHIUpdateTexture2D() = 0;
     virtual void RHIUpdateTexture3D() = 0;
-    
-    virtual ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow) = 0;
-    virtual void RHIResizeViewport() = 0;//add functionality for pixel format
+
+    virtual ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
+                                           void* aWindow) = 0;
+    virtual void RHIResizeViewport() = 0;  //add functionality for pixel format
     virtual void RHISetContext(ArrakisWindow* aWindow) = 0;
     //TODO: should have tick function?
 
@@ -187,9 +199,8 @@ public:
     virtual void RHIGetSupportResolution() = 0;
 
     virtual void RHIExecuteCommandList() = 0;
-    
-    virtual ArrakisComputeContext* RHIGetDefaultComputeContext()
-    {
+
+    virtual ArrakisComputeContext* RHIGetDefaultComputeContext() {
         ArrakisComputeContext* vComputeContext = RHIGetDefaultContext();
         return vComputeContext;
     }
@@ -201,47 +212,39 @@ public:
 //Context based API....
 extern ARRAKISRHI_EXPORT ArrakisDynamicRHI* gDynamicRHI;
 
-inline class ArrakisRenderContext* GetRenderContext()
-{    
+inline class ArrakisRenderContext* GetRenderContext() {
     return gDynamicRHI->RHIGetDefaultContext();
 }
 
-inline ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow)
-{
+inline ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
+                                      void* aWindow) {
     return gDynamicRHI->RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
 }
 
-inline void RHISetContext(ArrakisWindow* aWindow)
-{
+inline void RHISetContext(ArrakisWindow* aWindow) {
     gDynamicRHI->RHISetContext(aWindow);
 }
 
-inline ArrakisComputeContext* RHIGetDefaultComputeContext()
-{
+inline ArrakisComputeContext* RHIGetDefaultComputeContext() {
     return gDynamicRHI->RHIGetDefaultComputeContext();
 }
 
-inline void RHIAcquireBackbuffer()
-{
+inline void RHIAcquireBackbuffer() {
     //gDynamicRHI->RHIGetDefaultContext()->AcquireBackbuffer();
 }
 
-inline void RHIEndFrame()
-{
+inline void RHIEndFrame() {
     auto vContext = gDynamicRHI->RHIGetDefaultContext();
     vContext->RHIEndFrame();
 }
 
-inline void DefragmentTexturePool()
-{
+inline void DefragmentTexturePool() {
     //TODO
 }
 
-inline void IsTextureDataInPool()
-{
+inline void IsTextureDataInPool() {
     //TODO
 }
 
 //Platform utilizing DynamicRHI must implement this function!
 extern ARRAKISRHI_EXPORT ArrakisDynamicRHI* PlatformCreateDynamicRHI();
-

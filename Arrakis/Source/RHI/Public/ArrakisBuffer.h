@@ -1,6 +1,6 @@
 #pragma once
-#include "ArrakisFrameGraphMutableResource.h"
 #include <stdint.h>
+#include "ArrakisFrameGraphMutableResource.h"
 
 enum class ArrakisBufferType : uint8_t
 {
@@ -15,106 +15,81 @@ enum class ArrakisBufferType : uint8_t
 };
 
 struct ArrakisBufferBlock
-{
+{};
 
-};
-
-template<typename T>
+template <typename T>
 struct ArrakisBufferBlockContainer : public ArrakisBufferBlock
 {
-    using type = T; //TODO: delegate up type
+    using type = T;  //TODO: delegate up type
 };
 
 class ArrakisBuffer : public ArrakisFrameGraphResource
 {
-public:
-
+  public:
     ArrakisBuffer()
-     : mSize(0),
-       mType(ArrakisBufferType::UNDEFINED),
-       mDescriptorCount(0),
-       mDescriptorIndex(0),
-       mBindingIndex(0),
-       mLocation(0),
-       ArrakisFrameGraphResource(sizeof(ArrakisBufferBlock))
-    {
-    }
+      : mSize(0),
+        mType(ArrakisBufferType::UNDEFINED),
+        mDescriptorCount(0),
+        mDescriptorIndex(0),
+        mBindingIndex(0),
+        mLocation(0),
+        ArrakisFrameGraphResource(sizeof(ArrakisBufferBlock)) {}
 
     //Storage buffer
     ArrakisBuffer(ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
                   const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock)
-     : mSize(0),
-       mType(aType),
-       mDescriptorIndex(aDescriptorIndex),
-       mBindingIndex(aBindingIndex),
-       mDescriptorCount(0),
-       mData(aBlock),
-       mLocation(0)
-    {
-    }
+      : mSize(0),
+        mType(aType),
+        mDescriptorIndex(aDescriptorIndex),
+        mBindingIndex(aBindingIndex),
+        mDescriptorCount(0),
+        mData(aBlock),
+        mLocation(0) {}
 
     //Uniform buffer
-    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aLocation,
-                  ArrakisBufferBlock* aBlock)
-     : mSize(0),
-       mType(aType),
-       mDescriptorIndex(0),
-       mBindingIndex(0),
-       mDescriptorCount(0),
-       mData(aBlock),
-       mLocation(0)
-    {
-    }
+    ArrakisBuffer(ArrakisBufferType& aType, const uint32_t aLocation, ArrakisBufferBlock* aBlock)
+      : mSize(0),
+        mType(aType),
+        mDescriptorIndex(0),
+        mBindingIndex(0),
+        mDescriptorCount(0),
+        mData(aBlock),
+        mLocation(0) {}
 
-
-    
     virtual void UploadData() = 0;
     virtual void DownloadData() = 0;
 
     //Size query and override is necessary
-    const uint64_t& GetSize() const
-    {
-        return mSize;
-    }
+    const uint64_t& GetSize() const { return mSize; }
 
-    void SetSize(uint64_t&& aSize) 
-    {
-        mSize = aSize;
-    }
+    void SetSize(uint64_t&& aSize) { mSize = aSize; }
 
     virtual void Create(uint64_t&& aSize) = 0;
     template <typename Type>
-    void CreateForType(uint32_t aCount) {Create(aCount*sizeof(Type));}
-
-    void Bind(const ArrakisBuffer* aBindTo)
-    {
-        mBoundBuffer = aBindTo;
+    void CreateForType(uint32_t aCount) {
+        Create(aCount * sizeof(Type));
     }
 
-    bool HasOwnBuffer() const {return mBoundBuffer == nullptr;}
+    void Bind(const ArrakisBuffer* aBindTo) { mBoundBuffer = aBindTo; }
+
+    bool HasOwnBuffer() const { return mBoundBuffer == nullptr; }
 
     //Type query and override is necessary
-    const ArrakisBufferType& GetType() const
-    {
-        return mType;
-    }
-    
-    void SetType(ArrakisBufferType&& aType)
-    {
-        mType = aType;
-    }
-    
+    const ArrakisBufferType& GetType() const { return mType; }
+
+    void SetType(ArrakisBufferType&& aType) { mType = aType; }
+
     const uint32_t mDescriptorCount;
     const uint32_t mDescriptorIndex;
     const uint32_t mBindingIndex;
     const uint32_t mLocation;
-    
-protected:
+
+  protected:
     uint64_t mSize;
-    
+
     ArrakisBufferBlock* mData;
 
     ArrakisBufferType mType;
 
-    ArrakisBuffer const * mBoundBuffer = nullptr;
+    ArrakisBuffer const* mBoundBuffer = nullptr;
 };

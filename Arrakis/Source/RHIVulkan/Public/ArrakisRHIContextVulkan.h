@@ -3,13 +3,12 @@
 
 class ArrakisRHIContextVulkan final : public ArrakisRHIContext
 {
-public:
+  public:
     ArrakisRHIContextVulkan();
     ArrakisRHIContextVulkan(ArrakisRenderContext* aRenderContext);
     ~ArrakisRHIContextVulkan();
 
     void AcquireBackBuffer() override;
 
-private:
-
+  private:
 };

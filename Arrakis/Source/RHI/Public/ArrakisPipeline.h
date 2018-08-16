@@ -6,15 +6,16 @@
 
 class ArrakisPipeline
 {
-public:
-
-    enum PipelineType {
+  public:
+    enum PipelineType
+    {
         GRAPHICSPIPELINE = 0,
         COMPUTEPIPELINE = 1
     };
 
-    ArrakisPipeline(PipelineType aType) : mType(aType) {};
-    virtual ~ArrakisPipeline(){}
-private:
+    ArrakisPipeline(PipelineType aType) : mType(aType){};
+    virtual ~ArrakisPipeline() {}
+
+  private:
     PipelineType mType;
 };

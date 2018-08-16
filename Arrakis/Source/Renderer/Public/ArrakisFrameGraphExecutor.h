@@ -1,7 +1,7 @@
 #pragma once
 
-#include <vector>
 #include <memory>
+#include <vector>
 
 class ArrakisFrameGraph;
 class ArrakisFrameGraphResource;
@@ -11,7 +11,7 @@ class ArrakisFrameGraphExecutorImpl;
 
 class ArrakisFrameGraphExecutor
 {
-public:
+  public:
     using tPtr = std::shared_ptr<ArrakisFrameGraphExecutorImpl>;
     using tConstPtr = std::shared_ptr<const ArrakisFrameGraphExecutorImpl>;
 
@@ -22,6 +22,6 @@ public:
     //compile ArrakisFrameGraph
     void Execute(const ArrakisFrameGraph& aFrameGraph);
 
-private:
+  private:
     tPtr mImpl;
 };

@@ -2,6 +2,6 @@
 
 class ArrakisDescriptorSetLayout
 {
-    public:
-    virtual ~ArrakisDescriptorSetLayout(){}
+  public:
+    virtual ~ArrakisDescriptorSetLayout() {}
 };

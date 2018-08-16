@@ -1,31 +1,32 @@
 #include "ArrakisPipelineVulkan.h"
+#include <cassert>
 #include "ArrakisPipelineLayoutVulkan.h"
 #include "ArrakisShaderStageInfoVulkan.h"
-#include <cassert>
 
-
-ArrakisPipelineVulkan::ArrakisPipelineVulkan(ArrakisDeviceVulkan* aDevice, PipelineType aType, ArrakisPipelineLayoutVulkan* aLayout, const std::vector<ArrakisShaderStageInfoVulkan*> &aInfo) :
-    ArrakisPipeline(aType)
-{
+ArrakisPipelineVulkan::ArrakisPipelineVulkan(
+  ArrakisDeviceVulkan* aDevice, PipelineType aType, ArrakisPipelineLayoutVulkan* aLayout,
+  const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo)
+  : ArrakisPipeline(aType) {
     if (aType == GRAPHICSPIPELINE) {
         CreateGraphicsPipeline(aDevice, aLayout, aInfo);
-    } else {
+    }
+    else {
         CreateComputePipeline(aDevice, aLayout, aInfo);
     }
 }
 
-ArrakisPipelineVulkan::~ArrakisPipelineVulkan()
-{
-
+ArrakisPipelineVulkan::~ArrakisPipelineVulkan() {
 }
 
-void ArrakisPipelineVulkan::CreateGraphicsPipeline(ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout, const std::vector<ArrakisShaderStageInfoVulkan*> &aInfo)
-{
+void ArrakisPipelineVulkan::CreateGraphicsPipeline(
+  ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout,
+  const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo) {
     //TODO
 }
 
-void ArrakisPipelineVulkan::CreateComputePipeline(ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout, const std::vector<ArrakisShaderStageInfoVulkan*> &aInfo)
-{
+void ArrakisPipelineVulkan::CreateComputePipeline(
+  ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout,
+  const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo) {
     VkResult U_ASSERT_ONLY vResult;
 
     assert(aInfo.size() == 1);
@@ -36,6 +37,7 @@ void ArrakisPipelineVulkan::CreateComputePipeline(ArrakisDeviceVulkan* aDevice, 
     vPipelineCreateInfo.stage = aInfo[0]->getStage();
     vPipelineCreateInfo.layout = aLayout->getLayout();
 
-    vResult = vkCreateComputePipelines(aDevice->GetDevice(), VK_NULL_HANDLE, 1, &vPipelineCreateInfo, nullptr, &mPipeline);
+    vResult = vkCreateComputePipelines(aDevice->GetDevice(), VK_NULL_HANDLE, 1,
+                                       &vPipelineCreateInfo, nullptr, &mPipeline);
     assert(vResult == VK_SUCCESS);
 }

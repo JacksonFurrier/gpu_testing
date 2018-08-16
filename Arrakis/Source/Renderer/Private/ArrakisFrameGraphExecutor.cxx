@@ -2,25 +2,16 @@
 
 class ArrakisFrameGraphExecutorImpl
 {
-public:
-    ArrakisFrameGraphExecutorImpl()
-    {
-    }
+  public:
+    ArrakisFrameGraphExecutorImpl() {}
 
-    void Execute(const ArrakisFrameGraph& aFrameGraph)
-    {
-        
-    }
+    void Execute(const ArrakisFrameGraph& aFrameGraph) {}
 };
 
-
-
 ArrakisFrameGraphExecutor::ArrakisFrameGraphExecutor()
-    : mImpl(std::make_shared<ArrakisFrameGraphExecutorImpl>())
-{
+  : mImpl(std::make_shared<ArrakisFrameGraphExecutorImpl>()) {
 }
 
-void ArrakisFrameGraphExecutor::Execute(const ArrakisFrameGraph& aFrameGraph)
-{
+void ArrakisFrameGraphExecutor::Execute(const ArrakisFrameGraph& aFrameGraph) {
     mImpl->Execute(aFrameGraph);
 }

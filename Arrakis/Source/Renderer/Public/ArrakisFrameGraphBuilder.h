@@ -1,6 +1,6 @@
 #pragma once
-#include <vector>
 #include <memory>
+#include <vector>
 
 class ArrakisFrameGraph;
 class ArrakisFrameGraphResource;
@@ -10,21 +10,23 @@ class ArrakisFrameGraphBuilderImpl;
 
 class ArrakisFrameGraphBuilder
 {
-public:
+  public:
     using tPtr = std::shared_ptr<ArrakisFrameGraphBuilderImpl>;
     using tConstPtr = std::shared_ptr<const ArrakisFrameGraphBuilderImpl>;
 
     ArrakisFrameGraphBuilder();
     ArrakisFrameGraphBuilder& operator=(const ArrakisFrameGraphBuilder&) = delete;
     ArrakisFrameGraphBuilder(const ArrakisFrameGraphBuilder&) = delete;
-    
+
     //support manual setup
     ArrakisFrameGraphResource* ReadInput(ArrakisFrameGraphResource* aInput);
-    ArrakisFrameGraphMutableResource* UseRenderTarget(ArrakisFrameGraphMutableResource* aRenderTarget);
+    ArrakisFrameGraphMutableResource* UseRenderTarget(
+      ArrakisFrameGraphMutableResource* aRenderTarget);
 
     //set dependencies in FrameGraph with the help of converted Shaders
     ArrakisFrameGraphResource* ReadInput(const std::vector<ArrakisShaderTransformed*>& aShaders);
-    ArrakisFrameGraphMutableResource* UseRenderTarget(const std::vector<ArrakisShaderTransformed*>& aShaders);
+    ArrakisFrameGraphMutableResource* UseRenderTarget(
+      const std::vector<ArrakisShaderTransformed*>& aShaders);
 
     void CreateResources(const std::vector<ArrakisShaderTransformed*>& aShaders) const;
 
@@ -34,8 +36,8 @@ public:
     void CreateSampler();
 
     //compile ArrakisFrameGraph
-    void Build(const ArrakisFrameGraph& aFrameGraph); //shall we propagate?
+    void Build(const ArrakisFrameGraph& aFrameGraph);  //shall we propagate?
 
-private:
+  private:
     tPtr mImpl;
 };

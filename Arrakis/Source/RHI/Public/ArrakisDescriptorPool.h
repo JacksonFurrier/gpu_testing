@@ -1,8 +1,7 @@
-#pragma once 
+#pragma once
 
 class ArrakisDescriptorPool
 {
- public:
- 
-  virtual ~ArrakisDescriptorPool(){}
+  public:
+    virtual ~ArrakisDescriptorPool() {}
 };

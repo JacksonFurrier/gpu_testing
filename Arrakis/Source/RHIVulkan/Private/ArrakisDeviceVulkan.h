@@ -1,9 +1,9 @@
 #pragma once
 
+#include <array>
+#include <vector>
 #include "ArrakisConfigurationVulkan.h"
 #include "ArrakisRHIVulkanPrivate.h"
-#include <vector>
-#include <array>
 
 enum QueueIndex : uint8_t
 {
@@ -15,11 +15,10 @@ enum QueueIndex : uint8_t
 class ArrakisQueueVulkan;
 class ArrakisDeviceVulkan
 {
-public:
-
+  public:
     ArrakisDeviceVulkan(VkPhysicalDevice aDevice);
     ArrakisDeviceVulkan(bool aHasMultiAdapter);
-        
+
     ~ArrakisDeviceVulkan();
 
     void InitDevice();
@@ -30,12 +29,12 @@ public:
     void CreateDeviceGroup(const VkInstance& aInstance);
 #endif
 
-    void GetDeviceExtensions(std::vector<const char*> &aDeviceExtensions,
-                             std::vector<const char*> &aDeviceLayers, bool& aDebugMarkers);
+    void GetDeviceExtensions(std::vector<const char*>& aDeviceExtensions,
+                             std::vector<const char*>& aDeviceLayers, bool& aDebugMarkers);
 
-    const VkPhysicalDeviceMemoryProperties& getMemProperties() const {return mMemProperties;}
-private:
+    const VkPhysicalDeviceMemoryProperties& getMemProperties() const { return mMemProperties; }
 
+  private:
     VkDevice mDevice;
     VkPhysicalDevice mPhysDevice;
     VkPhysicalDeviceProperties mPhysDeviceProps;

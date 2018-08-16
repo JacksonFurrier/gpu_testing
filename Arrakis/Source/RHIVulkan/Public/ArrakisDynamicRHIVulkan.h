@@ -1,7 +1,7 @@
 #pragma once
+#include <vector>
 #include "ArrakisDynamicRHI.h"
 #include "ArrakisRHIVulkanPrivate.h"
-#include <vector>
 
 //why to wrap them in another class?
 //Vulkan handles here
@@ -12,8 +12,8 @@ class ArrakisQueueVulkan;
 
 class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 {
-public:
-     ArrakisDynamicRHIVulkan();
+  public:
+    ArrakisDynamicRHIVulkan();
     ~ArrakisDynamicRHIVulkan();
 
     void RHIInit() final override;
@@ -36,34 +36,43 @@ public:
     void RHICreateComputeFence() final override;
     void RHICreateGraphicsPipelineState() final override;
 
-    virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool, const ArrakisDescriptorSetLayout* aLayout,
-                                                         const uint32_t aCount ) final override;
+    virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool,
+                                                         const ArrakisDescriptorSetLayout* aLayout,
+                                                         const uint32_t aCount) final override;
 
-    ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
-                                                             const ArrakisShaderStage aStage) final override;
+    ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(
+      const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
+      const ArrakisShaderStage aStage) final override;
 
     ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) final override;
     ArrakisDescriptorWrite* RHICreateDescriptorWrite() final override;
 
     void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize = 0) final override;
 
-    ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
-                                   ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
+    ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
+                                   const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock,
+                                   uint64_t aSize = 0) final override;
 
     ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation,
-                                          ArrakisBufferBlock* aBlock, uint64_t aSize = 0) final override;
+                                          ArrakisBufferBlock* aBlock,
+                                          uint64_t aSize = 0) final override;
 
-    ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) final override;
-    ArrakisPipelineLayout* RHICreatePipelineLayout(std::vector<ArrakisDescriptorSetLayout*> aLayouts) final override;
-    
-    ArrakisShaderStageInfo* RHICreateShaderStage(const ArrakisShaderTransformed* aShader) final override;
+    ArrakisPipelineLayout* RHICreatePipelineLayout(
+      ArrakisDescriptorSetLayout* aLayout) final override;
+    ArrakisPipelineLayout* RHICreatePipelineLayout(
+      std::vector<ArrakisDescriptorSetLayout*> aLayouts) final override;
+
+    ArrakisShaderStageInfo* RHICreateShaderStage(
+      const ArrakisShaderTransformed* aShader) final override;
     ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) final override;
     ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) final override;
 
-    virtual ArrakisPipeline* RHICreatePipeline(ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*> &aInfo) final override;
-    
+    virtual ArrakisPipeline* RHICreatePipeline(
+      ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
+      const std::vector<ArrakisShaderStageInfo*>& aInfo) final override;
+
     void RHICreateRenderPass() final override;
-    
+
     void RHICreateIndexBuffer() final override;
     void RHICreateVertexBuffer() final override;
     void RHICreateSampler() final override;
@@ -75,7 +84,8 @@ public:
     void RHIUpdateTexture2D() final override;
     void RHIUpdateTexture3D() final override;
 
-    ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle, void* aWindow) final override;
+    ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
+                                   void* aWindow) final override;
     void RHIResizeViewport() final override;
     void RHISetContext(ArrakisWindow* aWindow) final override;
 
@@ -88,8 +98,7 @@ public:
     ArrakisComputeContext* RHIGetDefaultComputeContext() final override;
     ArrakisRenderContext* RHIGetDefaultContext() final override;
 
-protected:
-
+  protected:
     VkInstance mInstance;
 
     std::vector<std::string> mInstanceExtensions;
@@ -97,19 +106,19 @@ protected:
 
     std::vector<ArrkisViewportVulkan*> mViewports;
 
-    std::vector<ArrakisDeviceVulkan*> mDevices; //god save us all of vector.
+    std::vector<ArrakisDeviceVulkan*> mDevices;  //god save us all of vector.
     ArrakisDeviceVulkan* mDevice;
 
     std::string mApplicationName;
-    
+
     void CreateInstance();
     void LoadVulkanFunctions(VkInstance aInstance) const;
     // void InitGPU(VkDevice aDevice);
     // void InitDevice(VkDevice aDevice);
-    
+
     static void GetInstanceLayersAndExtensions(std::vector<const char*>& aInstanceExtensions,
-                                               std::vector<const char*>& aInstanceLayers);    
-//do we want to use pipeline cache
+                                               std::vector<const char*>& aInstanceLayers);
+    //do we want to use pipeline cache
 
 #if VULKAN_HAS_DEBUGGING_ENABLED
     void SetupDebugLayerCallback();

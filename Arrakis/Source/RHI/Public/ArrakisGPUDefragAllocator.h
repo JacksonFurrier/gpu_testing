@@ -1,8 +1,4 @@
 #pragma once
 
-class ArrakisGPUDefragAllocator{
-
-
-
-
-};
+class ArrakisGPUDefragAllocator
+{};

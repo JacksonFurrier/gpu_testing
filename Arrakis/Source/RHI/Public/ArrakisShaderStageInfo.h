@@ -2,7 +2,7 @@
 
 class ArrakisShaderStageInfo
 {
-public:
-    ArrakisShaderStageInfo(){}
-    virtual ~ArrakisShaderStageInfo(){}
+  public:
+    ArrakisShaderStageInfo() {}
+    virtual ~ArrakisShaderStageInfo() {}
 };

@@ -1,10 +1,10 @@
 #pragma once
 
-#include "ArrakisFrameGraphBlackBoard.h"
 #include <functional>
+#include <memory>
 #include <type_traits>
 #include <vector>
-#include <memory>
+#include "ArrakisFrameGraphBlackBoard.h"
 
 class ArrakisFrameGraphBuilder;
 class ArrakisFrameGraphBlackBoard;
@@ -13,58 +13,64 @@ class ArrakisRenderPassResource;
 class ArrakisModuleResources;
 
 namespace ArrakisFrameGraphTMP
-{    
-    struct ArrakisCallback
-    {        
-        virtual ~ArrakisCallback(){}
+{
+struct ArrakisCallback
+{
+    virtual ~ArrakisCallback() {}
 
-        virtual void Build(ArrakisFrameGraphBuilder& aBuilder) = 0;
-        virtual void Execute(const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext) = 0;
-    };
+    virtual void Build(ArrakisFrameGraphBuilder& aBuilder) = 0;
+    virtual void Execute(const ArrakisRenderPassResource& aResources,
+                         ArrakisRenderContext* aRenderContext) = 0;
+};
 
-    template<typename LambdaSetup, typename LambdaExecute>
-    struct ArrakisFrameGraphCallback final : LambdaSetup, LambdaExecute, ArrakisCallback
-    {
-        ArrakisFrameGraphCallback(LambdaSetup aSetupLambda, LambdaExecute aExecuteLambda)
-        : LambdaSetup(std::move(aSetupLambda)), LambdaExecute(std::move(aExecuteLambda))
-        {}
+template <typename LambdaSetup, typename LambdaExecute>
+struct ArrakisFrameGraphCallback final
+  : LambdaSetup
+  , LambdaExecute
+  , ArrakisCallback
+{
+    ArrakisFrameGraphCallback(LambdaSetup aSetupLambda, LambdaExecute aExecuteLambda)
+      : LambdaSetup(std::move(aSetupLambda)), LambdaExecute(std::move(aExecuteLambda)) {}
 
-        using LambdaSetup::operator();
-        using LambdaExecute::operator();
+    using LambdaSetup::operator();
+    using LambdaExecute::operator();
 
-        void Build(ArrakisFrameGraphBuilder& aBuilder) override { (*this)(aBuilder); }
-        void Execute(const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext) override { (*this)(aResources, aRenderContext); }
-    };
-
-    template<typename LambdaSetup, typename LambdaExecute>
-    auto ArrakisCombineCallback(LambdaSetup &&aSetupLambda, LambdaExecute&& aExecuteLambda)
-    {
-        return std::make_shared<ArrakisFrameGraphCallback< std::decay_t<LambdaSetup>, std::decay_t<LambdaExecute> >>
-        (
-         std::forward<LambdaSetup>(aSetupLambda),
-         std::forward<LambdaExecute>(aExecuteLambda)
-        );
+    void Build(ArrakisFrameGraphBuilder& aBuilder) override { (*this)(aBuilder); }
+    void Execute(const ArrakisRenderPassResource& aResources,
+                 ArrakisRenderContext* aRenderContext) override {
+        (*this)(aResources, aRenderContext);
     }
+};
+
+template <typename LambdaSetup, typename LambdaExecute>
+auto ArrakisCombineCallback(LambdaSetup&& aSetupLambda, LambdaExecute&& aExecuteLambda) {
+    return std::make_shared<
+      ArrakisFrameGraphCallback<std::decay_t<LambdaSetup>, std::decay_t<LambdaExecute>>>(
+      std::forward<LambdaSetup>(aSetupLambda), std::forward<LambdaExecute>(aExecuteLambda));
 }
+}  // namespace ArrakisFrameGraphTMP
 
 class ArrakisFrameGraph
 {
-public:
+  public:
     using ArrakisModuleHandle = std::string;
     ArrakisFrameGraph();
 
-    template<class T, typename L1, typename L2>
-    __forceinline const T AddCallBackPass(std::string aCallbackName, L1 aSetupLambda, L2 aExecuteLambda, const ArrakisModuleResources &aResouces)
-    {
+    template <class T, typename L1, typename L2>
+    __forceinline const T AddCallBackPass(std::string aCallbackName, L1 aSetupLambda,
+                                          L2 aExecuteLambda,
+                                          const ArrakisModuleResources& aResouces) {
         const T& vInstance = ArrakisFrameGraphBlackBoard::Get<T>();
 
-        if(vInstance.mInput == nullptr || vInstance.mOutput == nullptr)
-        {
+        if (vInstance.mInput == nullptr || vInstance.mOutput == nullptr) {
             const T& vInstance = ArrakisFrameGraphBlackBoard::Add<T>();
-            AddRenderModuleCallbacks(aCallbackName, ArrakisFrameGraphTMP::ArrakisCombineCallback(aSetupLambda, aExecuteLambda), aResouces);
+            AddRenderModuleCallbacks(
+              aCallbackName,
+              ArrakisFrameGraphTMP::ArrakisCombineCallback(aSetupLambda, aExecuteLambda),
+              aResouces);
             return vInstance;
         }
-        else{
+        else {
             return vInstance;
         }
     }
@@ -76,9 +82,11 @@ public:
     //std::vector<> mResourceHandles;
     //std::vector<> mRenderPasses;
     //std::vector<> mResources; //Resources in registry
-private:
+  private:
     std::vector<ArrakisModuleHandle> mArrakisCallbacks;  //Stored in registration order
     std::vector<ArrakisModuleResources> mResources;
-    //TODO: is it a good idea to unite the two callbacks? 
-    void AddRenderModuleCallbacks(std::string aCallbackName, std::shared_ptr<ArrakisFrameGraphTMP::ArrakisCallback> aCallbacks, const ArrakisModuleResources& aResources);
+    //TODO: is it a good idea to unite the two callbacks?
+    void AddRenderModuleCallbacks(std::string aCallbackName,
+                                  std::shared_ptr<ArrakisFrameGraphTMP::ArrakisCallback> aCallbacks,
+                                  const ArrakisModuleResources& aResources);
 };

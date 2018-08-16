@@ -3,9 +3,6 @@
 
 class ArrakisSampler : public ArrakisFrameGraphMutableResource
 {
-public:
-
-private:
-
-
+  public:
+  private:
 };

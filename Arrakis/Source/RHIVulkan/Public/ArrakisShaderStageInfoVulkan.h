@@ -6,9 +6,10 @@
 
 class ArrakisShaderStageInfoVulkan : public ArrakisShaderStageInfo
 {
-public:
+  public:
     ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice);
-    ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, const ArrakisShaderTransformed* aShader);
+    ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice,
+                                 const ArrakisShaderTransformed* aShader);
     ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, const char* aSrcPath);
     ArrakisShaderStageInfoVulkan(ArrakisDeviceVulkan* aDevice, std::vector<uint32_t>& aSPIRSource);
 
@@ -16,6 +17,6 @@ public:
 
     const VkPipelineShaderStageCreateInfo getStage() const { return mStage; }
 
-private:
-    VkPipelineShaderStageCreateInfo mStage;    
+  private:
+    VkPipelineShaderStageCreateInfo mStage;
 };

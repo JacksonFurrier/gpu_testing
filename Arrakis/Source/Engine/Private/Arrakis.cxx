@@ -2,14 +2,13 @@
 //
 #include "ArrakisShellW32.h"
 
-int main()
-{
-
+int main() {
     {
         std::string vAppName = "Arrakis";
-        ArrakisShellW32::tPtr vArrakisShell = std::make_shared<ArrakisShellW32>(std::move(vAppName));
+        ArrakisShellW32::tPtr vArrakisShell =
+          std::make_shared<ArrakisShellW32>(std::move(vAppName));
         vArrakisShell->Run();
     }
- 
+
     return 0;
 }

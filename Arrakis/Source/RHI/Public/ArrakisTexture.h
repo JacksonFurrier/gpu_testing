@@ -3,10 +3,6 @@
 
 class ArrakisTexture : public ArrakisFrameGraphMutableResource
 {
-public:
-
-
-private:
-
-
+  public:
+  private:
 };

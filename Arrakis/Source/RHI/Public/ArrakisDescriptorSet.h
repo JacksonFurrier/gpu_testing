@@ -2,6 +2,5 @@
 
 class ArrakisDescriptorSet
 {
-public:
-
+  public:
 };
