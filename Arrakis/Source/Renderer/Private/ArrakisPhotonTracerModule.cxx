@@ -19,8 +19,9 @@ namespace ArrakisPhotonTracerModule
     };
 };
 
-void ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders, const ArrakisModuleResources& aResources)
+void ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders)
 {
+    ArrakisModuleResources vResources(aShaders);
     const std::string vModuleName = "PhotonTracer";
     const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisPhotonTracerData>(vModuleName,
         [&](ArrakisFrameGraphBuilder& aBuilder) // Setup - Compile
@@ -31,7 +32,7 @@ void ArrakisPhotonTracerModule::AddPhotonTracerPass(ArrakisFrameGraph& aFrameGra
         {
             DispatchPhotonTracer(aRenderContext, aResources);
         },
-        aResources
+        vResources
     );
 
     //return vRenderPassData.mOutput;

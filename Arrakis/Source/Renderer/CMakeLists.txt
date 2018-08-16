@@ -7,6 +7,7 @@ add_library(ArrakisRenderer SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBuilder.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphExecutor.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisModuleResource.cxx
 )
 
 include(GenerateExportHeader)

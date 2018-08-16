@@ -19,18 +19,15 @@ void SetupPhotonTracer()
 {
     //setup shaders 
     auto vPhotonTracer = new PhotontracerComp();
-    std::vector<ArrakisShaderTransformed*>  vShaders{ vPhotonTracer };
-    ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders, ArrakisModuleResources{
-        {}, //input
-        {}, //output
-        {}  //inout
-    });
 
     vPhotonTracer->getVertices()->Create(128);
     vPhotonTracer->getVolume()->Create(128);
     vPhotonTracer->getRandom()->Create(128);
     vPhotonTracer->getTraced()->Create(128);
     vPhotonTracer->getPhotons()->Create(128);
+
+    std::vector<ArrakisShaderTransformed*>  vShaders{ vPhotonTracer };
+    ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders);
 
     gFrameGraph.Build();
     //ArrakisFrameGraphBuilder vBuilder;

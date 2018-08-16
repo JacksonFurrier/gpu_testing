@@ -19,7 +19,7 @@ namespace ArrakisPhotonTracerModule
 {
     struct ArrakisPhotonTracerData;
         
-    void AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders, const ArrakisModuleResources& aResources);
+    void AddPhotonTracerPass(ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders);
 
     void DispatchPhotonTracer(const ArrakisRenderContext* aRenderContext, const ArrakisRenderPassResource& aRenderPassResource);
 };

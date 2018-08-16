@@ -1,6 +1,7 @@
 #pragma once
 
 #include <set>
+#include <vector>
 
 /*class ArrakisResource {
     virtual const void *get() const = 0;
@@ -20,11 +21,15 @@ public:
     bool operator<(const ArrakisModuleResource &rhs) const { return get() < rhs.get(); }
 };
 
+struct ArrakisShaderTransformed;
+
 class ArrakisModuleResources {
 public:
     std::set<ArrakisModuleResource> mInputs;
     std::set<ArrakisModuleResource> mOutputs;
     std::set<ArrakisModuleResource> mInouts;
+    ArrakisModuleResources() = default;
+    ArrakisModuleResources (const std::vector<ArrakisShaderTransformed*>& aShaders);
     ArrakisModuleResources(
         const std::set<ArrakisModuleResource> &aInputs,
         const std::set<ArrakisModuleResource> &aOutputs,

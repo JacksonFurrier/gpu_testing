@@ -70,7 +70,7 @@ public:
     }
 
     void Build();
-
+    void Execute();
 
     //it should have these types here
     //std::vector<> mResourceHandles;
