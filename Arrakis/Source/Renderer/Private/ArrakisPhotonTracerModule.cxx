@@ -1,10 +1,11 @@
+#include "ArrakisPhotonTracerModule.h"
+
 #include <functional>
 
 #include "ArrakisFrameGraph.h"
 #include "ArrakisFrameGraphBlackBoard.h"
 #include "ArrakisFrameGraphBuilder.h"
 #include "ArrakisModuleResource.h"
-#include "ArrakisPhotonTracerModule.h"
 #include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 #include "RHI/Public/ArrakisFrameGraphResource.h"
 #include "RHI/Public/ArrakisRHI.h"

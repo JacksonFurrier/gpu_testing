@@ -10,12 +10,13 @@
 
 #include "ArrakisModuleResource.h"
 #include "ArrakisPhotonTracerModule.h"
+#include "ArrakisRenderPassResource.h"
 
 #include <vector>
 
 static ArrakisFrameGraph gFrameGraph;
 
-void SetupPhotonTracer() {
+void SetupUp() {
     //setup shaders
     auto vPhotonTracer = new PhotontracerComp();
 
@@ -29,15 +30,16 @@ void SetupPhotonTracer() {
     ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders);
 
     gFrameGraph.Build();
-    //ArrakisFrameGraphBuilder vBuilder;
-    //vBuilder.Build(gFrameGraph);
 }
 
 void StartRenderJobs() {
-    SetupPhotonTracer();
-    ArrakisFrameGraphExecutor vExecutor;
+    SetupUp();
 
+    //ArrakisRenderContext* vContext;
     //RenderThread Here!
-    { vExecutor.Execute(gFrameGraph); }
+    {
+        //ArrakisRenderPassResource vResource;
+        //gFrameGraph.Execute(vResource, vContext);
+    }
     //system("PAUSE");
 }

@@ -1,6 +1,9 @@
 #pragma once
+
 #include <arrakisrhi_export.h>
 #include <stdint.h>
+
+#include "ArrakisDynamicRHI.h"
 
 class ArrakisComputeContext;
 class ArrakisRenderContext;

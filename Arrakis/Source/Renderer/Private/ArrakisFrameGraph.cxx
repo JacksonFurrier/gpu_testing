@@ -55,5 +55,11 @@ void ArrakisFrameGraph::Build() {
     }
 }
 
-void ArrakisFrameGraph::Execute() {
-}
+/*void ArrakisFrameGraph::Execute(const ArrakisRenderPassResource& aResources,
+                                ArrakisRenderContext* aRenderContext) {
+    ArrakisFrameGraphExecutor vExecutor;
+    for (uint32_t i = 0; i < mArrakisCallbacks.size(); ++i) {
+        auto mCallback = gArrakisFramegraphCallbacks.find(mArrakisCallbacks[i])->second;
+        mCallback->Execute(aResources, aRenderContext);
+    }
+}*/

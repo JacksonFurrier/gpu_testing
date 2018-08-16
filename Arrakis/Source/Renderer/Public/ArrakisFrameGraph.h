@@ -76,7 +76,7 @@ class ArrakisFrameGraph
     }
 
     void Build();
-    void Execute();
+    //void Execute(const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext);
 
     //it should have these types here
     //std::vector<> mResourceHandles;
