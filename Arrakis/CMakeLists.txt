@@ -1,3 +1,7 @@
+add_subdirectory(Core)
+add_subdirectory(Engine)
+add_subdirectory(RHI)
+add_subdirectory(RHIVulkan)
+add_subdirectory(Renderer)
 add_subdirectory(Shaders)
-add_subdirectory(Source)
 add_subdirectory(Test)
