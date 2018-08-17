@@ -1,11 +1,12 @@
-#include "ArrakisFrameGraph.h"
-#include "ArrakisFrameGraphBuilder.h"
-#include "ArrakisFrameGraphExecutor.h"
-#include "ArrakisModuleResource.h"
+#include "Renderer/Public/ArrakisFrameGraph.h"
 
 #include <cassert>
 #include <memory>
 #include <unordered_map>
+
+#include "Renderer/Public/ArrakisFrameGraphBuilder.h"
+#include "Renderer/Public/ArrakisFrameGraphExecutor.h"
+#include "Renderer/Public/ArrakisModuleResource.h"
 
 static std::unordered_map<std::string, std::shared_ptr<ArrakisFrameGraphTMP::ArrakisCallback> >
   gArrakisFramegraphCallbacks;

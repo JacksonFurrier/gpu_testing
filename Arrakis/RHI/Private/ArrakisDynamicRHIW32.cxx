@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <iostream>
-#include "ArrakisDynamicRHI.h"
+
+#include "RHI/Public/ArrakisDynamicRHI.h"
 
 ArrakisDynamicRHI* PlatformCreateDynamicRHI() {
     ArrakisDynamicRHI* vDynamicRHI = nullptr;

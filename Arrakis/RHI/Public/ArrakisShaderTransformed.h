@@ -1,6 +1,8 @@
 #pragma once
+
 #include <memory>
-#include "ArrakisFrameGraphResource.h"
+
+#include "RHI/Public/ArrakisFrameGraphResource.h"
 
 enum class ArrakisShaderStage : uint8_t
 {

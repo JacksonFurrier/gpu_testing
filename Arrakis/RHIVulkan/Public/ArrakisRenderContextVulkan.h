@@ -1,9 +1,9 @@
 #pragma once
 
 #include <queue>  //use namespace std{ class queue; } later
-#include "ArrakisDeviceVulkan.h"
-#include "ArrakisRHIContext.h"
-#include "ArrakisRHIVulkan.h"
+#include "RHI/Public/ArrakisRHIContext.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
+#include "RHIVulkan/Public/ArrakisRHIVulkan.h"
 
 class ArrakisRenderContextVulkan final : public ArrakisRenderContext
 {

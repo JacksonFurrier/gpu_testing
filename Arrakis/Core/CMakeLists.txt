@@ -1,10 +1,24 @@
 add_library(ArrakisCore STATIC 
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/Windows/LibraryUtilitiesWindows.cxx
-)
+    Private/Windows/LibraryUtilitiesWindows.cxx
+    Public/AML/aml.hpp
+    Public/AML/mat/mat.hpp
+    Public/AML/mat/mat.inl
+    Public/AML/mat/mat4x4.hpp
+    Public/AML/mat/mat4x4.inl
+    Public/AML/setup.hpp
+    Public/AML/simd.h
+    Public/AML/vec/vec.hpp
+    Public/AML/vec/vec.inl
+    Public/AML/vec/vec3.hpp
+    Public/AML/vec/vec3.inl
+    Public/AML/vec/vec4.hpp
+    Public/AML/vec/vec4.inl
+    Public/Classes/ArrakisDelegate.h
+    Public/Classes/ArrakisDelegate.inl
+    Public/Classes/ArrakisDelegateMacros.h
+    Public/Windows/LibraryUtilitiesWindows.h
+	)
 
-target_include_directories(ArrakisCore PUBLIC
-                           ${CMAKE_CURRENT_SOURCE_DIR}/Public
-)
+target_link_libraries(ArrakisCore PUBLIC ArrakisConfig)
 
-target_compile_options(ArrakisCore INTERFACE "/std:c++17")
-target_link_libraries(ArrakisCore)
+add_subdirectory(Test)

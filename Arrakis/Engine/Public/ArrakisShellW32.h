@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ArrakisShell.h"
+#include "Engine/Public/ArrakisShell.h"
 
 #include <memory>
 #include <thread>

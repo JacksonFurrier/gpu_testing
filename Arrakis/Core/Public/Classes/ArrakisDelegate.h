@@ -1,5 +1,5 @@
 #pragma once
-#include "ArrakisDelegate.inl"  //more clever including
+#include "RHI/Public/ArrakisDelegate.inl"  //more clever including
 
 #define FUNC_DECLARE_DELEGATE(aDelegate, ...) using aDelegate = Delegate<__VA_ARGS__>;
 

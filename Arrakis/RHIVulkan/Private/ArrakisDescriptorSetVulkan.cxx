@@ -1,5 +1,6 @@
-#include "ArrakisDescriptorSetVulkan.h"
 #include <cassert>
+
+#include "RHIVulkan/Public/ArrakisDescriptorSetVulkan.h"
 
 ArrakisDescriptorSetVulkan::ArrakisDescriptorSetVulkan(
   const ArrakisDeviceVulkan* aDevice, const ArrakisDescriptorPoolVulkan* aDescriptorPool,

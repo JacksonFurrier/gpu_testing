@@ -1,16 +1,16 @@
 #define CATCH_CONFIG_MAIN
-#include "AML/aml.hpp"
-#include "catch.hpp"
-//#include "glm/glm.hpp"
+#include "catch2/catch.hpp"
+
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <tuple>
 #include <vector>
 
-#include "AML/aml.hpp"
-#include "Timer.h"
 #include "glm/glm.hpp"
+
+#include "Core/Public/AML/aml.hpp"
+#include "Core/Test/AML/Timer.h"
 
 //#define DO_PERFORMANCE_TEST
 

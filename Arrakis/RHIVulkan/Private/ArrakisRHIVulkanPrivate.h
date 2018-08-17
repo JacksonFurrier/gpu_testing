@@ -1,7 +1,7 @@
 #pragma once
 //add all
 
-#include "ArrakisRHI.h"
+#include "RHI/Public/ArrakisRHI.h"
 
 #ifdef _WIN32
 #    define VK_USE_PLATFORM_WIN32_KHR 1
@@ -16,7 +16,7 @@
 #    include <vulkan/vulkan.h>
 #endif
 
-#ifdef defined(NDEBUG) && defined(__GNUC__)
+#if defined(NDEBUG) && defined(__GNUC__)
 #    define U_ASSERT_ONLY __attribute__((unused))
 #else
 #    define U_ASSERT_ONLY

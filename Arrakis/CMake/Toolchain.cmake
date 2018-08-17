@@ -1,8 +1,9 @@
-cmake_minimum_required(VERSION 3.11)
+#Global settings
+set(CMAKE_C_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
+set(CMAKE_CXX_COMPILER "C:/Program Files/LLVM/bin/clang-cl.exe")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+set(CMAKE_DEBUG_POSTFIX "d")
 
-LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake/") 
-
-include(Toolchain)
 
 #Global settings for optimization 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
@@ -17,24 +18,13 @@ option(vEnableIntelOptimization "Enable Intel CPU optimiziation " OFF) # add com
 option(CMAKE_DEBUG "Enable CMake debugging" OFF)
 
 if(vEnableAMDExtenesions)
-	add_definitions(-DAMD_EXTENSIONS)
+    add_definitions(-DAMD_EXTENSIONS)
 endif(vEnableAMDExtenesions)
 
 if(vEnableNVExtensions)
-	add_definitions(-DNV_EXTENSIONS)
+    add_definitions(-DNV_EXTENSIONS)
 endif(vEnableNVExtensions)
 
 if(vEnableAMDOptimization)
-	add_definitions(-DENABLE_RYZEN_OPT)
+    add_definitions(-DENABLE_RYZEN_OPT)
 endif(vEnableAMDOptimization)
-
-set(CMAKE_DEBUG_POSTFIX "d")
-
-project(Arrakis LANGUAGES CXX)
-
-include(ThirdPartyGet)
-include(ThirdPartyFind)
-configure_file("${CMAKE_BINARY_DIR}/_deps/sdl2-src/lib/x64/SDL2.dll" "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine/SDL2.dll" COPYONLY) #copy SDL2 dll
-
-enable_testing()
-add_subdirectory(Arrakis)

@@ -1,4 +1,4 @@
-#include "ArrakisDeviceVulkan.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 #include <assert.h>
 
 ArrakisDeviceVulkan::ArrakisDeviceVulkan(VkPhysicalDevice aDevice)

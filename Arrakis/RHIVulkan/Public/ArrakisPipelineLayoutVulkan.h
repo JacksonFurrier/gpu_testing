@@ -1,8 +1,10 @@
 #pragma once
+
 #include <vector>  //remove this later
-#include "ArrakisDescriptorSetLayoutVulkan.h"
-#include "ArrakisDeviceVulkan.h"
-#include "ArrakisPipelineLayout.h"
+
+#include "RHI/Public/ArrakisPipelineLayout.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
+#include "RHIVulkan/Public/ArrakisDescriptorSetLayoutVulkan.h"
 
 class ArrakisPipelineLayoutVulkan final : public ArrakisPipelineLayout
 {

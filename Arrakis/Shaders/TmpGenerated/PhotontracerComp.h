@@ -2,10 +2,10 @@
 #pragma once
 #include <stdint.h>
 #include <array>
-#include "ArrakisBuffer.h"
-#include "ArrakisDynamicRHI.h"
-#include "ArrakisShaderTransformed.h"
 #include "PhotontracerCompResources.h"
+#include "RHI/Public/ArrakisBuffer.h"
+#include "RHI/Public/ArrakisDynamicRHI.h"
+#include "RHI/Public/ArrakisShaderTransformed.h"
 #include "spirv_cross/external_interface.h"
 #include "spirv_cross/internal_interface.hpp"
 
@@ -32,7 +32,7 @@ class PhotontracerComp : public ArrakisShaderTransformed
     struct RandomBlock::RandomState randomState;
 
     explicit PhotontracerComp()
-      : ArrakisShaderTransformed(ArrakisShaderStage::COMPUTE, 5, "build/photontracer.comp.spv"),
+      : ArrakisShaderTransformed(ArrakisShaderStage::COMPUTE, 5, "Shaders/photontracer.comp.spv"),
         mvertices(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::STORAGE, 0, 3,
                                                new ArrakisBufferBlockContainer<VertexBlock>())),
         mvolume(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::STORAGE, 0, 1,

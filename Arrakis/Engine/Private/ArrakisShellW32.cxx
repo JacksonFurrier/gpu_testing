@@ -1,8 +1,9 @@
-#include "ArrakisShellW32.h"
-#include "ArrakisRHI.h"
-#include "ArrakisRHIContext.h"
-#include "ArrakisRenderer.h"
-#include "Windows/LibraryUtilitiesWindows.h"
+#include "Engine/Public/ArrakisShellW32.h"
+
+#include "Core/Public/Windows/LibraryUtilitiesWindows.h"
+#include "RHI/Public/ArrakisRHI.h"
+#include "RHI/Public/ArrakisRHIContext.h"
+#include "Renderer/Public/ArrakisRenderer.h"
 
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName) {
     InitRenderingEnvironment();

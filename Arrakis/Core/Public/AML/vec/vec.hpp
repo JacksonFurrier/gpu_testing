@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <type_traits>
 
-#include "AML/setup.hpp"
+#include "Core/Public/AML/setup.hpp"
 
 namespace AML
 {
@@ -169,6 +169,6 @@ template <typename Type, uint32_t dim>
 FUNC_DECL vec<Type, dim> refract(const vec<Type, dim>& I, const vec<Type, dim>& N, const Type& eta);
 }  // namespace AML
 
-#include "AML/vec/vec.inl"
-#include "AML/vec/vec3.hpp"
-#include "AML/vec/vec4.hpp"
+#include "Core/Public/AML/vec/vec.inl"
+#include "Core/Public/AML/vec/vec3.hpp"
+#include "Core/Public/AML/vec/vec4.hpp"

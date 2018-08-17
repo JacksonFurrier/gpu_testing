@@ -1,4 +1,4 @@
-#include "ArrakisShaderStageInfoVulkan.h"
+#include "RHIVulkan/Public/ArrakisShaderStageInfoVulkan.h"
 #include <cassert>
 #include <fstream>  //use self developed later
 #include <iostream>

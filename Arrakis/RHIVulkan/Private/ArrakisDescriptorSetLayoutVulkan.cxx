@@ -1,7 +1,7 @@
-#include "ArrakisDescriptorSetLayoutVulkan.h"
+#include "RHIVulkan/Public/ArrakisDescriptorSetLayoutVulkan.h"
 #include <algorithm>
 #include <cassert>
-#include "ArrakisBufferVulkan.h"  //for type mapping
+#include "RHIVulkan/Public/ArrakisBufferVulkan.h"  //for type mapping
 
 ArrakisDescriptorSetLayoutVulkan::ArrakisDescriptorSetLayoutVulkan(
   const ArrakisDeviceVulkan* aDevice, const std::vector<ArrakisBufferType> aTypes,

@@ -1,7 +1,8 @@
 #pragma once
-#include "ArrakisDescriptorPoolVulkan.h"
-#include "ArrakisDescriptorSet.h"
-#include "ArrakisDescriptorSetLayoutVulkan.h"
+
+#include "RHI/Public/ArrakisDescriptorSet.h"
+#include "RHIVulkan/Public/ArrakisDescriptorPoolVulkan.h"
+#include "RHIVulkan/Public/ArrakisDescriptorSetLayoutVulkan.h"
 
 class ArrakisDescriptorSetVulkan : public ArrakisDescriptorSet
 {

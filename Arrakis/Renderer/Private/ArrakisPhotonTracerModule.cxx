@@ -1,15 +1,15 @@
-#include "ArrakisPhotonTracerModule.h"
+#include "Renderer/Public/ArrakisPhotonTracerModule.h"
 
 #include <functional>
 
-#include "ArrakisFrameGraph.h"
-#include "ArrakisFrameGraphBlackBoard.h"
-#include "ArrakisFrameGraphBuilder.h"
-#include "ArrakisModuleResource.h"
 #include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 #include "RHI/Public/ArrakisFrameGraphResource.h"
 #include "RHI/Public/ArrakisRHI.h"
 #include "RHI/Public/ArrakisRHIContext.h"
+#include "Renderer/Public/ArrakisFrameGraph.h"
+#include "Renderer/Public/ArrakisFrameGraphBlackBoard.h"
+#include "Renderer/Public/ArrakisFrameGraphBuilder.h"
+#include "Renderer/Public/ArrakisModuleResource.h"
 
 namespace ArrakisPhotonTracerModule
 {

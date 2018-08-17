@@ -1,4 +1,6 @@
-#include "AML/aml.hpp"
+#pragma once
+
+#include "Core/Public/AML/aml.hpp"
 
 using namespace AML;
 

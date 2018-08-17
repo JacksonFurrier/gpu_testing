@@ -1,14 +1,14 @@
 #pragma once
-#include <arrakisrhi_export.h>
+#include "RHI/arrakisrhi_export.h"
 
-#include "ArrakisBuffer.h"
-#include "ArrakisDescriptorPool.h"
-#include "ArrakisDescriptorSet.h"
-#include "ArrakisDescriptorSetLayout.h"
-#include "ArrakisDescriptorWrite.h"
-#include "ArrakisPipeline.h"
-#include "ArrakisPipelineLayout.h"
-#include "ArrakisShaderTransformed.h"
+#include "RHI/Public/ArrakisBuffer.h"
+#include "RHI/Public/ArrakisDescriptorPool.h"
+#include "RHI/Public/ArrakisDescriptorSet.h"
+#include "RHI/Public/ArrakisDescriptorSetLayout.h"
+#include "RHI/Public/ArrakisDescriptorWrite.h"
+#include "RHI/Public/ArrakisPipeline.h"
+#include "RHI/Public/ArrakisPipelineLayout.h"
+#include "RHI/Public/ArrakisShaderTransformed.h"
 
 #include <vector>
 

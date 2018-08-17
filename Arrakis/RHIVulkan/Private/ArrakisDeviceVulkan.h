@@ -2,8 +2,9 @@
 
 #include <array>
 #include <vector>
-#include "ArrakisConfigurationVulkan.h"
-#include "ArrakisRHIVulkanPrivate.h"
+
+#include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
+#include "RHIVulkan/Public/ArrakisConfigurationVulkan.h"
 
 enum QueueIndex : uint8_t
 {

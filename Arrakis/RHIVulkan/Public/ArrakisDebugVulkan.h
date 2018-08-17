@@ -14,7 +14,7 @@
 #endif
 
 #include <iostream>
-#include "ArrakisRHIVulkanPrivate.h"
+#include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
 
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE

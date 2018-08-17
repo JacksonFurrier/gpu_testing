@@ -1,4 +1,4 @@
-#include "ArrakisRenderContextVulkan.h"
+#include "RHIVulkan/Public/ArrakisRenderContextVulkan.h"
 #include <assert.h>
 
 #if defined(NDEBUG) && defined(__GNUC__)

@@ -1,6 +1,7 @@
-#include "ArrakisModuleResource.h"
-#include "ArrakisBuffer.h"
-#include "ArrakisShaderTransformed.h"
+#include "Renderer/Public/ArrakisModuleResource.h"
+
+#include "RHI/Public/ArrakisBuffer.h"
+#include "RHI/Public/ArrakisShaderTransformed.h"
 
 ArrakisModuleResources::ArrakisModuleResources(
   const std::vector<ArrakisShaderTransformed*>& aShaders) {

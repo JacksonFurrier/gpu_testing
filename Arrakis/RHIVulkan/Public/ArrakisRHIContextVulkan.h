@@ -1,5 +1,5 @@
 #pragma once
-#include "ArrakisRHIContext.h"
+#include "RHI/Public/ArrakisRHIContext.h"
 
 class ArrakisRHIContextVulkan final : public ArrakisRHIContext
 {

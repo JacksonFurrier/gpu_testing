@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ArrakisFrameGraphResource.h"
+#include "RHI/Public/ArrakisFrameGraphResource.h"
 
 class ArrakisFrameGraphMutableResource : public ArrakisFrameGraphResource
 {

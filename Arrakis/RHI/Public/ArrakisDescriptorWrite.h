@@ -1,7 +1,7 @@
 #pragma once
 
-#include "ArrakisBuffer.h"
-#include "ArrakisDescriptorSet.h"
+#include "RHI/Public/ArrakisBuffer.h"
+#include "RHI/Public/ArrakisDescriptorSet.h"
 
 class ArrakisDescriptorWrite
 {

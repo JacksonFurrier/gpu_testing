@@ -1,8 +1,8 @@
 #pragma once
 
 #include <vector>
-#include "ArrakisPipelineLayout.h"
-#include "ArrakisShaderStageInfo.h"
+#include "RHI/Public/ArrakisPipelineLayout.h"
+#include "RHI/Public/ArrakisShaderStageInfo.h"
 
 class ArrakisPipeline
 {

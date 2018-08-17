@@ -1,7 +1,9 @@
 #pragma once
+
 #include <vector>
-#include "ArrakisDynamicRHI.h"
-#include "ArrakisRHIVulkanPrivate.h"
+
+#include "RHI/Public/ArrakisDynamicRHI.h"
+#include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
 
 //why to wrap them in another class?
 //Vulkan handles here

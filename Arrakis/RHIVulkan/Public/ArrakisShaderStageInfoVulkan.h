@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ArrakisDeviceVulkan.h"
-#include "ArrakisShaderStageInfo.h"
-#include "ArrakisShaderTransformed.h"
+#include "RHI/Public/ArrakisShaderStageInfo.h"
+#include "RHI/Public/ArrakisShaderTransformed.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
 class ArrakisShaderStageInfoVulkan : public ArrakisShaderStageInfo
 {

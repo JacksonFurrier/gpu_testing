@@ -1,6 +1,6 @@
-#include "ArrakisDescriptorWriteVulkan.h"
-#include "ArrakisBufferVulkan.h"
-#include "ArrakisDescriptorSetVulkan.h"
+#include "RHIVulkan/Public/ArrakisDescriptorWriteVulkan.h"
+#include "RHIVulkan/Public/ArrakisBufferVulkan.h"
+#include "RHIVulkan/Public/ArrakisDescriptorSetVulkan.h"
 
 ArrakisDescriptorWriteVulkan::ArrakisDescriptorWriteVulkan(ArrakisDeviceVulkan* aDevice)
   : mDevice(aDevice) {

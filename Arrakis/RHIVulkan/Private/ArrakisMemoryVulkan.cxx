@@ -1,4 +1,4 @@
-#include "ArrakisMemoryVulkan.h"
+#include "RHIVulkan/Public/ArrakisMemoryVulkan.h"
 #include <cassert>
 
 #if defined(NDEBUG) && defined(__GNUC__)

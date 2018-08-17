@@ -1,4 +1,4 @@
-#include "ArrakisDebugVulkan.h"
+#include "RHIVulkan/Public/ArrakisDebugVulkan.h"
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #    define U_ASSERT_ONLY __attribute__((unused))

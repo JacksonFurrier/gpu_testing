@@ -1,7 +1,7 @@
-#include "ArrakisRHIVulkan.h"
-#include "ArrakisConfigurationVulkan.h"
-#include "ArrakisDebugVulkan.h"
-#include "ArrakisRHIVulkanPrivate.h"
+#include "RHIVulkan/Public/ArrakisRHIVulkan.h"
+#include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
+#include "RHIVulkan/Public/ArrakisConfigurationVulkan.h"
+#include "RHIVulkan/Public/ArrakisDebugVulkan.h"
 
 #ifdef _WIN32  // _WIN32 ugly but works for now
 //add optimization for this part to slice header functionality

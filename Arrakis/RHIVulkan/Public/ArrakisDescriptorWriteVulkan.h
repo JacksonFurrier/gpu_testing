@@ -1,8 +1,8 @@
 #pragma once
 
 #include <vector>
-#include "ArrakisDescriptorWrite.h"
-#include "ArrakisDeviceVulkan.h"
+#include "RHI/Public/ArrakisDescriptorWrite.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
 class ArrakisDescriptorWriteVulkan final : public ArrakisDescriptorWrite
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <arrakisrhi_export.h>
+#include "RHI/arrakisrhi_export.h"
 //Lots of vendor independent query for the engine
 //Set up multiple devices if necessary
 //Set up profiling
@@ -13,7 +13,7 @@
 //Memory pools
 
 //Include all Resources
-#include "ArrakisDynamicRHI.h"
+#include "RHI/Public/ArrakisDynamicRHI.h"
 
 extern ARRAKISRHI_EXPORT bool gIsRHIInitialized;
 

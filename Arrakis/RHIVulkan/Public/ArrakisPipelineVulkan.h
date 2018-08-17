@@ -1,8 +1,8 @@
 #pragma once
-#include "ArrakisDeviceVulkan.h"
-#include "ArrakisPipeline.h"
-#include "ArrakisPipelineLayoutVulkan.h"
-#include "ArrakisShaderStageInfoVulkan.h"
+#include "RHI/Public/ArrakisPipeline.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
+#include "RHIVulkan/Public/ArrakisPipelineLayoutVulkan.h"
+#include "RHIVulkan/Public/ArrakisShaderStageInfoVulkan.h"
 
 class ArrakisPipelineVulkan : public ArrakisPipeline
 {

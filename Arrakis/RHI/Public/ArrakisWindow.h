@@ -1,5 +1,5 @@
 #pragma once
-#include <arrakisrhi_export.h>
+#include "RHI/arrakisrhi_export.h"
 #include <stdint.h>
 
 class ArrakisRHIContext;

@@ -1,9 +1,11 @@
 #pragma once
+
 #include <vector>  //get rid of this shite
-#include "ArrakisBuffer.h"
-#include "ArrakisDescriptorSetLayout.h"
-#include "ArrakisDeviceVulkan.h"
-#include "ArrakisShaderTransformed.h"
+
+#include "RHI/Public/ArrakisBuffer.h"
+#include "RHI/Public/ArrakisDescriptorSetLayout.h"
+#include "RHI/Public/ArrakisShaderTransformed.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
 class ArrakisDescriptorSetLayoutVulkan : public ArrakisDescriptorSetLayout
 {

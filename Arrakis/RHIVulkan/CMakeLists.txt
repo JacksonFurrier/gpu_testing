@@ -10,39 +10,43 @@ add_library(ArrakisRHIVulkan SHARED
     Private/ArrakisDynamicRHIVulkan.cxx
     Private/ArrakisLayersVulkan.cxx
     Private/ArrakisLoaderVulkan.cxx
-    Private/ArrakisRHIVulkan.cxx
-    Private/ArrakisRHiVulkanPrivate.h
-    Private/ArrakisShaderStageInfoVulkan.cxx
+    Private/ArrakisLoaderVulkan.h
+    Private/ArrakisMemoryVulkan.cxx
     Private/ArrakisPipelineLayoutVulkan.cxx
     Private/ArrakisPipelineVulkan.cxx
     Private/ArrakisRenderContextVulkan.cxx
+    Private/ArrakisRenderPassVulkan.cxx
+    Private/ArrakisRenderPassVulkan.h
     Private/ArrakisRHIContextVulkan.cxx
-    Private/ArrakisMemoryVulkan.cxx
-)
+    Private/ArrakisRHIVulkan.cxx
+    Private/ArrakisRHIVulkanPrivate.h
+    Private/ArrakisShaderStageInfoVulkan.cxx
+    Private/ArrakisWindowVulkan.cxx
+    Public/ArrakisBufferVulkan.h
+    Public/ArrakisConfigurationVulkan.h
+    Public/ArrakisDebugVulkan.h
+    Public/ArrakisDescriptorPoolVulkan.h
+    Public/ArrakisDescriptorSetLayoutVulkan.h
+    Public/ArrakisDescriptorSetVulkan.h
+    Public/ArrakisDescriptorWriteVulkan.h
+    Public/ArrakisDynamicRHIVulkan.h
+    Public/ArrakisMemoryVulkan.h
+    Public/ArrakisPipelineLayoutVulkan.h
+    Public/ArrakisPipelineVulkan.h
+    Public/ArrakisRenderContextVulkan.h
+    Public/ArrakisRHIContextVulkan.h
+    Public/ArrakisRHIVulkan.h
+    Public/ArrakisShaderStageInfoVulkan.h
+    Public/ArrakisWindowVulkan.h
+    )
+
+target_link_libraries(ArrakisRHIVulkan PUBLIC
+    ArrakisConfig
+    ArrakisRHI
+    ThirdParty_glm
+    ThirdParty_vulkan
+    )
 
 include(GenerateExportHeader)
 generate_export_header(ArrakisRHIVulkan)
-
-add_dependencies(ArrakisRHIVulkan ArrakisRHI)
-
-target_include_directories(ArrakisRHIVulkan
-    PUBLIC  Public
-            ${CMAKE_CURRENT_BINARY_DIR}
-    PRIVATE ${PROJECT_SOURCE_DIR}/Arrakis/ThirdParty #TODO
-)
-
-
-
-set_target_properties(ArrakisRHIVulkan PROPERTIES
-          DEFINE_SYMBOL "ArrakisRHIVulkan_EXPORTS"
-)
-
-find_library(ArrakisRHI_Static NAMES
-             ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
-)
-
-set_target_properties(ArrakisRHIVulkan  
-                     PROPERTIES 
-                     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
-
-target_link_libraries(ArrakisRHIVulkan ArrakisRHI)
+target_compile_definitions(ArrakisRHI PRIVATE ArrakisRHIVulkan_EXPORTS)

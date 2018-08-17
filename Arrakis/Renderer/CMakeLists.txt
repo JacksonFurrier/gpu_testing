@@ -1,45 +1,32 @@
 add_library(ArrakisRenderer SHARED
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraph.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphAssembler.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBlackBoard.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisImGuiRenderModule.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisPhotonTracerModule.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBuilder.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphExecutor.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisModuleResource.cxx
-)
+    Private/ArrakisFrameGraph.cxx
+    Private/ArrakisFrameGraphAssembler.cxx
+    Private/ArrakisFrameGraphBlackBoard.cxx
+    Private/ArrakisFrameGraphBuilder.cxx
+    Private/ArrakisFrameGraphExecutor.cxx
+    Private/ArrakisImGuiRenderModule.cxx
+    Private/ArrakisModuleResource.cxx
+    Private/ArrakisPhotonTracerModule.cxx
+    Private/TestAPI.cxx
+    Public/ArrakisFrameGraph.h
+    Public/ArrakisFrameGraphAssembler.h
+    Public/ArrakisFrameGraphBlackBoard.h
+    Public/ArrakisFrameGraphBuilder.h
+    Public/ArrakisFrameGraphExecutor.h
+    Public/ArrakisImGuiRenderModule.h
+    Public/ArrakisModuleResource.h
+    Public/ArrakisPhotonTracerModule.h
+    Public/ArrakisPipelineReflection.h
+    Public/ArrakisRenderer.h
+    Public/ArrakisRenderPassResource.h
+  )
+
+target_link_libraries(ArrakisRenderer PUBLIC
+    ArrakisConfig
+    ArrakisRHI
+    ArrakisShaders
+    )
 
 include(GenerateExportHeader)
 generate_export_header(ArrakisRenderer)
-
-target_include_directories(ArrakisRenderer PUBLIC
-            ${CMAKE_CURRENT_SOURCE_DIR}/Public
-            #${CMAKE_CURRENT_SOURCE_DIR}/Generated
-            ${CMAKE_CURRENT_SOURCE_DIR}/Generated_modified #just for testing
-            ${PROJECT_SOURCE_DIR}/Arrakis/Source/ThirdParty #antipattern
-            ${PROJECT_SOURCE_DIR}/Arrakis/Source #antipattern
-            ${PROJECT_SOURCE_DIR}/Arrakis/Source/RHI/Public #antipattern
-            ${PROJECT_SOURCE_DIR}/Arrakis/Source/Core/Public
-            ${CMAKE_BINARY_DIR}/Arrakis/Source/RHI
-            ${CMAKE_BINARY_DIR}/Arrakis/Source/Renderer #antipattern
-)
-
-target_include_directories(ArrakisRenderer PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/Private
-)
-
-find_library(ArrakisRHI_Static NAMES
-             ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
-)
-
-set_target_properties(ArrakisRenderer
-                      PROPERTIES
-                      DEFINE_SYMBOL "ArrakisRenderer_EXPORTS"
-)
-
-set_target_properties(ArrakisRenderer  
-                     PROPERTIES 
-                     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
-
-target_link_libraries(ArrakisRenderer ArrakisRHI)
+target_compile_definitions(ArrakisRHI PRIVATE ArrakisRenderer_EXPORTS)

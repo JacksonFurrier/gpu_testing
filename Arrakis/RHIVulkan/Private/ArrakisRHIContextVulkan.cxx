@@ -1,5 +1,5 @@
-#include "ArrakisRHIContextVulkan.h"
-#include "ArrakisRHI.h"
+#include "RHIVulkan/Public/ArrakisRHIContextVulkan.h"
+#include "RHI/Public/ArrakisRHI.h"
 
 ArrakisRHIContextVulkan::ArrakisRHIContextVulkan() : ArrakisRHIContext() {
 }

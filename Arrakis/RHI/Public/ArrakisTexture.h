@@ -1,5 +1,5 @@
 #pragma once
-#include "ArrakisFrameGraphMutableResource.h"
+#include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 
 class ArrakisTexture : public ArrakisFrameGraphMutableResource
 {

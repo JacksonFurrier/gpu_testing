@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ArrakisBuffer.h"
-#include "ArrakisDeviceVulkan.h"
-#include "ArrakisMemoryVulkan.h"
+#include "RHI/Public/ArrakisBuffer.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
+#include "RHIVulkan/Public/ArrakisMemoryVulkan.h"
 
 class ArrakisBufferVulkan final : public ArrakisBuffer
 {

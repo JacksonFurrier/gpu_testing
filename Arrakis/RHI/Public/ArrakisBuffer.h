@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-#include "ArrakisFrameGraphMutableResource.h"
+#include "RHI/Public/ArrakisFrameGraphMutableResource.h"
 
 enum class ArrakisBufferType : uint8_t
 {

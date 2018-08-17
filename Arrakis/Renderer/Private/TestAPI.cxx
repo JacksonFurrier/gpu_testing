@@ -1,16 +1,16 @@
-#include "ArrakisFrameGraph.h"
-#include "ArrakisFrameGraphBuilder.h"
-#include "ArrakisFrameGraphExecutor.h"
-#include "ArrakisRenderer.h"
+#include "Renderer/Public/ArrakisFrameGraph.h"
+#include "Renderer/Public/ArrakisFrameGraphBuilder.h"
+#include "Renderer/Public/ArrakisFrameGraphExecutor.h"
+#include "Renderer/Public/ArrakisRenderer.h"
 
 //#include "RHI/Public/ArrakisDynamicRHI.h" //ANTIPATTERN - NOW ONLY PROTO
-#include "ArrakisShaderTransformed.h"  //ANTIPATTERN - NOW ONLY PROTO
+#include "RHI/Public/ArrakisShaderTransformed.h"  //ANTIPATTERN - NOW ONLY PROTO
 
-#include "PhotontracerComp.h"
+#include "Shaders/TmpGenerated/PhotontracerComp.h"
 
-#include "ArrakisModuleResource.h"
-#include "ArrakisPhotonTracerModule.h"
-#include "ArrakisRenderPassResource.h"
+#include "Renderer/Public/ArrakisModuleResource.h"
+#include "Renderer/Public/ArrakisPhotonTracerModule.h"
+#include "Renderer/Public/ArrakisRenderPassResource.h"
 
 #include <vector>
 

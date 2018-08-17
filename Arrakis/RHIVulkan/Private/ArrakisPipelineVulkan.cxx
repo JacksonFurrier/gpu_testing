@@ -1,7 +1,7 @@
-#include "ArrakisPipelineVulkan.h"
+#include "RHIVulkan/Public/ArrakisPipelineVulkan.h"
 #include <cassert>
-#include "ArrakisPipelineLayoutVulkan.h"
-#include "ArrakisShaderStageInfoVulkan.h"
+#include "RHIVulkan/Public/ArrakisPipelineLayoutVulkan.h"
+#include "RHIVulkan/Public/ArrakisShaderStageInfoVulkan.h"
 
 ArrakisPipelineVulkan::ArrakisPipelineVulkan(
   ArrakisDeviceVulkan* aDevice, PipelineType aType, ArrakisPipelineLayoutVulkan* aLayout,

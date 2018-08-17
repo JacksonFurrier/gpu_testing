@@ -1,6 +1,6 @@
 // ArrakisRenderer.cpp : Defines the entry point for the console application.
 //
-#include "ArrakisShellW32.h"
+#include "Engine/Public/ArrakisShellW32.h"
 
 int main() {
     {

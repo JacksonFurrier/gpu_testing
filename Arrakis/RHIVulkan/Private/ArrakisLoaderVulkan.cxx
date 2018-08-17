@@ -1,4 +1,4 @@
-#include "ArrakisLoaderVulkan.h"
+#include "RHIVulkan/Private/ArrakisLoaderVulkan.h"
 
 PFN_vkCreateInstance vkCreateInstance;
 PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr;

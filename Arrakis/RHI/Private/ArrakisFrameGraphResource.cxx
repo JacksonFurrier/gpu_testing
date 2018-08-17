@@ -1,4 +1,4 @@
-#include "ArrakisFrameGraphResource.h"
+#include "RHI/Public/ArrakisFrameGraphResource.h"
 
 ArrakisFrameGraphResource::ArrakisFrameGraphResource()
   : mNext(nullptr), mPrev(nullptr), mAlignment(0){};
