@@ -7,8 +7,8 @@ add_executable(TestAML
 target_link_libraries(TestAML PUBLIC
     ArrakisConfig
     ArrakisCore
-    ThirdParty_glm
-    ThirdParty_catch2)
+    ThirdParty-glm
+    ThirdParty-catch2)
 
 target_compile_options(TestAML PRIVATE /GX)
 

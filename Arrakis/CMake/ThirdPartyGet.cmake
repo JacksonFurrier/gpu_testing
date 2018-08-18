@@ -16,17 +16,16 @@ endif()
 
 find_package(SDL2 REQUIRED)
 
-add_library(ThirdParty_SDL2 STATIC IMPORTED)
+add_library(ThirdParty-SDL2 STATIC IMPORTED)
 
 list(GET SDL2_LIBRARY 1 SDL2_LIB)
 if(NOT ${SDL2_LIB} MATCHES "SDL2.lib$")
     message(FATAL_ERROR "Something has changed.")
 endif()
 
-set_target_properties(ThirdParty_SDL2 PROPERTIES
-  IMPORTED_LOCATION "${SDL2_LIB}")
+set_target_properties(ThirdParty-SDL2 PROPERTIES IMPORTED_LOCATION "${SDL2_LIB}")
 
-target_include_directories(ThirdParty_SDL2 INTERFACE "${SDL2_INCLUDE_DIR}")
+target_include_directories(ThirdParty-SDL2 INTERFACE "${SDL2_INCLUDE_DIR}")
 
 get_filename_component(SDL2_LIBDIR "${SDL2_LIB}" DIRECTORY)
 
@@ -48,7 +47,6 @@ if(NOT catch2_POPULATED)
   FetchContent_Populate(catch2)
 endif()
 
-add_library(ThirdParty_catch2 INTERFACE)
+add_library(ThirdParty-catch2 INTERFACE)
 
-target_include_directories(ThirdParty_catch2 
-    INTERFACE "${catch2_SOURCE_DIR}/single_include")
+target_include_directories(ThirdParty-catch2 INTERFACE "${catch2_SOURCE_DIR}/single_include")

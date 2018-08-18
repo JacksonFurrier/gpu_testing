@@ -6,11 +6,6 @@
 #include "RHI/Public/ArrakisBuffer.h"
 #include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHI/Public/ArrakisShaderTransformed.h"
-#include "spirv_cross/external_interface.h"
-#include "spirv_cross/internal_interface.hpp"
-
-using namespace spirv_cross;
-using namespace glm;
 
 class PhotontracerComp : public ArrakisShaderTransformed
 {

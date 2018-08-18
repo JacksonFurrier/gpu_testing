@@ -1,19 +1,19 @@
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.12)
 
 LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
+
 include(Toolchain)
 
-project(Arrakis LANGUAGES CXX)
+project(Arrakis 
+	VERSION 0.1.0
+	HOMEPAGE_URL "https://gitlab.com/ZenoVisionLimited/Arrakis"
+	LANGUAGES C CXX)
 
-set(ARRAKIS_DUMMYLIB "${PROJECT_SOURCE_DIR}/CMake/dummylib.cxx")
-
+include(BuildOption)
+include(BuildConfig)
 include(ThirdPartyGet)
 
 enable_testing()
-
-include_directories(
-	${CMAKE_CURRENT_SOURCE_DIR}
-	${CMAKE_CURRENT_BINARY_DIR})
 
 add_subdirectory(Config)
 add_subdirectory(Core)

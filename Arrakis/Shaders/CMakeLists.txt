@@ -21,7 +21,7 @@ add_library(ArrakisShaders INTERFACE)
 
 target_link_libraries(ArrakisShaders INTERFACE 
     ArrakisConfig
-    ThirdParty_spirv_cross)
+    )
 
 GenerateSources(ArrakisShaders
     GENERATE LightMapBuilder.comp.spv LightMapBuilderComp.h LightMapBuilderCompResources.h

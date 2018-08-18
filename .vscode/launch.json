@@ -2,13 +2,24 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "(Windows) Launch",
+            "name": "Launch Debug",
             "type": "cppvsdbg",
             "request": "launch",
-            "program": "${workspaceRoot}/build/Arrakis/Source/Engine/Arrakis.exe",
+            "program": "${workspaceRoot}/build/Debug/Arrakis.exe",
             "args": [],
             "stopAtEntry": false,
-            "cwd": "${workspaceRoot}",
+            "cwd": "${workspaceRoot}/build/Debug",
+            "environment": [],
+            "externalConsole": true
+        },
+        {
+            "name": "Launch Release",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceRoot}/build/Release/Arrakis.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceRoot}/build/Release",
             "environment": [],
             "externalConsole": true
         }

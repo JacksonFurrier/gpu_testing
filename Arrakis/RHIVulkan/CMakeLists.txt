@@ -43,8 +43,8 @@ add_library(ArrakisRHIVulkan SHARED
 target_link_libraries(ArrakisRHIVulkan PUBLIC
     ArrakisConfig
     ArrakisRHI
-    ThirdParty_glm
-    ThirdParty_vulkan
+    ThirdParty-glm
+    ThirdParty-vulkan
     )
 
 include(GenerateExportHeader)
