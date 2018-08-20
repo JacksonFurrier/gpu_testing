@@ -1,4 +1,4 @@
-function(GenerateSources Target GENERATE SPVFile HPPFile HPPResourcesFile FROM ShaderFile)
+function(arrakis_target_generate_sources Target GENERATE SPVFile HPPFile HPPResourcesFile FROM ShaderFile)
     add_custom_command(OUTPUT ${SPVFile}
         COMMAND glslangValidator.exe -H -V -o "${SPVFile}" "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
         MAIN_DEPENDENCY "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
@@ -14,7 +14,7 @@ function(GenerateSources Target GENERATE SPVFile HPPFile HPPResourcesFile FROM S
                 ${HPPFile}
                 ${HPPResourcesFile})
     add_dependencies(${Target} "GeneratedFrom${ShaderFile}")
-endfunction()
+endfunction(arrakis_target_generate_sources)
 
 
 add_library(ArrakisShaders INTERFACE)
@@ -23,18 +23,18 @@ target_link_libraries(ArrakisShaders INTERFACE
     ArrakisConfig
     )
 
-GenerateSources(ArrakisShaders
+arrakis_target_generate_sources(ArrakisShaders
     GENERATE LightMapBuilder.comp.spv LightMapBuilderComp.h LightMapBuilderCompResources.h
     FROM LightMapBuilder.comp)
-GenerateSources(ArrakisShaders
+arrakis_target_generate_sources(ArrakisShaders
     GENERATE PhotonEmission.comp.spv PhotonEmissionComp.h PhotonEmissionCompResources.h
     FROM PhotonEmission.comp)
-GenerateSources(ArrakisShaders
+arrakis_target_generate_sources(ArrakisShaders
     GENERATE PhotonTracer.comp.spv PhotonTracerComp.h PhotonTracerCompResources.h
     FROM PhotonTracer.comp)
-GenerateSources(ArrakisShaders
+arrakis_target_generate_sources(ArrakisShaders
     GENERATE Visibility.frag.spv VisibilityFrag.h VisibilityFragResources.h
     FROM Visibility.frag)
-GenerateSources(ArrakisShaders
+arrakis_target_generate_sources(ArrakisShaders
     GENERATE Visibility.vert.spv VisibilityVert.h VisibilityVertResources.h
     FROM Visibility.vert)

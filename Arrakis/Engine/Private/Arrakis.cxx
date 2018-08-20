@@ -5,7 +5,7 @@
 int main() {
     {
         std::string vAppName = "Arrakis";
-        ArrakisShellW32::tPtr vArrakisShell =
+        std::shared_ptr<ArrakisShell> vArrakisShell =
           std::make_shared<ArrakisShellW32>(std::move(vAppName));
         vArrakisShell->Run();
     }

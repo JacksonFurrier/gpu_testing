@@ -12,4 +12,4 @@ target_link_libraries(TestAML PUBLIC
 
 target_compile_options(TestAML PRIVATE /GX)
 
-add_test(NAME "TestAML" COMMAND TestAML)
+arrakis_add_test_and_run_if_enabled(TestAML)

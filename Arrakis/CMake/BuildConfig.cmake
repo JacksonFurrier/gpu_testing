@@ -1,4 +1,3 @@
-
 add_library(ArrakisConfig INTERFACE)
 
 add_library(ThirPartyConfig INTERFACE)
@@ -33,6 +32,13 @@ target_compile_definitions(ArrakisConfig INTERFACE
     ARRAKIS_VERSION_PATCH=${PROJECT_VERSION_PATCH}
     ARRAKIS_VERSION_TWEAK=${PROJECT_VERSION_TWEAK}
     )
+
+if(WIN32)
+    target_compile_definitions(ArrakisConfig INTERFACE 
+        ARRAKIS_WINDOWS)
+else()
+    message(FATAL_ERROR "Unsupported platform.")
+endif()
 
 target_compile_definitions(ArrakisConfig INTERFACE
     $<$<CONFIG:Debug>:ARRAKIS_DEBUG>

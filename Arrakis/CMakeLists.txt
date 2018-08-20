@@ -11,6 +11,7 @@ project(Arrakis
 
 include(BuildOption)
 include(BuildConfig)
+include(AddTestAndRunIfEnabled)
 include(ThirdPartyGet)
 
 enable_testing()

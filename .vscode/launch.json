@@ -13,6 +13,17 @@
             "externalConsole": true
         },
         {
+            "name": "Launch RelWithDebInfo",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceRoot}/build/RelWithDebInfo/Arrakis.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceRoot}/build/RelWithDebInfo",
+            "environment": [],
+            "externalConsole": true
+        },
+        {
             "name": "Launch Release",
             "type": "cppvsdbg",
             "request": "launch",

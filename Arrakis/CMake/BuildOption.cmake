@@ -1,3 +1,4 @@
+option(ARRAKIS_RunUnitTestsToo "Enables Unit Test running part of the build process." ON)
 
 option(ARRAKIS_EnableAMDExtensions "Enables support of AMD-specific extensions" OFF)
 
