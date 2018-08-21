@@ -1,5 +1,8 @@
 #include "ArrakisDeviceVulkan.h"
+
 #include <assert.h>
+
+#include "ArrakisQueueManagerVulkan.h"
 
 ArrakisDeviceVulkan::ArrakisDeviceVulkan(VkPhysicalDevice aDevice)
   : mPhysDevice(aDevice), mDevice(VK_NULL_HANDLE) {
@@ -81,77 +84,63 @@ void ArrakisDeviceVulkan::CreateDevice() {
     vDeviceCreateInfo.ppEnabledLayerNames =
       (vDeviceCreateInfo.enabledLayerCount > 0) ? vValidationLayers.data() : nullptr;
 
-    uint32_t vQueueCount = 0;
-    vkGetPhysicalDeviceQueueFamilyProperties(mPhysDevice, &vQueueCount, nullptr);
-    assert(vQueueCount >= 1);
+    uint32_t vQueueFamilyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(mPhysDevice, &vQueueFamilyCount, nullptr);
+    assert(vQueueFamilyCount >= 1);
 
-    mQueueProps.resize(vQueueCount);
-    vkGetPhysicalDeviceQueueFamilyProperties(mPhysDevice, &vQueueCount, mQueueProps.data());
+    mQueueProps.resize(vQueueFamilyCount);
+    vkGetPhysicalDeviceQueueFamilyProperties(mPhysDevice, &vQueueFamilyCount, mQueueProps.data());
 
-    int32_t vGraphicsQueueFamily = -1;
+    /*int32_t vGraphicsQueueFamily = -1;
     int32_t vComputeQueueFamily = -1;
-    int32_t vTransferQueueFamily = -1;
+    int32_t vTransferQueueFamily = -1;*/
 
-    for (uint32_t vIndex = 0; vIndex < vQueueCount; vIndex++) {
+    mQueueManager = new ArrakisQueueManagerVulkan;
+
+    //std::vector<float> vQueuePriorities(vQueueFamilyCount);
+    std::vector<VkDeviceQueueCreateInfo> vQueueInfos(vQueueFamilyCount);
+    float vPriority = 1;  //TODO
+
+    ArrakisQueueManager::QueueProperties vPropertiesAll = 0;
+
+    for (uint32_t vIndex = 0; vIndex < vQueueFamilyCount; vIndex++) {
         const VkQueueFamilyProperties& vQueue = mQueueProps[vIndex];
 
         bool vIsGraphicsQueue = vQueue.queueFlags & VK_QUEUE_GRAPHICS_BIT;
         bool vIsComputeQueue = vQueue.queueFlags & VK_QUEUE_COMPUTE_BIT;
         bool vIsTransferQueue = vQueue.queueFlags & VK_QUEUE_TRANSFER_BIT;
+        ArrakisQueueManager::QueueProperties vProperties =
+          (vIsGraphicsQueue ? ArrakisQueueManager::GRAPHICS_BIT : 0)
+          | (vIsComputeQueue ? ArrakisQueueManager::COMPUTE_BIT : 0)
+          | (vIsTransferQueue ? ArrakisQueueManager::TRANSFER_BIT : 0);
 
-        if (vGraphicsQueueFamily < 0
-            && ((vQueue.queueFlags & VK_QUEUE_GRAPHICS_BIT) == VK_QUEUE_GRAPHICS_BIT)) {
-            vGraphicsQueueFamily = vIndex;
-        }
+        vPropertiesAll |= vProperties;
 
-        if (vComputeQueueFamily < 0
-            && ((vQueue.queueFlags & VK_QUEUE_COMPUTE_BIT) == VK_QUEUE_COMPUTE_BIT)
-            && !vIsGraphicsQueue) {
-            vComputeQueueFamily = vIndex;
-        }
+        ArrakisQueueManager::QueueFamilyData vQueueFamilyData;
+        vQueueFamilyData.mProps = vProperties;
+        //this could be set based on the last execution
+        vQueueFamilyData.mNumHighPriorityQueues = 2;
+        vQueueFamilyData.mNumLowPriorityQueues = 2;
 
-        if (vTransferQueueFamily < 0
-            && ((vQueue.queueFlags & VK_QUEUE_TRANSFER_BIT) == VK_QUEUE_TRANSFER_BIT)
-            && !vIsGraphicsQueue) {
-            vTransferQueueFamily = vIndex;
-        }
+        mQueueManager->AddQueueFamily(vQueueFamilyData, vQueue.queueCount, vIndex);
+
+        vQueueInfos[vIndex].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+        vQueueInfos[vIndex].pNext = nullptr;
+        vQueueInfos[vIndex].queueCount = vQueue.queueCount;
+        vQueueInfos[vIndex].pQueuePriorities = &vPriority;
+        vQueueInfos[vIndex].queueFamilyIndex = vIndex;
     }
-
-    //SET ME LATER
-    std::array<float, 3> vQueuePriorities = {0.0, 1.0f, 1.0f};
-    std::array<VkDeviceQueueCreateInfo, 3> vQueueInfos = {};
-
-    const uint8_t vGraphics = QueueIndex::Graphics;
-    const uint8_t vCompute = QueueIndex::Compute;
-    const uint8_t vTransfer = QueueIndex::Transfer;
-
-    vQueueInfos[vGraphics].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-    vQueueInfos[vGraphics].pNext = nullptr;
-    vQueueInfos[vGraphics].queueCount = 1;
-    vQueueInfos[vGraphics].pQueuePriorities = &vQueuePriorities[0];
-    vQueueInfos[vGraphics].queueFamilyIndex = vGraphicsQueueFamily;
-
-    vQueueInfos[vCompute].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-    vQueueInfos[vCompute].pNext = nullptr;
-    vQueueInfos[vCompute].queueCount = 1;
-    vQueueInfos[vCompute].pQueuePriorities = &vQueuePriorities[1];
-    vQueueInfos[vCompute].queueFamilyIndex = vComputeQueueFamily;
-
-    vQueueInfos[vTransfer].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-    vQueueInfos[vTransfer].pNext = nullptr;
-    vQueueInfos[vTransfer].queueCount = 1;
-    vQueueInfos[vTransfer].pQueuePriorities = &vQueuePriorities[2];
-    vQueueInfos[vTransfer].queueFamilyIndex = vTransferQueueFamily;
-
-    mQueueFamily = {vGraphicsQueueFamily, vComputeQueueFamily, vTransferQueueFamily};
+    assert((vPropertiesAll & ArrakisQueueManager::GRAPHICS_BIT)
+           && (vPropertiesAll & ArrakisQueueManager::COMPUTE_BIT)
+           && (vPropertiesAll & ArrakisQueueManager::TRANSFER_BIT));
 
     vDeviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(vQueueInfos.size());
-    if (vComputeQueueFamily == vTransferQueueFamily)
-        vDeviceCreateInfo.queueCreateInfoCount = 2;  //TODO temporary solution
-    vDeviceCreateInfo.pQueueCreateInfos = &vQueueInfos[0];
+    vDeviceCreateInfo.pQueueCreateInfos = vQueueInfos.data();
 
     vResult = vkCreateDevice(mPhysDevice, &vDeviceCreateInfo, nullptr, &mDevice);
     assert(vResult == VK_SUCCESS);
+
+    mQueueManager->QueryQueues(mDevice);
 
     vkGetPhysicalDeviceMemoryProperties(mPhysDevice, &mMemProperties);
 

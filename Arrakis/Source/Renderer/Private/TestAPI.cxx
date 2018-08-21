@@ -10,11 +10,15 @@
 
 #include "ArrakisModuleResource.h"
 #include "ArrakisPhotonTracerModule.h"
+//#include "ArrakisRHIContext.h"
+#include "ArrakisCommandQueue.h"
+#include "ArrakisQueueManager.h"
 #include "ArrakisRenderPassResource.h"
 
 #include <vector>
 
 static ArrakisFrameGraph gFrameGraph;
+static ArrakisCommandQueue* gQueue;
 
 void SetupUp() {
     //setup shaders
@@ -29,17 +33,17 @@ void SetupUp() {
     std::vector<ArrakisShaderTransformed*> vShaders{vPhotonTracer};
     ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders);
 
-    gFrameGraph.Build();
+    gFrameGraph.Build(gQueue);
 }
 
-void StartRenderJobs() {
+void StartRenderJobs(ArrakisRHIContext* aContext) {
+    gQueue =
+      gDynamicRHI->RHIRetriveQueueManager()->GetCommandQueue(ArrakisQueueManager::COMPUTE_BIT);
     SetupUp();
-
-    //ArrakisRenderContext* vContext;
     //RenderThread Here!
     {
-        //ArrakisRenderPassResource vResource;
-        //gFrameGraph.Execute(vResource, vContext);
+        ArrakisRenderPassResource vResource;
+        //gFrameGraph.Execute(vResource, gContext);
     }
     //system("PAUSE");
 }

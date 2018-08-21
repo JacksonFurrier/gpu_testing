@@ -5,6 +5,8 @@
 #include "ArrakisRHIContext.h"
 #include "ArrakisRHIVulkan.h"
 
+class ArrakisCommandQueueVulkan;
+
 class ArrakisRenderContextVulkan final : public ArrakisRenderContext
 {
   public:
@@ -72,6 +74,10 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     void RHIDrawIndexedPrimitive() override;
     void RHIDrawIndexedPrimitiveIndirect() override;
 
+    // VkCommandPool getGraphicsPool() const { return mGraphicsPool; }
+    // VkCommandPool getComputePool() const { return mComputePool; }
+    ArrakisCommandQueueVulkan* GetGlobalComputeQueue() const;
+
   private:
     struct ArrakisBackbuffer
     {
@@ -108,11 +114,17 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
 
     VkSwapchainKHR mSwapchain;
 
-    VkCommandPool mGraphicsPool;
-    VkCommandPool mComputePool;
+    // VkCommandPool mGraphicsPool;
+    // VkCommandPool mComputePool;
 
-    VkCommandBuffer mCommandBuffer;  //placeholder for now
-    VkQueue mPresentQueue;
+    // VkCommandBuffer mCommandBuffer;  //placeholder for now
+    // VkQueue mPresentQueue;
+    // VkQueue mComputeQueue;
+
+    ArrakisCommandQueueVulkan* mPresentQueue;
+
+    //This queue is threadsafe, but has extra overhead
+    ArrakisCommandQueueVulkan* mGlobalComputeQueue;
 
     friend class ArrakisDynamicRHIVulkan;
     friend class ArrakisDeviceVulkan;

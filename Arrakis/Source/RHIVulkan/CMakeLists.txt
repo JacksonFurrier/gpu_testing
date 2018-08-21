@@ -18,6 +18,9 @@ add_library(ArrakisRHIVulkan SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRenderContextVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHIContextVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisMemoryVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisCommandBufferVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisCommandQueueVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisQueueManagerVulkan.cxx
 )
 
 include(GenerateExportHeader)

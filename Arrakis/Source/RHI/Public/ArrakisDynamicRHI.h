@@ -2,12 +2,13 @@
 #include <arrakisrhi_export.h>
 
 #include "ArrakisBuffer.h"
-#include "ArrakisDescriptorPool.h"
-#include "ArrakisDescriptorSet.h"
-#include "ArrakisDescriptorSetLayout.h"
-#include "ArrakisDescriptorWrite.h"
+// #include "ArrakisCommandBuffer.h"
+// #include "ArrakisDescriptorPool.h"
+// #include "ArrakisDescriptorSet.h"
+// #include "ArrakisDescriptorSetLayout.h"
+// #include "ArrakisDescriptorWrite.h"
 #include "ArrakisPipeline.h"
-#include "ArrakisPipelineLayout.h"
+// #include "ArrakisPipelineLayout.h"
 #include "ArrakisShaderTransformed.h"
 
 #include <vector>
@@ -108,6 +109,17 @@ class ArrakisRenderContext : public ArrakisComputeContext
 class ArrakisWindow;
 class ArrakisShaderStageInfo;
 class ArrakisPipeline;
+class ArrakisRHIContext;
+class ArrakisCommandQueue;
+class ArrakisBuffer;
+class ArrakisCommandBuffer;
+class ArrakisDescriptorPool;
+class ArrakisDescriptorSet;
+class ArrakisDescriptorSetLayout;
+class ArrakisDescriptorWrite;
+class ArrakisPipelineLayout;
+class ArrakisShaderTransformed;
+class ArrakisQueueManager;
 //Huge interface
 class ARRAKISRHI_EXPORT ArrakisDynamicRHI
 {
@@ -156,6 +168,8 @@ class ARRAKISRHI_EXPORT ArrakisDynamicRHI
                                                   ArrakisBufferBlock* aBlock,
                                                   uint64_t aSize = 0) = 0;
 
+    virtual ArrakisCommandBuffer* RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) = 0;
+
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0;
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(
       std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
@@ -165,6 +179,8 @@ class ARRAKISRHI_EXPORT ArrakisDynamicRHI
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0;
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(
       std::vector<uint32_t>& aSPIRSource) = 0;  //later-on
+
+    virtual ArrakisQueueManager* RHIRetriveQueueManager() = 0;
 
     virtual ArrakisPipeline* RHICreatePipeline(
       ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
@@ -188,7 +204,7 @@ class ARRAKISRHI_EXPORT ArrakisDynamicRHI
     virtual ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
                                            void* aWindow) = 0;
     virtual void RHIResizeViewport() = 0;  //add functionality for pixel format
-    virtual void RHISetContext(ArrakisWindow* aWindow) = 0;
+    virtual ArrakisRHIContext* RHISetContext(ArrakisWindow* aWindow) = 0;
     //TODO: should have tick function?
 
     //For debug and user feeling
@@ -221,8 +237,8 @@ inline ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const c
     return gDynamicRHI->RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
 }
 
-inline void RHISetContext(ArrakisWindow* aWindow) {
-    gDynamicRHI->RHISetContext(aWindow);
+inline ArrakisRHIContext* RHISetContext(ArrakisWindow* aWindow) {
+    return gDynamicRHI->RHISetContext(aWindow);
 }
 
 inline ArrakisComputeContext* RHIGetDefaultComputeContext() {

@@ -6,9 +6,12 @@
 #include <cassert>
 #include <memory>
 #include <unordered_map>
+//#include <vector>
 
 static std::unordered_map<std::string, std::shared_ptr<ArrakisFrameGraphTMP::ArrakisCallback> >
   gArrakisFramegraphCallbacks;
+
+//static std::vector
 
 ArrakisFrameGraph::ArrakisFrameGraph() {
 }
@@ -21,11 +24,11 @@ void ArrakisFrameGraph::AddRenderModuleCallbacks(
     mResources.push_back(aResources);
 }
 
-void ArrakisFrameGraph::Build() {
+void ArrakisFrameGraph::Build(ArrakisCommandQueue* aQueue) {
     ArrakisFrameGraphBuilder vBuilder;
     for (uint32_t i = 0; i < mArrakisCallbacks.size(); ++i) {
         auto mCallback = gArrakisFramegraphCallbacks.find(mArrakisCallbacks[i])->second;
-        mCallback->Build(vBuilder);
+        mCallback->Build(vBuilder, aQueue);
         const ArrakisModuleResources& vResources = mResources[i];
         for (uint32_t j = 0; j < i; ++j) {  //protoype
             const ArrakisModuleResources& vResources2 = mResources[j];
@@ -55,11 +58,11 @@ void ArrakisFrameGraph::Build() {
     }
 }
 
-/*void ArrakisFrameGraph::Execute(const ArrakisRenderPassResource& aResources,
+void ArrakisFrameGraph::Execute(const ArrakisRenderPassResource& aResources,
                                 ArrakisRenderContext* aRenderContext) {
     ArrakisFrameGraphExecutor vExecutor;
     for (uint32_t i = 0; i < mArrakisCallbacks.size(); ++i) {
         auto mCallback = gArrakisFramegraphCallbacks.find(mArrakisCallbacks[i])->second;
         mCallback->Execute(aResources, aRenderContext);
     }
-}*/
+}

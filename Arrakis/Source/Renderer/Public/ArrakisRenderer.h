@@ -1,4 +1,6 @@
 #pragma once
 #include <arrakisrenderer_export.h>
 
-extern ARRAKISRENDERER_EXPORT void StartRenderJobs();
+class ArrakisRHIContext;
+
+extern ARRAKISRENDERER_EXPORT void StartRenderJobs(ArrakisRHIContext* aContext);

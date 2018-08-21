@@ -23,6 +23,10 @@ void ArrakisDescriptorWriteVulkan::Add(const ArrakisDescriptorSet* aDescSet,
     vDescriptorWrite.dstArrayElement = 0;
     vDescriptorWrite.descriptorCount = 1;
     vDescriptorWrite.descriptorType = vBufferVulkan->getDescriptorType();
+    if (vDescriptorWrite.descriptorType == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC
+        || VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC) {
+        mOffsets.insert(OffsetData{vDescriptorWrite.dstBinding, aBuffer});
+    }
     vDescriptorWrite.pImageInfo = VK_NULL_HANDLE;
     vDescriptorWrite.pTexelBufferView = VK_NULL_HANDLE;
     vDescriptorWrite.pBufferInfo = mBufferInfos[mBufferInfos.size() - 1];
@@ -39,4 +43,10 @@ void ArrakisDescriptorWriteVulkan::Clear() {
     }
     mWrites.clear();
     mBufferInfos.clear();
+}
+
+std::vector<uint32_t> ArrakisDescriptorWriteVulkan::getOffsets() const {
+    std::vector<uint32_t> vRet(mOffsets.size());
+    std::fill(vRet.begin(), vRet.end(), 0);
+    return vRet;
 }

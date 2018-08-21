@@ -56,6 +56,9 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
     ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation,
                                           ArrakisBufferBlock* aBlock,
                                           uint64_t aSize = 0) final override;
+    ArrakisCommandBuffer* RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) final override;
+
+    ArrakisQueueManager* RHIRetriveQueueManager() final override;
 
     ArrakisPipelineLayout* RHICreatePipelineLayout(
       ArrakisDescriptorSetLayout* aLayout) final override;
@@ -87,7 +90,7 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
     ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
                                    void* aWindow) final override;
     void RHIResizeViewport() final override;
-    void RHISetContext(ArrakisWindow* aWindow) final override;
+    ArrakisRHIContext* RHISetContext(ArrakisWindow* aWindow) final override;
 
     void RHISuspendRendering() final override;
     void RHIResumeRendering() final override;

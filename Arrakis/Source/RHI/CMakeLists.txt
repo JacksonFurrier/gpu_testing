@@ -6,6 +6,7 @@ add_library(ArrakisRHI SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisDynamicRHIW32.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisWindow.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRHIContext.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisQueueManager.cxx
 )
 
 include(GenerateExportHeader)

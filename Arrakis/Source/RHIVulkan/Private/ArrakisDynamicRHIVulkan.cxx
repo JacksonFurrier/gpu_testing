@@ -1,11 +1,15 @@
 #include "ArrakisDynamicRHIVulkan.h"
+
 #include "ArrakisBufferVulkan.h"
+#include "ArrakisCommandBufferVulkan.h"
+#include "ArrakisCommandQueueVulkan.h"
 #include "ArrakisDescriptorPoolVulkan.h"
 #include "ArrakisDescriptorSetLayoutVulkan.h"
 #include "ArrakisDescriptorSetVulkan.h"
 #include "ArrakisDescriptorWriteVulkan.h"
 #include "ArrakisPipelineLayoutVulkan.h"
 #include "ArrakisPipelineVulkan.h"
+#include "ArrakisQueueManagerVulkan.h"
 #include "ArrakisRHIContextVulkan.h"
 #include "ArrakisRenderContextVulkan.h"
 #include "ArrakisShaderStageInfoVulkan.h"
@@ -99,9 +103,14 @@ ArrakisWindow* ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_
 void ArrakisDynamicRHIVulkan::RHIResizeViewport() {
 }
 
-void ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow) {
+ArrakisRHIContext* ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow) {
     auto* vContext = new ArrakisRHIContextVulkan(RHIGetDefaultContext());
     aWindow->mContext = vContext;
+    return vContext;
+}
+
+ArrakisQueueManager* ArrakisDynamicRHIVulkan::RHIRetriveQueueManager() {
+    return mDevice->GetQueueManager();
 }
 
 void ArrakisDynamicRHIVulkan::RHISuspendRendering() {
@@ -208,4 +217,8 @@ ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(
 
 ArrakisDescriptorWrite* ArrakisDynamicRHIVulkan::RHICreateDescriptorWrite() {
     return new ArrakisDescriptorWriteVulkan(mDevice);
+}
+
+ArrakisCommandBuffer* ArrakisDynamicRHIVulkan::RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) {
+    return new ArrakisCommandBufferVulkan(mDevice, static_cast<ArrakisCommandQueueVulkan*>(aQueue));
 }

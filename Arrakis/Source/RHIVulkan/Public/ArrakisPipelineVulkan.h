@@ -13,6 +13,8 @@ class ArrakisPipelineVulkan : public ArrakisPipeline
 
     ~ArrakisPipelineVulkan();
 
+    VkPipeline getPipeline() const { return mPipeline; }
+
   private:
     VkPipeline mPipeline;
 

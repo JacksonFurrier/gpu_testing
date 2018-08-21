@@ -24,10 +24,15 @@ void ArrakisPhotonTracerModule::AddPhotonTracerPass(
   ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders) {
     ArrakisModuleResources vResources(aShaders);
     const std::string vModuleName = "PhotonTracer";
+
+    //TODO Store this better
+    ArrakisFrameGraphBuilder::ModuleData* vModuleData = new ArrakisFrameGraphBuilder::ModuleData;
+
     const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisPhotonTracerData>(
       vModuleName,
-      [&](ArrakisFrameGraphBuilder& aBuilder)  // Setup - Compile
-      { aBuilder.CreateResources(aShaders); },
+      [&](ArrakisFrameGraphBuilder& aBuilder,
+          ArrakisCommandQueue* aQueue)  // Setup - Compile
+      { *vModuleData = aBuilder.CreateResources(aQueue, aShaders); },
       [=](const ArrakisRenderPassResource& aResources,
           ArrakisRenderContext* aRenderContext)  //Execute
       { DispatchPhotonTracer(aRenderContext, aResources); },

@@ -1,5 +1,9 @@
 #include "ArrakisRenderContextVulkan.h"
+
 #include <assert.h>
+
+#include "ArrakisCommandQueueVulkan.h"
+#include "ArrakisQueueManagerVulkan.h"
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #    define U_ASSERT_ONLY __attribute__((unused))
@@ -12,36 +16,49 @@ ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* 
     mDevice(aRHI->mDevice),
     mBackbufferCount(2)  //default
 {
-    CreateCommandPool();
+    //CreateCommandPool();
+    //graphics queue, not thread safe
+    mPresentQueue = static_cast<ArrakisCommandQueueVulkan*>(
+      mDevice->GetQueueManager()->GetCommandQueue(ArrakisQueueManager::GRAPHICS_BIT, false));
+    //compute and transfer queue, thread safe
+    mGlobalComputeQueue =
+      static_cast<ArrakisCommandQueueVulkan*>(mDevice->GetQueueManager()->GetCommandQueue(
+        ArrakisQueueManager::COMPUTE_BIT | ArrakisQueueManager::TRANSFER_BIT, true));
     CreateBackbuffers();
 }
 
 ArrakisRenderContextVulkan::~ArrakisRenderContextVulkan() {
 }
 
-void ArrakisRenderContextVulkan::CreateCommandPool() {
-    VkResult U_ASSERT_ONLY vResult;
-
-    const uint8_t vGraphics = QueueIndex::Graphics;
-    const uint8_t vCompute = QueueIndex::Compute;
-    const uint8_t vTransfer = QueueIndex::Transfer;
-
-    const auto* vDevice = mRHI->mDevice;
-
-    VkCommandPoolCreateInfo vPoolInfo = {};
-    vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-    vPoolInfo.queueFamilyIndex = vDevice->mQueueFamily[vCompute];
-
-    vResult = vkCreateCommandPool(vDevice->GetDevice(), &vPoolInfo, nullptr, &mComputePool);
-    assert(vResult == VK_SUCCESS);
-
-    vPoolInfo = {};
-    vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-    vPoolInfo.queueFamilyIndex = vDevice->mQueueFamily[vGraphics];
-
-    vResult = vkCreateCommandPool(vDevice->GetDevice(), &vPoolInfo, nullptr, &mGraphicsPool);
-    assert(vResult == VK_SUCCESS);
+ArrakisCommandQueueVulkan* ArrakisRenderContextVulkan::GetGlobalComputeQueue() const {
+    return mGlobalComputeQueue;
 }
+
+// void ArrakisRenderContextVulkan::CreateCommandPool() {
+//     VkResult U_ASSERT_ONLY vResult;
+
+//     const uint8_t vGraphics = QueueIndex::Graphics;
+//     const uint8_t vCompute = QueueIndex::Compute;
+//     const uint8_t vTransfer = QueueIndex::Transfer;
+
+//     const auto* vDevice = mRHI->mDevice;
+
+//     /*VkCommandPoolCreateInfo vPoolInfo = {};
+//     vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+//     vPoolInfo.queueFamilyIndex = vDevice->mQueueFamily[vCompute];
+
+//     vResult = vkCreateCommandPool(vDevice->GetDevice(), &vPoolInfo, nullptr, &mComputePool);
+//     assert(vResult == VK_SUCCESS);
+
+//     vPoolInfo = {};
+//     vPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+//     vPoolInfo.queueFamilyIndex = vDevice->mQueueFamily[vGraphics];
+
+//     vResult = vkCreateCommandPool(vDevice->GetDevice(), &vPoolInfo, nullptr, &mGraphicsPool);
+//     assert(vResult == VK_SUCCESS);*/
+
+//     //TODO
+// }
 
 void ArrakisRenderContextVulkan::CreateBackbuffers() {
     VkResult U_ASSERT_ONLY vResult;
@@ -111,11 +128,18 @@ void ArrakisRenderContextVulkan::Present() {
     vPresentInfo.pSwapchains = &mSwapchain;
     vPresentInfo.pImageIndices = &vBuffer.mImageIndex;
 
-    vResult = vkQueuePresentKHR(mPresentQueue, &vPresentInfo);
+    //Lock is not neccessary if it is ensured that the queue is not concurrent
+    mPresentQueue->ManualLock();
+    //This can be done in advance to avoid pointer usage
+    auto vQueue = mPresentQueue->ManualGetQueue();
+
+    vResult = vkQueuePresentKHR(vQueue, &vPresentInfo);
     assert(vResult == VK_SUCCESS);
 
-    vResult = vkQueueSubmit(mPresentQueue, 0, nullptr, vBuffer.mPresentFence);
+    vResult = vkQueueSubmit(vQueue, 0, nullptr, vBuffer.mPresentFence);
     assert(vResult == VK_SUCCESS);
+
+    mPresentQueue->ManualUnlock();
 
     mBackbuffers.push(vBuffer);
 }
@@ -129,7 +153,34 @@ void ArrakisRenderContextVulkan::RHISetComputeShader() {
 void ArrakisRenderContextVulkan::RHIDispatchComputeShader(uint32_t aGroupSizeX,
                                                           uint32_t aGroupSizeY,
                                                           uint32_t aGroupSizeZ) const {
-    vkCmdDispatch(mCommandBuffer, aGroupSizeX, aGroupSizeY, aGroupSizeZ);
+    /*VkCommandBufferAllocateInfo allocInfo = {};
+    allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    allocInfo.commandPool = mComputePool;
+    allocInfo.commandBufferCount = 1;
+    VkCommandBuffer vCommandBuffer;
+    vkAllocateCommandBuffers(mRHI->mDevice->GetDevice(), &allocInfo, &vCommandBuffer);
+    VkCommandBufferBeginInfo beginInfo = {};
+    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    vkBeginCommandBuffer(vCommandBuffer, &beginInfo);
+
+    vkCmdBindPipeline(vCommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
+
+    std::vector<VkDescriptorSet> sets = {descriptorSet};
+    vkCmdBindDescriptorSets(vCommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, 0,
+                            sets.size(), sets.data(), 0, nullptr);
+
+    vkCmdDispatch(vCommandBuffer, aGroupSizeX, aGroupSizeY, aGroupSizeZ);
+
+    vkEndCommandBuffer(vCommandBuffer);
+    VkSubmitInfo submitInfo = {};
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = &vCommandBuffer;
+    vkQueueSubmit(queue, 1, &submitInfo, VK_NULL_HANDLE);
+    vkQueueWaitIdle(queue);
+    vkFreeCommandBuffers(mRHI->mDevice->GetDevice(), mComputePool, 1, &vCommandBuffer);*/
 }
 
 void ArrakisRenderContextVulkan::RHIDispatchIndirectComputeShader() {

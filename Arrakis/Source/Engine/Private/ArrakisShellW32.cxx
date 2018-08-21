@@ -25,14 +25,16 @@ void ArrakisShellW32::InitRenderingEnvironment() {
       1920, 1080, "Arrakis", nullptr);  //get here info about max resolution on current platform
 
     //get function to create a context
-    auto vArrakisMakeContext = Windows::LoadFunction<void (*)(ArrakisWindow*)>(
-      "ArrakisRHId.dll", "?MakeContext@@YAXPEAVArrakisWindow@@@Z");
-    vArrakisMakeContext(vWindow);  //create context with current window
+    //?MakeContext@@YAXPEAVArrakisWindow@@@Z
+    auto vArrakisMakeContext = Windows::LoadFunction<ArrakisRHIContext* (*)(ArrakisWindow*)>(
+      "ArrakisRHId.dll", "?MakeContext@@YAPEAVArrakisRHIContext@@PEAVArrakisWindow@@@Z");
+    auto vContext = vArrakisMakeContext(vWindow);  //create context with current window
 
     //Load and Start render jobs!
-    auto vArrakisStartRenderJobs =
-      Windows::LoadFunction<void (*)()>("ArrakisRendererd.dll", "?StartRenderJobs@@YAXXZ");
-    vArrakisStartRenderJobs();
+    //?StartRenderJobs@@YAXXZ
+    auto vArrakisStartRenderJobs = Windows::LoadFunction<void (*)(ArrakisRHIContext*)>(
+      "ArrakisRendererd.dll", "?StartRenderJobs@@YAXPEAVArrakisRHIContext@@@Z");
+    vArrakisStartRenderJobs(vContext);
 }
 
 void ArrakisShellW32::Run() {
