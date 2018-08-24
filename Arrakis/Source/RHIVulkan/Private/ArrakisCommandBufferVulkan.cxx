@@ -11,7 +11,7 @@
 
 void ArrakisCommandBufferVulkan::StartRecording(BufferUsageType aType) {
     mQueue->ManualLock();
-    assert(mDescriptorWrite != nullptr);
+    //assert(mDescriptorWrite != nullptr);
     mRecording = true;
     UpdateBuffers();
 
@@ -31,7 +31,6 @@ void ArrakisCommandBufferVulkan::StartRecording(BufferUsageType aType) {
             mCommandPool = mQueue->ManualGetPool();
             break;
     }
-    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 
     VkCommandBufferAllocateInfo allocInfo = {};
     allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
@@ -68,8 +67,12 @@ void ArrakisCommandBufferVulkan::BindPipeline(ArrakisPipeline* aPipeline) {
     assert(mRecording);
 #endif
     auto vPipeline = static_cast<ArrakisPipelineVulkan*>(aPipeline);
-    vkCmdBindPipeline(mCommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE,
-                      vPipeline->getPipeline());  //TODO: graphics pipeline
+    if (vPipeline->GetType() == ArrakisPipeline::COMPUTEPIPELINE)
+        vkCmdBindPipeline(mCommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE,
+                          vPipeline->getPipeline());  //TODO: graphics pipeline
+    else
+        vkCmdBindPipeline(mCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                          vPipeline->getPipeline());  //TODO: graphics pipeline
 }
 
 void ArrakisCommandBufferVulkan::BindDescriptorSet(

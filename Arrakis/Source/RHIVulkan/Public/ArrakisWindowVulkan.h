@@ -1,11 +1,29 @@
 #include "ArrakisWindow.h"
 
+#include "ArrakisDeviceVulkan.h"
+
 class ArrakisWindowVulkan final : public ArrakisWindow
 {
   public:
-    ArrakisWindowVulkan();
+    ArrakisWindowVulkan(const char* aName, uint32_t aWidth, uint32_t aHeight);
 
     ~ArrakisWindowVulkan();
 
+    const char* const* GetRequiredExtensions() const override;
+    uint32_t GetRequiredExtensionCount() const override;
+    void CreateSurface(VkInstance aInstance);
+
+    VkSurfaceKHR& GetSurface() { return mSurface; }
+    const VkSurfaceKHR& GetSurface() const { return mSurface; }
+
+  protected:
+    void InitWindow(const char* aName, uint32_t aWidth, uint32_t aHeight) override;
+
   private:
+    void* mWindowHandle;
+    VkSurfaceKHR mSurface = VK_NULL_HANDLE;
+
+    VkInstance mInstance;
+
+    std::vector<const char*> mExtensions;
 };

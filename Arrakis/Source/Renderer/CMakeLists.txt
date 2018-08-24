@@ -4,6 +4,7 @@ add_library(ArrakisRenderer SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBlackBoard.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisImGuiRenderModule.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisPhotonTracerModule.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisRenderModule.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphBuilder.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphExecutor.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
@@ -33,6 +34,8 @@ find_library(ArrakisRHI_Static NAMES
              ArrakisRHI HINTS "${CMAKE_BINARY_DIR}/Arrakis/Source/RHI"
 )
 
+find_package(Threads REQUIRED)
+
 set_target_properties(ArrakisRenderer
                       PROPERTIES
                       DEFINE_SYMBOL "ArrakisRenderer_EXPORTS"
@@ -42,4 +45,4 @@ set_target_properties(ArrakisRenderer
                      PROPERTIES 
                      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
 
-target_link_libraries(ArrakisRenderer ArrakisRHI)
+target_link_libraries(ArrakisRenderer ArrakisRHI ${CMAKE_THREAD_LIBS_INIT})

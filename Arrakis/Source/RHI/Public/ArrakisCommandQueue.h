@@ -7,6 +7,7 @@ class ArrakisCommandBuffer;
 class ArrakisCommandQueue
 {
   public:
+    ArrakisCommandQueue(uint32_t aFamilyIndex) : mFamilyIndex(aFamilyIndex) {}
     virtual ~ArrakisCommandQueue() = default;
 
     virtual void Execute(ArrakisCommandBuffer* aBuffer) = 0;
@@ -20,7 +21,10 @@ class ArrakisCommandQueue
 
     uint32_t GetAssignedCount() const { return mAssignedCount; }
 
+    uint32_t GetFamilyIndex() const { return mFamilyIndex; }
+
   private:
+    const uint32_t mFamilyIndex;
     // number of threads this is used by
     uint32_t mAssignedCount = 0;
 };

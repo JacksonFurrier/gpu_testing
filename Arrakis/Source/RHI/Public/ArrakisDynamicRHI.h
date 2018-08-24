@@ -38,6 +38,10 @@ class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
     virtual void RHISubmitCommandsHint() = 0;  //submission of command buffer to the GPU
 };
 
+class ArrakisWindow;
+class ArrakisQueueManager;
+class ArrakisCommandQueue;
+
 //Interface
 class ArrakisRenderContext : public ArrakisComputeContext
 {
@@ -102,15 +106,18 @@ class ArrakisRenderContext : public ArrakisComputeContext
     virtual void RHIDrawIndexedIndirect() = 0;
     virtual void RHIDrawIndexedPrimitive() = 0;
     virtual void RHIDrawIndexedPrimitiveIndirect() = 0;
+    virtual void RHISetSurface(ArrakisWindow* aWindow) = 0;
+    virtual void RHISetPipeline(ArrakisPipeline* aPipeline) = 0;
 
-    //and further mor useless functionality...
+    virtual ArrakisCommandQueue* RHIGetGlobalComputeQueue() const = 0;
+
+    //and further more useless functionality...
 };
 
 class ArrakisWindow;
 class ArrakisShaderStageInfo;
 class ArrakisPipeline;
 class ArrakisRHIContext;
-class ArrakisCommandQueue;
 class ArrakisBuffer;
 class ArrakisCommandBuffer;
 class ArrakisDescriptorPool;
@@ -119,14 +126,14 @@ class ArrakisDescriptorSetLayout;
 class ArrakisDescriptorWrite;
 class ArrakisPipelineLayout;
 class ArrakisShaderTransformed;
-class ArrakisQueueManager;
+
 //Huge interface
 class ARRAKISRHI_EXPORT ArrakisDynamicRHI
 {
   public:
     virtual ~ArrakisDynamicRHI() {}
 
-    virtual void RHIInit() = 0;
+    virtual void RHIInit(ArrakisWindow* aWindow) = 0;
     virtual void RHIPostInit() {}
     virtual void RHIShutdown() = 0;
 
@@ -183,8 +190,8 @@ class ARRAKISRHI_EXPORT ArrakisDynamicRHI
     virtual ArrakisQueueManager* RHIRetriveQueueManager() = 0;
 
     virtual ArrakisPipeline* RHICreatePipeline(
-      ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
-      const std::vector<ArrakisShaderStageInfo*>& aInfo) = 0;
+      ArrakisRHIContext* aContext, ArrakisPipeline::PipelineType aType,
+      ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*>& aInfo) = 0;
     virtual void RHICreateRenderPass() = 0;
 
     virtual void RHICreateIndexBuffer() = 0;

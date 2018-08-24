@@ -12,6 +12,7 @@ class ArrakisRenderContext;
 class ArrakisRenderPassResource;
 class ArrakisModuleResources;
 class ArrakisCommandQueue;
+class ArrakisRHIContext;
 
 namespace ArrakisFrameGraphTMP
 {
@@ -19,9 +20,10 @@ struct ArrakisCallback
 {
     virtual ~ArrakisCallback() {}
 
-    virtual void Build(ArrakisFrameGraphBuilder& aBuilder, ArrakisCommandQueue* aQueue) = 0;
-    virtual void Execute(const ArrakisRenderPassResource& aResources,
-                         ArrakisRenderContext* aRenderContext) = 0;
+    virtual void Build(ArrakisFrameGraphBuilder& aBuilder, ArrakisRHIContext* aContext,
+                       ArrakisCommandQueue* aQueue) = 0;
+    virtual void Execute(const ArrakisRenderPassResource& aResources, ArrakisRHIContext* aContext,
+                         ArrakisCommandQueue* aQueue) = 0;
 };
 
 template <typename LambdaSetup, typename LambdaExecute>
@@ -36,12 +38,13 @@ struct ArrakisFrameGraphCallback final
     using LambdaSetup::operator();
     using LambdaExecute::operator();
 
-    void Build(ArrakisFrameGraphBuilder& aBuilder, ArrakisCommandQueue* aQueue) override {
-        (*this)(aBuilder, aQueue);
+    void Build(ArrakisFrameGraphBuilder& aBuilder, ArrakisRHIContext* aContext,
+               ArrakisCommandQueue* aQueue) override {
+        (*this)(aBuilder, aContext, aQueue);
     }
-    void Execute(const ArrakisRenderPassResource& aResources,
-                 ArrakisRenderContext* aRenderContext) override {
-        (*this)(aResources, aRenderContext);
+    void Execute(const ArrakisRenderPassResource& aResources, ArrakisRHIContext* aContext,
+                 ArrakisCommandQueue* aQueue) override {
+        (*this)(aResources, aContext, aQueue);
     }
 };
 
@@ -78,8 +81,9 @@ class ArrakisFrameGraph
         }
     }
 
-    void Build(ArrakisCommandQueue* aQueue);
-    void Execute(const ArrakisRenderPassResource& aResources, ArrakisRenderContext* aRenderContext);
+    void Build(ArrakisRHIContext* aContext, ArrakisCommandQueue* aQueue);
+    void Execute(const ArrakisRenderPassResource& aResources, ArrakisRHIContext* aContext,
+                 ArrakisCommandQueue* aQueue);
 
     //it should have these types here
     //std::vector<> mResourceHandles;

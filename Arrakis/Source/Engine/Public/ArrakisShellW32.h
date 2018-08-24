@@ -5,6 +5,9 @@
 #include <memory>
 #include <thread>
 
+class ArrakisWindow;
+class ArrakisRHIContext;
+
 class ArrakisShellW32 : public ArrakisShell
 {
   public:
@@ -15,6 +18,9 @@ class ArrakisShellW32 : public ArrakisShell
 
     void Run() override;
     void Quit() override;
+
+    ArrakisWindow* mWindow;
+    ArrakisRHIContext* mContext;
 
     ~ArrakisShellW32();
 

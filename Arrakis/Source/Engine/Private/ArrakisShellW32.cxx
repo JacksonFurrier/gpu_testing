@@ -2,7 +2,10 @@
 #include "ArrakisRHI.h"
 #include "ArrakisRHIContext.h"
 #include "ArrakisRenderer.h"
+#include "ArrakisWindow.h"
 #include "Windows/LibraryUtilitiesWindows.h"
+
+#include <iostream>
 
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName) {
     InitRenderingEnvironment();
@@ -21,27 +24,28 @@ void ArrakisShellW32::InitRenderingEnvironment() {
     auto vArrakisCreateWindow =
       Windows::LoadFunction<ArrakisWindow* (*)(uint32_t, uint32_t, const char*, ArrakisWindow*)>(
         "ArrakisRHId.dll", "?ContextCreateWindow@@YAPEAVArrakisWindow@@IIPEBDPEAX@Z");
-    auto* vWindow = vArrakisCreateWindow(
+    mWindow = vArrakisCreateWindow(
       1920, 1080, "Arrakis", nullptr);  //get here info about max resolution on current platform
 
+    //Create vulkan instance
+    auto vArrakisRHICreateDevice = Windows::LoadFunction<void (*)(ArrakisWindow*)>(
+      "ArrakisRHId.dll", "?ArrakisRHICreateDevice@@YAXPEAVArrakisWindow@@@Z");
+    vArrakisRHICreateDevice(mWindow);
+
     //get function to create a context
-    //?MakeContext@@YAXPEAVArrakisWindow@@@Z
     auto vArrakisMakeContext = Windows::LoadFunction<ArrakisRHIContext* (*)(ArrakisWindow*)>(
       "ArrakisRHId.dll", "?MakeContext@@YAPEAVArrakisRHIContext@@PEAVArrakisWindow@@@Z");
-    auto vContext = vArrakisMakeContext(vWindow);  //create context with current window
+    mContext = vArrakisMakeContext(mWindow);  //create context with current window
 
     //Load and Start render jobs!
-    //?StartRenderJobs@@YAXXZ
     auto vArrakisStartRenderJobs = Windows::LoadFunction<void (*)(ArrakisRHIContext*)>(
       "ArrakisRendererd.dll", "?StartRenderJobs@@YAXPEAVArrakisRHIContext@@@Z");
-    vArrakisStartRenderJobs(vContext);
+    vArrakisStartRenderJobs(mContext);
 }
 
 void ArrakisShellW32::Run() {
     while (true) {
-        //MSG passing here
-
-        break;  //just for testing
+        std::cout << "main thread running..." << std::endl;
     }
 }
 

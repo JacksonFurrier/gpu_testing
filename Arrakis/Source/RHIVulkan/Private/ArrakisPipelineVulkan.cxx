@@ -1,14 +1,18 @@
 #include "ArrakisPipelineVulkan.h"
+
 #include <cassert>
+
 #include "ArrakisPipelineLayoutVulkan.h"
+#include "ArrakisRHIContextVulkan.h"
+#include "ArrakisRenderContextVulkan.h"
 #include "ArrakisShaderStageInfoVulkan.h"
 
 ArrakisPipelineVulkan::ArrakisPipelineVulkan(
-  ArrakisDeviceVulkan* aDevice, PipelineType aType, ArrakisPipelineLayoutVulkan* aLayout,
-  const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo)
+  ArrakisDeviceVulkan* aDevice, ArrakisRHIContext* aContext, PipelineType aType,
+  ArrakisPipelineLayoutVulkan* aLayout, const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo)
   : ArrakisPipeline(aType) {
     if (aType == GRAPHICSPIPELINE) {
-        CreateGraphicsPipeline(aDevice, aLayout, aInfo);
+        CreateGraphicsPipeline(aDevice, aContext, aLayout, aInfo);
     }
     else {
         CreateComputePipeline(aDevice, aLayout, aInfo);
@@ -19,9 +23,128 @@ ArrakisPipelineVulkan::~ArrakisPipelineVulkan() {
 }
 
 void ArrakisPipelineVulkan::CreateGraphicsPipeline(
-  ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout,
+  ArrakisDeviceVulkan* aDevice, ArrakisRHIContext* aContext, ArrakisPipelineLayoutVulkan* aLayout,
   const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo) {
-    //TODO
+    ArrakisRHIContextVulkan* vContext = static_cast<ArrakisRHIContextVulkan*>(aContext);
+    auto vRenderContext = static_cast<ArrakisRenderContextVulkan*>(vContext->getRendererContext());
+    VkResult U_ASSERT_ONLY vResult;
+
+    // Get Shader stages
+    std::vector<VkPipelineShaderStageCreateInfo> vVertShaderStageInfos;
+    std::transform(aInfo.cbegin(), aInfo.cend(),
+                   std::inserter(vVertShaderStageInfos, vVertShaderStageInfos.end()),
+                   [](ArrakisShaderStageInfoVulkan* info) { return info->getStage(); });
+
+    // Vertex input info
+    VkPipelineVertexInputStateCreateInfo vVertexInputInfo = {};
+    vVertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    vVertexInputInfo.vertexBindingDescriptionCount = 0;
+    vVertexInputInfo.pVertexBindingDescriptions = nullptr;  // Optional
+    vVertexInputInfo.vertexAttributeDescriptionCount = 0;
+    vVertexInputInfo.pVertexAttributeDescriptions = nullptr;  // Optional
+
+    //Inout assembly
+    VkPipelineInputAssemblyStateCreateInfo vInputAssembly = {};
+    vInputAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    vInputAssembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+    vInputAssembly.primitiveRestartEnable = VK_FALSE;
+
+    // TODO
+    VkExtent2D vTODOExtent;
+    vTODOExtent.width = 1920;
+    vTODOExtent.height = 1080;
+
+    //Viewport and scissor
+    VkViewport vViewport = {};
+    vViewport.x = 0.0f;
+    vViewport.y = 0.0f;
+    vViewport.width = vTODOExtent.width;
+    vViewport.height = vTODOExtent.height;
+    vViewport.minDepth = 0.0f;
+    vViewport.maxDepth = 1.0f;
+    VkRect2D vScissor = {};
+    vScissor.offset = {0, 0};
+    vScissor.extent = vTODOExtent;
+    VkPipelineViewportStateCreateInfo vViewportState = {};
+    vViewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+    vViewportState.viewportCount = 1;
+    vViewportState.pViewports = &vViewport;
+    vViewportState.scissorCount = 1;
+    vViewportState.pScissors = &vScissor;
+
+    //Rasterizer
+    VkPipelineRasterizationStateCreateInfo vRasterizer = {};
+    vRasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    vRasterizer.depthClampEnable = VK_FALSE;
+    vRasterizer.rasterizerDiscardEnable = VK_FALSE;
+    vRasterizer.polygonMode = VK_POLYGON_MODE_FILL;
+    vRasterizer.lineWidth = 1.0f;
+    vRasterizer.cullMode = VK_CULL_MODE_NONE;
+    vRasterizer.frontFace = VK_FRONT_FACE_CLOCKWISE;
+    vRasterizer.depthBiasEnable = VK_FALSE;
+    vRasterizer.depthBiasConstantFactor = 0.0f;  // Optional
+    vRasterizer.depthBiasClamp = 0.0f;           // Optional
+    vRasterizer.depthBiasSlopeFactor = 0.0f;     // Optional
+
+    //Multisampling
+    VkPipelineMultisampleStateCreateInfo vMultisampling = {};
+    vMultisampling.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+    vMultisampling.sampleShadingEnable = VK_FALSE;
+    vMultisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    vMultisampling.minSampleShading = 1.0f;           // Optional
+    vMultisampling.pSampleMask = nullptr;             // Optional
+    vMultisampling.alphaToCoverageEnable = VK_FALSE;  // Optional
+    vMultisampling.alphaToOneEnable = VK_FALSE;       // Optional
+
+    //Colour blending
+    VkPipelineColorBlendAttachmentState vColorBlendAttachment = {};
+    vColorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT
+                                           | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    vColorBlendAttachment.blendEnable = VK_FALSE;
+    vColorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_ONE;   // Optional
+    vColorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ZERO;  // Optional
+    vColorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;              // Optional
+    vColorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;   // Optional
+    vColorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;  // Optional
+    vColorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;              // Optional
+
+    VkPipelineColorBlendStateCreateInfo vColorBlending = {};
+    vColorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    vColorBlending.logicOpEnable = VK_FALSE;
+    vColorBlending.logicOp = VK_LOGIC_OP_COPY;  // Optional
+    vColorBlending.attachmentCount = 1;
+    vColorBlending.pAttachments = &vColorBlendAttachment;
+    vColorBlending.blendConstants[0] = 0.0f;  // Optional
+    vColorBlending.blendConstants[1] = 0.0f;  // Optional
+    vColorBlending.blendConstants[2] = 0.0f;  // Optional
+    vColorBlending.blendConstants[3] = 0.0f;  // Optional
+
+    //Dynamic state
+    VkDynamicState vDynamicStates[] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_LINE_WIDTH};
+
+    VkPipelineDynamicStateCreateInfo vDynamicState = {};
+    vDynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    vDynamicState.dynamicStateCount = 2;
+    vDynamicState.pDynamicStates = vDynamicStates;
+
+    VkGraphicsPipelineCreateInfo vPipelineCreateInfo = {};
+    vPipelineCreateInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+    vPipelineCreateInfo.stageCount = vVertShaderStageInfos.size();
+    vPipelineCreateInfo.pStages = vVertShaderStageInfos.data();
+    vPipelineCreateInfo.pVertexInputState = &vVertexInputInfo;
+    vPipelineCreateInfo.pInputAssemblyState = &vInputAssembly;
+    vPipelineCreateInfo.pViewportState = &vViewportState;
+    vPipelineCreateInfo.pRasterizationState = &vRasterizer;
+    vPipelineCreateInfo.pMultisampleState = &vMultisampling;
+    vPipelineCreateInfo.pDepthStencilState = nullptr;  // Optional
+    vPipelineCreateInfo.pColorBlendState = &vColorBlending;
+    vPipelineCreateInfo.pDynamicState = nullptr;  // Optional
+    vPipelineCreateInfo.layout = aLayout->getLayout();
+    vPipelineCreateInfo.renderPass = vRenderContext->GetRenderPass();
+    vPipelineCreateInfo.subpass = 0;
+    vResult = vkCreateGraphicsPipelines(aDevice->GetDevice(), VK_NULL_HANDLE, 1,
+                                        &vPipelineCreateInfo, nullptr, &mPipeline);
+    assert(vResult == VK_SUCCESS);
 }
 
 void ArrakisPipelineVulkan::CreateComputePipeline(

@@ -21,6 +21,7 @@ add_library(ArrakisRHIVulkan SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisCommandBufferVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisCommandQueueVulkan.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisQueueManagerVulkan.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisWindowVulkan.cxx
 )
 
 include(GenerateExportHeader)
@@ -46,4 +47,6 @@ set_target_properties(ArrakisRHIVulkan
                      PROPERTIES 
                      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
 
-target_link_libraries(ArrakisRHIVulkan ArrakisRHI)
+target_link_libraries(ArrakisRHIVulkan PRIVATE ${SDL2_LIBRARY} ArrakisRHI)
+
+#target_link_libraries(ArrakisRHIVulkan )

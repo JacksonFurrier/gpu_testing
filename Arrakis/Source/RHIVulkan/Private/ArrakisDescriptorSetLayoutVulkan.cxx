@@ -42,4 +42,13 @@ VkShaderStageFlags ArrakisDescriptorSetLayoutVulkan::MapToVulkanShaderStageFlags
     if (aStage == ArrakisShaderStage::COMPUTE) {
         return VK_SHADER_STAGE_COMPUTE_BIT;
     }
+    else if (aStage == ArrakisShaderStage::VERTEX) {
+        return VK_SHADER_STAGE_VERTEX_BIT;
+    }
+    else if (aStage == ArrakisShaderStage::FRAGMENT) {
+        return VK_SHADER_STAGE_FRAGMENT_BIT;
+    }
+    else {
+        assert(false);
+    }
 }

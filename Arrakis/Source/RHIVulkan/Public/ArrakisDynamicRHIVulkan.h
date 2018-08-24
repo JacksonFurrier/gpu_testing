@@ -9,6 +9,7 @@
 class ArrkisViewportVulkan;
 class ArrakisDeviceVulkan;
 class ArrakisQueueVulkan;
+class ArrakisWindow;
 
 class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 {
@@ -16,11 +17,11 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
     ArrakisDynamicRHIVulkan();
     ~ArrakisDynamicRHIVulkan();
 
-    void RHIInit() final override;
+    void RHIInit(ArrakisWindow* aWindow) final override;
     void RHIPostInit() final override {}
     void RHIShutdown() final override;
 
-    void InitInstance();
+    void InitInstance(ArrakisWindow* aWindow);
 
     void RHICreateSmaplerState() final override;
     void RHICreateRasterizerState() final override;
@@ -71,7 +72,8 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
     ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) final override;
 
     virtual ArrakisPipeline* RHICreatePipeline(
-      ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
+      ArrakisRHIContext* aContext, ArrakisPipeline::PipelineType aType,
+      ArrakisPipelineLayout* aLayout,
       const std::vector<ArrakisShaderStageInfo*>& aInfo) final override;
 
     void RHICreateRenderPass() final override;
@@ -114,7 +116,7 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 
     std::string mApplicationName;
 
-    void CreateInstance();
+    void CreateInstance(ArrakisWindow* aWindow);
     void LoadVulkanFunctions(VkInstance aInstance) const;
     // void InitGPU(VkDevice aDevice);
     // void InitDevice(VkDevice aDevice);

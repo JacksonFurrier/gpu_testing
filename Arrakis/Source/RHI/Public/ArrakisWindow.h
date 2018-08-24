@@ -12,15 +12,19 @@ class ARRAKISRHI_EXPORT ArrakisWindow
 
     //swap buffers functionality needed?
 
-    virtual ~ArrakisWindow();
+    virtual ~ArrakisWindow() = default;
+    virtual const char* const* GetRequiredExtensions() const = 0;
+    virtual uint32_t GetRequiredExtensionCount() const = 0;
 
     ArrakisRHIContext* mContext;
-    void* mWindowHandle;
+
+    uint32_t GetWidth() const { return mWidth; }
+    uint32_t GetHeight() const { return mHeight; }
 
   protected:
-    void InitWindow(const char* aName, uint32_t aWidth, uint32_t aHeight);
+    virtual void InitWindow(const char* aName, uint32_t aWidth, uint32_t aHeight) = 0;
 
-    uint32_t mWidht;
+    uint32_t mWidth;
     uint32_t mHeight;
     const char* mName;
 };

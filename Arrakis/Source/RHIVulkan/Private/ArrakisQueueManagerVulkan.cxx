@@ -68,7 +68,7 @@ ArrakisCommandQueue* ArrakisQueueManagerVulkan::GetCommandQueue(QueueProperties 
     // uint32_t vExclusive = GetQueueCount(aUsage, true);
     // uint32_t vConcurrent = vTotal - vExclusive;
     std::lock_guard<std::mutex> vLock(mQueueQueryMutex);
-    ArrakisCommandQueue* ret = nullptr;
+    ArrakisCommandQueueVulkan* ret = nullptr;
     if (!aConcurrent) {
         QueueProperties vBestProps;
         for (auto& family : mQueueFamilies) {
@@ -95,6 +95,7 @@ ArrakisCommandQueue* ArrakisQueueManagerVulkan::GetCommandQueue(QueueProperties 
                 vBestProps = family.mProperties;
             }
         }
+        assert(ret != nullptr && ret->isConcurrent());
     }
     assert(ret != nullptr);  // should not be possible
     ret->Assign();

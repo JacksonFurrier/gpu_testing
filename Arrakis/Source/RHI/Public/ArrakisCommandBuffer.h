@@ -34,8 +34,11 @@ class ArrakisCommandBuffer
     }
 
   protected:
-    ArrakisDescriptorWrite* mDescriptorWrite;
-    void UpdateBuffers() { mDescriptorWrite->Write(); }
+    ArrakisDescriptorWrite* mDescriptorWrite = nullptr;
+    void UpdateBuffers() {
+        if (mDescriptorWrite != nullptr)
+            mDescriptorWrite->Write();
+    }
 
   private:
 };

@@ -28,6 +28,8 @@ class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
     VkCommandBuffer& getBuffer() { return mCommandBuffer; }
     const VkCommandBuffer& getBuffer() const { return mCommandBuffer; }
 
+    VkCommandBuffer GetCommandBuffer() const { return mCommandBuffer; }
+
   private:
     const ArrakisDeviceVulkan* mDevice;
     ArrakisCommandQueueVulkan* mQueue;

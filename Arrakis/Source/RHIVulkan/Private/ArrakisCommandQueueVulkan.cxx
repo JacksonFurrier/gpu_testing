@@ -21,7 +21,7 @@ void ArrakisCommandQueueVulkan::WaitForIdle() {
 
 ArrakisCommandQueueVulkan::ArrakisCommandQueueVulkan(VkDevice aDevice, VkQueue aQueue,
                                                      uint32_t aQueueFamily)
-  : mDevice(aDevice), mQueue(aQueue) {
+  : ArrakisCommandQueue(aQueueFamily), mDevice(aDevice), mQueue(aQueue) {
     VkResult U_ASSERT_ONLY vResult;
     VkCommandPoolCreateInfo vTransientPoolInfo = {};
     vTransientPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;

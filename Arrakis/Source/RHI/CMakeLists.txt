@@ -30,4 +30,4 @@ set_target_properties(ArrakisRHI
                      PROPERTIES 
                      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
 
-target_link_libraries(ArrakisRHI PRIVATE ${SDL2_LIBRARY})
+#target_link_libraries(ArrakisRHI PRIVATE ${SDL2_LIBRARY})

@@ -7,8 +7,8 @@
 class ArrakisPipelineVulkan : public ArrakisPipeline
 {
   public:
-    ArrakisPipelineVulkan(ArrakisDeviceVulkan* aDevice, PipelineType aType,
-                          ArrakisPipelineLayoutVulkan* aLayout,
+    ArrakisPipelineVulkan(ArrakisDeviceVulkan* aDevice, ArrakisRHIContext* aContext,
+                          PipelineType aType, ArrakisPipelineLayoutVulkan* aLayout,
                           const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo);
 
     ~ArrakisPipelineVulkan();
@@ -18,7 +18,8 @@ class ArrakisPipelineVulkan : public ArrakisPipeline
   private:
     VkPipeline mPipeline;
 
-    void CreateGraphicsPipeline(ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout,
+    void CreateGraphicsPipeline(ArrakisDeviceVulkan* aDevice, ArrakisRHIContext* aContext,
+                                ArrakisPipelineLayoutVulkan* aLayout,
                                 const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo);
     void CreateComputePipeline(ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout,
                                const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo);

@@ -1,5 +1,7 @@
 #include "ArrakisRHI.h"
+
 #include "ArrakisShaderStageInfo.h"
+#include "ArrakisWindow.h"
 
 ArrakisDynamicRHI* gDynamicRHI = nullptr;
 
@@ -8,12 +10,21 @@ void ArrakisRHIInit() {
         //check if we can render on this platform
         gDynamicRHI = PlatformCreateDynamicRHI();
         if (gDynamicRHI) {
-            gDynamicRHI->RHIInit();
+            //gDynamicRHI->RHIInit();
             //set render and compute context
         }
         else {
             //init software renderer, immediate mode
         }
+    }
+    else {
+        //report error
+    }
+}
+
+void ArrakisRHICreateDevice(ArrakisWindow* aWindow) {
+    if (gDynamicRHI) {
+        gDynamicRHI->RHIInit(aWindow);
     }
     else {
         //report error
