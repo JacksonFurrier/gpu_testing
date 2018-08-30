@@ -55,6 +55,8 @@ target_include_directories(ThirdParty-catch2 INTERFACE "${catch2_SOURCE_DIR}/sin
 # Threads
 #########
 
+# TODO: why is it needed?
+
 find_package(Threads REQUIRED)
 
 add_library(ThirdParty-Threads STATIC IMPORTED)

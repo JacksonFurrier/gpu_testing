@@ -28,7 +28,6 @@ target_link_libraries(ArrakisRenderer PUBLIC
     ArrakisCore
     ArrakisRHI
     ArrakisShaders
-    #ThirdParty-Threads
     )
 
 include(GenerateExportHeader)
