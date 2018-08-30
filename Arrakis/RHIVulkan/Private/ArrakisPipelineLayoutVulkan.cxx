@@ -26,8 +26,11 @@ ArrakisPipelineLayoutVulkan::ArrakisPipelineLayoutVulkan(
 
     VkPipelineLayoutCreateInfo vPipelineLayoutInfo = {};
     vPipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    vPipelineLayoutInfo.setLayoutCount = aLayouts.size();
-    vPipelineLayoutInfo.pSetLayouts = &aLayouts[0]->mLayout;  //hacky-wacky
+    std::vector<VkDescriptorSetLayout> vLayouts(aLayouts.size());
+    std::transform(aLayouts.begin(), aLayouts.end(), vLayouts.begin(),
+                   [](auto l) -> VkDescriptorSetLayout { return l->mLayout; });
+    vPipelineLayoutInfo.setLayoutCount = vLayouts.size();
+    vPipelineLayoutInfo.pSetLayouts = vLayouts.data();
 
     vResult = vkCreatePipelineLayout(aDevice->GetDevice(), &vPipelineLayoutInfo, nullptr, &mLayout);
     assert(vResult == VK_SUCCESS);

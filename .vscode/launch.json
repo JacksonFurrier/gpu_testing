@@ -1,38 +1,38 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Launch Debug",
-            "type": "cppvsdbg",
-            "request": "launch",
-            "program": "${workspaceRoot}/build/Debug/Arrakis.exe",
-            "args": [],
-            "stopAtEntry": false,
-            "cwd": "${workspaceRoot}/build/Debug",
-            "environment": [],
-            "externalConsole": true
-        },
-        {
-            "name": "Launch RelWithDebInfo",
-            "type": "cppvsdbg",
-            "request": "launch",
-            "program": "${workspaceRoot}/build/RelWithDebInfo/Arrakis.exe",
-            "args": [],
-            "stopAtEntry": false,
-            "cwd": "${workspaceRoot}/build/RelWithDebInfo",
-            "environment": [],
-            "externalConsole": true
-        },
-        {
-            "name": "Launch Release",
-            "type": "cppvsdbg",
-            "request": "launch",
-            "program": "${workspaceRoot}/build/Release/Arrakis.exe",
-            "args": [],
-            "stopAtEntry": false,
-            "cwd": "${workspaceRoot}/build/Release",
-            "environment": [],
-            "externalConsole": true
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch Debug",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceRoot}/Arrakis//build/Debug/Arrakis.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceRoot}/Arrakis//build/Debug",
+      "environment": [],
+      "externalConsole": true
+    },
+    {
+      "name": "Launch RelWithDebInfo",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceRoot}/Arrakis//build/RelWithDebInfo/Arrakis.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceRoot}/Arrakis//build/RelWithDebInfo",
+      "environment": [],
+      "externalConsole": true
+    },
+    {
+      "name": "Launch Release",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceRoot}/Arrakis//build/Release/Arrakis.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceRoot}/Arrakis//build/Release",
+      "environment": [],
+      "externalConsole": true
+    }
+  ]
 }

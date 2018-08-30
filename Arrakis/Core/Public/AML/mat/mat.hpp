@@ -7,6 +7,22 @@
 namespace AML
 {
 template <typename Type, uint32_t Rows, uint32_t Coloumns>
+class glmat
+{
+    static_assert(Rows > 0 && Coloumns > 0);
+    using coloumntype = vec<
+      Type,
+      Rows>;  //Matrix is stored in rows instead of coloumns to accelerate mat-vec multiplications
+    static const uint32_t rows = Rows;
+    static const uint32_t coloumns = Coloumns;
+    using type = glmat<Type, Rows, Coloumns>;
+    using value_type = Type;
+
+  public:
+    coloumntype mColoumns[rows];  //Glsl uses coloumn-major order
+};
+
+template <typename Type, uint32_t Rows, uint32_t Coloumns>
 class mat
 {
     static_assert(Rows > 0 && Coloumns > 0);
@@ -121,6 +137,9 @@ FUNC_DECL mat<Type, SM, SN> submatrix(const mat<Type, M, N>& m, uint32_t row, ui
 template <uint32_t SM, uint32_t SN, typename Type, uint32_t M, uint32_t N>
 FUNC_DECL void setsubmatrix(mat<Type, M, N>& m, uint32_t row, uint32_t col,
                             const mat<Type, SM, SN>& from);
+
+template <typename Type, uint32_t M, uint32_t N>
+FUNC_DECL glmat<Type, M, N> ConvertToGl(const mat<Type, M, N>& m);
 
 }  // namespace AML
 

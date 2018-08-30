@@ -1,16 +1,12 @@
 #pragma once
+
+#include <vector>
+
 #include "RHI/arrakisrhi_export.h"
 
 #include "RHI/Public/ArrakisBuffer.h"
-#include "RHI/Public/ArrakisDescriptorPool.h"
-#include "RHI/Public/ArrakisDescriptorSet.h"
-#include "RHI/Public/ArrakisDescriptorSetLayout.h"
-#include "RHI/Public/ArrakisDescriptorWrite.h"
 #include "RHI/Public/ArrakisPipeline.h"
-#include "RHI/Public/ArrakisPipelineLayout.h"
 #include "RHI/Public/ArrakisShaderTransformed.h"
-
-#include <vector>
 
 //Interface
 class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
@@ -36,6 +32,11 @@ class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
     virtual void RHIPopEvent() = 0;
     virtual void RHISubmitCommandsHint() = 0;  //submission of command buffer to the GPU
 };
+
+class ArrakisWindow;
+class ArrakisQueueManager;
+class ArrakisCommandQueue;
+class ArrakisBuffer;
 
 //Interface
 class ArrakisRenderContext : public ArrakisComputeContext
@@ -101,20 +102,34 @@ class ArrakisRenderContext : public ArrakisComputeContext
     virtual void RHIDrawIndexedIndirect() = 0;
     virtual void RHIDrawIndexedPrimitive() = 0;
     virtual void RHIDrawIndexedPrimitiveIndirect() = 0;
+    virtual void RHIDrawTriangleList(uint32_t aTriangleCount, ArrakisBuffer* aBuffer) = 0;
+    virtual void RHISetSurface(ArrakisWindow* aWindow) = 0;
+    virtual void RHISetPipeline(ArrakisPipeline* aPipeliner) = 0;
 
-    //and further mor useless functionality...
+    virtual ArrakisCommandQueue* RHIGetGlobalComputeQueue() const = 0;
+
+    //and further more useless functionality...
 };
 
 class ArrakisWindow;
 class ArrakisShaderStageInfo;
 class ArrakisPipeline;
+class ArrakisRHIContext;
+class ArrakisCommandBuffer;
+class ArrakisDescriptorPool;
+class ArrakisDescriptorSet;
+class ArrakisDescriptorSetLayout;
+class ArrakisDescriptorWrite;
+class ArrakisPipelineLayout;
+class ArrakisShaderTransformed;
+
 //Huge interface
 class ARRAKISRHI_EXPORT ArrakisDynamicRHI
 {
   public:
     virtual ~ArrakisDynamicRHI() {}
 
-    virtual void RHIInit() = 0;
+    virtual void RHIInit(ArrakisWindow* aWindow) = 0;
     virtual void RHIPostInit() {}
     virtual void RHIShutdown() = 0;
 
@@ -156,6 +171,8 @@ class ARRAKISRHI_EXPORT ArrakisDynamicRHI
                                                   ArrakisBufferBlock* aBlock,
                                                   uint64_t aSize = 0) = 0;
 
+    virtual ArrakisCommandBuffer* RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) = 0;
+
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0;
     virtual ArrakisPipelineLayout* RHICreatePipelineLayout(
       std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
@@ -166,9 +183,11 @@ class ARRAKISRHI_EXPORT ArrakisDynamicRHI
     virtual ArrakisShaderStageInfo* RHICreateShaderStage(
       std::vector<uint32_t>& aSPIRSource) = 0;  //later-on
 
+    virtual ArrakisQueueManager* RHIRetriveQueueManager() = 0;
+
     virtual ArrakisPipeline* RHICreatePipeline(
-      ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
-      const std::vector<ArrakisShaderStageInfo*>& aInfo) = 0;
+      ArrakisRHIContext* aContext, ArrakisPipeline::PipelineType aType,
+      ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*>& aInfo) = 0;
     virtual void RHICreateRenderPass() = 0;
 
     virtual void RHICreateIndexBuffer() = 0;
@@ -188,7 +207,7 @@ class ARRAKISRHI_EXPORT ArrakisDynamicRHI
     virtual ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
                                            void* aWindow) = 0;
     virtual void RHIResizeViewport() = 0;  //add functionality for pixel format
-    virtual void RHISetContext(ArrakisWindow* aWindow) = 0;
+    virtual ArrakisRHIContext* RHISetContext(ArrakisWindow* aWindow) = 0;
     //TODO: should have tick function?
 
     //For debug and user feeling
@@ -221,8 +240,8 @@ inline ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const c
     return gDynamicRHI->RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
 }
 
-inline void RHISetContext(ArrakisWindow* aWindow) {
-    gDynamicRHI->RHISetContext(aWindow);
+inline ArrakisRHIContext* RHISetContext(ArrakisWindow* aWindow) {
+    return gDynamicRHI->RHISetContext(aWindow);
 }
 
 inline ArrakisComputeContext* RHIGetDefaultComputeContext() {

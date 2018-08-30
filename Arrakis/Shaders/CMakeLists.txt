@@ -33,6 +33,12 @@ arrakis_target_generate_sources(ArrakisShaders
     GENERATE PhotonTracer.comp.spv PhotonTracerComp.h PhotonTracerCompResources.h
     FROM PhotonTracer.comp)
 arrakis_target_generate_sources(ArrakisShaders
+    GENERATE Test.frag.spv TestFrag.h TestFragResources.h
+    FROM Test.frag)
+arrakis_target_generate_sources(ArrakisShaders
+    GENERATE Test.vert.spv TestVert.h TestVertResources.h
+    FROM Test.vert)
+arrakis_target_generate_sources(ArrakisShaders
     GENERATE Visibility.frag.spv VisibilityFrag.h VisibilityFragResources.h
     FROM Visibility.frag)
 arrakis_target_generate_sources(ArrakisShaders

@@ -27,8 +27,7 @@ add_library(ArrakisRHI SHARED
 	)
 
 target_link_libraries(ArrakisRHI PUBLIC
-    ArrakisConfig
-    ThirdParty-SDL2)
+    ArrakisConfig)
 
 include(GenerateExportHeader)
 generate_export_header(ArrakisRHI)

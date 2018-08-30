@@ -50,3 +50,13 @@ endif()
 add_library(ThirdParty-catch2 INTERFACE)
 
 target_include_directories(ThirdParty-catch2 INTERFACE "${catch2_SOURCE_DIR}/single_include")
+
+#########
+# Threads
+#########
+
+find_package(Threads REQUIRED)
+
+add_library(ThirdParty-Threads STATIC IMPORTED)
+
+set_target_properties(ThirdParty-Threads PROPERTIES IMPORTED_LOCATION "${CMAKE_THREAD_LIBS_INIT}")

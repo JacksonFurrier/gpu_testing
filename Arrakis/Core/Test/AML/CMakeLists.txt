@@ -1,7 +1,5 @@
 add_executable(TestAML
     AMLTest.cxx
-    Timer.cxx
-    Timer.h  
     )
 
 target_link_libraries(TestAML PUBLIC

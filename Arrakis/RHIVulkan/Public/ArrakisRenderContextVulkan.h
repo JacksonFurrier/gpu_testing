@@ -5,6 +5,9 @@
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 #include "RHIVulkan/Public/ArrakisRHIVulkan.h"
 
+class ArrakisCommandQueueVulkan;
+class ArrakisCommandBuffer;
+
 class ArrakisRenderContextVulkan final : public ArrakisRenderContext
 {
   public:
@@ -71,6 +74,16 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     void RHIDrawIndexedIndirect() override;
     void RHIDrawIndexedPrimitive() override;
     void RHIDrawIndexedPrimitiveIndirect() override;
+    void RHIDrawTriangleList(uint32_t aTriangleCount, ArrakisBuffer* aBuffer) override;
+    void RHISetSurface(ArrakisWindow* aWindow) override;
+    void RHISetPipeline(ArrakisPipeline* aPipeline) override;
+
+    // VkCommandPool getGraphicsPool() const { return mGraphicsPool; }
+    // VkCommandPool getComputePool() const { return mComputePool; }
+    ArrakisCommandQueue* RHIGetGlobalComputeQueue() const override;
+
+    VkRenderPass& GetRenderPass() { return mRenderPass; }
+    const VkRenderPass& GetRenderPass() const { return mRenderPass; }
 
   private:
     struct ArrakisBackbuffer
@@ -84,17 +97,25 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
         VkFence mPresentFence;
     };
 
-    void CreateCommandPool();
+    VkSurfaceFormatKHR chooseSwapSurfaceFormat(
+      const std::vector<VkSurfaceFormatKHR>& aAvailableFormats) const;
+    VkPresentModeKHR chooseSwapPresentMode(
+      const std::vector<VkPresentModeKHR> aAvailablePresentModes) const;
+    VkExtent2D chooseSwapExtent(const VkSurfaceCapabilitiesKHR& vCapabilities,
+                                uint32_t aWindowWidth, uint32_t aWindowHeight) const;
+
+    //void CreateCommandPool();
     void CreateBackbuffers();
+    void CreateRenderPass();
 
     ArrakisDynamicRHIVulkan* mRHI;
     const ArrakisDeviceVulkan* mDevice;
 
-    union
-    {
-        std::vector<VkFramebuffer> mFrameBuffers;
-        VkFramebuffer mFrameBuffer;
-    };
+    //union
+    //{
+    std::vector<VkFramebuffer> mFrameBuffers;
+    //    VkFramebuffer mFrameBuffer;
+    //};
 
     union
     {
@@ -105,14 +126,30 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     std::queue<ArrakisBackbuffer> mBackbuffers;
     ArrakisBackbuffer mAcquiredBackbuffer;
     uint32_t mBackbufferCount;
+    uint32_t mSwapchainSize;
 
     VkSwapchainKHR mSwapchain;
+    std::vector<VkImage> mSwapChainImages;
+    std::vector<VkImageView> mSwapChainImageViews;
+    VkSurfaceFormatKHR mSurfaceFormat;
+    VkPresentModeKHR mPresentMode;
+    VkExtent2D mExtent;
 
-    VkCommandPool mGraphicsPool;
-    VkCommandPool mComputePool;
+    // VkCommandPool mGraphicsPool;
+    // VkCommandPool mComputePool;
 
-    VkCommandBuffer mCommandBuffer;  //placeholder for now
-    VkQueue mPresentQueue;
+    // VkCommandBuffer mCommandBuffer;  //placeholder for now
+    // VkQueue mPresentQueue;
+    // VkQueue mComputeQueue;
+
+    ArrakisCommandQueueVulkan* mPresentQueue;
+
+    //This queue is threadsafe, but has extra overhead
+    ArrakisCommandQueueVulkan* mGlobalComputeQueue;
+
+    std::vector<ArrakisCommandBuffer*> mRenderPassCommandBuffers;
+    //ArrakisCommandBuffer* mRenderPassCommandBuffer;
+    ArrakisPipeline* mPipeline = nullptr;
 
     friend class ArrakisDynamicRHIVulkan;
     friend class ArrakisDeviceVulkan;

@@ -1,0 +1,41 @@
+#pragma once
+
+#include "RHI/Public/ArrakisCommandBuffer.h"
+
+#include <mutex>
+
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"  //TODO: Private?? WHY?
+
+#define ASSERT_NOT_RECORDING_ENABLED
+
+class ArrakisCommandQueueVulkan;
+
+class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
+{
+  public:
+    ArrakisCommandBufferVulkan(const ArrakisDeviceVulkan* aDevice,
+                               ArrakisCommandQueueVulkan* aQueue);
+    ~ArrakisCommandBufferVulkan() override;
+
+    void StartRecording(BufferUsageType aType) override;
+    void FinishRecording() override;
+
+    void BindPipeline(ArrakisPipeline* aPipeline) override;
+    void BindDescriptorSet(ArrakisPipelineLayout* aPipelineLayout,
+                           const std::vector<ArrakisDescriptorSet*>& aDescriptorSets) override;
+    void Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY, uint32_t aGroupCountZ) override;
+
+    void Clear() override;
+
+    VkCommandBuffer& getBuffer() { return mCommandBuffer; }
+    const VkCommandBuffer& getBuffer() const { return mCommandBuffer; }
+
+    VkCommandBuffer GetCommandBuffer() const { return mCommandBuffer; }
+
+  private:
+    const ArrakisDeviceVulkan* mDevice;
+    ArrakisCommandQueueVulkan* mQueue;
+    VkCommandPool mCommandPool = VK_NULL_HANDLE;
+    VkCommandBuffer mCommandBuffer = VK_NULL_HANDLE;
+    bool mRecording = false;
+};

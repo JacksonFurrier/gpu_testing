@@ -8,6 +8,7 @@ class ArrakisFrameGraphResource;
 class ArrakisFrameGraphMutableResource;
 class ArrakisShaderTransformed;
 class ArrakisFrameGraphExecutorImpl;
+class ArrakisCommandQueue;
 
 class ArrakisFrameGraphExecutor
 {
@@ -20,7 +21,7 @@ class ArrakisFrameGraphExecutor
     ArrakisFrameGraphExecutor(const ArrakisFrameGraphExecutor&) = delete;
 
     //compile ArrakisFrameGraph
-    void Execute(const ArrakisFrameGraph& aFrameGraph);
+    void Execute(const ArrakisFrameGraph& aFrameGraph, ArrakisCommandQueue* aQueue);
 
   private:
     tPtr mImpl;

@@ -1,4 +1,5 @@
 #pragma once
 
-#include "vec/vec.hpp"
+#include "mat/invmat.hpp"
 #include "mat/mat.hpp"
+#include "vec/vec.hpp"

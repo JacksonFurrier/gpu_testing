@@ -16,6 +16,8 @@ class ArrakisPipeline
     ArrakisPipeline(PipelineType aType) : mType(aType){};
     virtual ~ArrakisPipeline() {}
 
+    PipelineType GetType() const { return mType; }
+
   private:
     PipelineType mType;
 };

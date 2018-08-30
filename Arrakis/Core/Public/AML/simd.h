@@ -5,8 +5,6 @@
 #include <cmath>
 #include <cstdint>
 
-#include "Core/Public/AML/setup.hpp"
-
 #define TYPEREF_TO_REGTYPE(operation, regtype, res, lhs, rhs)                           \
     operation(*reinterpret_cast<regtype*>(res), *reinterpret_cast<const regtype*>(lhs), \
               *reinterpret_cast<const regtype*>(rhs))

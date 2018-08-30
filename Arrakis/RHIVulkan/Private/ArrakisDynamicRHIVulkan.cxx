@@ -1,11 +1,15 @@
 #include "RHIVulkan/Public/ArrakisDynamicRHIVulkan.h"
+
 #include "RHIVulkan/Public/ArrakisBufferVulkan.h"
+#include "RHIVulkan/Public/ArrakisCommandBufferVulkan.h"
+#include "RHIVulkan/Public/ArrakisCommandQueueVulkan.h"
 #include "RHIVulkan/Public/ArrakisDescriptorPoolVulkan.h"
 #include "RHIVulkan/Public/ArrakisDescriptorSetLayoutVulkan.h"
 #include "RHIVulkan/Public/ArrakisDescriptorSetVulkan.h"
 #include "RHIVulkan/Public/ArrakisDescriptorWriteVulkan.h"
 #include "RHIVulkan/Public/ArrakisPipelineLayoutVulkan.h"
 #include "RHIVulkan/Public/ArrakisPipelineVulkan.h"
+#include "RHIVulkan/Public/ArrakisQueueManagerVulkan.h"
 #include "RHIVulkan/Public/ArrakisRHIContextVulkan.h"
 #include "RHIVulkan/Public/ArrakisRenderContextVulkan.h"
 #include "RHIVulkan/Public/ArrakisShaderStageInfoVulkan.h"
@@ -93,15 +97,22 @@ void ArrakisDynamicRHIVulkan::RHIUpdateTexture3D() {
 
 ArrakisWindow* ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_t aHeight,
                                                         const char* aTitle, void* aWindow) {
-    return new ArrakisWindow(aTitle, aWidth, aHeight);
+    return new ArrakisWindowVulkan(aTitle, aWidth, aHeight);
 }
 
 void ArrakisDynamicRHIVulkan::RHIResizeViewport() {
 }
 
-void ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow) {
-    auto* vContext = new ArrakisRHIContextVulkan(RHIGetDefaultContext());
+ArrakisRHIContext* ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow) {
+    auto vRenderContext = RHIGetDefaultContext();
+    auto* vContext = new ArrakisRHIContextVulkan(vRenderContext);
     aWindow->mContext = vContext;
+    vRenderContext->RHISetSurface(aWindow);
+    return vContext;
+}
+
+ArrakisQueueManager* ArrakisDynamicRHIVulkan::RHIRetriveQueueManager() {
+    return mDevice->GetQueueManager();
 }
 
 void ArrakisDynamicRHIVulkan::RHISuspendRendering() {
@@ -197,15 +208,19 @@ ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext() {
 }
 
 ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(
-  ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
+  ArrakisRHIContext* aContext, ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
   const std::vector<ArrakisShaderStageInfo*>& aInfo) {
     std::vector<ArrakisShaderStageInfoVulkan*> vStages;  //really dodgy
     for (auto layout : aInfo)
         vStages.push_back(static_cast<ArrakisShaderStageInfoVulkan*>(layout));
-    return new ArrakisPipelineVulkan(mDevice, aType,
+    return new ArrakisPipelineVulkan(mDevice, aContext, aType,
                                      static_cast<ArrakisPipelineLayoutVulkan*>(aLayout), vStages);
 }
 
 ArrakisDescriptorWrite* ArrakisDynamicRHIVulkan::RHICreateDescriptorWrite() {
     return new ArrakisDescriptorWriteVulkan(mDevice);
+}
+
+ArrakisCommandBuffer* ArrakisDynamicRHIVulkan::RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) {
+    return new ArrakisCommandBufferVulkan(mDevice, static_cast<ArrakisCommandQueueVulkan*>(aQueue));
 }

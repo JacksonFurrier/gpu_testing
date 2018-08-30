@@ -8,6 +8,7 @@ int main() {
         std::shared_ptr<ArrakisShell> vArrakisShell =
           std::make_shared<ArrakisShellW32>(std::move(vAppName));
         vArrakisShell->Run();
+        vArrakisShell->Quit();
     }
 
     return 0;

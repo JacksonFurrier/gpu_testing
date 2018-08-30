@@ -13,7 +13,7 @@ enum QueueIndex : uint8_t
     Transfer = 2
 };
 
-class ArrakisQueueVulkan;
+class ArrakisQueueManagerVulkan;
 class ArrakisDeviceVulkan
 {
   public:
@@ -35,6 +35,9 @@ class ArrakisDeviceVulkan
 
     const VkPhysicalDeviceMemoryProperties& getMemProperties() const { return mMemProperties; }
 
+    ArrakisQueueManagerVulkan* GetQueueManager() { return mQueueManager; }
+    const ArrakisQueueManagerVulkan* GetQueueManager() const { return mQueueManager; }
+
   private:
     VkDevice mDevice;
     VkPhysicalDevice mPhysDevice;
@@ -43,9 +46,9 @@ class ArrakisDeviceVulkan
     VkPhysicalDeviceMemoryProperties mMemProperties;
 
     std::vector<VkQueueFamilyProperties> mQueueProps;
-    std::array<uint32_t, 3> mQueueFamily;
+    //std::array<uint32_t, 3> mQueueFamily;
 
-    ArrakisQueueVulkan* mQueue;
+    ArrakisQueueManagerVulkan* mQueueManager;
     const bool mIsDeviceGroup = false;
 
     friend class ArrakisRenderContextVulkan;

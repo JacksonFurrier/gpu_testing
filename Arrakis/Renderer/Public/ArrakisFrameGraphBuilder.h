@@ -2,17 +2,49 @@
 #include <memory>
 #include <vector>
 
+#include "ArrakisModuleResource.h"
+
 class ArrakisFrameGraph;
 class ArrakisFrameGraphResource;
 class ArrakisFrameGraphMutableResource;
 class ArrakisShaderTransformed;
 class ArrakisFrameGraphBuilderImpl;
+class ArrakisRenderContext;
+class ArrakisRHIContext;
+class ArrakisCommandBuffer;
+class ArrakisCommandQueue;
+class ArrakisPipelineLayout;
+class ArrakisPipeline;
+class ArrakisDescriptorPool;
+class ArrakisDescriptorSetLayout;
+class ArrakisDescriptorSet;
+class ArrakisDescriptorWrite;
 
 class ArrakisFrameGraphBuilder
 {
   public:
     using tPtr = std::shared_ptr<ArrakisFrameGraphBuilderImpl>;
     using tConstPtr = std::shared_ptr<const ArrakisFrameGraphBuilderImpl>;
+
+    struct ModuleData
+    {
+        ArrakisCommandBuffer* mCommandBuffer;
+        ArrakisPipelineLayout* mPipelineLayout;
+        ArrakisPipeline* mPipeline;
+        ArrakisDescriptorPool* mDescriptorPool;
+        //union
+        //{
+        //    ArrakisDescriptorSetLayout* mDescriptorSetLayout;
+        std::vector<ArrakisDescriptorSetLayout*> mDescriptorSetLayouts;
+        //};
+        //union
+        //{
+        //    ArrakisDescriptorSet* mDescriptorSet;
+        std::vector<ArrakisDescriptorSet*> mDescriptorSets;
+        //};
+        ArrakisDescriptorWrite* mDescriptorWrite;
+        ArrakisModuleResources mResources;
+    };
 
     ArrakisFrameGraphBuilder();
     ArrakisFrameGraphBuilder& operator=(const ArrakisFrameGraphBuilder&) = delete;
@@ -28,7 +60,8 @@ class ArrakisFrameGraphBuilder
     ArrakisFrameGraphMutableResource* UseRenderTarget(
       const std::vector<ArrakisShaderTransformed*>& aShaders);
 
-    void CreateResources(const std::vector<ArrakisShaderTransformed*>& aShaders) const;
+    ModuleData* CreateResources(ArrakisRHIContext* aContext,
+                                const std::vector<ArrakisShaderTransformed*>& aShaders) const;
 
     //interface to create resources for non-automatic creation
     void CreateTexture();
@@ -37,6 +70,8 @@ class ArrakisFrameGraphBuilder
 
     //compile ArrakisFrameGraph
     void Build(const ArrakisFrameGraph& aFrameGraph);  //shall we propagate?
+    ModuleData* Build(ArrakisRHIContext* aContext,
+                      const std::vector<ArrakisShaderTransformed*>& aShaders);
 
   private:
     tPtr mImpl;

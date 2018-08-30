@@ -1,7 +1,9 @@
 #include "RHIVulkan/Public/ArrakisRHIVulkan.h"
+
 #include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
 #include "RHIVulkan/Public/ArrakisConfigurationVulkan.h"
 #include "RHIVulkan/Public/ArrakisDebugVulkan.h"
+#include "RHIVulkan/Public/ArrakisWindowVulkan.h"
 
 #ifdef _WIN32  // _WIN32 ugly but works for now
 //add optimization for this part to slice header functionality
@@ -39,18 +41,18 @@ static void LoadBaseVulkanFunctions() {
 //TODO: support Linux, OSX
 #endif  // _WIN32
 
-void ArrakisDynamicRHIVulkan::RHIInit() {
+void ArrakisDynamicRHIVulkan::RHIInit(ArrakisWindow* aWindow) {
     if (!LoadVulkanDynamicLibrary()) {
         //TODO: Handle errors and log warnings etc... not needed for proto
         return;
     }
     if (!gIsRHIInitialized) {
         LoadBaseVulkanFunctions();
-        InitInstance();
+        InitInstance(aWindow);
     }
 }
 
-void ArrakisDynamicRHIVulkan::InitInstance() {
+void ArrakisDynamicRHIVulkan::InitInstance(ArrakisWindow* aWindow) {
     //TODO: check if we are running now?
     //if yes suspend all threads!
     VkResult U_ASSERT_ONLY vResult;
@@ -59,7 +61,7 @@ void ArrakisDynamicRHIVulkan::InitInstance() {
         if (gIsRHIInitialized)
             assert(false);
 
-        CreateInstance();
+        CreateInstance(aWindow);
 
         uint32_t vGPUCount = 0;
         vResult = vkEnumeratePhysicalDevices(mInstance, &vGPUCount, nullptr);
@@ -91,7 +93,7 @@ void ArrakisDynamicRHIVulkan::InitInstance() {
     }
 }
 
-void ArrakisDynamicRHIVulkan::CreateInstance() {
+void ArrakisDynamicRHIVulkan::CreateInstance(ArrakisWindow* aWindow) {
     VkResult U_ASSERT_ONLY vResult;
 
     VkApplicationInfo vApplicationInfo = {};
@@ -101,6 +103,7 @@ void ArrakisDynamicRHIVulkan::CreateInstance() {
     vApplicationInfo.applicationVersion = 0;
     vApplicationInfo.pEngineName = "Arrakis";
     vApplicationInfo.engineVersion = static_cast<uint32_t>(1.0f);
+    vApplicationInfo.apiVersion = VK_API_VERSION_1_1;
 
     VkInstanceCreateInfo vInstanceInfo = {};
     vInstanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -112,6 +115,9 @@ void ArrakisDynamicRHIVulkan::CreateInstance() {
     std::vector<const char*> vInstanceLayers;
 
     GetInstanceLayersAndExtensions(vInstanceExtensions, vInstanceLayers);
+    for (uint32_t i = 0; i < aWindow->GetRequiredExtensionCount(); ++i) {
+        vInstanceExtensions.push_back(aWindow->GetRequiredExtensions()[i]);
+    }
 
     vInstanceInfo.enabledExtensionCount =
       static_cast<uint32_t>(vInstanceExtensions.size());  //not good
@@ -135,6 +141,8 @@ void ArrakisDynamicRHIVulkan::CreateInstance() {
                               VK_NULL_HANDLE);  //TODO: later change naming
 
     LoadVulkanFunctions(mInstance);
+    ArrakisWindowVulkan* vWindow = static_cast<ArrakisWindowVulkan*>(aWindow);
+    vWindow->CreateSurface(mInstance);
 }
 
 void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(VkInstance aInstance) const {
@@ -366,6 +374,27 @@ void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(VkInstance aInstance) const {
       vkGetInstanceProcAddr(aInstance, "vkAcquireNextImageKHR"));
     vkDestroySurfaceKHR = reinterpret_cast<PFN_vkDestroySurfaceKHR>(
       vkGetInstanceProcAddr(aInstance, "vkDestroySurfaceKHR"));
+
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR =
+      reinterpret_cast<PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR>(
+        vkGetInstanceProcAddr(aInstance, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR"));
+    vkGetPhysicalDeviceSurfaceFormatsKHR =
+      reinterpret_cast<PFN_vkGetPhysicalDeviceSurfaceFormatsKHR>(
+        vkGetInstanceProcAddr(aInstance, "vkGetPhysicalDeviceSurfaceFormatsKHR"));
+    vkGetPhysicalDeviceSurfacePresentModesKHR =
+      reinterpret_cast<PFN_vkGetPhysicalDeviceSurfacePresentModesKHR>(
+        vkGetInstanceProcAddr(aInstance, "vkGetPhysicalDeviceSurfacePresentModesKHR"));
+    vkCreateSwapchainKHR = reinterpret_cast<PFN_vkCreateSwapchainKHR>(
+      vkGetInstanceProcAddr(aInstance, "vkCreateSwapchainKHR"));
+    vkGetPhysicalDeviceSurfaceSupportKHR =
+      reinterpret_cast<PFN_vkGetPhysicalDeviceSurfaceSupportKHR>(
+        vkGetInstanceProcAddr(aInstance, "vkGetPhysicalDeviceSurfaceSupportKHR"));
+    vkGetSwapchainImagesKHR = reinterpret_cast<PFN_vkGetSwapchainImagesKHR>(
+      vkGetInstanceProcAddr(aInstance, "vkGetSwapchainImagesKHR"));
+
+    vkQueuePresentKHR = reinterpret_cast<PFN_vkQueuePresentKHR>(
+      vkGetInstanceProcAddr(aInstance, "vkQueuePresentKHR"));
+
 #else
     //TODO
 #endif

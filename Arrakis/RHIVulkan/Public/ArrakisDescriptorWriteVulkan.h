@@ -1,6 +1,9 @@
 #pragma once
 
+#include <set>
+#include <tuple>
 #include <vector>
+
 #include "RHI/Public/ArrakisDescriptorWrite.h"
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
@@ -13,8 +16,14 @@ class ArrakisDescriptorWriteVulkan final : public ArrakisDescriptorWrite
     void Write() const override;
     void Clear() override;
 
+    std::vector<uint32_t> getOffsets() const;
+
   private:
+    using OffsetData = std::tuple<uint32_t, const ArrakisBuffer*>;
+
     ArrakisDeviceVulkan* mDevice;
     std::vector<VkWriteDescriptorSet> mWrites;
     std::vector<VkDescriptorBufferInfo*> mBufferInfos;
+
+    std::set<OffsetData> mOffsets;
 };

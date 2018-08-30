@@ -20,6 +20,7 @@ target_compile_definitions(ThirPartyConfig INTERFACE ${COMMON_DEFINES})
 
 target_compile_options(ArrakisConfig INTERFACE
     "-Wno-c++98-compat"
+    "-w"
     #"-Wall" later we should enable this
     #"-Werror" later we should enable this
     #"-Weverything" later we should enable this

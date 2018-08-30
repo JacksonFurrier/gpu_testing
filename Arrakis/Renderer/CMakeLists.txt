@@ -5,8 +5,10 @@ add_library(ArrakisRenderer SHARED
     Private/ArrakisFrameGraphBuilder.cxx
     Private/ArrakisFrameGraphExecutor.cxx
     Private/ArrakisImGuiRenderModule.cxx
+    Private/ArrakisMeshManager.cxx
     Private/ArrakisModuleResource.cxx
     Private/ArrakisPhotonTracerModule.cxx
+    Private/ArrakisRenderModule.cxx
     Private/TestAPI.cxx
     Public/ArrakisFrameGraph.h
     Public/ArrakisFrameGraphAssembler.h
@@ -23,8 +25,10 @@ add_library(ArrakisRenderer SHARED
 
 target_link_libraries(ArrakisRenderer PUBLIC
     ArrakisConfig
+    ArrakisCore
     ArrakisRHI
     ArrakisShaders
+    #ThirdParty-Threads
     )
 
 include(GenerateExportHeader)

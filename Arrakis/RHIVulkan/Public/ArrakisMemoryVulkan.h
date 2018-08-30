@@ -33,6 +33,8 @@ class ArrakisMemoryVulkan  //TODO support multiple buffers, not just one
 
     void Bind(const ArrakisDeviceVulkan* aDevice, const VkBuffer aBuffer, VkDeviceSize aOffset);
 
+    VkDeviceMemory GetMemory() const { return mMemory; }
+
   private:
     VkDeviceMemory mMemory;
 };

@@ -10,7 +10,7 @@
 #include "glm/glm.hpp"
 
 #include "Core/Public/AML/aml.hpp"
-#include "Core/Test/AML/Timer.h"
+#include "Core/Public/Timer.h"
 
 //#define DO_PERFORMANCE_TEST
 

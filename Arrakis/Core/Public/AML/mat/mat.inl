@@ -283,4 +283,16 @@ FUNC_DECL mat<Type, N, N> inverse(const mat<Type, N, N>& m)  //General definitio
         return ret;
     }
 }
+
+template <typename Type, uint32_t M, uint32_t N>
+FUNC_DECL glmat<Type, M, N> ConvertToGl(const mat<Type, M, N>& m) {
+    glmat<Type, M, N> ret;
+    for (uint32_t i = 0; i < M; ++i) {
+        for (uint32_t j = 0; j < N; ++j) {
+            ret.mColoumns[j][i] = m[i][j];
+        }
+    }
+    return ret;
+}
+
 }  // namespace AML

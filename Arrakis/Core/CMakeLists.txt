@@ -1,4 +1,6 @@
 add_library(ArrakisCore STATIC 
+    Private/Scene/ArrakisMesh.cxx
+    Private/Timer.cxx
     Private/Windows/LibraryUtilitiesWindows.cxx
     Public/AML/aml.hpp
     Public/AML/mat/mat.hpp
@@ -16,6 +18,8 @@ add_library(ArrakisCore STATIC
     Public/Classes/ArrakisDelegate.h
     Public/Classes/ArrakisDelegate.inl
     Public/Classes/ArrakisDelegateMacros.h
+    Public/Timer.h
+    Public/Scene/ArrakisMesh.h
     Public/Windows/LibraryUtilitiesWindows.h
 	)
 
