@@ -294,5 +294,4 @@ FUNC_DECL glmat<Type, M, N> ConvertToGl(const mat<Type, M, N>& m) {
     }
     return ret;
 }
-
 }  // namespace AML

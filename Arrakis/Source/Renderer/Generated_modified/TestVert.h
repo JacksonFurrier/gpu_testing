@@ -15,11 +15,15 @@ class TestVert : public ArrakisShaderTransformed
     //std::array<vec2, 3> positions;
 
     explicit TestVert()
-      : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 1,
+      : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 2,
                                  "Arrakis/Test/Generated/test.vert.spv"),
-        mobjectdata(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)) {}
+        mobjectdata(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)),
+        mscenedata(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)) {
+        mscenedata->mNext = mobjectdata;
+    }
 
     ArrakisBuffer* mobjectdata;
+    ArrakisBuffer* mscenedata;
 
   public:
     void Execute() override {
@@ -29,7 +33,10 @@ class TestVert : public ArrakisShaderTransformed
     ArrakisBuffer*& getObjectData() { return mobjectdata; }
     ArrakisBuffer const* const& getObjectData() const { return mobjectdata; }
 
-    ArrakisFrameGraphResource* GetInput() const override { return mobjectdata; }
+    ArrakisBuffer*& getSceneData() { return mscenedata; }
+    ArrakisBuffer const* const& getSceneData() const { return mscenedata; }
+
+    ArrakisFrameGraphResource* GetInput() const override { return mscenedata; }
 
     ArrakisFrameGraphResource* GetOutput() const override { return nullptr; }
 

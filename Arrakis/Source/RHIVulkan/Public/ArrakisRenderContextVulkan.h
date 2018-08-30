@@ -81,6 +81,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     // VkCommandPool getGraphicsPool() const { return mGraphicsPool; }
     // VkCommandPool getComputePool() const { return mComputePool; }
     ArrakisCommandQueue* RHIGetGlobalComputeQueue() const override;
+    ArrakisCommandBuffer* RHIGetFrameCommandBuffer() const override;
 
     VkRenderPass& GetRenderPass() { return mRenderPass; }
     const VkRenderPass& GetRenderPass() const { return mRenderPass; }

@@ -544,6 +544,10 @@ void ArrakisRenderContextVulkan::RHIEndFrame() {
     Present();
 }
 
+ArrakisCommandBuffer* ArrakisRenderContextVulkan::RHIGetFrameCommandBuffer() const {
+    return mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex];
+}
+
 void ArrakisRenderContextVulkan::RHIBeginScene() {
 }
 

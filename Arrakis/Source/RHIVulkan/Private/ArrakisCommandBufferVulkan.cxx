@@ -71,9 +71,11 @@ void ArrakisCommandBufferVulkan::BindPipeline(ArrakisPipeline* aPipeline) {
                           vPipeline->getPipeline());  //TODO: graphics pipeline
 }
 
-void ArrakisCommandBufferVulkan::BindDescriptorSet(
-  ArrakisPipelineLayout* aPipelineLayout,
-  const std::vector<ArrakisDescriptorSet*>& aDescriptorSets) {
+void ArrakisCommandBufferVulkan::BindDescriptorSets(
+  ArrakisPipelineLayout* aPipelineLayout, const std::vector<ArrakisDescriptorSet*>& aDescriptorSets,
+  ArrakisPipeline::PipelineType aBindPoint, const ArrakisDescriptorWrite* aWrite) {
+    if (aDescriptorSets.size() == 0)
+        return;  //Nothing to do
 #ifdef ASSERT_NOT_RECORDING_ENABLED
     assert(mRecording);
 #endif
@@ -84,11 +86,26 @@ void ArrakisCommandBufferVulkan::BindDescriptorSet(
     });
     auto vLayout = static_cast<ArrakisPipelineLayoutVulkan*>(aPipelineLayout);
 
-    std::vector<uint32_t> vOffsets =
-      static_cast<ArrakisDescriptorWriteVulkan*>(mDescriptorWrite)->getOffsets();
+    auto vWrite = aWrite == nullptr ? mDescriptorWrite : aWrite;
+    assert(vWrite != nullptr);
 
-    vkCmdBindDescriptorSets(mCommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, vLayout->getLayout(), 0,
-                            vSets.size(), vSets.data(), vOffsets.size(), vOffsets.data());
+    std::vector<uint32_t> vOffsets =
+      static_cast<const ArrakisDescriptorWriteVulkan*>(vWrite)->getOffsets();
+
+    //auto vBindPoint = aBindPoint == ArrakisPipeline::COMPUTEPIPELINE ? VK_PIPELINE_BIND_POINT_COMPUTE : VK_PIPELINE_BIND_POINT_COMPUTE
+    VkPipelineBindPoint vBindPoint;
+
+    switch (aBindPoint) {
+        case ArrakisPipeline::COMPUTEPIPELINE:
+            vBindPoint = VK_PIPELINE_BIND_POINT_COMPUTE;
+            break;
+
+        case ArrakisPipeline::GRAPHICSPIPELINE:
+            vBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+            break;
+    }
+    vkCmdBindDescriptorSets(mCommandBuffer, vBindPoint, vLayout->getLayout(), 0, vSets.size(),
+                            vSets.data(), vOffsets.size(), vOffsets.data());
 }
 
 void ArrakisCommandBufferVulkan::Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY,

@@ -9,15 +9,14 @@ layout(location = 0) out vec3 fragColor;
 
 out gl_PerVertex { vec4 gl_Position; };
 
-/*layout(std430, set = 0, binding = 0) readonly buffer SceneData {
-  mat4 perspective;
-}
-gScenedata;*/
+layout(set = 0, binding = 0) readonly uniform SceneData { mat4 mView; }
+gScenedata;
 
-layout(set = 0, binding = 0) readonly uniform ObjectData { mat4 mTransform; }
+layout(set = 0, binding = 1) readonly uniform ObjectData { mat4 mTransform; }
 gObjectdata;
 
 void main() {
-  gl_Position = gObjectdata.mTransform * vec4(inPosition, 1.0);
+  gl_Position =
+      gScenedata.mView * gObjectdata.mTransform * vec4(inPosition, 1.0);
   fragColor = inColor;
 }
