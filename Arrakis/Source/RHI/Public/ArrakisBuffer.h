@@ -1,5 +1,8 @@
 #pragma once
+
 #include <stdint.h>
+#include <vector>
+
 #include "ArrakisFrameGraphMutableResource.h"
 
 enum class ArrakisBufferType : uint8_t
@@ -56,8 +59,26 @@ class ArrakisBuffer : public ArrakisFrameGraphResource
         mData(aBlock),
         mLocation(0) {}
 
-    virtual void UploadData() = 0;
-    virtual void DownloadData() = 0;
+    virtual void UploadData(const void* aSource, size_t aSize) = 0;
+    virtual void DownloadData(void* aDestination, size_t aSize) const = 0;
+
+    template <typename Type>
+    void UploadType(const Type* aSource, size_t aCount) {
+        UploadData(reinterpret_cast<const void*>(aSource), sizeof(Type) * aCount);
+    }
+    template <typename Type>
+    void UploadType(const std::vector<Type>& aSource) {
+        UploadType<Type>(aSource.data(), aSource.size());
+    }
+
+    template <typename Type>
+    void DonwloadType(Type* aDestination, size_t aCount) {
+        DownloadData(reinterpret_cast<void*>(aDestination), sizeof(Type) * aCount);
+    }
+    template <typename Type>
+    void DonwloadType(std::vector<Type>& aDestination) {
+        DonwloadType<Type>(aDestination.data(), aDestination.size());
+    }
 
     //Size query and override is necessary
     const uint64_t& GetSize() const { return mSize; }

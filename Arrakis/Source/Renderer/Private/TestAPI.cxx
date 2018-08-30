@@ -12,20 +12,25 @@
 #include "TestVert.h"
 
 #include "ArrakisCommandQueue.h"
+#include "ArrakisMeshManager.h"
 #include "ArrakisModuleResource.h"
 #include "ArrakisPhotonTracerModule.h"
 #include "ArrakisQueueManager.h"
 #include "ArrakisRHIContext.h"
 #include "ArrakisRenderModule.h"
 #include "ArrakisRenderPassResource.h"
+#include "Timer.h"
 
 #include <iostream>
+#include <memory>
 #include <thread>
 #include <vector>
 
 static ArrakisFrameGraph gFrameGraph;
 static ArrakisCommandQueue* gQueue;
 static bool gQuit;
+static std::thread gRenderThread;
+static ArrakisMeshManager gMeshManager;
 
 void SetupUp(ArrakisRHIContext* aContext) {
     ArrakisFrameGraphBuilder vBuilder;
@@ -44,29 +49,53 @@ void SetupUp(ArrakisRHIContext* aContext) {
     auto vTestFrag = new TestFrag;
     auto vTestVert = new TestVert;
 
+    vTestVert->getObjectData()->CreateForType<ArrakisModelData>(1);
+    AML::mat4 mat4;
+    ArrakisModelData d;
+    d.mat = ConvertToGl(mat4);
+    vTestVert->getObjectData()->UploadType<ArrakisModelData>(&d, 1);
+
+    //gMeshManager.EnsureUploaded();
+
     std::vector<ArrakisShaderTransformed*> vRenderShaders{vTestVert, vTestFrag};
     auto vRenderData = vBuilder.Build(aContext, vRenderShaders);
-    //aContext->getRendererContext()->RHISetPipeline(vRenderData->mPipeline);
     ArrakisRenderModule::AddRenderPass(gFrameGraph, vRenderData);
 
-    gFrameGraph.Build(aContext, nullptr);
+    ArrakisFrameGraphBuildData vData;
+    vData.mContext = aContext;
+    vData.mMeshManager = &gMeshManager;
+    gFrameGraph.Build(vData);
 }
 
-void RenderTask(ArrakisRHIContext* aContext, bool& aQuit) {
+void RenderTask(ArrakisRHIContext* aContext, bool& aQuit, std::shared_ptr<TimeStat> aTimeStat) {
+    ArrakisFrameGraphExecuteData vData;
+    vData.mContext = aContext;
+    vData.mMeshManager = &gMeshManager;
     while (!aQuit) {
-        std::cout << "render thread running..." << std::endl;
+        Timer t(TimerData("render frame", "Renderer", {}));
         ArrakisRenderPassResource vResource;
-        gFrameGraph.Execute(vResource, aContext, gQueue);
+        gFrameGraph.Execute(vData);
     }
 }
 
 void StartRenderJobs(ArrakisRHIContext* aContext) {
+    gMeshManager.Load("-");
+    gMeshManager.Load("-");
+
+    std::shared_ptr<TimeStat> vTimeStat =
+      std::make_shared<TimeStat>("build/rendering.csv", "build/rendering_persistent.csv");
     gQueue = gDynamicRHI->RHIRetriveQueueManager()->GetCommandQueue(
       ArrakisQueueManager::COMPUTE_BIT, false);
     SetupUp(aContext);
     //RenderThread Here!
     gQuit = false;
-    std::thread vRenderThread(RenderTask, aContext, std::ref(gQuit));
-    vRenderThread.detach();
+    gRenderThread = std::thread(RenderTask, aContext, std::ref(gQuit), vTimeStat);
+    //gRenderThread.detach();
     //system("PAUSE");
+}
+
+void QuitRenderJobs() {
+    gQuit = true;
+    if (gRenderThread.joinable())
+        gRenderThread.join();
 }

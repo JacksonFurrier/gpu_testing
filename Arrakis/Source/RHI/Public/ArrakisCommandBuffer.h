@@ -23,6 +23,7 @@ class ArrakisCommandBuffer
     //Finish recording should be called shortly after starting to record
     virtual void StartRecording(BufferUsageType aType) = 0;
     virtual void FinishRecording() = 0;
+    virtual void Clear() = 0;
 
     virtual void BindPipeline(ArrakisPipeline* aPipeline) = 0;
     virtual void BindDescriptorSet(ArrakisPipelineLayout* aPipelineLayout,

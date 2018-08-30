@@ -15,6 +15,7 @@ class ARRAKISRHI_EXPORT ArrakisWindow
     virtual ~ArrakisWindow() = default;
     virtual const char* const* GetRequiredExtensions() const = 0;
     virtual uint32_t GetRequiredExtensionCount() const = 0;
+    virtual bool HandleEvents() = 0;  //return true to Quit
 
     ArrakisRHIContext* mContext;
 

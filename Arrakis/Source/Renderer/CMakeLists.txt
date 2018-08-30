@@ -9,6 +9,7 @@ add_library(ArrakisRenderer SHARED
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisFrameGraphExecutor.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/TestAPI.cxx
             ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisModuleResource.cxx
+            ${CMAKE_CURRENT_SOURCE_DIR}/Private/ArrakisMeshManager.cxx
 )
 
 include(GenerateExportHeader)
@@ -45,4 +46,4 @@ set_target_properties(ArrakisRenderer
                      PROPERTIES 
                      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
 
-target_link_libraries(ArrakisRenderer ArrakisRHI ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(ArrakisRenderer ArrakisRHI ${CMAKE_THREAD_LIBS_INIT} ArrakisCore)

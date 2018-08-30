@@ -47,6 +47,6 @@ set_target_properties(ArrakisRHIVulkan
                      PROPERTIES 
                      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Arrakis/Source/Engine")
 
-target_link_libraries(ArrakisRHIVulkan PRIVATE ${SDL2_LIBRARY} ArrakisRHI)
+target_link_libraries(ArrakisRHIVulkan PRIVATE ${SDL2_LIBRARY} ArrakisRHI ArrakisCore)
 
 #target_link_libraries(ArrakisRHIVulkan )

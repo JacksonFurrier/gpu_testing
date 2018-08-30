@@ -1,8 +1,10 @@
 #include "ArrakisRenderContextVulkan.h"
 
 #include <assert.h>
+#include <iterator>
 #include <vector>
 
+#include "ArrakisBufferVulkan.h"
 #include "ArrakisCommandBufferVulkan.h"
 #include "ArrakisCommandQueueVulkan.h"
 #include "ArrakisPipelineVulkan.h"
@@ -29,6 +31,8 @@ ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* 
         ArrakisQueueManager::COMPUTE_BIT | ArrakisQueueManager::TRANSFER_BIT, true));
 
     CreateBackbuffers();
+
+    //mRenderPassCommandBuffer = gDynamicRHI->RHICreateCommandBuffer(mPresentQueue);
 }
 
 ArrakisRenderContextVulkan::~ArrakisRenderContextVulkan() {
@@ -116,6 +120,10 @@ void ArrakisRenderContextVulkan::RHISetSurface(ArrakisWindow* aWindow) {
 
     mFrameBuffers.resize(mSwapchainSize);
 
+    mRenderPassCommandBuffers.resize(mSwapchainSize);
+    for (size_t i = 0; i < mRenderPassCommandBuffers.size(); i++)
+        mRenderPassCommandBuffers[i] = gDynamicRHI->RHICreateCommandBuffer(mPresentQueue);
+
     for (size_t i = 0; i < mSwapChainImages.size(); i++) {
         VkImageViewCreateInfo vImageViewCreateInfo = {};
         vImageViewCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -153,8 +161,9 @@ void ArrakisRenderContextVulkan::RHISetSurface(ArrakisWindow* aWindow) {
 }
 
 void ArrakisRenderContextVulkan::RHISetPipeline(ArrakisPipeline* aPipeline) {
-    mRenderPassCommandBuffers.resize(mBackbufferCount);
-    for (size_t i = 0; i < mBackbufferCount; i++) {
+    mPipeline = aPipeline;
+    /*mRenderPassCommandBuffers.resize(mSwapchainSize);
+    for (size_t i = 0; i < mRenderPassCommandBuffers.size(); i++) {
         VkRenderPassBeginInfo vRenderPassInfo = {};
         vRenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
         vRenderPassInfo.renderPass = mRenderPass;
@@ -173,11 +182,14 @@ void ArrakisRenderContextVulkan::RHISetPipeline(ArrakisPipeline* aPipeline) {
             ->GetCommandBuffer();
         vkCmdBeginRenderPass(vCommandBuffer, &vRenderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
         mRenderPassCommandBuffers[i]->BindPipeline(aPipeline);
+        VkBuffer vVertexBuffers[] = {static_cast<ArrakisBufferVulkan*>(aVertexBuffer)->getBuffer()};
+        VkDeviceSize vOffsets[] = {0};
+        vkCmdBindVertexBuffers(vCommandBuffer, 0, 1, vVertexBuffers, vOffsets);
         vkCmdDraw(vCommandBuffer, 3, 1, 0, 0);
         vkCmdEndRenderPass(vCommandBuffer);
 
         mRenderPassCommandBuffers[i]->FinishRecording();
-    }
+    }*/
 }
 
 void ArrakisRenderContextVulkan::CreateRenderPass() {
@@ -380,6 +392,8 @@ void ArrakisRenderContextVulkan::Present() {
     //This can be done in advance to avoid pointer usage
     auto vQueue = mPresentQueue->ManualGetQueue();
 
+    //TODO this line thowrs an exception according to vscode, but there seems to be no problem
+    //disabling the pause on all exceptions option is a workaround, everything works just fine
     vResult = vkQueuePresentKHR(vQueue, &vPresentInfo);
     assert(vResult == VK_SUCCESS);
 
@@ -467,15 +481,48 @@ void ArrakisRenderContextVulkan::RHITransitionResources() {
 // For rendering and some interactions with compute
 void ArrakisRenderContextVulkan::RHIBeginFrame() {
     AcquireBackBuffer();
-}
 
-void ArrakisRenderContextVulkan::RHIEndFrame() {
-    VkSubmitInfo vSubmitInfo = {};
-    vSubmitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    VkRenderPassBeginInfo vRenderPassInfo = {};
+    vRenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+    vRenderPassInfo.renderPass = mRenderPass;
+    vRenderPassInfo.framebuffer = mFrameBuffers[mAcquiredBackbuffer.mImageIndex];
+    vRenderPassInfo.renderArea.offset = {0, 0};
+    vRenderPassInfo.renderArea.extent = mExtent;
+    VkClearValue vClearColor = {0.0f, 0.0f, 0.0f, 1.0f};
+    vRenderPassInfo.clearValueCount = 1;
+    vRenderPassInfo.pClearValues = &vClearColor;
 
+    mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex]->StartRecording(
+      ArrakisCommandBuffer::SINGLE_TIME);
     VkCommandBuffer vCommandBuffer = static_cast<ArrakisCommandBufferVulkan*>(
                                        mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex])
                                        ->GetCommandBuffer();
+    vkCmdBeginRenderPass(vCommandBuffer, &vRenderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
+    mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex]->BindPipeline(mPipeline);
+}
+
+void ArrakisRenderContextVulkan::RHIDrawTriangleList(uint32_t aTriangleCount,
+                                                     ArrakisBuffer* aBuffer) {
+    VkCommandBuffer vCommandBuffer = static_cast<ArrakisCommandBufferVulkan*>(
+                                       mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex])
+                                       ->GetCommandBuffer();
+
+    auto vBuffer = static_cast<ArrakisBufferVulkan*>(aBuffer)->getBuffer();
+
+    VkDeviceSize vOffset = 0;
+    vkCmdBindVertexBuffers(vCommandBuffer, 0, 1, &vBuffer, &vOffset);
+    vkCmdDraw(vCommandBuffer, aTriangleCount, 1, 0, 0);
+}
+
+void ArrakisRenderContextVulkan::RHIEndFrame() {
+    VkCommandBuffer vCommandBuffer = static_cast<ArrakisCommandBufferVulkan*>(
+                                       mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex])
+                                       ->GetCommandBuffer();
+    vkCmdEndRenderPass(vCommandBuffer);
+    mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex]->FinishRecording();
+
+    VkSubmitInfo vSubmitInfo = {};
+    vSubmitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
     VkSemaphore vWaitSemaphores[] = {mAcquiredBackbuffer.mAcquireSemaphore};
     VkPipelineStageFlags wWaitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};

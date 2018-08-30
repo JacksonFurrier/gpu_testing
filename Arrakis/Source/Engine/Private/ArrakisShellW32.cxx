@@ -41,15 +41,20 @@ void ArrakisShellW32::InitRenderingEnvironment() {
     auto vArrakisStartRenderJobs = Windows::LoadFunction<void (*)(ArrakisRHIContext*)>(
       "ArrakisRendererd.dll", "?StartRenderJobs@@YAXPEAVArrakisRHIContext@@@Z");
     vArrakisStartRenderJobs(mContext);
+
+    //Load and Start render jobs!
+    mQuitFunction =
+      Windows::LoadFunction<void (*)()>("ArrakisRendererd.dll", "?QuitRenderJobs@@YAXXZ");
 }
 
 void ArrakisShellW32::Run() {
-    while (true) {
-        std::cout << "main thread running..." << std::endl;
+    while (!mWindow->HandleEvents()) {
+        //std::cout << "main thread running..." << std::endl;
     }
 }
 
 void ArrakisShellW32::Quit() {
+    mQuitFunction();
     //stop subsystems
     //rendering, computation, AI, HUD/HID
 }

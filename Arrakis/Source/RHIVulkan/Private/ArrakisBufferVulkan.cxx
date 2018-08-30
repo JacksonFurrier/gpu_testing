@@ -26,8 +26,16 @@ ArrakisBufferVulkan::ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBu
 }
 
 uint64_t ArrakisBufferVulkan::MapBufferType(const ArrakisBufferType& aType) const {
-    if (aType == ArrakisBufferType::STORAGE)
-        return VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    switch (aType) {
+        case ArrakisBufferType::STORAGE:
+            return VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+        case ArrakisBufferType::VERTEX:
+            return VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+        case ArrakisBufferType::INDEX:
+            return VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+        case ArrakisBufferType::UNIFORM:
+            return VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+    }
 }
 
 void ArrakisBufferVulkan::Bind(const ArrakisDeviceVulkan* aDevice, VkDeviceMemory aMemory,
@@ -37,10 +45,18 @@ void ArrakisBufferVulkan::Bind(const ArrakisDeviceVulkan* aDevice, VkDeviceMemor
     assert(vResult == VK_SUCCESS);
 }
 
-void ArrakisBufferVulkan::UploadData() {
+void ArrakisBufferVulkan::UploadData(const void* aSource, size_t aSize) {
+    void* data;
+    vkMapMemory(mDevice->GetDevice(), mMemory.GetMemory(), 0, aSize, 0, &data);
+    std::memcpy(data, aSource, aSize);
+    vkUnmapMemory(mDevice->GetDevice(), mMemory.GetMemory());
 }
 
-void ArrakisBufferVulkan::DownloadData() {
+void ArrakisBufferVulkan::DownloadData(void* aDestination, size_t aSize) const {
+    void* data;
+    vkMapMemory(mDevice->GetDevice(), mMemory.GetMemory(), 0, aSize, 0, &data);
+    std::memcpy(aDestination, data, aSize);
+    vkUnmapMemory(mDevice->GetDevice(), mMemory.GetMemory());
 }
 
 void ArrakisBufferVulkan::Create(uint64_t&& aSize) {
@@ -74,7 +90,11 @@ VkDescriptorType ArrakisBufferVulkan::getDescriptorType() const {
 }
 
 VkDescriptorType ArrakisBufferVulkan::MapToVulkanType(const ArrakisBufferType aType) {
-    if (aType == ArrakisBufferType::STORAGE) {
-        return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+    switch (aType) {
+        case ArrakisBufferType::STORAGE:
+            return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        case ArrakisBufferType::UNIFORM:
+            return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
     }
+    assert(false);
 }

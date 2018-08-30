@@ -56,3 +56,13 @@ const char* const* ArrakisWindowVulkan::GetRequiredExtensions() const {
 uint32_t ArrakisWindowVulkan::GetRequiredExtensionCount() const {
     return mExtensions.size();
 }
+
+bool ArrakisWindowVulkan::HandleEvents() {
+    SDL_Event e;
+    while (SDL_PollEvent(&e) != 0) {
+        if (e.type == SDL_QUIT) {
+            return true;
+        }
+    }
+    return false;
+}

@@ -13,6 +13,20 @@ class ArrakisRenderPassResource;
 class ArrakisModuleResources;
 class ArrakisCommandQueue;
 class ArrakisRHIContext;
+class ArrakisMeshManager;
+
+struct ArrakisFrameGraphBuildData
+{
+    ArrakisRHIContext* mContext;
+    ArrakisMeshManager* mMeshManager;
+};
+
+struct ArrakisFrameGraphExecuteData
+{
+    //const ArrakisRenderPassResource& aResources;
+    ArrakisRHIContext* mContext;
+    ArrakisMeshManager* mMeshManager;
+};
 
 namespace ArrakisFrameGraphTMP
 {
@@ -20,10 +34,8 @@ struct ArrakisCallback
 {
     virtual ~ArrakisCallback() {}
 
-    virtual void Build(ArrakisFrameGraphBuilder& aBuilder, ArrakisRHIContext* aContext,
-                       ArrakisCommandQueue* aQueue) = 0;
-    virtual void Execute(const ArrakisRenderPassResource& aResources, ArrakisRHIContext* aContext,
-                         ArrakisCommandQueue* aQueue) = 0;
+    virtual void Build(ArrakisFrameGraphBuildData& aData) = 0;
+    virtual void Execute(ArrakisFrameGraphExecuteData& aData) = 0;
 };
 
 template <typename LambdaSetup, typename LambdaExecute>
@@ -38,14 +50,8 @@ struct ArrakisFrameGraphCallback final
     using LambdaSetup::operator();
     using LambdaExecute::operator();
 
-    void Build(ArrakisFrameGraphBuilder& aBuilder, ArrakisRHIContext* aContext,
-               ArrakisCommandQueue* aQueue) override {
-        (*this)(aBuilder, aContext, aQueue);
-    }
-    void Execute(const ArrakisRenderPassResource& aResources, ArrakisRHIContext* aContext,
-                 ArrakisCommandQueue* aQueue) override {
-        (*this)(aResources, aContext, aQueue);
-    }
+    void Build(ArrakisFrameGraphBuildData& aData) override { (*this)(aData); }
+    void Execute(ArrakisFrameGraphExecuteData& aData) override { (*this)(aData); }
 };
 
 template <typename LambdaSetup, typename LambdaExecute>
@@ -81,9 +87,8 @@ class ArrakisFrameGraph
         }
     }
 
-    void Build(ArrakisRHIContext* aContext, ArrakisCommandQueue* aQueue);
-    void Execute(const ArrakisRenderPassResource& aResources, ArrakisRHIContext* aContext,
-                 ArrakisCommandQueue* aQueue);
+    void Build(ArrakisFrameGraphBuildData& aData);
+    void Execute(ArrakisFrameGraphExecuteData& aData);
 
     //it should have these types here
     //std::vector<> mResourceHandles;

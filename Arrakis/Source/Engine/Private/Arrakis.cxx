@@ -8,6 +8,7 @@ int main() {
         ArrakisShellW32::tPtr vArrakisShell =
           std::make_shared<ArrakisShellW32>(std::move(vAppName));
         vArrakisShell->Run();
+        vArrakisShell->Quit();
     }
 
     return 0;

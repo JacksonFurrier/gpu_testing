@@ -10,6 +10,7 @@
 #include "ArrakisRenderContextVulkan.h"
 
 void ArrakisCommandBufferVulkan::StartRecording(BufferUsageType aType) {
+    Clear();
     mQueue->ManualLock();
     //assert(mDescriptorWrite != nullptr);
     mRecording = true;
@@ -54,12 +55,7 @@ ArrakisCommandBufferVulkan::ArrakisCommandBufferVulkan(const ArrakisDeviceVulkan
 }
 
 ArrakisCommandBufferVulkan::~ArrakisCommandBufferVulkan() {
-    if (mCommandBuffer != VK_NULL_HANDLE) {
-        assert(mCommandPool != VK_NULL_HANDLE);
-        mQueue->ManualLock();
-        vkFreeCommandBuffers(mDevice->GetDevice(), mCommandPool, 1, &mCommandBuffer);
-        mQueue->ManualUnlock();
-    }
+    Clear();
 }
 
 void ArrakisCommandBufferVulkan::BindPipeline(ArrakisPipeline* aPipeline) {
@@ -101,4 +97,13 @@ void ArrakisCommandBufferVulkan::Dispatch(uint32_t aGroupCountX, uint32_t aGroup
     assert(mRecording);
 #endif
     vkCmdDispatch(mCommandBuffer, aGroupCountX, aGroupCountY, aGroupCountZ);
+}
+
+void ArrakisCommandBufferVulkan::Clear() {
+    if (mCommandBuffer != VK_NULL_HANDLE) {
+        assert(mCommandPool != VK_NULL_HANDLE);
+        mQueue->ManualLock();
+        vkFreeCommandBuffers(mDevice->GetDevice(), mCommandPool, 1, &mCommandBuffer);
+        mQueue->ManualUnlock();
+    }
 }

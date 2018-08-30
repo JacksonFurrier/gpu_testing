@@ -25,6 +25,8 @@ class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
                            const std::vector<ArrakisDescriptorSet*>& aDescriptorSets) override;
     void Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY, uint32_t aGroupCountZ) override;
 
+    void Clear() override;
+
     VkCommandBuffer& getBuffer() { return mCommandBuffer; }
     const VkCommandBuffer& getBuffer() const { return mCommandBuffer; }
 
@@ -34,6 +36,6 @@ class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
     const ArrakisDeviceVulkan* mDevice;
     ArrakisCommandQueueVulkan* mQueue;
     VkCommandPool mCommandPool = VK_NULL_HANDLE;
-    VkCommandBuffer mCommandBuffer;
+    VkCommandBuffer mCommandBuffer = VK_NULL_HANDLE;
     bool mRecording = false;
 };

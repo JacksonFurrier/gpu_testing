@@ -24,11 +24,10 @@ void ArrakisFrameGraph::AddRenderModuleCallbacks(
     mResources.push_back(aResources);
 }
 
-void ArrakisFrameGraph::Build(ArrakisRHIContext* aContext, ArrakisCommandQueue* aQueue) {
-    ArrakisFrameGraphBuilder vBuilder;
+void ArrakisFrameGraph::Build(ArrakisFrameGraphBuildData& aData) {
     for (uint32_t i = 0; i < mArrakisCallbacks.size(); ++i) {
         auto mCallback = gArrakisFramegraphCallbacks.find(mArrakisCallbacks[i])->second;
-        mCallback->Build(vBuilder, aContext, aQueue);
+        mCallback->Build(aData);
         const ArrakisModuleResources& vResources = mResources[i];
         for (uint32_t j = 0; j < i; ++j) {  //protoype
             const ArrakisModuleResources& vResources2 = mResources[j];
@@ -58,11 +57,9 @@ void ArrakisFrameGraph::Build(ArrakisRHIContext* aContext, ArrakisCommandQueue* 
     }
 }
 
-void ArrakisFrameGraph::Execute(const ArrakisRenderPassResource& aResources,
-                                ArrakisRHIContext* aContext, ArrakisCommandQueue* aQueue) {
-    ArrakisFrameGraphExecutor vExecutor;
+void ArrakisFrameGraph::Execute(ArrakisFrameGraphExecuteData& aData) {
     for (uint32_t i = 0; i < mArrakisCallbacks.size(); ++i) {
         auto mCallback = gArrakisFramegraphCallbacks.find(mArrakisCallbacks[i])->second;
-        mCallback->Execute(aResources, aContext, aQueue);
+        mCallback->Execute(aData);
     }
 }

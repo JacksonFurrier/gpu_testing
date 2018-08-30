@@ -99,7 +99,7 @@ void ArrakisDeviceVulkan::CreateDevice() {
 
     //std::vector<float> vQueuePriorities(vQueueFamilyCount);
     std::vector<VkDeviceQueueCreateInfo> vQueueInfos(vQueueFamilyCount);
-    float vPriority = 1;  //TODO
+    std::vector<std::unique_ptr<std::vector<float>>> vPriorities;
 
     ArrakisQueueManager::QueueProperties vPropertiesAll = 0;
 
@@ -124,10 +124,12 @@ void ArrakisDeviceVulkan::CreateDevice() {
 
         mQueueManager->AddQueueFamily(vQueueFamilyData, vQueue.queueCount, vIndex);
 
+        vPriorities.push_back(std::make_unique<std::vector<float>>(vQueue.queueCount, 1.f));
+
         vQueueInfos[vIndex].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
         vQueueInfos[vIndex].pNext = nullptr;
         vQueueInfos[vIndex].queueCount = vQueue.queueCount;
-        vQueueInfos[vIndex].pQueuePriorities = &vPriority;
+        vQueueInfos[vIndex].pQueuePriorities = vPriorities.back()->data();
         vQueueInfos[vIndex].queueFamilyIndex = vIndex;
     }
     assert((vPropertiesAll & ArrakisQueueManager::GRAPHICS_BIT)

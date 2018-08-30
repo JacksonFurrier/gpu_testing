@@ -12,6 +12,7 @@ class ArrakisWindowVulkan final : public ArrakisWindow
     const char* const* GetRequiredExtensions() const override;
     uint32_t GetRequiredExtensionCount() const override;
     void CreateSurface(VkInstance aInstance);
+    bool HandleEvents() override;
 
     VkSurfaceKHR& GetSurface() { return mSurface; }
     const VkSurfaceKHR& GetSurface() const { return mSurface; }

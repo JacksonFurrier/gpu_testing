@@ -15,6 +15,7 @@ class ArrakisShaderTransformed;
 
 class ArrakisModuleResources;
 class ArrakisCommandQueue;
+class ArrakisBuffer;
 
 #include "ArrakisFrameGraphBuilder.h"
 

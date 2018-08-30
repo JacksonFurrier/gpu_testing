@@ -6,6 +6,7 @@
 #include "ArrakisRHIContextVulkan.h"
 #include "ArrakisRenderContextVulkan.h"
 #include "ArrakisShaderStageInfoVulkan.h"
+#include "Scene/ArrakisMesh.h"
 
 ArrakisPipelineVulkan::ArrakisPipelineVulkan(
   ArrakisDeviceVulkan* aDevice, ArrakisRHIContext* aContext, PipelineType aType,
@@ -36,12 +37,32 @@ void ArrakisPipelineVulkan::CreateGraphicsPipeline(
                    [](ArrakisShaderStageInfoVulkan* info) { return info->getStage(); });
 
     // Vertex input info
+
+    VkVertexInputBindingDescription vBindingDescription = {};
+    vBindingDescription.binding = 0;
+    vBindingDescription.stride = sizeof(ArrakisVertex);
+    vBindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+    std::array<VkVertexInputAttributeDescription, 3> vAttributeDescriptions = {};
+    vAttributeDescriptions[0].binding = 0;
+    vAttributeDescriptions[0].location = 0;
+    vAttributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT;
+    vAttributeDescriptions[0].offset = offsetof(ArrakisVertex, pos);
+    vAttributeDescriptions[1].binding = 0;
+    vAttributeDescriptions[1].location = 1;
+    vAttributeDescriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT;
+    vAttributeDescriptions[1].offset = offsetof(ArrakisVertex, normal);
+    vAttributeDescriptions[2].binding = 0;
+    vAttributeDescriptions[2].location = 2;
+    vAttributeDescriptions[2].format = VK_FORMAT_R32G32B32_SFLOAT;
+    vAttributeDescriptions[2].offset = offsetof(ArrakisVertex, color);
+
     VkPipelineVertexInputStateCreateInfo vVertexInputInfo = {};
     vVertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-    vVertexInputInfo.vertexBindingDescriptionCount = 0;
-    vVertexInputInfo.pVertexBindingDescriptions = nullptr;  // Optional
-    vVertexInputInfo.vertexAttributeDescriptionCount = 0;
-    vVertexInputInfo.pVertexAttributeDescriptions = nullptr;  // Optional
+    vVertexInputInfo.vertexBindingDescriptionCount = 1;
+    vVertexInputInfo.pVertexBindingDescriptions = &vBindingDescription;
+    vVertexInputInfo.vertexAttributeDescriptionCount = vAttributeDescriptions.size();
+    vVertexInputInfo.pVertexAttributeDescriptions = vAttributeDescriptions.data();
 
     //Inout assembly
     VkPipelineInputAssemblyStateCreateInfo vInputAssembly = {};

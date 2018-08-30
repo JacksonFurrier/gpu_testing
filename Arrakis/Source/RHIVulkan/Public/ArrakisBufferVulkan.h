@@ -21,9 +21,8 @@ class ArrakisBufferVulkan final : public ArrakisBuffer
     void Bind(const ArrakisDeviceVulkan* aDevice, VkDeviceMemory aMemory,
               const VkDeviceSize aOffset) const;
 
-    void UploadData() final override;
-
-    void DownloadData() final override;
+    void UploadData(const void* aSource, size_t aSize) final override;
+    void DownloadData(void* aDestination, size_t aSize) const final override;
 
     VkBuffer getBuffer() const { return mBuffer; }
 

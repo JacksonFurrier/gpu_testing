@@ -41,6 +41,7 @@ class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
 class ArrakisWindow;
 class ArrakisQueueManager;
 class ArrakisCommandQueue;
+class ArrakisBuffer;
 
 //Interface
 class ArrakisRenderContext : public ArrakisComputeContext
@@ -106,8 +107,9 @@ class ArrakisRenderContext : public ArrakisComputeContext
     virtual void RHIDrawIndexedIndirect() = 0;
     virtual void RHIDrawIndexedPrimitive() = 0;
     virtual void RHIDrawIndexedPrimitiveIndirect() = 0;
+    virtual void RHIDrawTriangleList(uint32_t aTriangleCount, ArrakisBuffer* aBuffer) = 0;
     virtual void RHISetSurface(ArrakisWindow* aWindow) = 0;
-    virtual void RHISetPipeline(ArrakisPipeline* aPipeline) = 0;
+    virtual void RHISetPipeline(ArrakisPipeline* aPipeliner) = 0;
 
     virtual ArrakisCommandQueue* RHIGetGlobalComputeQueue() const = 0;
 
@@ -118,7 +120,6 @@ class ArrakisWindow;
 class ArrakisShaderStageInfo;
 class ArrakisPipeline;
 class ArrakisRHIContext;
-class ArrakisBuffer;
 class ArrakisCommandBuffer;
 class ArrakisDescriptorPool;
 class ArrakisDescriptorSet;

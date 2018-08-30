@@ -24,6 +24,8 @@ class ArrakisShellW32 : public ArrakisShell
 
     ~ArrakisShellW32();
 
+    std::function<void()> mQuitFunction;
+
   private:
     void AddGameTime(float aTime);
     void InitRenderingEnvironment();

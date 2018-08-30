@@ -74,6 +74,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     void RHIDrawIndexedIndirect() override;
     void RHIDrawIndexedPrimitive() override;
     void RHIDrawIndexedPrimitiveIndirect() override;
+    void RHIDrawTriangleList(uint32_t aTriangleCount, ArrakisBuffer* aBuffer) override;
     void RHISetSurface(ArrakisWindow* aWindow) override;
     void RHISetPipeline(ArrakisPipeline* aPipeline) override;
 
@@ -147,6 +148,8 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     ArrakisCommandQueueVulkan* mGlobalComputeQueue;
 
     std::vector<ArrakisCommandBuffer*> mRenderPassCommandBuffers;
+    //ArrakisCommandBuffer* mRenderPassCommandBuffer;
+    ArrakisPipeline* mPipeline = nullptr;
 
     friend class ArrakisDynamicRHIVulkan;
     friend class ArrakisDeviceVulkan;
