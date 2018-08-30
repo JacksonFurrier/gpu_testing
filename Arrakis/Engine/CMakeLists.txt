@@ -6,8 +6,3 @@ add_executable(Arrakis
 )
 
 target_link_libraries(Arrakis PUBLIC ArrakisConfig)
-
-#TODO: ez minek van itt?
-if(WIN32)
-	target_link_libraries(Arrakis)
-endif()
