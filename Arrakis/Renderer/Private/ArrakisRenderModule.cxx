@@ -3,6 +3,7 @@
 #include <cmath>
 #include <functional>
 
+#include "RHI/Public/ArrakisCommandBuffer.h"
 #include "RHI/Public/ArrakisCommandQueue.h"
 #include "RHI/Public/ArrakisDescriptorWrite.h"
 #include "RHI/Public/ArrakisFrameGraphMutableResource.h"
@@ -46,7 +47,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
           //vModuleData->mCommandBuffer = gDynamicRHI->RHICreateCommandBuffer(vContext->RHIGet);
           //TODO return a semaphore / fence
       },
-      [&vModuleData,
+      [vModuleData,
        dummytimer = Timer()](ArrakisFrameGraphExecuteData& aData) mutable  //Execute
       {  //DispatchPhotonTracer(aQueue, aResources);
           //aQueue->Execute(vModuleData->mCommandBuffer);  //TODO too many pointers
@@ -69,6 +70,11 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
 
           ArrakisRenderContext* vContext = aData.mContext->getRendererContext();
           vContext->RHIBeginFrame();
+          ArrakisCommandBuffer* vCommandBuffer = vContext->RHIGetFrameCommandBuffer();
+          //vModuleData->mDescriptorWrite->Write();
+          vCommandBuffer->BindDescriptorSets(
+            vModuleData->mPipelineLayout, vModuleData->mDescriptorSets,
+            ArrakisPipeline::GRAPHICSPIPELINE, vModuleData->mDescriptorWrite);
           for (uint32_t i = 0; i < aData.mMeshManager->GetMeshCount(); ++i) {
               vContext->RHIDrawTriangleList(aData.mMeshManager->GetMesh(i)->mVertices.size(),
                                             aData.mMeshManager->GetMeshBuffer(i));

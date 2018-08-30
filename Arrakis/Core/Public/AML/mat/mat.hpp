@@ -141,6 +141,22 @@ FUNC_DECL void setsubmatrix(mat<Type, M, N>& m, uint32_t row, uint32_t col,
 template <typename Type, uint32_t M, uint32_t N>
 FUNC_DECL glmat<Type, M, N> ConvertToGl(const mat<Type, M, N>& m);
 
+template <typename Type, uint32_t M, uint32_t N, uint32_t K,
+          typename = typename std::enable_if<(K <= M)>::type>
+FUNC_DECL void SetColoumn(mat<Type, M, N>& m, const vec<Type, K>& v, uint32_t aColoumnIndex) {
+    for (uint32_t i = 0; i < K; ++i) {
+        m[i][aColoumnIndex] = v[i];
+    }
+}
+
+template <typename Type, uint32_t M, uint32_t N, uint32_t K,
+          typename = typename std::enable_if<(K <= N)>::type>
+FUNC_DECL void SetRow(mat<Type, M, N>& m, const vec<Type, K>& v, uint32_t aRowIndex) {
+    for (uint32_t i = 0; i < K; ++i) {
+        m[aRowIndex][i] = v[i];
+    }
+}
+
 }  // namespace AML
 
 #include "Core/Public/AML/mat/mat.inl"

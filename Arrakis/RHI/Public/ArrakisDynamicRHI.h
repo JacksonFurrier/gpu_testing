@@ -37,6 +37,7 @@ class ArrakisWindow;
 class ArrakisQueueManager;
 class ArrakisCommandQueue;
 class ArrakisBuffer;
+class ArrakisCommandBuffer;
 
 //Interface
 class ArrakisRenderContext : public ArrakisComputeContext
@@ -107,6 +108,7 @@ class ArrakisRenderContext : public ArrakisComputeContext
     virtual void RHISetPipeline(ArrakisPipeline* aPipeliner) = 0;
 
     virtual ArrakisCommandQueue* RHIGetGlobalComputeQueue() const = 0;
+    virtual ArrakisCommandBuffer* RHIGetFrameCommandBuffer() const = 0;
 
     //and further more useless functionality...
 };
@@ -115,7 +117,6 @@ class ArrakisWindow;
 class ArrakisShaderStageInfo;
 class ArrakisPipeline;
 class ArrakisRHIContext;
-class ArrakisCommandBuffer;
 class ArrakisDescriptorPool;
 class ArrakisDescriptorSet;
 class ArrakisDescriptorSetLayout;

@@ -1,13 +1,15 @@
 #pragma once
 
-#include "AML/mat/invmat.hpp"
-#include "AML/mat/mat.hpp"
-#include "AML/vec/vec.hpp"
+#include "Core/Public/AML/mat/invmat.hpp"
+#include "Core/Public/AML/mat/mat.hpp"
+#include "Core/Public/AML/vec/vec.hpp"
+
+#include "Core/Public/AML/setup.hpp"
 
 namespace AML
 {
 template <typename Type>
-FUNC_SPEC mat<Type, 4, 4> scale(const vec<Type, 3>& v) {
+FUNC_DECL mat<Type, 4, 4> Scale(const vec<Type, 3>& v) {
     mat<Type, 4, 4> ret;
 
     ret[0][0] = v[0];
@@ -18,7 +20,7 @@ FUNC_SPEC mat<Type, 4, 4> scale(const vec<Type, 3>& v) {
 }
 
 template <typename Type>
-FUNC_SPEC mat<Type, 4, 4> translate(const vec<Type, 3>& v) {
+FUNC_DECL mat<Type, 4, 4> Translate(const vec<Type, 3>& v) {
     mat<Type, 4, 4> ret;
 
     ret[0][3] = v[0];
@@ -29,7 +31,7 @@ FUNC_SPEC mat<Type, 4, 4> translate(const vec<Type, 3>& v) {
 }
 
 template <typename Type>
-FUNC_SPEC mat<Type, 4, 4> rotate(const Type& angle, const vec<Type, 3>& axis) {
+FUNC_DECL mat<Type, 4, 4> Rotate(const Type& angle, const vec<Type, 3>& axis) {
     Type c = static_cast<Type>(cos(angle));
     Type s = static_cast<Type>(sin(angle));
     vec<Type, 3> u = normalize(axis);
@@ -42,19 +44,56 @@ FUNC_SPEC mat<Type, 4, 4> rotate(const Type& angle, const vec<Type, 3>& axis) {
 }
 
 template <typename Type>
-FUNC_SPEC invmat<Type, 4> scaleInv(const vec<Type, 3>& v) {
+FUNC_DECL invmat<Type, 4> ScaleInv(const vec<Type, 3>& v) {
     return invmat<Type, 4>(scale(v), scale(static_cast<Type>(1) / v));
 }
 
 template <typename Type>
-FUNC_SPEC invmat<Type, 4> translateInv(const vec<Type, 3>& v) {
+FUNC_DECL invmat<Type, 4> TranslateInv(const vec<Type, 3>& v) {
     return invmat<Type, 4>(translate(v), translate(-v));
 }
 
 template <typename Type>
-FUNC_SPEC invmat<Type, 4> rotateInv(const Type& angle, const vec<Type, 3>& axis) {
+FUNC_DECL invmat<Type, 4> RotateInv(const Type& angle, const vec<Type, 3>& axis) {
     auto m = rotate(angle, axis);
     return invmat<Type, 4>(m, transpose(m));
+}
+
+// aForward is only used of the camera is aligned with the specified aUp vector
+// In that case, aForward is used instead
+template <typename Type>
+FUNC_DECL mat<Type, 4, 4> LookAt(const vec<Type, 3>& aEyepos, const vec<Type, 3>& aLookAt,
+                                 const vec<Type, 3>& aUp, const vec<Type, 3>& aForward) {
+    mat<Type, 4, 4> ret;
+    auto vDir = normalize(aLookAt - aEyepos);
+    auto vSide = cross(aUp, vDir);
+    if (sqLength(vSide) < std::numeric_limits<Type>::min()) {
+        vSide = cross(-aForward, vDir);
+    }
+    vSide = normalize(vSide);
+    auto vUp = cross(vDir, vSide);
+    SetColoumn(ret, vSide, 0);
+    SetColoumn(ret, vUp, 1);
+    SetColoumn(ret, vDir, 2);
+    SetColoumn(ret, -aEyepos, 3);
+
+    return ret;
+}
+
+// aAspectRatio = width / height
+template <typename Type>
+FUNC_DECL mat<Type, 4, 4> Perspective(Type aAspectRatio, Type aFOVy, Type aNear, Type aFar) {
+    mat<Type, 4, 4> ret;
+
+    Type d = static_cast<Type>(tan(aFOVy / 2));
+    ret[0][0] = 1 / (aAspectRatio * d);
+    ret[1][1] = 1 / d;
+    ret[3][2] = 1;
+    ret[2][2] = aFar / (aNear - aFar);
+    ret[2][3] = -(aFar * aNear) / (aFar - aNear);
+    ret[3][3] = 0;
+
+    return ret;
 }
 
 }  // namespace AML

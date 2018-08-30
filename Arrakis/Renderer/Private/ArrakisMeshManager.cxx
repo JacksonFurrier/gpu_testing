@@ -22,10 +22,11 @@ ArrakisMesh* ArrakisMeshManager::Load(const std::string& aFilename) {
     auto& [vMesh, vBuffer] = mMeshes.back();
 
     float lift = (mMeshes.size() == 1) ? -0.5 : 0.5;
+    float zscale = 1;
 
-    vMesh->mVertices = {{{0.0f, -0.5f + lift, 0}, {0, 0, -1}, {1.f, 0, 0.0f}},
-                        {{0.5f, 0.5f + lift, 0}, {0, 0, -1}, {0.0f, 0, 1.f}},
-                        {{-0.5f, 0.5f + lift, 0}, {0, 0, -1}, {1.f, 0.0f, 0}}};
+    vMesh->mVertices = {{{0.0f, -0.5f + lift, 1 * zscale}, {0, 0, -1}, {0, 1.f, 0.0f}},
+                        {{0.5f, 0.5f + lift, -1 * zscale}, {0, 0, -1}, {0.0f, 0, 1.f}},
+                        {{-0.5f, 0.5f + lift, 0 * zscale}, {0, 0, -1}, {1.f, 0.0f, 0}}};
     vBuffer->CreateForType<ArrakisVertex>(vMesh->mVertices.size());
 
     return vMesh.get();

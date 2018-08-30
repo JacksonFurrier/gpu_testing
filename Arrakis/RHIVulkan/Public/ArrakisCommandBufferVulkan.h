@@ -21,8 +21,10 @@ class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
     void FinishRecording() override;
 
     void BindPipeline(ArrakisPipeline* aPipeline) override;
-    void BindDescriptorSet(ArrakisPipelineLayout* aPipelineLayout,
-                           const std::vector<ArrakisDescriptorSet*>& aDescriptorSets) override;
+    void BindDescriptorSets(ArrakisPipelineLayout* aPipelineLayout,
+                            const std::vector<ArrakisDescriptorSet*>& aDescriptorSets,
+                            ArrakisPipeline::PipelineType aBindPoint,
+                            const ArrakisDescriptorWrite* aWrite = nullptr) override;
     void Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY, uint32_t aGroupCountZ) override;
 
     void Clear() override;
