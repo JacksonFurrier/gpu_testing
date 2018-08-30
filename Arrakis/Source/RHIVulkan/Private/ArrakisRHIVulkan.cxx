@@ -102,6 +102,7 @@ void ArrakisDynamicRHIVulkan::CreateInstance(ArrakisWindow* aWindow) {
     vApplicationInfo.applicationVersion = 0;
     vApplicationInfo.pEngineName = "Arrakis";
     vApplicationInfo.engineVersion = static_cast<uint32_t>(1.0f);
+    vApplicationInfo.apiVersion = VK_API_VERSION_1_1;
 
     VkInstanceCreateInfo vInstanceInfo = {};
     vInstanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
