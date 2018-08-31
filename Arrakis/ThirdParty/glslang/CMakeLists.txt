@@ -14,16 +14,11 @@ set_target_properties(glslangValidator
         RUNTIME_OUTPUT_NAME "${EXEC_NAME}"
     )
 
-if (WIN32)
-    set(EXEC_NAME "${EXEC_NAME}.exe")
-endif()
-
-
 add_executable(ThirdParty-glslangValidator IMPORTED GLOBAL)
 
 add_dependencies(ThirdParty-glslangValidator glslangValidator)
 
 set_target_properties(ThirdParty-glslangValidator 
     PROPERTIES 
-        IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/${EXEC_NAME}"
+        IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/${EXEC_NAME}${CMAKE_EXECUTABLE_SUFFIX}"
     )

@@ -4,7 +4,7 @@ add_library(ThirPartyConfig INTERFACE)
 
 
 set(COMMON_FALGS 
-    "/std:c++17"
+    "-std=c++17"
     "-fcolor-diagnostics"
     "-ferror-limit=10"
     )
