@@ -16,14 +16,17 @@ include(ThirdPartyGet)
 
 enable_testing()
 
+add_subdirectory(ThirdParty/glm)
+add_subdirectory(ThirdParty/glslang)
+add_subdirectory(ThirdParty/spirv_cross)
+add_subdirectory(ThirdParty/vulkan)
+
+# third parties must precede dependencies
+
 add_subdirectory(Config)
 add_subdirectory(Core)
 add_subdirectory(Engine)
 add_subdirectory(RHI)
 add_subdirectory(RHIVulkan)
-add_subdirectory(Renderer)
 add_subdirectory(Shaders)
-
-add_subdirectory(ThirdParty/spirv_cross)
-add_subdirectory(ThirdParty/glm)
-add_subdirectory(ThirdParty/vulkan)
+add_subdirectory(Renderer)
