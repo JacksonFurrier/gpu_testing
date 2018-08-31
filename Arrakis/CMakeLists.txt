@@ -18,6 +18,7 @@ enable_testing()
 
 add_subdirectory(ThirdParty/glm)
 add_subdirectory(ThirdParty/glslang)
+add_subdirectory(ThirdParty/sdl2)
 add_subdirectory(ThirdParty/spirv-cross)
 add_subdirectory(ThirdParty/vulkan)
 
