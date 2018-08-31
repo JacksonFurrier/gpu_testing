@@ -98,7 +98,7 @@ void ArrakisPipelineVulkan::CreateGraphicsPipeline(
     //Rasterizer
     VkPipelineRasterizationStateCreateInfo vRasterizer = {};
     vRasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
-    vRasterizer.depthClampEnable = VK_FALSE;
+    vRasterizer.depthClampEnable = VK_TRUE;
     vRasterizer.rasterizerDiscardEnable = VK_FALSE;
     vRasterizer.polygonMode = VK_POLYGON_MODE_FILL;
     vRasterizer.lineWidth = 1.0f;
@@ -142,6 +142,19 @@ void ArrakisPipelineVulkan::CreateGraphicsPipeline(
     vColorBlending.blendConstants[2] = 0.0f;  // Optional
     vColorBlending.blendConstants[3] = 0.0f;  // Optional
 
+    //Depth stencil
+    VkPipelineDepthStencilStateCreateInfo vDepthStencil = {};
+    vDepthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    vDepthStencil.depthTestEnable = VK_TRUE;
+    vDepthStencil.depthWriteEnable = VK_TRUE;
+    vDepthStencil.depthCompareOp = VK_COMPARE_OP_LESS;
+    vDepthStencil.depthBoundsTestEnable = VK_FALSE;
+    vDepthStencil.minDepthBounds = 0.0f;  // Optional
+    vDepthStencil.maxDepthBounds = 1.0f;  // Optional
+    vDepthStencil.stencilTestEnable = VK_FALSE;
+    vDepthStencil.front = {};  // Optional
+    vDepthStencil.back = {};   // Optional
+
     //Dynamic state
     VkDynamicState vDynamicStates[] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_LINE_WIDTH};
 
@@ -159,7 +172,7 @@ void ArrakisPipelineVulkan::CreateGraphicsPipeline(
     vPipelineCreateInfo.pViewportState = &vViewportState;
     vPipelineCreateInfo.pRasterizationState = &vRasterizer;
     vPipelineCreateInfo.pMultisampleState = &vMultisampling;
-    vPipelineCreateInfo.pDepthStencilState = nullptr;  // Optional
+    vPipelineCreateInfo.pDepthStencilState = &vDepthStencil;
     vPipelineCreateInfo.pColorBlendState = &vColorBlending;
     vPipelineCreateInfo.pDynamicState = nullptr;  // Optional
     vPipelineCreateInfo.layout = aLayout->getLayout();

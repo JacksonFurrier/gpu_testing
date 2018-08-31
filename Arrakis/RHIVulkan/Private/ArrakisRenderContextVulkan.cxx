@@ -116,11 +116,18 @@ void ArrakisRenderContextVulkan::RHISetSurface(ArrakisWindow* aWindow) {
     vkGetSwapchainImagesKHR(mDevice->GetDevice(), mSwapchain, &mSwapchainSize,
                             mSwapChainImages.data());
 
-    CreateRenderPass();
+    VkFormat vDepthFormat = mDevice->FindSupportedFormat(
+      {VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT},
+      VK_IMAGE_TILING_OPTIMAL, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT);
+
+    CreateRenderPass(vDepthFormat);
 
     mFrameBuffers.resize(mSwapchainSize);
 
+    mSwapChainDepthImages.resize(mSwapchainSize);
+    mSwapChainDepthImageViews.resize(mSwapchainSize);
     mRenderPassCommandBuffers.resize(mSwapchainSize);
+    mSwapChainDepthImageMemories.resize(mSwapchainSize);
     for (size_t i = 0; i < mRenderPassCommandBuffers.size(); i++)
         mRenderPassCommandBuffers[i] = gDynamicRHI->RHICreateCommandBuffer(mPresentQueue);
 
@@ -143,13 +150,71 @@ void ArrakisRenderContextVulkan::RHISetSurface(ArrakisWindow* aWindow) {
                                  &mSwapChainImageViews[i])
                == VK_SUCCESS);
 
-        VkImageView vAttachments[] = {mSwapChainImageViews[i]};
+        // Depth stencil
+        VkImageCreateInfo vDepthImageInfo = {};
+        vDepthImageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+        vDepthImageInfo.imageType = VK_IMAGE_TYPE_2D;
+        vDepthImageInfo.extent.width = mExtent.width;
+        vDepthImageInfo.extent.height = mExtent.height;
+        vDepthImageInfo.extent.depth = 1;
+        vDepthImageInfo.mipLevels = 1;
+        vDepthImageInfo.arrayLayers = 1;
+        vDepthImageInfo.format = vDepthFormat;
+        vDepthImageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+        vDepthImageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        vDepthImageInfo.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+        vDepthImageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+        vDepthImageInfo.flags = 0;
+
+        assert(
+          vkCreateImage(mDevice->GetDevice(), &vDepthImageInfo, nullptr, &mSwapChainDepthImages[i])
+          == VK_SUCCESS);
+
+        VkMemoryRequirements vMemRequirements;
+        vkGetImageMemoryRequirements(mDevice->GetDevice(), mSwapChainDepthImages[i],
+                                     &vMemRequirements);
+
+        VkMemoryAllocateInfo vDepthImageMemoryAllocInfo = {};
+        vDepthImageMemoryAllocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+        vDepthImageMemoryAllocInfo.allocationSize = vMemRequirements.size;
+        vDepthImageMemoryAllocInfo.memoryTypeIndex = mDevice->FindMemoryType(
+          vMemRequirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+
+        assert(vkAllocateMemory(mDevice->GetDevice(), &vDepthImageMemoryAllocInfo, nullptr,
+                                &mSwapChainDepthImageMemories[i])
+               == VK_SUCCESS);
+
+        vkBindImageMemory(mDevice->GetDevice(), mSwapChainDepthImages[i],
+                          mSwapChainDepthImageMemories[i], 0);
+
+        VkImageViewCreateInfo vDepthImageViewCreateInfo = {};
+        vDepthImageViewCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        vDepthImageViewCreateInfo.image = mSwapChainDepthImages[i];
+        vDepthImageViewCreateInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        vDepthImageViewCreateInfo.format = vDepthFormat;
+        vDepthImageViewCreateInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+        vDepthImageViewCreateInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+        vDepthImageViewCreateInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+        vDepthImageViewCreateInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+        vDepthImageViewCreateInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+        vDepthImageViewCreateInfo.subresourceRange.baseMipLevel = 0;
+        vDepthImageViewCreateInfo.subresourceRange.levelCount = 1;
+        vDepthImageViewCreateInfo.subresourceRange.baseArrayLayer = 0;
+        vDepthImageViewCreateInfo.subresourceRange.layerCount = 1;
+        assert(vkCreateImageView(mDevice->GetDevice(), &vDepthImageViewCreateInfo, nullptr,
+                                 &mSwapChainDepthImageViews[i])
+               == VK_SUCCESS);
+
+        //Framebuffer
+
+        std::vector<VkImageView> vAttachments = {mSwapChainImageViews[i],
+                                                 mSwapChainDepthImageViews[i]};
 
         VkFramebufferCreateInfo vFramebufferInfo = {};
         vFramebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
         vFramebufferInfo.renderPass = mRenderPass;
-        vFramebufferInfo.attachmentCount = 1;
-        vFramebufferInfo.pAttachments = vAttachments;
+        vFramebufferInfo.attachmentCount = vAttachments.size();
+        vFramebufferInfo.pAttachments = vAttachments.data();
         vFramebufferInfo.width = mExtent.width;
         vFramebufferInfo.height = mExtent.height;
         vFramebufferInfo.layers = 1;
@@ -192,7 +257,7 @@ void ArrakisRenderContextVulkan::RHISetPipeline(ArrakisPipeline* aPipeline) {
     }*/
 }
 
-void ArrakisRenderContextVulkan::CreateRenderPass() {
+void ArrakisRenderContextVulkan::CreateRenderPass(VkFormat aDepthFormat) {
     VkAttachmentDescription vColorAttachment = {};
     vColorAttachment.format = mSurfaceFormat.format;
     vColorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
@@ -207,10 +272,25 @@ void ArrakisRenderContextVulkan::CreateRenderPass() {
     vColorAttachmentRef.attachment = 0;
     vColorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
+    VkAttachmentDescription vDepthAttachment = {};
+    vDepthAttachment.format = aDepthFormat;
+    vDepthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+    vDepthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    vDepthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    vDepthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    vDepthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    vDepthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    vDepthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+    VkAttachmentReference vDepthAttachmentRef = {};
+    vDepthAttachmentRef.attachment = 1;
+    vDepthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
     VkSubpassDescription vSubpass = {};
     vSubpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
     vSubpass.colorAttachmentCount = 1;
     vSubpass.pColorAttachments = &vColorAttachmentRef;
+    vSubpass.pDepthStencilAttachment = &vDepthAttachmentRef;
 
     VkSubpassDependency vDependency = {};
     vDependency.srcSubpass = VK_SUBPASS_EXTERNAL;
@@ -221,10 +301,11 @@ void ArrakisRenderContextVulkan::CreateRenderPass() {
     vDependency.dstAccessMask =
       VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
 
+    std::array<VkAttachmentDescription, 2> vAttachments = {vColorAttachment, vDepthAttachment};
     VkRenderPassCreateInfo vRenderPassInfo = {};
     vRenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-    vRenderPassInfo.attachmentCount = 1;
-    vRenderPassInfo.pAttachments = &vColorAttachment;
+    vRenderPassInfo.attachmentCount = vAttachments.size();
+    vRenderPassInfo.pAttachments = vAttachments.data();
     vRenderPassInfo.subpassCount = 1;
     vRenderPassInfo.pSubpasses = &vSubpass;
     vRenderPassInfo.dependencyCount = 1;
@@ -488,9 +569,12 @@ void ArrakisRenderContextVulkan::RHIBeginFrame() {
     vRenderPassInfo.framebuffer = mFrameBuffers[mAcquiredBackbuffer.mImageIndex];
     vRenderPassInfo.renderArea.offset = {0, 0};
     vRenderPassInfo.renderArea.extent = mExtent;
-    VkClearValue vClearColor = {0.0f, 0.0f, 0.0f, 1.0f};
-    vRenderPassInfo.clearValueCount = 1;
-    vRenderPassInfo.pClearValues = &vClearColor;
+    VkClearValue vColor, vDepth;
+    vColor.color = {0.0f, 0.0f, 0.0f, 1.0f};
+    vDepth.depthStencil = {1.f, 0.f};
+    std::vector<VkClearValue> vClearValues{vColor, vDepth};
+    vRenderPassInfo.clearValueCount = vClearValues.size();
+    vRenderPassInfo.pClearValues = vClearValues.data();
 
     mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex]->StartRecording(
       ArrakisCommandBuffer::SINGLE_TIME);

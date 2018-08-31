@@ -107,7 +107,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
 
     //void CreateCommandPool();
     void CreateBackbuffers();
-    void CreateRenderPass();
+    void CreateRenderPass(VkFormat aDepthFormat);
 
     ArrakisDynamicRHIVulkan* mRHI;
     const ArrakisDeviceVulkan* mDevice;
@@ -132,6 +132,9 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     VkSwapchainKHR mSwapchain;
     std::vector<VkImage> mSwapChainImages;
     std::vector<VkImageView> mSwapChainImageViews;
+    std::vector<VkImage> mSwapChainDepthImages;
+    std::vector<VkImageView> mSwapChainDepthImageViews;
+    std::vector<VkDeviceMemory> mSwapChainDepthImageMemories;
     VkSurfaceFormatKHR mSurfaceFormat;
     VkPresentModeKHR mPresentMode;
     VkExtent2D mExtent;

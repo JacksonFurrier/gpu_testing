@@ -54,8 +54,8 @@ void SetupUp(ArrakisRHIContext* aContext) {
     vTestVert->getObjectData()->UploadType<ArrakisModelData>(&d, 1);
 
     vTestVert->getSceneData()->CreateForType<ArrakisSceneData>(1);
-    AML::mat4 mView = AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 1.f)
-                      * AML::LookAt(AML::vec3(4, -4, 6), AML::vec3(0, 0, 10), AML::vec3(0, 1, 0),
+    AML::mat4 mView = AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f)
+                      * AML::LookAt(AML::vec3(2, -2, 8), AML::vec3(0, 0, 10), AML::vec3(0, 1, 0),
                                     AML::vec3(0, 0, 1));
     //mat4 = AML::rotate(3.14159265f / 2, AML::vec3(0, 0, 1));
 

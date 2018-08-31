@@ -38,6 +38,10 @@ class ArrakisDeviceVulkan
     ArrakisQueueManagerVulkan* GetQueueManager() { return mQueueManager; }
     const ArrakisQueueManagerVulkan* GetQueueManager() const { return mQueueManager; }
 
+    VkFormat FindSupportedFormat(const std::vector<VkFormat>& aCandidates, VkImageTiling aTiling,
+                                 VkFormatFeatureFlags aFeatures) const;
+    uint32_t FindMemoryType(uint32_t aTypeFilter, VkMemoryPropertyFlags aProperties) const;
+
   private:
     VkDevice mDevice;
     VkPhysicalDevice mPhysDevice;

@@ -158,3 +158,36 @@ const VkDevice ArrakisDeviceVulkan::GetDevice() const  //inline him for opt.
     else
         return nullptr;
 }
+
+VkFormat ArrakisDeviceVulkan::FindSupportedFormat(const std::vector<VkFormat>& aCandidates,
+                                                  VkImageTiling aTiling,
+                                                  VkFormatFeatureFlags aFeatures) const {
+    for (VkFormat format : aCandidates) {
+        VkFormatProperties aProps;
+        vkGetPhysicalDeviceFormatProperties(mPhysDevice, format, &aProps);
+        if (aTiling == VK_IMAGE_TILING_LINEAR
+            && (aProps.linearTilingFeatures & aFeatures) == aFeatures) {
+            return format;
+        }
+        else if (aTiling == VK_IMAGE_TILING_OPTIMAL
+                 && (aProps.optimalTilingFeatures & aFeatures) == aFeatures) {
+            return format;
+        }
+    }
+    //std::cerr << "Could not find suitable format" << std::endl;
+    assert(false);
+}
+
+uint32_t ArrakisDeviceVulkan::FindMemoryType(uint32_t aTypeFilter,
+                                             VkMemoryPropertyFlags aProperties) const {
+    VkPhysicalDeviceMemoryProperties memProperties;
+    vkGetPhysicalDeviceMemoryProperties(mPhysDevice, &memProperties);
+    for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
+        if ((aTypeFilter & (1 << i))
+            && (memProperties.memoryTypes[i].propertyFlags & aProperties) == aProperties) {
+            return i;
+        }
+    }
+    //std::cerr << "Could not find memory type" << std::endl;
+    assert(false);
+}
