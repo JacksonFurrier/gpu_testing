@@ -17,7 +17,7 @@ class TestVert : public ArrakisShaderTransformed
     //std::array<vec2, 3> positions;
 
     explicit TestVert()
-      : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 2, "Arrakis/Shaders/Test.vert.spv"),
+      : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 2, "Shaders/Test.vert.spv"),
         mobjectdata(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)),
         mscenedata(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)) {
         mscenedata->mNext = mobjectdata;

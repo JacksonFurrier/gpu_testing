@@ -16,7 +16,7 @@ class TestFrag : public ArrakisShaderTransformed
 {
   public:
     explicit TestFrag()
-      : ArrakisShaderTransformed(ArrakisShaderStage::FRAGMENT, 0, "Arrakis/Shaders/Test.frag.spv")
+      : ArrakisShaderTransformed(ArrakisShaderStage::FRAGMENT, 0, "Shaders/Test.frag.spv")
     /*moutColor(gDynamicRHI->RHICreateUniformBuffer(ArrakisBufferType::UNIFORM, 0,
                                                       new ArrakisBufferBlockContainer<vec4>()))*/
     {}
