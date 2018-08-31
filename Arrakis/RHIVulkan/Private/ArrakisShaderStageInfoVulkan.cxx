@@ -63,7 +63,7 @@ void ReadGLSLFile(const char* path, std::string& aGLSL) {
     rewind(vFile);
 
     aGLSL.resize(vLength);
-    if (fread(aGLSL.data(), sizeof(char), vLength, vFile) != size_t(vLength))
+    if (fread(&aGLSL[0], sizeof(char), vLength, vFile) != size_t(vLength))
         aGLSL.clear();
 
     fclose(vFile);
