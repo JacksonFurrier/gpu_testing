@@ -1,7 +1,7 @@
 function(arrakis_target_generate_sources Target GENERATE SPVFile HPPFile HPPResourcesFile FROM ShaderFile)
     get_target_property(glslangValidatorExec ThirdParty-glslangValidator IMPORTED_LOCATION)
     add_custom_command(OUTPUT ${SPVFile}
-        COMMAND "${glslangValidatorExec}" -H -V -o "${SPVFile}" "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
+        COMMAND "${glslangValidatorExec}" -V -o "${SPVFile}" "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
         MAIN_DEPENDENCY "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
         DEPENDS ThirdParty-glslangValidator
         COMMENT "Generate ${SPVFile} file."
