@@ -1,8 +1,11 @@
-add_executable(Arrakis
+add_executable(ArrakisEngine
     Private/Arrakis.cxx
     Private/ArrakisShellW32.cxx
     Public/ArrakisShell.h
     Public/ArrakisShellW32.h
 )
 
-target_link_libraries(Arrakis PUBLIC ArrakisConfig)
+target_link_libraries(ArrakisEngine PUBLIC ArrakisConfig)
+
+set_target_properties(ArrakisEngine 
+    PROPERTIES RUNTIME_OUTPUT_NAME "Arrakis")

@@ -5,4 +5,3 @@ target_link_libraries(ThirdParty-vulkan
 
 target_include_directories(ThirdParty-vulkan
     INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
-

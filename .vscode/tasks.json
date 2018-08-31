@@ -1,0 +1,255 @@
+{
+  // See https://go.microsoft.com/fwlink/?LinkId=733558
+  // for the documentation about the tasks.json format
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "(Debug) build with ninja",
+      "type": "process",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": ["/C", "cd . && vcvarsall.bat amd64 && ninja && cd ."],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/Debug"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation": "absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "(Debug) configure with cmake",
+      "type": "shell",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && mkdir Debug & cd Debug && vcvarsall.bat amd64 && cmake -Wno-dev -G Ninja ../.. && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "(Debug) clean rebuild",
+      "type": "process",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/Debug"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation": "absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "(RelWithDebInfo) build with ninja",
+      "type": "process",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": ["/C", "cd . && vcvarsall.bat amd64 && ninja && cd ."],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation": "absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "(RelWithDebInfo) configure with cmake",
+      "type": "shell",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && mkdir RelWithDebInfo & cd RelWithDebInfo && vcvarsall.bat amd64 && cmake -Wno-dev -G Ninja ../.. && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "(RelWithDebInfo) clean rebuild",
+      "type": "process",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation": "absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

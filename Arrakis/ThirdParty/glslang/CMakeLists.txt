@@ -1,0 +1,25 @@
+set(CMAKE_CXX_FLAGS "-w") # disable warnings from third party
+
+add_subdirectory(glslang-vulkan-1.1-rc9 EXCLUDE_FROM_ALL)
+
+set(EXEC_NAME "arrakis-glslangValidator")
+
+set_target_properties(glslangValidator
+    PROPERTIES 
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        RUNTIME_OUTPUT_NAME "${EXEC_NAME}"
+    )
+
+if (WIN32)
+    set(EXEC_NAME "${EXEC_NAME}.exe")
+endif()
+
+
+add_executable(ThirdParty-glslangValidator IMPORTED GLOBAL)
+
+add_dependencies(ThirdParty-glslangValidator glslangValidator)
+
+set_target_properties(ThirdParty-glslangValidator 
+    PROPERTIES 
+        IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/${EXEC_NAME}"
+    )

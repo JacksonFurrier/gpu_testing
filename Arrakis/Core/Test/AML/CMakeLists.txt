@@ -8,6 +8,4 @@ target_link_libraries(TestAML PUBLIC
     ThirdParty-glm
     ThirdParty-catch2)
 
-target_compile_options(TestAML PRIVATE /GX)
-
 arrakis_add_test_and_run_if_enabled(TestAML)

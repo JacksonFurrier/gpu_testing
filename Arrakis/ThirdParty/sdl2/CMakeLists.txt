@@ -1,0 +1,9 @@
+if(NOT WIN32)
+    message(FATAL_ERROR "This library is a Windows dll.")
+endif()
+
+add_library(ThirdParty-SDL2 STATIC IMPORTED GLOBAL)
+
+set_target_properties(ThirdParty-SDL2 PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.lib")
+
+target_include_directories(ThirdParty-SDL2 INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")

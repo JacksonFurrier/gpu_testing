@@ -1,12 +1,16 @@
 function(arrakis_target_generate_sources Target GENERATE SPVFile HPPFile HPPResourcesFile FROM ShaderFile)
+    get_target_property(glslangValidatorExec ThirdParty-glslangValidator IMPORTED_LOCATION)
     add_custom_command(OUTPUT ${SPVFile}
-        COMMAND glslangValidator.exe -H -V -o "${SPVFile}" "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
+        COMMAND "${glslangValidatorExec}" -V -o "${SPVFile}" "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
         MAIN_DEPENDENCY "${CMAKE_CURRENT_SOURCE_DIR}/${ShaderFile}"
+        DEPENDS ThirdParty-glslangValidator
         COMMENT "Generate ${SPVFile} file."
         VERBATIM)
+    get_target_property(spirvCrossExec ThirdParty-spirv-cross IMPORTED_LOCATION)
     add_custom_command(OUTPUT "${HPPFile}" "${HPPResourcesFile}"
-        COMMAND spirv-cross.exe --cpp --output "${HPPFile}" "${CMAKE_CURRENT_BINARY_DIR}/${SPVFile}"
+        COMMAND "${spirvCrossExec}" --cpp --output "${HPPFile}" "${CMAKE_CURRENT_BINARY_DIR}/${SPVFile}"
         MAIN_DEPENDENCY "${CMAKE_CURRENT_BINARY_DIR}/${SPVFile}"
+        DEPENDS ThirdParty-spirv-cross
         COMMENT "Generate ${HPPFile}, ${HPPResourcesFile} files."
         VERBATIM)
     add_custom_target("GeneratedFrom${ShaderFile}"
@@ -16,6 +20,8 @@ function(arrakis_target_generate_sources Target GENERATE SPVFile HPPFile HPPReso
     add_dependencies(${Target} "GeneratedFrom${ShaderFile}")
 endfunction(arrakis_target_generate_sources)
 
+###
+###
 
 add_library(ArrakisShaders INTERFACE)
 
