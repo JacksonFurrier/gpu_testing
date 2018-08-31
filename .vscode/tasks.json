@@ -60,7 +60,7 @@
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && mkdir Debug & cd Debug && vcvarsall.bat amd64 && cmake -Wno-dev -G Ninja ../.. && cd ."
+        "cd . && mkdir Debug & cd Debug && vcvarsall.bat amd64 && cmake -D CMAKE_BUILD_TYPE=Debug --graphviz=dependency-graph/target-dependency-graph.dot -Wno-dev -G Ninja ../.. && cd ."
       ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build"
@@ -184,7 +184,7 @@
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && mkdir RelWithDebInfo & cd RelWithDebInfo && vcvarsall.bat amd64 && cmake -Wno-dev -G Ninja ../.. && cd ."
+        "cd . && mkdir RelWithDebInfo & cd RelWithDebInfo && vcvarsall.bat amd64 && cmake -D CMAKE_BUILD_TYPE=RelWithDebInfo -Wno-dev -G Ninja ../.. && cd ."
       ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build"
