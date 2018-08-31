@@ -7,16 +7,20 @@ layout(location = 2) in vec3 inColor;
 
 layout(location = 0) out vec3 fragColor;
 
-out gl_PerVertex { vec4 gl_Position; };
+out gl_PerVertex {
+    vec4 gl_Position;
+};
 
-layout(set = 0, binding = 0) readonly uniform SceneData { mat4 mView; }
+layout(set = 0, binding = 0) readonly uniform SceneData {
+    mat4 mView;
+}
 gScenedata;
 
-layout(set = 0, binding = 1) readonly uniform ObjectData { mat4 mTransform; }
+layout(set = 0, binding = 1) readonly uniform ObjectData {
+    mat4 mTransform;
+}
 gObjectdata;
-
 void main() {
-  gl_Position =
-      gScenedata.mView * gObjectdata.mTransform * vec4(inPosition, 1.0);
-  fragColor = inColor;
+    gl_Position = gScenedata.mView * gObjectdata.mTransform * vec4(inPosition, 1.0);
+    fragColor = inColor;
 }

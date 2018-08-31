@@ -65,18 +65,27 @@ template <typename Type>
 FUNC_DECL mat<Type, 4, 4> LookAt(const vec<Type, 3>& aEyepos, const vec<Type, 3>& aLookAt,
                                  const vec<Type, 3>& aUp, const vec<Type, 3>& aForward) {
     mat<Type, 4, 4> ret;
-    auto vDir = normalize(aLookAt - aEyepos);
-    auto vSide = cross(aUp, vDir);
+    auto vDir = normalize(aEyepos - aLookAt);
+    auto vSide = cross(vDir, aUp);
     if (sqLength(vSide) < std::numeric_limits<Type>::min()) {
-        vSide = cross(-aForward, vDir);
+        vSide = cross(vDir, -aForward);
     }
     vSide = normalize(vSide);
-    auto vUp = cross(vDir, vSide);
-    SetColoumn(ret, vSide, 0);
-    SetColoumn(ret, vUp, 1);
-    SetColoumn(ret, vDir, 2);
-    SetColoumn(ret, -aEyepos, 3);
+    auto vUp = cross(vSide, vDir);
+    SetRow(ret, vSide, 0);
+    SetRow(ret, vUp, 1);
+    SetRow(ret, vDir, 2);
+    //SetColoumn(ret, -aEyepos, 3);
 
+    return ret * Translate(-aEyepos);
+}
+
+template <typename Type>
+FUNC_DECL mat<Type, 4, 4> Vulkanize() {
+    mat<Type, 4, 4> ret;
+    ret[1][1] = -1;
+    ret[2][2] = 1 / 2.f;
+    ret[3][2] = 1 / 2.f;
     return ret;
 }
 
@@ -88,12 +97,12 @@ FUNC_DECL mat<Type, 4, 4> Perspective(Type aAspectRatio, Type aFOVy, Type aNear,
     Type d = static_cast<Type>(tan(aFOVy / 2));
     ret[0][0] = 1 / (aAspectRatio * d);
     ret[1][1] = 1 / d;
-    ret[3][2] = 1;
+    ret[3][2] = -1;
     ret[2][2] = aFar / (aNear - aFar);
-    ret[2][3] = -(aFar * aNear) / (aFar - aNear);
+    ret[2][3] = (aFar * aNear) / (aNear - aFar);
     ret[3][3] = 0;
 
-    return ret;
+    return Vulkanize<Type>() * ret;
 }
 
 }  // namespace AML

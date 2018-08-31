@@ -86,6 +86,9 @@ ArrakisShaderStageInfoVulkan::ArrakisShaderStageInfoVulkan(
     std::vector<uint32_t> vSPIRVSrc;
     if (std::string(aShader->GetPath()).find(".spv") != std::string::npos) {
         ReadSPIRVFile(aShader->GetPath(), vSPIRVSrc);
+        if (vSPIRVSrc.size() == 0) {
+            std::cerr << "Could not find shader: " << aShader->GetPath() << std::endl;
+        }
     }
     else {
         std::string vGLSL;

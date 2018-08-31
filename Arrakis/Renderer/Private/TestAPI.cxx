@@ -48,24 +48,18 @@ void SetupUp(ArrakisRHIContext* aContext) {
 
     vTestVert->getObjectData()->CreateForType<ArrakisModelData>(1);
     AML::mat4 mat4;
-    mat4 = AML::Translate(AML::vec3(0, 0, 0));
+    mat4 = AML::Translate(AML::vec3(0, 0, 10));
     ArrakisModelData d;
     d.mat = AML::ConvertToGl(mat4);
     vTestVert->getObjectData()->UploadType<ArrakisModelData>(&d, 1);
 
-    AML::mat4 vm;
-    vm[1][1] = -1;
-    vm[2][2] = 1 / 2.f;
-    vm[3][2] = 1 / 2.f;
-
     vTestVert->getSceneData()->CreateForType<ArrakisSceneData>(1);
-    AML::mat4 mView = vm * AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f)
-                      * AML::LookAt(AML::vec3(0, 0, -1), AML::vec3(0, 0, 2), AML::vec3(0, 1, 0),
+    AML::mat4 mView = AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 1.f)
+                      * AML::LookAt(AML::vec3(4, -4, 6), AML::vec3(0, 0, 10), AML::vec3(0, 1, 0),
                                     AML::vec3(0, 0, 1));
     //mat4 = AML::rotate(3.14159265f / 2, AML::vec3(0, 0, 1));
 
     ArrakisSceneData sd;
-    auto v = vm * mView * AML::vec4(0, 0, 0, 1);
     sd.mViewTransform = AML::ConvertToGl(mView);
     vTestVert->getSceneData()->UploadType<ArrakisSceneData>(&sd, 1);
 
