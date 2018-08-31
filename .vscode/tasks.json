@@ -4,16 +4,20 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "(Debug) ninja",
+      "label": "(Debug) build with ninja",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
-      "args": [
-        "/C",
-        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja && cd ."
-      ],
+      "args": ["/C", "cd . && vcvarsall.bat amd64 && ninja && cd ."],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
       },
       "problemMatcher": [
         {
@@ -36,7 +40,7 @@
         },
         {
           "owner": "external",
-          "fileLocation":"absolute",
+          "fileLocation": "absolute",
           "pattern": [
             {
               "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
@@ -50,30 +54,44 @@
       ]
     },
     {
-      "label": "(Debug) cmake: configure",
+      "label": "(Debug) configure with cmake",
       "type": "shell",
       "group": "build",
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && cmake -G Ninja ../.. && cd ."
+        "cd . && mkdir Debug & cd Debug && vcvarsall.bat amd64 && cmake -Wno-dev -G Ninja ../.. && cd ."
       ],
       "options": {
-        "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+        "cwd": "${workspaceFolder}/Arrakis/build"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
       },
       "problemMatcher": []
     },
     {
-      "label": "(Debug) clean & ninja",
+      "label": "(Debug) clean rebuild",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
+        "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
       ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
       },
       "problemMatcher": [
         {
@@ -96,7 +114,7 @@
         },
         {
           "owner": "external",
-          "fileLocation":"absolute",
+          "fileLocation": "absolute",
           "pattern": [
             {
               "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
@@ -110,16 +128,20 @@
       ]
     },
     {
-      "label": "(RelWithDebInfo) ninja",
+      "label": "(RelWithDebInfo) build with ninja",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
-      "args": [
-        "/C",
-        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja && cd ."
-      ],
+      "args": ["/C", "cd . && vcvarsall.bat amd64 && ninja && cd ."],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
       },
       "problemMatcher": [
         {
@@ -142,7 +164,7 @@
         },
         {
           "owner": "external",
-          "fileLocation":"absolute",
+          "fileLocation": "absolute",
           "pattern": [
             {
               "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
@@ -156,30 +178,44 @@
       ]
     },
     {
-      "label": "(RelWithDebInfo) cmake: configure",
+      "label": "(RelWithDebInfo) configure with cmake",
       "type": "shell",
       "group": "build",
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && cmake -G Ninja ../.. && cd ."
+        "cd . && mkdir RelWithDebInfo & cd RelWithDebInfo && vcvarsall.bat amd64 && cmake -Wno-dev -G Ninja ../.. && cd ."
       ],
       "options": {
-        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+        "cwd": "${workspaceFolder}/Arrakis/build"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
       },
       "problemMatcher": []
     },
     {
-      "label": "(RelWithDebInfo) clean & ninja",
+      "label": "(RelWithDebInfo) clean rebuild",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
+        "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
       ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
       },
       "problemMatcher": [
         {
@@ -202,7 +238,7 @@
         },
         {
           "owner": "external",
-          "fileLocation":"absolute",
+          "fileLocation": "absolute",
           "pattern": [
             {
               "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
