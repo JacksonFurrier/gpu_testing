@@ -20,6 +20,7 @@
 #include "spirv_glsl.hpp"
 #include <utility>
 #include <vector>
+#include <fstream>
 
 namespace spirv_cross
 {
@@ -27,12 +28,24 @@ class CompilerCPP : public CompilerGLSL
 {
 public:
 	CompilerCPP(std::vector<uint32_t> spirv_)
-	    : CompilerGLSL(move(spirv_))
+	    : CompilerGLSL(move(spirv_)),
+		  mInputs(0),
+		  mOutputs(0),
+		  mHeaders(0),
+		  mContainers(),
+		  max_binding_count(0),
+		  max_set_count(0)
 	{
 	}
 
 	CompilerCPP(const uint32_t *ir, size_t word_count)
-	    : CompilerGLSL(ir, word_count)
+	    : CompilerGLSL(ir, word_count),
+		  mInputs(0),
+		  mOutputs(0),
+		  mHeaders(0),
+		  mContainers(),
+		  max_binding_count(0),
+		  max_set_count(0)
 	{
 	}
 
@@ -50,6 +63,8 @@ public:
 
 private:
 	void emit_header() override;
+	void emit_header_file();
+
 	void emit_c_linkage();
 	void emit_function_prototype(SPIRFunction &func, const Bitset &return_flags) override;
 
@@ -60,7 +75,17 @@ private:
 	void emit_block_chain(SPIRBlock &block);
 	void emit_uniform(const SPIRVariable &var) override;
 	void emit_shared(const SPIRVariable &var);
+	void emit_block_struct_to_header(const SPIRVariable &var, SPIRType &type);
+	void emit_functions_override();
+	void emit_stage_io();
+	void emit_constructor();
+	void check_emit_includes();
 	void emit_block_struct(SPIRType &type);
+
+	virtual void get_buffer_flags();
+
+	std::string get_buffer_type(const SPIRType &type);
+
 	std::string variable_decl(const SPIRType &type, const std::string &name, uint32_t id) override;
 
 	std::string argument_decl(const SPIRFunction::Parameter &arg);
@@ -68,9 +93,45 @@ private:
 	std::vector<std::string> resource_registrations;
 	std::string impl_type;
 	std::string resource_type;
+
+	std::string shader_type_arrakis;
 	uint32_t shared_counter = 0;
 
+	std::vector<std::string> mHeaders;
+
+	//buffer storage info
+	struct storage_io_info
+	{
+		std::string name;
+		std::string buffer;
+		std::string buffer_type;
+		
+		uint32_t descriptor_index;
+		uint32_t binding_index;
+	};
+
+	//uniform io, standard io info
+	struct io_info
+	{
+		std::string name;
+		std::string buffer;
+		std::string buffer_type;
+		uint32_t location;
+	};
+
+	std::vector<storage_io_info> mInputs;
+	std::vector<storage_io_info> mOutputs;
+	std::vector<storage_io_info> mContainers;
+
+	std::vector<io_info> mStageInputs;
+	std::vector<io_info> mStageOutputs;
+
+	std::string mHeaderName;
+	std::ofstream mTypeHeader;
 	std::string interface_name;
+
+	uint32_t max_binding_count;
+	uint32_t max_set_count;
 };
 } // namespace spirv_cross
 

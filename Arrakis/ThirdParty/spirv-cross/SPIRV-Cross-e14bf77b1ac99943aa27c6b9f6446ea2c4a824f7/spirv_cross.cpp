@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <cstring>
 #include <utility>
+#include <iostream>
 
 using namespace std;
 using namespace spv;
@@ -779,6 +780,26 @@ ShaderResources Compiler::get_shader_resources(const unordered_set<uint32_t> *ac
 	}
 
 	return res;
+}
+
+void Compiler::get_buffer_flags()
+{
+	const auto& res = get_shader_resources();
+	const auto& storage_buffers = res.storage_buffers;
+	for(const auto& buffer : storage_buffers)
+	{				
+			const SPIRVariable* buffer_variable = maybe_get<SPIRVariable>(buffer.id);
+		 	const Bitset buffer_flags = get_buffer_block_flags(*buffer_variable);
+
+		 	if(buffer_flags.get(spv::DecorationNonWritable))
+		 	{				
+		 		std::cout<< "Read Only Buffer" << std::endl;
+		 	}
+		 	else
+		 	{
+		 		std::cout<< "Read-Write Buffer" << std::endl;
+		 	}
+	}
 }
 
 static inline uint32_t swap_endian(uint32_t v)

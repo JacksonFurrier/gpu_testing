@@ -29,6 +29,7 @@
 #include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
+#include <iostream>
 
 #ifdef _MSC_VER
 #pragma warning(disable : 4996)
@@ -801,6 +802,9 @@ static int main_inner(int argc, char *argv[])
 	if (args.cpp)
 	{
 		compiler = unique_ptr<CompilerGLSL>(new CompilerCPP(read_spirv_file(args.input)));
+		std::string output_file(args.output);
+		compiler->output_file = output_file;
+		
 		if (args.cpp_interface_name)
 			static_cast<CompilerCPP *>(compiler.get())->set_interface_name(args.cpp_interface_name);
 	}
@@ -978,8 +982,13 @@ static int main_inner(int argc, char *argv[])
 		compiler->set_enabled_interface_variables(move(active));
 	}
 	else
+	{
 		res = compiler->get_shader_resources();
+		compiler->get_buffer_flags();
+	}
+		
 
+	
 	if (args.flatten_ubo)
 	{
 		for (auto &ubo : res.uniform_buffers)

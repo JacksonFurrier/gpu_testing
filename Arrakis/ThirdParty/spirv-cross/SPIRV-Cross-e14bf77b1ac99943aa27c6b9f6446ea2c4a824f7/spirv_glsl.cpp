@@ -22,6 +22,7 @@
 #include <cmath>
 #include <limits>
 #include <utility>
+#include <iostream>
 
 using namespace spv;
 using namespace spirv_cross;
@@ -708,6 +709,58 @@ void CompilerGLSL::emit_struct(SPIRType &type)
 
 	if (emitted)
 		statement("");
+}
+
+void CompilerGLSL::emit_struct_to_header(SPIRType &type, std::string& aHeader, const SPIRVariable &var)
+{
+	// Struct types can be stamped out multiple times
+	// with just different offsets, matrix layouts, etc ...
+	// Type-punning with these types is legal, which complicates things
+	// when we are storing struct and array types in an SSBO for example.
+	if (type.type_alias != 0)
+		return;
+
+	add_resource_name(type.self);
+	auto name = to_name(type.self);
+	name = name.substr(0, name.size());
+
+	aHeader = ( !backend.explicit_struct_type ) ? "struct " + name : "struct " + name;
+	aHeader += "{ \n";
+
+	type.member_name_cache.clear();
+
+	uint32_t i = 0;
+	bool emitted = false;
+	for (auto &member : type.member_types)
+	{
+		add_member_name(type, i);
+
+		auto &membertype = get<SPIRType>(member);
+		if(membertype.member_types.size() >= 1)
+		{
+			std::string vMemberName = to_member_name(type, i);
+			aHeader += "    " + type_to_glsl(membertype, i) +  "\n";
+			aHeader += "    { \n";
+
+			for(uint32_t j = 0; j < membertype.member_types.size(); ++j)
+			{
+				std::string vName = to_member_name(membertype, j);
+				std::string vType = type_to_glsl(get<SPIRType>(membertype.member_types[j]), j);
+				aHeader += "    "  + vType + " " + vName + ";\n";
+			}
+
+			aHeader += "    } " + vMemberName + "; \n";
+			continue;
+		}
+		aHeader += type_to_glsl(membertype, i) + " " +  to_member_name(type, i)  +  "; \n";
+
+		i++; 
+		emitted = true;
+	}
+	aHeader += "}; \n";
+	
+	if (emitted)
+		statement("");	
 }
 
 string CompilerGLSL::to_interpolation_qualifiers(const Bitset &flags)

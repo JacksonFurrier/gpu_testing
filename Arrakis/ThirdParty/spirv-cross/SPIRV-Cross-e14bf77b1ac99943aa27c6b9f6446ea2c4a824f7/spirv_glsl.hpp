@@ -128,7 +128,7 @@ public:
 	}
 
 	CompilerGLSL(std::vector<uint32_t> spirv_)
-	    : Compiler(move(spirv_))
+	    : Compiler(move(spirv_)), output_file()
 	{
 		init();
 	}
@@ -194,6 +194,8 @@ public:
 	// The name of the uniform array will be the same as the interface block name.
 	void flatten_buffer_block(uint32_t id);
 
+	std::string output_file;
+
 protected:
 	void reset();
 	void emit_function(SPIRFunction &func, const Bitset &return_flags);
@@ -223,7 +225,7 @@ protected:
 	virtual void emit_texture_op(const Instruction &i);
 	virtual void emit_subgroup_op(const Instruction &i);
 	virtual std::string type_to_glsl(const SPIRType &type, uint32_t id = 0);
-	virtual std::string builtin_to_glsl(spv::BuiltIn builtin, spv::StorageClass storage);
+	virtual std::string builtin_to_glsl(spv::BuiltIn builtin, spv::StorageClass storage);	
 	virtual void emit_struct_member(const SPIRType &type, uint32_t member_type_id, uint32_t index,
 	                                const std::string &qualifier = "", uint32_t base_offset = 0);
 	virtual std::string image_type_glsl(const SPIRType &type, uint32_t id = 0);
@@ -366,6 +368,7 @@ protected:
 	} backend;
 
 	void emit_struct(SPIRType &type);
+	void emit_struct_to_header(SPIRType &type, std::string& aHeader, const SPIRVariable &var);
 	void emit_resources();
 	void emit_buffer_block_native(const SPIRVariable &var);
 	void emit_buffer_block_legacy(const SPIRVariable &var);

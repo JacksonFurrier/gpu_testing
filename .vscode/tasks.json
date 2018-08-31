@@ -4,23 +4,216 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "ninja Debug",
+      "label": "(Debug) ninja",
       "type": "process",
       "group": "build",
-      "command": "ninja",
-      "args": ["-C", "Arrakis/build/Debug"],
-      "problemMatcher": {
-        "owner": "cpp",
-        "fileLocation": ["relative", "${workspaceFolder}/Arrakis/build/Debug"],
-        "pattern": {
-          "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "message": 5
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/Debug"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation":"absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
         }
-      }
+      ]
+    },
+    {
+      "label": "(Debug) cmake: configure",
+      "type": "shell",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && cmake -G Ninja ../.. && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "(Debug) clean & ninja",
+      "type": "process",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/Debug"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation":"absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "(RelWithDebInfo) ninja",
+      "type": "process",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation":"absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "(RelWithDebInfo) cmake: configure",
+      "type": "shell",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && cmake -G Ninja ../.. && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "(RelWithDebInfo) clean & ninja",
+      "type": "process",
+      "group": "build",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "cd . && C:\\PROGRA~2\\MICROS~1\\2017\\BUILDT~1\\VC\\Auxiliary\\Build\\vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation":"absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
     }
   ]
 }

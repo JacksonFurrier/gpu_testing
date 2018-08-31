@@ -120,6 +120,8 @@ public:
 	friend class CFG;
 	friend class DominatorBuilder;
 
+	virtual void get_buffer_flags();
+
 	// The constructor takes a buffer of SPIR-V words and parses it.
 	Compiler(std::vector<uint32_t> ir);
 	Compiler(const uint32_t *ir, size_t word_count);
@@ -793,7 +795,7 @@ protected:
 	// This must be an ordered data structure so we always pick the same type aliases.
 	std::vector<uint32_t> global_struct_cache;
 
-	ShaderResources get_shader_resources(const std::unordered_set<uint32_t> *active_variables) const;
+	ShaderResources get_shader_resources(const std::unordered_set<uint32_t> *active_variables) const;	
 
 	VariableTypeRemapCallback variable_remap_callback;
 
