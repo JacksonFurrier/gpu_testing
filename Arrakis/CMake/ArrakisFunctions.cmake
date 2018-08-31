@@ -11,3 +11,9 @@ function(arrakis_add_test_and_run_if_enabled NAME)
     endif()
 endfunction(arrakis_add_test_and_run_if_enabled)
 
+
+function(message)
+    if (NOT ARRAKIS_MESSAGE_QUIET)
+        _message(${ARGN})
+    endif()
+endfunction()

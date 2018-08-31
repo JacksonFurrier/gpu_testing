@@ -8,3 +8,10 @@ set(CMAKE_DEBUG_POSTFIX "d")
 if(NOT EXISTS "$ENV{VULKAN_SDK}")
     message(FATAL_ERROR "Vulkan SDK should be installed.")
 endif()
+
+
+##############
+# experimental
+
+execute_process(
+    COMMAND cmd.exe /C "vcvarsall.bat amd64 && SET > amd64.env")

@@ -1,6 +1,10 @@
 set(CMAKE_CXX_FLAGS "-w") # disable warnings from third party
 
+set(ARRAKIS_MESSAGE_QUIET ON) # We dont care about much of third party messages
+
 add_subdirectory(glslang-vulkan-1.1-rc9 EXCLUDE_FROM_ALL)
+
+set(ARRAKIS_MESSAGE_QUIET OFF)
 
 set(EXEC_NAME "arrakis-glslangValidator")
 

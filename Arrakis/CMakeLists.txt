@@ -11,7 +11,7 @@ project(Arrakis
 
 include(BuildOption)
 include(BuildConfig)
-include(AddTestAndRunIfEnabled)
+include(ArrakisFunctions)
 
 enable_testing()
 

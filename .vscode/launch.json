@@ -22,17 +22,6 @@
       "cwd": "${workspaceRoot}/Arrakis//build/RelWithDebInfo",
       "environment": [],
       "externalConsole": true
-    },
-    {
-      "name": "Launch Release",
-      "type": "cppvsdbg",
-      "request": "launch",
-      "program": "${workspaceRoot}/Arrakis//build/Release/Arrakis.exe",
-      "args": [],
-      "stopAtEntry": false,
-      "cwd": "${workspaceRoot}/Arrakis//build/Release",
-      "environment": [],
-      "externalConsole": true
     }
   ]
 }
