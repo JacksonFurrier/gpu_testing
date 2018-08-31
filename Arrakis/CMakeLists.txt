@@ -16,6 +16,7 @@ include(ThirdPartyGet)
 
 enable_testing()
 
+add_subdirectory(ThirdParty/catch2)
 add_subdirectory(ThirdParty/glm)
 add_subdirectory(ThirdParty/glslang)
 add_subdirectory(ThirdParty/sdl2)
