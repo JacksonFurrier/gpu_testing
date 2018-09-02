@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.12)
 
 LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
+include(ArrakisFunctions)
+
+arrakis_include_user_cmake_file() # before toolchain
 include(Toolchain)
 
 project(Arrakis 
@@ -9,9 +12,8 @@ project(Arrakis
 	HOMEPAGE_URL "https://gitlab.com/ZenoVisionLimited/Arrakis"
 	LANGUAGES C CXX)
 
-include(BuildOption)
 include(BuildConfig)
-include(ArrakisFunctions)
+include(BuildOption)
 
 enable_testing()
 

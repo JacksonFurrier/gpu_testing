@@ -930,3 +930,14 @@ index e85869b..bd0742c 100644
  	void emit_resources();
  	void emit_buffer_block_native(const SPIRVariable &var);
  	void emit_buffer_block_legacy(const SPIRVariable &var);
+diff --git a/Arrakis/ThirdParty/spirv-cross/SPIRV-Cross-e14bf77b1ac99943aa27c6b9f6446ea2c4a824f7/CMakeLists.txt b/Arrakis/ThirdParty/spirv-cross/SPIRV-Cross-e14bf77b1ac99943aa27c6b9f6446ea2c4a824f7/CMakeLists.txt
+index 1f5eaec..78cd35e 100644
+--- a/Arrakis/ThirdParty/spirv-cross/SPIRV-Cross-e14bf77b1ac99943aa27c6b9f6446ea2c4a824f7/CMakeLists.txt
++++ b/Arrakis/ThirdParty/spirv-cross/SPIRV-Cross-e14bf77b1ac99943aa27c6b9f6446ea2c4a824f7/CMakeLists.txt
+@@ -13,6 +13,7 @@
+ # limitations under the License.
+
+ cmake_minimum_required(VERSION 2.8)
++cmake_policy(SET CMP0048 NEW)
+ project(SPIRV-Cross)
+ enable_testing()
