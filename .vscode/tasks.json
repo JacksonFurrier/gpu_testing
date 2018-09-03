@@ -4,7 +4,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "(Debug) build with ninja",
+      "label": "(Debug) ninja",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
@@ -54,7 +54,64 @@
       ]
     },
     {
-      "label": "(Debug) configure with cmake",
+      "label": "(Debug) ninja <current_file>",
+      "type": "process",
+      "group": "build",
+      "command": "python.exe",
+      "args": [
+        "../../CMake/tool.py",
+        "ninja-outputs",
+        "--path",
+        "${file}",
+        "--out-directory",
+        "."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Arrakis/build/Debug"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "cpp",
+          "base": "$gcc",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}/Arrakis/build/Debug"
+          ],
+          "pattern": [
+            {
+              "regexp": "^(.+)\\(([0-9]+),([0-9]+)\\):\\s+(?:fatal )?(warning|error):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ]
+        },
+        {
+          "owner": "external",
+          "fileLocation": "absolute",
+          "pattern": [
+            {
+              "regexp": "^(WARNING|ERROR):\\s*(.+):([0-9]+):\\s+(.*)$",
+              "severity": 1,
+              "file": 2,
+              "line": 3,
+              "message": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "(Debug) cmake configure",
       "type": "shell",
       "group": "build",
       "command": "cmd.exe",
@@ -128,7 +185,7 @@
       ]
     },
     {
-      "label": "(RelWithDebInfo) build with ninja",
+      "label": "(RelWithDebInfo) ninja",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
@@ -178,7 +235,7 @@
       ]
     },
     {
-      "label": "(RelWithDebInfo) configure with cmake",
+      "label": "(RelWithDebInfo) cmake configure",
       "type": "shell",
       "group": "build",
       "command": "cmd.exe",

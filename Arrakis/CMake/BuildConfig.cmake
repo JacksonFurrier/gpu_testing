@@ -13,6 +13,9 @@ target_compile_options(ThirPartyConfig INTERFACE ${COMMON_FALGS})
 
 
 set(COMMON_DEFINES
+    "_DEBUG"
+    "UNICODE"
+    "_UNICODE"
     )
 target_compile_definitions(ArrakisConfig INTERFACE ${COMMON_DEFINES})
 target_compile_definitions(ThirPartyConfig INTERFACE ${COMMON_DEFINES})
@@ -20,7 +23,7 @@ target_compile_definitions(ThirPartyConfig INTERFACE ${COMMON_DEFINES})
 
 target_compile_options(ArrakisConfig INTERFACE
     "-Wno-c++98-compat"
-    "-w"
+    "-w" # TODO: this is temporary
     #"-Wall" later we should enable this
     #"-Werror" later we should enable this
     #"-Weverything" later we should enable this

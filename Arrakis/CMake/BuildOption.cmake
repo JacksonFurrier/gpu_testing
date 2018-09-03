@@ -9,6 +9,6 @@ option(ARRAKIS_EnableNVExtensions "Enables support of Nvidia-specific extensions
 #option(vEnableIntelOptimization "Enable Intel CPU optimiziation " OFF) # add compiler flags for CLANG/LLVM
 
 # https://gitlab.kitware.com/cmake/cmake/issues/18315
-option(ARRAKIS_UseLLVMLinker "Use LLVM linker instead of MSVC linker. (Requires: cmake path)" OFF)
+option(ARRAKIS_UseLLVMLinker "Use LLVM linker instead of MSVC linker. (Requires: cmake patch)" OFF)
 
 option(ARRAKIS_DebugCMake "Enable CMake debugging" OFF)
