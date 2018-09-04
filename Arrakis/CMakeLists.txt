@@ -26,7 +26,7 @@ add_subdirectory(ThirdParty/vulkan)
 
 # third parties must precede dependencies
 
-add_subdirectory(Config)
+add_subdirectory(Common)
 add_subdirectory(Core)
 add_subdirectory(Engine)
 add_subdirectory(RHI)

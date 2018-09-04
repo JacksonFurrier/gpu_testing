@@ -38,10 +38,15 @@ target_compile_definitions(ArrakisConfig INTERFACE
     )
 
 if(WIN32)
-    target_compile_definitions(ArrakisConfig INTERFACE 
-        ARRAKIS_WINDOWS)
+    target_compile_definitions(ArrakisConfig INTERFACE ARRAKIS_WINDOWS)
 else()
     message(FATAL_ERROR "Unsupported platform.")
+endif()
+
+if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+    target_compile_definitions(ArrakisConfig INTERFACE ARRAKIS_CLANG)
+else()
+    message(FATAL_ERROR "Unsupported compiler.")
 endif()
 
 target_compile_definitions(ArrakisConfig INTERFACE
