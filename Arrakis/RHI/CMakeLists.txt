@@ -29,6 +29,4 @@ add_library(ArrakisRHI SHARED
 target_link_libraries(ArrakisRHI PUBLIC
     ArrakisConfig)
 
-include(GenerateExportHeader)
-generate_export_header(ArrakisRHI)
-target_compile_definitions(ArrakisRHI PRIVATE ArrakisRHI_EXPORTS)
+arrakis_generate_and_apply_export_header(ArrakisRHI)

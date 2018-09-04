@@ -32,3 +32,14 @@ function(arrakis_include_user_cmake_file)
         message(STATUS "You can create '.vscode/${PARENT_DIR}.cmake' file and preset variables like 'set(ARRAKIS_DebugCMake ON CACHE BOOL \"\" FORCE)'")
     endif()
 endfunction()
+
+###
+###
+
+function(arrakis_generate_and_apply_export_header Target)
+    include(GenerateExportHeader)
+    generate_export_header("${Target}"
+        EXPORT_FILE_NAME "export.h"
+    )
+    target_compile_definitions("${Target}" PRIVATE "${Target}_EXPORTS")
+endfunction()

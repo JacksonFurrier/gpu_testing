@@ -1,6 +1,6 @@
 #pragma once
 
-#include "RHI/arrakisrhi_export.h"
+#include "RHI/export.h"
 //Lots of vendor independent query for the engine
 //Set up multiple devices if necessary
 //Set up profiling

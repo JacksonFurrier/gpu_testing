@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "RHI/arrakisrhi_export.h"
+#include "RHI/export.h"
 
 #include "RHI/Public/ArrakisBuffer.h"
 #include "RHI/Public/ArrakisPipeline.h"

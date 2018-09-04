@@ -1,6 +1,6 @@
 #pragma once
-#include "RHI/arrakisrhi_export.h"
 #include <stdint.h>
+#include "RHI/export.h"
 
 class ArrakisRHIContext;
 class ARRAKISRHI_EXPORT ArrakisWindow

@@ -53,6 +53,4 @@ target_link_libraries(ArrakisRHIVulkan
     ThirdParty-SDL2
     )
 
-include(GenerateExportHeader)
-generate_export_header(ArrakisRHIVulkan)
-target_compile_definitions(ArrakisRHI PRIVATE ArrakisRHIVulkan_EXPORTS)
+arrakis_generate_and_apply_export_header(ArrakisRHIVulkan)

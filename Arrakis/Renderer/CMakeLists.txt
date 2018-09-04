@@ -30,6 +30,4 @@ target_link_libraries(ArrakisRenderer PUBLIC
     ArrakisShaders
     )
 
-include(GenerateExportHeader)
-generate_export_header(ArrakisRenderer)
-target_compile_definitions(ArrakisRHI PRIVATE ArrakisRenderer_EXPORTS)
+arrakis_generate_and_apply_export_header(ArrakisRenderer)

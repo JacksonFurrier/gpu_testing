@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Renderer/arrakisrenderer_export.h"
+#include "Renderer/export.h"
 
 class ArrakisRHIContext;
 
