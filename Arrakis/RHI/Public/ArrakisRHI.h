@@ -23,10 +23,6 @@ extern ARRAKISRHI_EXPORT bool gIsHardwareHomogeneous;
 
 extern ARRAKISRHI_EXPORT bool gHasMultiAdapter;
 
-extern ARRAKISRHI_EXPORT void ArrakisRHIInit();
-
-extern ARRAKISRHI_EXPORT void ArrakisRHICreateDevice(ArrakisWindow* aWindow);
-
 extern ARRAKISRHI_EXPORT void ArrakisRHIPostInit();
 
 extern ARRAKISRHI_EXPORT void ArrakisRHIExit();

@@ -1,36 +1,26 @@
-#include <iostream>
-#include <memory>
-#include <thread>
-#include <vector>
+#include "Renderer/Public/ArrakisRenderer.h"
 
 #include "Core/Public/AML/Geometry.hpp"  // For testing
 #include "Core/Public/Scene/ArrakisScene.h"
 #include "Core/Public/Timer.h"
-#include "RHI/Public/ArrakisCommandQueue.h"
+#include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHI/Public/ArrakisQueueManager.h"
 #include "RHI/Public/ArrakisRHIContext.h"
-#include "RHI/Public/ArrakisShaderTransformed.h"  //ANTIPATTERN - NOW ONLY PROTO
 #include "Renderer/Public/ArrakisFrameGraph.h"
 #include "Renderer/Public/ArrakisFrameGraphBuilder.h"
-#include "Renderer/Public/ArrakisFrameGraphExecutor.h"
 #include "Renderer/Public/ArrakisMeshManager.h"
-#include "Renderer/Public/ArrakisModuleResource.h"
-#include "Renderer/Public/ArrakisPhotonTracerModule.h"
 #include "Renderer/Public/ArrakisRenderModule.h"
 #include "Renderer/Public/ArrakisRenderPassResource.h"
-#include "Renderer/Public/ArrakisRenderer.h"
-#include "Shaders/TmpGenerated/PhotontracerComp.h"
 #include "Shaders/TmpGenerated/TestFrag.h"
 #include "Shaders/TmpGenerated/TestVert.h"
 
-static ArrakisFrameGraph gFrameGraph;
-static ArrakisCommandQueue* gQueue;
-static bool gQuit;
-static std::thread gRenderThread;
-static ArrakisMeshManager gMeshManager;
+ArrakisRenderer::ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext)
+  : mRhi(rhi), mRhiContext(rhiContext), mMeshManager(), mQuit(false), mRenderThread() {
+}
 
-void SetupUp(ArrakisRHIContext* aContext) {
+void ArrakisRenderer::SetupUp() {
     ArrakisFrameGraphBuilder vBuilder;
+
     //setup shaders
     /*auto vPhotonTracer = new PhotontracerComp();
 
@@ -66,44 +56,41 @@ void SetupUp(ArrakisRHIContext* aContext) {
     //gMeshManager.EnsureUploaded();
 
     std::vector<ArrakisShaderTransformed*> vRenderShaders{vTestVert, vTestFrag};
-    auto vRenderData = vBuilder.Build(aContext, vRenderShaders);
-    ArrakisRenderModule::AddRenderPass(gFrameGraph, vRenderData);
+    auto vRenderData = vBuilder.Build(mRhiContext, vRenderShaders);
+    ArrakisRenderModule::AddRenderPass(mFrameGraph, vRenderData);
 
     ArrakisFrameGraphBuildData vData;
-    vData.mContext = aContext;
-    vData.mMeshManager = &gMeshManager;
-    gFrameGraph.Build(vData);
+    vData.mContext = mRhiContext;
+    vData.mMeshManager = &mMeshManager;
+    mFrameGraph.Build(vData);
 }
 
-void RenderTask(ArrakisRHIContext* aContext, bool& aQuit, std::shared_ptr<TimeStat> aTimeStat) {
-    ArrakisFrameGraphExecuteData vData;
-    vData.mContext = aContext;
-    vData.mMeshManager = &gMeshManager;
-    while (!aQuit) {
-        Timer t(TimerData("render frame", "Renderer", {}));
-        ArrakisRenderPassResource vResource;
-        gFrameGraph.Execute(vData);
-    }
-}
-
-void StartRenderJobs(ArrakisRHIContext* aContext) {
-    gMeshManager.Load("-");
-    gMeshManager.Load("-");
+void ArrakisRenderer::StartJobs() {
+    mMeshManager.Load("-");
+    mMeshManager.Load("-");
 
     std::shared_ptr<TimeStat> vTimeStat =
       std::make_shared<TimeStat>("build/rendering.csv", "build/rendering_persistent.csv");
-    gQueue = gDynamicRHI->RHIRetriveQueueManager()->GetCommandQueue(
-      ArrakisQueueManager::COMPUTE_BIT, false);
-    SetupUp(aContext);
-    //RenderThread Here!
-    gQuit = false;
-    gRenderThread = std::thread(RenderTask, aContext, std::ref(gQuit), vTimeStat);
-    //gRenderThread.detach();
-    //system("PAUSE");
+
+    mQueue =
+      mRhi->RHIRetriveQueueManager()->GetCommandQueue(ArrakisQueueManager::COMPUTE_BIT, false);
+
+    SetupUp();
+
+    mRenderThread = std::thread([this]() {
+        ArrakisFrameGraphExecuteData vData;
+        vData.mContext = mRhiContext;
+        vData.mMeshManager = &mMeshManager;
+        while (!mQuit) {
+            Timer t(TimerData("render frame", "Renderer", {}));
+            ArrakisRenderPassResource vResource;
+            mFrameGraph.Execute(vData);
+        }
+    });
 }
 
-void QuitRenderJobs() {
-    gQuit = true;
-    if (gRenderThread.joinable())
-        gRenderThread.join();
+void ArrakisRenderer::QuitJobs() {
+    mQuit = true;
+    if (mRenderThread.joinable())
+        mRenderThread.join();
 }

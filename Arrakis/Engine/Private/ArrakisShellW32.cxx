@@ -6,6 +6,8 @@
 #include "RHI/Public/ArrakisRHI.h"
 #include "RHI/Public/ArrakisRHIContext.h"
 #include "RHI/Public/ArrakisWindow.h"
+#include "RHIVulkan/Public/ArrakisDynamicRHIVulkan.h"
+#include "Renderer/Public/ArrakisModuleResource.h"
 #include "Renderer/Public/ArrakisRenderer.h"
 
 ArrakisShellW32::ArrakisShellW32(const std::string aApplicationName) {
@@ -16,36 +18,17 @@ void ArrakisShellW32::AddGameTime(float aTime) {
 }
 
 void ArrakisShellW32::InitRenderingEnvironment() {
-    //startup Renderer and RHI, ugly but still prototype
-    auto vArrakisRHIInit =
-      Windows::LoadFunction<void (*)()>("ArrakisRHId.dll", "?ArrakisRHIInit@@YAXXZ");
-    vArrakisRHIInit();
+    mRhi.reset(new ArrakisDynamicRHIVulkan);
 
-    //get function to create a window
-    auto vArrakisCreateWindow =
-      Windows::LoadFunction<ArrakisWindow* (*)(uint32_t, uint32_t, const char*, ArrakisWindow*)>(
-        "ArrakisRHId.dll", "?ContextCreateWindow@@YAPEAVArrakisWindow@@IIPEBDPEAX@Z");
-    mWindow = vArrakisCreateWindow(
-      1920, 1080, "Arrakis", nullptr);  //get here info about max resolution on current platform
+    mWindow.reset(mRhi->RHICreateWindow(1920, 1080, "Arrakis", nullptr));
 
-    //Create vulkan instance
-    auto vArrakisRHICreateDevice = Windows::LoadFunction<void (*)(ArrakisWindow*)>(
-      "ArrakisRHId.dll", "?ArrakisRHICreateDevice@@YAXPEAVArrakisWindow@@@Z");
-    vArrakisRHICreateDevice(mWindow);
+    mRhi->RHIInit(mWindow.get());  //TODO smart pointer
 
-    //get function to create a context
-    auto vArrakisMakeContext = Windows::LoadFunction<ArrakisRHIContext* (*)(ArrakisWindow*)>(
-      "ArrakisRHId.dll", "?MakeContext@@YAPEAVArrakisRHIContext@@PEAVArrakisWindow@@@Z");
-    mContext = vArrakisMakeContext(mWindow);  //create context with current window
+    mContext.reset(mRhi->RHISetContext(mWindow.get()));
 
-    //Load and Start render jobs!
-    auto vArrakisStartRenderJobs = Windows::LoadFunction<void (*)(ArrakisRHIContext*)>(
-      "ArrakisRendererd.dll", "?StartRenderJobs@@YAXPEAVArrakisRHIContext@@@Z");
-    vArrakisStartRenderJobs(mContext);
+    mRenderer.reset(new ArrakisRenderer(mRhi.get(), mContext.get()));
 
-    //Load and Start render jobs!
-    mQuitFunction =
-      Windows::LoadFunction<void (*)()>("ArrakisRendererd.dll", "?QuitRenderJobs@@YAXXZ");
+    mRenderer->StartJobs();
 }
 
 void ArrakisShellW32::Run() {
@@ -55,6 +38,7 @@ void ArrakisShellW32::Run() {
 }
 
 void ArrakisShellW32::Quit() {
+    mRenderer->QuitJobs();
     mQuitFunction();
     //stop subsystems
     //rendering, computation, AI, HUD/HID

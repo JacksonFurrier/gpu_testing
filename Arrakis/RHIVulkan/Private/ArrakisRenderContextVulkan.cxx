@@ -129,7 +129,7 @@ void ArrakisRenderContextVulkan::RHISetSurface(ArrakisWindow* aWindow) {
     mRenderPassCommandBuffers.resize(mSwapchainSize);
     mSwapChainDepthImageMemories.resize(mSwapchainSize);
     for (size_t i = 0; i < mRenderPassCommandBuffers.size(); i++)
-        mRenderPassCommandBuffers[i] = gDynamicRHI->RHICreateCommandBuffer(mPresentQueue);
+        mRenderPassCommandBuffers[i] = mRHI->RHICreateCommandBuffer(mPresentQueue);
 
     for (size_t i = 0; i < mSwapChainImages.size(); i++) {
         VkImageViewCreateInfo vImageViewCreateInfo = {};

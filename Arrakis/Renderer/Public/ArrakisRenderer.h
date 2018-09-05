@@ -1,8 +1,37 @@
 #pragma once
 
+#include <thread>
+
+#include "RHI/Public/ArrakisCommandQueue.h"
+#include "Renderer/Public/ArrakisFrameGraph.h"
+#include "Renderer/Public/ArrakisMeshManager.h"
 #include "Renderer/export.h"
 
+class ArrakisDynamicRHI;
 class ArrakisRHIContext;
 
 extern ARRAKISRENDERER_EXPORT void StartRenderJobs(ArrakisRHIContext* aContext);
 extern ARRAKISRENDERER_EXPORT void QuitRenderJobs();
+
+class ARRAKISRENDERER_EXPORT ArrakisRenderer
+{
+  public:
+    ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext);
+    ArrakisRenderer(const ArrakisRenderer&) = delete;
+
+    void StartJobs();
+    void QuitJobs();
+
+  private:
+    void SetupUp();
+
+  private:
+    ArrakisDynamicRHI* mRhi;
+    ArrakisRHIContext* mRhiContext;
+
+    ArrakisFrameGraph mFrameGraph;
+    ArrakisCommandQueue* mQueue;
+    bool mQuit;  //TODO: volatile?
+    std::thread mRenderThread;
+    ArrakisMeshManager mMeshManager;
+};

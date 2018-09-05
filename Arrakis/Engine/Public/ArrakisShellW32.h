@@ -5,8 +5,10 @@
 #include <memory>
 #include <thread>
 
+class ArrakisDynamicRHI;
 class ArrakisWindow;
 class ArrakisRHIContext;
+class ArrakisRenderer;
 
 class ArrakisShellW32 : public ArrakisShell
 {
@@ -19,8 +21,10 @@ class ArrakisShellW32 : public ArrakisShell
     void Run() override;
     void Quit() override;
 
-    ArrakisWindow* mWindow;
-    ArrakisRHIContext* mContext;
+    std::unique_ptr<ArrakisDynamicRHI> mRhi;
+    std::unique_ptr<ArrakisWindow> mWindow;
+    std::unique_ptr<ArrakisRHIContext> mContext;
+    std::unique_ptr<ArrakisRenderer> mRenderer;
 
     ~ArrakisShellW32();
 

@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "RHI/Public/ArrakisDynamicRHI.h"
-#include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
+#include "RHIVulkan/export.h"
 
 //why to wrap them in another class?
 //Vulkan handles here
@@ -13,7 +13,7 @@ class ArrakisDeviceVulkan;
 class ArrakisQueueVulkan;
 class ArrakisWindow;
 
-class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
+class ARRAKISRHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 {
   public:
     ArrakisDynamicRHIVulkan();
@@ -106,7 +106,7 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
     ArrakisRenderContext* RHIGetDefaultContext() final override;
 
   protected:
-    VkInstance mInstance;
+    void* mInstance;
 
     std::vector<std::string> mInstanceExtensions;
     std::vector<std::string> mInstanceLayers;
@@ -119,7 +119,7 @@ class ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
     std::string mApplicationName;
 
     void CreateInstance(ArrakisWindow* aWindow);
-    void LoadVulkanFunctions(VkInstance aInstance) const;
+    void LoadVulkanFunctions(void* aInstance) const;
     // void InitGPU(VkDevice aDevice);
     // void InitDevice(VkDevice aDevice);
 

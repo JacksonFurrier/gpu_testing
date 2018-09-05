@@ -8,8 +8,8 @@ add_library(ArrakisRenderer SHARED
     Private/ArrakisMeshManager.cxx
     Private/ArrakisModuleResource.cxx
     Private/ArrakisPhotonTracerModule.cxx
+    Private/ArrakisRenderer.cxx
     Private/ArrakisRenderModule.cxx
-    Private/TestAPI.cxx
     Public/ArrakisFrameGraph.h
     Public/ArrakisFrameGraphAssembler.h
     Public/ArrakisFrameGraphBlackBoard.h

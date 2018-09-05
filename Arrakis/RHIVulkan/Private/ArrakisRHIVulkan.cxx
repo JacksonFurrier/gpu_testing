@@ -37,8 +37,8 @@ static void LoadBaseVulkanFunctions() {
       GetProcAddress(gVulkanDLLModule, "vkGetDeviceProcAddr"));
 }
 
-#else   // _WIN32
-//TODO: support Linux, OSX
+#else  // _WIN32
+#    error "Unsupported platform"//TODO: support Linux, OSX
 #endif  // _WIN32
 
 void ArrakisDynamicRHIVulkan::RHIInit(ArrakisWindow* aWindow) {
@@ -64,11 +64,13 @@ void ArrakisDynamicRHIVulkan::InitInstance(ArrakisWindow* aWindow) {
         CreateInstance(aWindow);
 
         uint32_t vGPUCount = 0;
-        vResult = vkEnumeratePhysicalDevices(mInstance, &vGPUCount, nullptr);
+        vResult =
+          vkEnumeratePhysicalDevices(reinterpret_cast<VkInstance>(mInstance), &vGPUCount, nullptr);
         assert(vResult == VK_SUCCESS);
 
         std::vector<VkPhysicalDevice> vPhysicalDevices(vGPUCount);
-        vResult = vkEnumeratePhysicalDevices(mInstance, &vGPUCount, vPhysicalDevices.data());
+        vResult = vkEnumeratePhysicalDevices(reinterpret_cast<VkInstance>(mInstance), &vGPUCount,
+                                             vPhysicalDevices.data());
         assert(vResult == VK_SUCCESS);
 
 #ifdef VULKAN_DEVICE_GROUP_ENABLED
@@ -76,7 +78,7 @@ void ArrakisDynamicRHIVulkan::InitInstance(ArrakisWindow* aWindow) {
         gHasMultiAdapter = true;
 
         mDevice = new ArrakisDeviceVulkan(gHasMultiAdapter);
-        mDevice->CreateDeviceGroup(mInstance);
+        mDevice->CreateDeviceGroup(reinterpret_cast<VkInstance>(mInstance));
 #else
         uint32_t vIndex = 0;
         for (const auto& vPhysDevice : vPhysicalDevices) {
@@ -130,23 +132,24 @@ void ArrakisDynamicRHIVulkan::CreateInstance(ArrakisWindow* aWindow) {
       vInstanceInfo.enabledLayerCount > 0 ? vInstanceLayers.data() : nullptr;
 #endif
 
-    vResult = vkCreateInstance(&vInstanceInfo, nullptr, &mInstance);
+    vResult = vkCreateInstance(&vInstanceInfo, nullptr, reinterpret_cast<VkInstance*>(&mInstance));
     assert(vResult == VK_SUCCESS);
 
     VkDebugReportFlagsEXT vDebugReportFlags = VK_DEBUG_REPORT_ERROR_BIT_EXT
                                               | VK_DEBUG_REPORT_WARNING_BIT_EXT
                                               | VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT;
 
-    vkdebug::vkSetupDebugging(mInstance, vDebugReportFlags,
+    vkdebug::vkSetupDebugging(reinterpret_cast<VkInstance>(mInstance), vDebugReportFlags,
                               VK_NULL_HANDLE);  //TODO: later change naming
 
-    LoadVulkanFunctions(mInstance);
+    LoadVulkanFunctions(reinterpret_cast<VkInstance>(mInstance));
     ArrakisWindowVulkan* vWindow = static_cast<ArrakisWindowVulkan*>(aWindow);
-    vWindow->CreateSurface(mInstance);
+    vWindow->CreateSurface(reinterpret_cast<VkInstance>(mInstance));
 }
 
-void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(VkInstance aInstance) const {
-#ifdef _WIN32
+void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(void* _aInstance) const {
+    const auto aInstance = reinterpret_cast<VkInstance>(_aInstance);
+#ifdef ARRAKIS_WINDOWS
     vkEnumeratePhysicalDevices = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(
       vkGetInstanceProcAddr(aInstance, "vkEnumeratePhysicalDevices"));
     vkEnumeratePhysicalDeviceGroups = reinterpret_cast<PFN_vkEnumeratePhysicalDeviceGroups>(
@@ -396,7 +399,7 @@ void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(VkInstance aInstance) const {
       vkGetInstanceProcAddr(aInstance, "vkQueuePresentKHR"));
 
 #else
-    //TODO
+#    error "Unsuported platform"
 #endif
 }
 
@@ -408,5 +411,5 @@ ArrakisDynamicRHIVulkan::~ArrakisDynamicRHIVulkan() {
 }
 
 ArrakisDynamicRHI* CreateRHI() {
-    return new ArrakisDynamicRHIVulkan();
+    return new ArrakisDynamicRHIVulkan;
 }
