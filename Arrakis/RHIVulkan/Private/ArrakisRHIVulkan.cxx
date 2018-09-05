@@ -5,9 +5,9 @@
 #include "RHIVulkan/Public/ArrakisDebugVulkan.h"
 #include "RHIVulkan/Public/ArrakisWindowVulkan.h"
 
-#ifdef _WIN32  // _WIN32 ugly but works for now
+#ifdef ARRAKIS_WINDOWS  // _WIN32 ugly but works for now
 //add optimization for this part to slice header functionality
-#    include <windows.h>
+#    include "Common/windows_h_wrapper.h"
 static HMODULE gVulkanDLLModule = nullptr;
 
 static bool LoadVulkanDynamicLibrary() {

@@ -1,6 +1,6 @@
-#include <windows.h>
 #include <iostream>
 
+#include "Common/windows_h_wrapper.h"
 #include "RHI/Public/ArrakisDynamicRHI.h"
 
 ArrakisDynamicRHI* PlatformCreateDynamicRHI() {

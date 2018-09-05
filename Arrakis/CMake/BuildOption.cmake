@@ -12,3 +12,5 @@ option(ARRAKIS_EnableNVExtensions "Enables support of Nvidia-specific extensions
 option(ARRAKIS_UseLLVMLinker "Use LLVM linker instead of MSVC linker. (Requires: cmake patch)" OFF)
 
 option(ARRAKIS_DebugCMake "Enable CMake debugging" OFF)
+
+# TODO add BUILD_SHARED_LIBS

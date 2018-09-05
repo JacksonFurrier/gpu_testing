@@ -5,15 +5,16 @@
 #include <stdlib.h>
 #include <cstring>
 #include <fstream>
+#include <iostream>
 #include <string>
 #include <vector>
-#ifdef _WIN32
+
+#ifdef ARRAKIS_WINDOWS
 #    include <fcntl.h>
 #    include <io.h>
-#    include <windows.h>
+#    include "Common/windows_h_wrapper.h"
 #endif
 
-#include <iostream>
 #include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
 
 #define GLM_FORCE_RADIANS
