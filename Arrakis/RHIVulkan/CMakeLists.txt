@@ -49,7 +49,7 @@ target_link_libraries(ArrakisRHIVulkan
     ArrakisRHI
   PRIVATE
     ThirdParty-glm
-    ThirdParty-vulkan
+    ThirdParty-vulkan_headers
     ThirdParty-SDL2
     )
 
