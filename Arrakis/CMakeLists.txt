@@ -4,16 +4,16 @@ LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
 include(ArrakisFunctions)
 
-arrakis_include_user_cmake_file() # before toolchain
-include(Toolchain)
+arrakis_include_user_cmake_file() # must precede Toolchain
+include(Toolchain) # must precede LANGUAGE
 
 project(Arrakis 
 	VERSION 0.1.0
 	HOMEPAGE_URL "https://gitlab.com/ZenoVisionLimited/Arrakis"
 	LANGUAGES C CXX)
 
+include(BuildOption) # must precede BuildConfig
 include(BuildConfig)
-include(BuildOption)
 
 enable_testing()
 

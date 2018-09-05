@@ -13,4 +13,4 @@ option(ARRAKIS_UseLLVMLinker "Use LLVM linker instead of MSVC linker. (Requires:
 
 option(ARRAKIS_DebugCMake "Enable CMake debugging" OFF)
 
-# TODO add BUILD_SHARED_LIBS
+option(ARRAKIS_BuildLibsAsShared "Libraries are building as static(OFF) or shared(ON)" ON)

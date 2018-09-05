@@ -1,4 +1,4 @@
-add_library(ArrakisRHI SHARED 
+add_library(ArrakisRHI 
 	Private/ArrakisFrameGraphResource.cxx
 	Private/ArrakisGPUDefragAllocator.cxx
 	Private/ArrakisRHI.cxx

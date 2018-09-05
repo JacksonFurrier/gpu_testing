@@ -1,4 +1,4 @@
-add_library(ArrakisRenderer SHARED
+add_library(ArrakisRenderer
     Private/ArrakisFrameGraph.cxx
     Private/ArrakisFrameGraphAssembler.cxx
     Private/ArrakisFrameGraphBlackBoard.cxx

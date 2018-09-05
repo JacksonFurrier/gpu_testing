@@ -1,3 +1,9 @@
+set(BUILD_SHARED_LIBS "${ARRAKIS_BuildLibsAsShared}")
+message(STATUS "ARRAKIS_BuildLibsAsShared: ${ARRAKIS_BuildLibsAsShared}")
+
+###
+###
+
 add_library(ArrakisConfig INTERFACE)
 
 add_library(ThirPartyConfig INTERFACE)

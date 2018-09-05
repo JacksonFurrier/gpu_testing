@@ -85,7 +85,7 @@ message(STATUS "Linker: ${CMAKE_LINKER}")
 ###
 
 if (NOT ARRAKIS_DebugCMake)
-    message(STATUS "ARRAKIS_DebugCMake OFF --> A lot of things were silenced. Turn it off if you have some problem but no idea!")
+    message(STATUS "ARRAKIS_DebugCMake: OFF --> A lot of things were silenced. Turn it off if you have some problem but no idea!")
     set(CMAKE_C_COMPILER_FORCED 1)
     set(CMAKE_CXX_COMPILER_FORCED 1)
     set(CMAKE_REQUIRED_QUIET ON) # Silents: Catch2

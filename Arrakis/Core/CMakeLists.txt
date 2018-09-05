@@ -1,4 +1,4 @@
-add_library(ArrakisCore STATIC 
+add_library(ArrakisCore 
     Private/Scene/ArrakisMesh.cxx
     Private/Timer.cxx
     Private/Windows/LibraryUtilitiesWindows.cxx
@@ -24,5 +24,7 @@ add_library(ArrakisCore STATIC
 	)
 
 target_link_libraries(ArrakisCore PUBLIC ArrakisConfig)
+
+arrakis_generate_and_apply_export_header(ArrakisCore)
 
 add_subdirectory(Test)

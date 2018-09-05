@@ -1,4 +1,4 @@
-add_library(ArrakisRHIVulkan SHARED 
+add_library(ArrakisRHIVulkan  
     Private/ArrakisBufferVulkan.cxx
     Private/ArrakisCommandBufferVulkan.cxx
     Private/ArrakisCommandQueueVulkan.cxx

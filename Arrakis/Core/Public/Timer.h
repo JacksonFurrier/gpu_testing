@@ -6,7 +6,9 @@
 #include <string>
 #include <vector>
 
-struct TimerData
+#include "Core/export.h"
+
+struct ARRAKISCORE_EXPORT TimerData
 {
     std::string name;
     std::string platform;
@@ -19,7 +21,7 @@ struct TimerData
 
 bool operator<(const TimerData& lhs, const TimerData& rhs);
 
-class TimeStat
+class ARRAKISCORE_EXPORT TimeStat
 {
     const double unit = 1000;
     struct Stat
@@ -52,7 +54,7 @@ class TimeStat
     void record(const TimerData& key, const RecordData& data);
 };
 
-class Timer
+class ARRAKISCORE_EXPORT Timer
 {
   public:
     using Time = std::chrono::high_resolution_clock;
