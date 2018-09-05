@@ -15,7 +15,7 @@
 #include "Shaders/TmpGenerated/TestVert.h"
 
 ArrakisRenderer::ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext)
-  : mRhi(rhi), mRhiContext(rhiContext), mMeshManager(), mQuit(false), mRenderThread() {
+  : mRhi(rhi), mRhiContext(rhiContext), mMeshManager(rhi), mQuit(false), mRenderThread() {
 }
 
 void ArrakisRenderer::SetupUp() {
@@ -34,7 +34,7 @@ void ArrakisRenderer::SetupUp() {
     ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders);*/
 
     auto vTestFrag = new TestFrag;
-    auto vTestVert = new TestVert;
+    auto vTestVert = new TestVert(mRhi);
 
     vTestVert->getObjectData()->CreateForType<ArrakisModelData>(1);
     AML::mat4 mat4;
@@ -56,7 +56,7 @@ void ArrakisRenderer::SetupUp() {
     //gMeshManager.EnsureUploaded();
 
     std::vector<ArrakisShaderTransformed*> vRenderShaders{vTestVert, vTestFrag};
-    auto vRenderData = vBuilder.Build(mRhiContext, vRenderShaders);
+    auto vRenderData = vBuilder.Build(mRhi, mRhiContext, vRenderShaders);
     ArrakisRenderModule::AddRenderPass(mFrameGraph, vRenderData);
 
     ArrakisFrameGraphBuildData vData;

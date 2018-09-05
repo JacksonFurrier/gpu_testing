@@ -39,7 +39,6 @@ void ArrakisShellW32::Run() {
 
 void ArrakisShellW32::Quit() {
     mRenderer->QuitJobs();
-    mQuitFunction();
     //stop subsystems
     //rendering, computation, AI, HUD/HID
 }

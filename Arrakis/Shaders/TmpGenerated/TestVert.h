@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <array>
 
+#include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHI/Public/ArrakisShaderTransformed.h"
 #include "TestVertResources.h"
 //#include "spirv_cross/external_interface.h"
@@ -16,10 +17,10 @@ class TestVert : public ArrakisShaderTransformed
   public:
     //std::array<vec2, 3> positions;
 
-    explicit TestVert()
+    explicit TestVert(ArrakisDynamicRHI* rhi)
       : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 2, "Shaders/Test.vert.spv"),
-        mobjectdata(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)),
-        mscenedata(gDynamicRHI->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)) {
+        mobjectdata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)),
+        mscenedata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)) {
         mscenedata->mNext = mobjectdata;
     }
 

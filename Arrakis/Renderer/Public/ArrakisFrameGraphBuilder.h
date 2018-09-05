@@ -1,4 +1,5 @@
 #pragma once
+
 #include <memory>
 #include <vector>
 
@@ -10,6 +11,7 @@ class ArrakisFrameGraphMutableResource;
 class ArrakisShaderTransformed;
 class ArrakisFrameGraphBuilderImpl;
 class ArrakisRenderContext;
+class ArrakisDynamicRHI;
 class ArrakisRHIContext;
 class ArrakisCommandBuffer;
 class ArrakisCommandQueue;
@@ -60,7 +62,7 @@ class ArrakisFrameGraphBuilder
     ArrakisFrameGraphMutableResource* UseRenderTarget(
       const std::vector<ArrakisShaderTransformed*>& aShaders);
 
-    ModuleData* CreateResources(ArrakisRHIContext* aContext,
+    ModuleData* CreateResources(ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
                                 const std::vector<ArrakisShaderTransformed*>& aShaders) const;
 
     //interface to create resources for non-automatic creation
@@ -70,7 +72,7 @@ class ArrakisFrameGraphBuilder
 
     //compile ArrakisFrameGraph
     void Build(const ArrakisFrameGraph& aFrameGraph);  //shall we propagate?
-    ModuleData* Build(ArrakisRHIContext* aContext,
+    ModuleData* Build(ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
                       const std::vector<ArrakisShaderTransformed*>& aShaders);
 
   private:

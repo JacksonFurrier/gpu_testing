@@ -136,5 +136,3 @@ class ARRAKISRHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 
     friend class ArrakisRenderContextVulkan;
 };
-
-ARRAKISRHI_EXPORT ArrakisDynamicRHI* CreateRHI();

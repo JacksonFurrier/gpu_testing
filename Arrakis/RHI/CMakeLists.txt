@@ -1,6 +1,4 @@
 add_library(ArrakisRHI SHARED 
-	Private/ArrakisDynamicRHI.cxx
-	Private/ArrakisDynamicRHIW32.cxx
 	Private/ArrakisFrameGraphResource.cxx
 	Private/ArrakisGPUDefragAllocator.cxx
 	Private/ArrakisRHI.cxx

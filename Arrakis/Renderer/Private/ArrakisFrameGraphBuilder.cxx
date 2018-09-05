@@ -80,14 +80,15 @@ class ArrakisFrameGraphBuilderImpl
     void Build(const ArrakisFrameGraph& aFrameGraph) {}
 
     ArrakisFrameGraphBuilder::ModuleData* Build(
-      ArrakisRHIContext* aContext, const std::vector<ArrakisShaderTransformed*>& aShaders) {
+      ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
+      const std::vector<ArrakisShaderTransformed*>& aShaders) {
         ArrakisRenderContext* vRenderContext = aContext->getRendererContext();
         //Queue is only used for building, it containes the command pool (might be changed later)
-        return CreateResources(aContext, aShaders);
+        return CreateResources(aRhi, aContext, aShaders);
     }
 
     ArrakisFrameGraphBuilder::ModuleData* CreateResources(
-      ArrakisRHIContext* aContext,
+      ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
       const std::vector<ArrakisShaderTransformed*>&
         aShaders)  //allocate buffers, desc sets, layouts etc
     {
@@ -101,7 +102,7 @@ class ArrakisFrameGraphBuilderImpl
             vTotalDescCount += shader->mDescriptorCount;
         }*/
         auto vDescriptorPool =
-          gDynamicRHI->RHICreateDescriptorPool(vTotalDescCount);  //ad type checking here!
+          aRhi->RHICreateDescriptorPool(vTotalDescCount);  //ad type checking here!
 
         std::vector<ArrakisDescriptorSetLayout*>
           vDescSetLayouts;  //(vTotalDescCount); //support only one descset per shader?
@@ -111,7 +112,7 @@ class ArrakisFrameGraphBuilderImpl
         bool vHasGraphicsShader = false;  //set them later
         bool vHasComputeShader = false;   //set them later
 
-        auto vWrites = gDynamicRHI->RHICreateDescriptorWrite();
+        auto vWrites = aRhi->RHICreateDescriptorWrite();
 
         for (const auto shader : aShaders)  //inout resources
         {
@@ -143,13 +144,12 @@ class ArrakisFrameGraphBuilderImpl
                 }
                 vInoutResource = vInoutResource->mNext;
             }
-            auto vDescSetLayout = gDynamicRHI->RHICreateDescriptorSetLayout(
+            auto vDescSetLayout = aRhi->RHICreateDescriptorSetLayout(
               shader->mBindingCount, vBufferTypes, shader->GetStage());  // will need better design!
             vDescSetLayouts.emplace_back(vDescSetLayout);
 
             //const uint32_t vDescSetCount = shader->mDescriptorCount;
-            auto vDescriptorSet =
-              gDynamicRHI->RHICreateDescriptorSet(vDescriptorPool, vDescSetLayout, 1);
+            auto vDescriptorSet = aRhi->RHICreateDescriptorSet(vDescriptorPool, vDescSetLayout, 1);
             vDescSets.push_back(vDescriptorSet);
 
             //traverse resources and allocate them
@@ -157,7 +157,7 @@ class ArrakisFrameGraphBuilderImpl
             while (vInputResource != nullptr) {
                 if (ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInputResource);
                     vBuffer != nullptr) {
-                    //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
+                    //aRhi->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
                     //it is auto allocated from shader
                     vWrites->Add(vDescriptorSet, vBuffer);
                 }
@@ -168,7 +168,7 @@ class ArrakisFrameGraphBuilderImpl
             while (vOutPutResource != nullptr) {
                 if (ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vOutPutResource);
                     vBuffer != nullptr) {
-                    //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
+                    //aRhi->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
                     //it is auto allocated from shader
                     vWrites->Add(vDescriptorSet, vBuffer);
                 }
@@ -179,23 +179,23 @@ class ArrakisFrameGraphBuilderImpl
             while (vInoutResource != nullptr) {
                 if (ArrakisBuffer* vBuffer = dynamic_cast<ArrakisBuffer*>(vInoutResource);
                     vBuffer != nullptr) {
-                    //gDynamicRHI->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
+                    //aRhi->RHICreateBuffer(vBuffer->GetType(), vBuffer->mDescriptorIndex, vBuffer->mBindingIndex);
                     //it is auto allocated from shader
                     vWrites->Add(vDescriptorSet, vBuffer);
                 }
                 vInoutResource = vInoutResource->mNext;
             }
-            auto vShaderStage = gDynamicRHI->RHICreateShaderStage(shader);
+            auto vShaderStage = aRhi->RHICreateShaderStage(shader);
             vShaderStageInfos.emplace_back(vShaderStage);
         }
-        auto vPipelineLayout = gDynamicRHI->RHICreatePipelineLayout(vDescSetLayouts);
-        auto vPipeline = gDynamicRHI->RHICreatePipeline(aContext, vPipelineType, vPipelineLayout,
-                                                        vShaderStageInfos);
+        auto vPipelineLayout = aRhi->RHICreatePipelineLayout(vDescSetLayouts);
+        auto vPipeline =
+          aRhi->RHICreatePipeline(aContext, vPipelineType, vPipelineLayout, vShaderStageInfos);
 
         //vWrites->Write();
 
         // auto vCommandBuffer =
-        //   gDynamicRHI->RHICreateCommandBuffer(aQueue);  //TODO use graphics queue
+        //   aRhi->RHICreateCommandBuffer(aQueue);  //TODO use graphics queue
         // vCommandBuffer->setDescriptorWrite(vWrites);
         /*vCommandBuffer->StartRecording(ArrakisCommandBuffer::RENDER_PASS_CONTINUE);
 
@@ -205,12 +205,12 @@ class ArrakisFrameGraphBuilderImpl
         vCommandBuffer->FinishRecording();*/
         //good question here how these shall be created?
         //if(vHasGraphicsShader)
-        //    gDynamicRHI->RHICreateRenderPass();
+        //    aRhi->RHICreateRenderPass();
 
         // if()
-        //     gDynamicRHI->RHICreateFrameBuffers(); //Discuss with Zalan
+        //     aRhi->RHICreateFrameBuffers(); //Discuss with Zalan
         // else
-        //     gDynamicRHI->RHICreateFrameBuffer();  //Discuss with Zalan
+        //     aRhi->RHICreateFrameBuffer();  //Discuss with Zalan
         ArrakisFrameGraphBuilder::ModuleData* vData = new ArrakisFrameGraphBuilder::ModuleData;
         vData->mCommandBuffer = nullptr;
         vData->mPipelineLayout = vPipelineLayout;
@@ -256,8 +256,9 @@ ArrakisFrameGraphMutableResource* ArrakisFrameGraphBuilder::UseRenderTarget(
 }
 
 ArrakisFrameGraphBuilder::ModuleData* ArrakisFrameGraphBuilder::CreateResources(
-  ArrakisRHIContext* aContext, const std::vector<ArrakisShaderTransformed*>& aShaders) const {
-    return mImpl->CreateResources(aContext, aShaders);
+  ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
+  const std::vector<ArrakisShaderTransformed*>& aShaders) const {
+    return mImpl->CreateResources(aRhi, aContext, aShaders);
 }
 
 void ArrakisFrameGraphBuilder::Build(const ArrakisFrameGraph& aFrameGraph) {
@@ -265,6 +266,7 @@ void ArrakisFrameGraphBuilder::Build(const ArrakisFrameGraph& aFrameGraph) {
 }
 
 ArrakisFrameGraphBuilder::ModuleData* ArrakisFrameGraphBuilder::Build(
-  ArrakisRHIContext* aContext, const std::vector<ArrakisShaderTransformed*>& aShaders) {
-    return mImpl->Build(aContext, aShaders);
+  ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
+  const std::vector<ArrakisShaderTransformed*>& aShaders) {
+    return mImpl->Build(aRhi, aContext, aShaders);
 }

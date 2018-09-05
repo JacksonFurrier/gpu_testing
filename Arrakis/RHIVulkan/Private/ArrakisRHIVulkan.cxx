@@ -409,7 +409,3 @@ void ArrakisDynamicRHIVulkan::RHIShutdown() {
 ArrakisDynamicRHIVulkan::~ArrakisDynamicRHIVulkan() {
     FreeVulkanDynamicLibrary();
 }
-
-ArrakisDynamicRHI* CreateRHI() {
-    return new ArrakisDynamicRHIVulkan;
-}

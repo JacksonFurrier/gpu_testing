@@ -6,13 +6,12 @@
 #include "Core/Public/Scene/ArrakisMesh.h"
 #include "RHI/Public/ArrakisBuffer.h"
 
-//#include "ArrakisRenderingPrimitive.h"
-//#include "ArrakisModelLoader.h"
+class ArrakisDynamicRHI;
 
 class ArrakisMeshManager
 {
   public:
-    ArrakisMeshManager();
+    ArrakisMeshManager(ArrakisDynamicRHI* aRhi);
     ~ArrakisMeshManager();
 
     ArrakisMesh* Load(const std::string& aFilename);
@@ -68,4 +67,7 @@ class ArrakisMeshManager
 
     //ArrakisBuffer* mBuffer;
     //ArrakisModelLoader mModelLoader;
+
+  private:
+    ArrakisDynamicRHI* mRhi;
 };

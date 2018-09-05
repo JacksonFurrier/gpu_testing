@@ -8,17 +8,16 @@
 #    define U_ASSERT_ONLY
 #endif
 
-ArrakisMeshManager::ArrakisMeshManager() {
-    //mBuffer = gDynamicRHI->RHICreateBuffer(ArrakisBufferType::VERTEX, 0, 0, nullptr);
+ArrakisMeshManager::ArrakisMeshManager(ArrakisDynamicRHI* aRhi) : mRhi(aRhi) {
+    //mBuffer = mRhi->RHICreateBuffer(ArrakisBufferType::VERTEX, 0, 0, nullptr);
 }
 
 ArrakisMeshManager::~ArrakisMeshManager() {
 }
 
 ArrakisMesh* ArrakisMeshManager::Load(const std::string& aFilename) {
-    mMeshes.emplace_back(
-      MeshData(std::make_unique<ArrakisMesh>(),
-               gDynamicRHI->RHICreateBuffer(ArrakisBufferType::VERTEX, 0, 0, nullptr)));
+    mMeshes.emplace_back(MeshData(std::make_unique<ArrakisMesh>(),
+                                  mRhi->RHICreateBuffer(ArrakisBufferType::VERTEX, 0, 0, nullptr)));
     auto& [vMesh, vBuffer] = mMeshes.back();
 
     float lift = (mMeshes.size() == 1) ? -0.5 : 0.5;

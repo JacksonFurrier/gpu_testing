@@ -29,25 +29,3 @@ class ARRAKISRHI_EXPORT ArrakisRHIContext
     ArrakisComputeContext* mCompute;
     ArrakisRenderContext* mRender;
 };
-
-inline ARRAKISRHI_EXPORT ArrakisWindow* ContextCreateWindow(uint32_t aWidth, uint32_t aHeight,
-                                                            const char* aTitle, void* aWindow) {
-    return RHICreateWindow(aWidth, aHeight, aTitle, aWindow);
-}
-
-inline ARRAKISRHI_EXPORT ArrakisRHIContext* MakeContext(ArrakisWindow* aWindow) {
-    return RHISetContext(aWindow);  //simplification Context can contain render or compute caps too
-}
-
-inline void DispatchComputeShader(const ArrakisRenderContext* aContext, uint32_t aGroupCountX = 1,
-                                  uint32_t aGroupCountY = 1, uint32_t aGroupCountZ = 1) {
-    aContext->RHIDispatchComputeShader(aGroupCountX, aGroupCountY, aGroupCountZ);
-}
-
-inline void AcquireBackbuffer() {
-    return RHIAcquireBackbuffer();
-}
-
-inline void Present() {
-    RHIEndFrame();
-}
