@@ -7,6 +7,7 @@ import subprocess
 import argparse
 import re
 import sys
+import six
 
 # https://docs.microsoft.com/hu-hu/cpp/build/setting-the-path-and-environment-variables-for-command-line-builds
 
@@ -33,12 +34,16 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
+    check_output_extra_param = {}
+    if sys.version_info.major >= 3:
+        check_output_extra_param['encoding'] = 'utf8'
+
     output = subprocess.check_output([
         args.vs_path,
         args.arch,
         "&&",
         "SET"
-    ], shell=True, stderr=subprocess.STDOUT)
+    ], shell=True, stderr=subprocess.STDOUT, **check_output_extra_param)
 
     envs = {}
     path = None
@@ -53,7 +58,7 @@ if __name__ == "__main__":
 
     env_filename = args.out
     with io.open(env_filename, "w") as f:
-        for k, v in envs.iteritems():
+        for k, v in six.iteritems(envs):
             f.write(k + u"=" + v + "\0")
         f.write(u"\0")
 
