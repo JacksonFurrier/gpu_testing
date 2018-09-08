@@ -10,7 +10,9 @@ add_library(ThirPartyConfig INTERFACE)
 
 
 set(COMMON_FALGS 
-    "-std=c++17"
+    #"-std=c++17"
+    "/std:c++17"
+    "-Xclang"
     "-fcolor-diagnostics"
     "-ferror-limit=10"
     )

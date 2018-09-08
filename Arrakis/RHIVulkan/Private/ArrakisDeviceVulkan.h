@@ -14,6 +14,7 @@ enum QueueIndex : uint8_t
 };
 
 class ArrakisQueueManagerVulkan;
+class ArrakisGPUAllocator;
 class ArrakisDeviceVulkan
 {
   public:
@@ -42,6 +43,9 @@ class ArrakisDeviceVulkan
                                  VkFormatFeatureFlags aFeatures) const;
     uint32_t FindMemoryType(uint32_t aTypeFilter, VkMemoryPropertyFlags aProperties) const;
 
+    uint32_t Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
+                      uint32_t aProperties);
+
   private:
     VkDevice mDevice;
     VkPhysicalDevice mPhysDevice;
@@ -53,6 +57,7 @@ class ArrakisDeviceVulkan
     //std::array<uint32_t, 3> mQueueFamily;
 
     ArrakisQueueManagerVulkan* mQueueManager;
+    ArrakisGPUAllocator* mAllocator;
     const bool mIsDeviceGroup = false;
 
     friend class ArrakisRenderContextVulkan;

@@ -2,6 +2,8 @@
 
 #include <assert.h>
 
+#include "RHI/Public/ArrakisGPUAllocator.h"
+#include "RHIVulkan/Public/ArrakisGPUAllocatorVulkan.h"
 #include "RHIVulkan/Public/ArrakisQueueManagerVulkan.h"
 
 ArrakisDeviceVulkan::ArrakisDeviceVulkan(VkPhysicalDevice aDevice)
@@ -146,6 +148,8 @@ void ArrakisDeviceVulkan::CreateDevice() {
 
     vkGetPhysicalDeviceMemoryProperties(mPhysDevice, &mMemProperties);
 
+    mAllocator = new ArrakisGPUAllocatorVulkan(this);  //create new allocator PROTO
+
 #if VULKAN_HAS_DRAW_MARKERS_ENABLED
 
 #endif
@@ -190,4 +194,9 @@ uint32_t ArrakisDeviceVulkan::FindMemoryType(uint32_t aTypeFilter,
     }
     //std::cerr << "Could not find memory type" << std::endl;
     assert(false);
+}
+
+uint32_t ArrakisDeviceVulkan::Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
+                                       uint32_t aProperties) {
+    return mAllocator->Allocate(aMemoryType, aSize, aAlignment, aProperties);
 }

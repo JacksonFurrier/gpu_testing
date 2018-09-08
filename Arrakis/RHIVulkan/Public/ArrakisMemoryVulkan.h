@@ -2,12 +2,16 @@
 #include <vector>
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
-namespace ArrakisBufferAllocatorVulkan
+namespace ArrakisMemory
 {
 void GetBufferMemoryRequirements(
   const VkDevice aDevice, const VkBuffer aBuffer,
   VkMemoryRequirements* aMemReq);  //VkBuffer and VkDevice are already pointers
-};
+
+uint32_t FindMemoryType(const ArrakisDeviceVulkan* aDevice, uint32_t aTypeFilter,
+                        VkMemoryPropertyFlags aProperties);
+
+};  // namespace ArrakisMemory
 
 namespace ArrakisImageAllocatorVulkan
 {

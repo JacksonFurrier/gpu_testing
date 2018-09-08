@@ -2,7 +2,6 @@
 
 #include "RHI/Public/ArrakisBuffer.h"
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
-#include "RHIVulkan/Public/ArrakisMemoryVulkan.h"
 
 class ArrakisBufferVulkan final : public ArrakisBuffer
 {
@@ -16,6 +15,15 @@ class ArrakisBufferVulkan final : public ArrakisBuffer
     ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBufferType aType,
                         const uint32_t aLocation, ArrakisBufferBlock* aBlock, uint64_t aSize);
 
+    ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBufferType aType,
+                        const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
+                        ArrakisBufferBlock* aBlock, const ArrakisStorageDuration aDuration,
+                        uint64_t aSize);
+
+    ArrakisBufferVulkan(ArrakisDeviceVulkan* aDevice, ArrakisBufferType aType,
+                        const uint32_t aLocation, ArrakisBufferBlock* aBlock,
+                        const ArrakisStorageDuration aDuration, uint64_t aSize);
+
     inline uint64_t MapBufferType(const ArrakisBufferType& aType) const;
 
     void Bind(const ArrakisDeviceVulkan* aDevice, VkDeviceMemory aMemory,
@@ -26,13 +34,20 @@ class ArrakisBufferVulkan final : public ArrakisBuffer
 
     VkBuffer getBuffer() const { return mBuffer; }
 
-    void Create(uint64_t&& aSize);
+    void Create(uint64_t aSize);
+    void Resize(ArrakisCommandBuffer* aCmdBuffer, uint64_t aSize) override;
 
     VkDescriptorType getDescriptorType() const;
     static VkDescriptorType MapToVulkanType(const ArrakisBufferType aType);
 
+    friend class ArrakisCommandBufferVulkan;
+
   private:
+    VkBuffer CreateBufferHandle(uint64_t aSize, VkBufferUsageFlags aFlags);
+
     ArrakisDeviceVulkan* mDevice;
     VkBuffer mBuffer;
-    ArrakisMemoryVulkan mMemory;
+    VkDeviceMemory mMemory;
+    //ArrakisMemoryVulkan mMemory;
+    ArrakisStorageDuration mDuration;
 };

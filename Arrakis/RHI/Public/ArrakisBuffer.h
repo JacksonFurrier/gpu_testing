@@ -15,9 +15,16 @@ enum class ArrakisBufferType : uint8_t
     UNDEFINED
 };
 
+enum class ArrakisStorageDuration : uint8_t
+{
+    PERMANENT,
+    TRANSIENT
+};
+
 struct ArrakisBufferBlock
 {};
 
+class ArrakisCommandBuffer;
 template <typename T>
 struct ArrakisBufferBlockContainer : public ArrakisBufferBlock
 {
@@ -81,9 +88,9 @@ class ArrakisBuffer : public ArrakisFrameGraphResource
     //Size query and override is necessary
     const uint64_t& GetSize() const { return mSize; }
 
-    void SetSize(uint64_t&& aSize) { mSize = aSize; }
+    virtual void Resize(ArrakisCommandBuffer* aCmdBuffer, uint64_t aSize) = 0;
 
-    virtual void Create(uint64_t&& aSize) = 0;
+    virtual void Create(uint64_t aSize) = 0;
     template <typename Type>
     void CreateForType(uint32_t aCount) {
         Create(aCount * sizeof(Type));

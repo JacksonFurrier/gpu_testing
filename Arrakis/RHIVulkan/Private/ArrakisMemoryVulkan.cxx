@@ -45,13 +45,26 @@ void ArrakisMemoryVulkan::Bind(const ArrakisDeviceVulkan* aDevice, const VkBuffe
     vkBindBufferMemory(aDevice->GetDevice(), aBuffer, mMemory, aOffset);
 }
 
-namespace ArrakisBufferAllocatorVulkan
+namespace ArrakisMemory
 {
 void GetBufferMemoryRequirements(const VkDevice aDevice, const VkBuffer aBuffer,
                                  VkMemoryRequirements* aMemReq) {
     vkGetBufferMemoryRequirements(aDevice, aBuffer, aMemReq);
 }
-};  // namespace ArrakisBufferAllocatorVulkan
+
+uint32_t FindMemoryType(const ArrakisDeviceVulkan* aDevice, uint32_t aTypeFilter,
+                        VkMemoryPropertyFlags aProperties) {
+    const auto& vMemProperties = aDevice->getMemProperties();
+    for (uint32_t i = 0; i < vMemProperties.memoryTypeCount; i++) {
+        if ((aTypeFilter & (1 << i))
+            && (vMemProperties.memoryTypes[i].propertyFlags & aProperties) == aProperties) {
+            return i;
+        }
+    }
+    assert(false);  // TODO
+    return 0;
+}
+};  // namespace ArrakisMemory
 
 namespace ArrakisImageAllocatorVulkan
 {

@@ -1,9 +1,9 @@
 add_library(ArrakisRHI 
-	Private/ArrakisFrameGraphResource.cxx
-	Private/ArrakisGPUDefragAllocator.cxx
+	Private/ArrakisFrameGraphResource.cxx	
 	Private/ArrakisRHI.cxx
 	Private/ArrakisRHIContext.cxx
 	Private/ArrakisWindow.cxx
+	Private/ArrakisGPUAllocator.cxx
 	Public/ArrakisBuffer.h
 	Public/ArrakisDescriptorPool.h
 	Public/ArrakisDescriptorSet.h
@@ -11,8 +11,7 @@ add_library(ArrakisRHI
 	Public/ArrakisDescriptorWrite.h
 	Public/ArrakisDynamicRHI.h
 	Public/ArrakisFrameGraphMutableResource.h
-	Public/ArrakisFrameGraphResource.h
-	Public/ArrakisGPUDefragAllocator.h
+	Public/ArrakisFrameGraphResource.h	
 	Public/ArrakisPipeline.h
 	Public/ArrakisPipelineLayout.h
 	Public/ArrakisRHI.h
@@ -22,6 +21,7 @@ add_library(ArrakisRHI
 	Public/ArrakisShaderTransformed.h
 	Public/ArrakisTexture.h
 	Public/ArrakisWindow.h
+	Public/ArrakisGPUAllocator.h
 	)
 
 target_link_libraries(ArrakisRHI PUBLIC

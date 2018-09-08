@@ -9,6 +9,7 @@
 #define ASSERT_NOT_RECORDING_ENABLED
 
 class ArrakisCommandQueueVulkan;
+class ArrakisBufferVulkan;
 
 class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
 {
@@ -26,6 +27,11 @@ class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
                             ArrakisPipeline::PipelineType aBindPoint,
                             const ArrakisDescriptorWrite* aWrite = nullptr) override;
     void Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY, uint32_t aGroupCountZ) override;
+    void CopyBuffers(const ArrakisBufferVulkan* aSrcBuffer, ArrakisBufferVulkan* aDstBuffer,
+                     const uint64_t aSrcOffset, const uint64_t aDstOffset, const uint64_t aSize);
+
+    void CopyBuffersVulkan(VkBuffer* aSrcBuffer, VkBuffer* aDstBuffer, const uint64_t aSrcOffset,
+                           const uint64_t aDstOffset, const uint64_t aSize);
 
     void Clear() override;
 

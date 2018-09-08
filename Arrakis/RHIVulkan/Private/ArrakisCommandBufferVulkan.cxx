@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "RHIVulkan/Public/ArrakisBufferVulkan.h"
 #include "RHIVulkan/Public/ArrakisCommandQueueVulkan.h"
 #include "RHIVulkan/Public/ArrakisDescriptorSetVulkan.h"
 #include "RHIVulkan/Public/ArrakisDescriptorWriteVulkan.h"
@@ -35,7 +36,8 @@ void ArrakisCommandBufferVulkan::StartRecording(BufferUsageType aType) {
 
     VkCommandBufferAllocateInfo allocInfo = {};
     allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    allocInfo.level =
+      VK_COMMAND_BUFFER_LEVEL_PRIMARY;  //will need to support secondaries too -> only way to do multi threading ;)
     allocInfo.commandPool = mCommandPool;
     allocInfo.commandBufferCount = 1;
     vkAllocateCommandBuffers(mDevice->GetDevice(), &allocInfo, &mCommandBuffer);
@@ -106,6 +108,30 @@ void ArrakisCommandBufferVulkan::BindDescriptorSets(
     }
     vkCmdBindDescriptorSets(mCommandBuffer, vBindPoint, vLayout->getLayout(), 0, vSets.size(),
                             vSets.data(), vOffsets.size(), vOffsets.data());
+}
+
+void ArrakisCommandBufferVulkan::CopyBuffers(const ArrakisBufferVulkan* aSrcBuffer,
+                                             ArrakisBufferVulkan* aDstBuffer,
+                                             const uint64_t aSrcOffset, const uint64_t aDstOffset,
+                                             const uint64_t aSize) {
+    VkBufferCopy copyRegion = {};
+    copyRegion.srcOffset = aSrcOffset;
+    copyRegion.dstOffset = aDstOffset;
+    copyRegion.size = aSize;
+    vkCmdCopyBuffer(mCommandBuffer, aSrcBuffer->mBuffer, aDstBuffer->mBuffer, 1, &copyRegion);
+}
+
+void ArrakisCommandBufferVulkan::CopyBuffersVulkan(VkBuffer* aSrcBuffer, VkBuffer* aDstBuffer,
+                                                   const uint64_t aSrcOffset,
+                                                   const uint64_t aDstOffset,
+                                                   const uint64_t aSize) {
+    VkBufferCopy copyRegion = {};
+    copyRegion.srcOffset = aSrcOffset;
+    copyRegion.dstOffset = aDstOffset;
+    copyRegion.size = aSize;
+
+    if (aSrcBuffer != nullptr && aDstBuffer != nullptr)
+        vkCmdCopyBuffer(mCommandBuffer, *aSrcBuffer, *aDstBuffer, 1, &copyRegion);
 }
 
 void ArrakisCommandBufferVulkan::Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY,
