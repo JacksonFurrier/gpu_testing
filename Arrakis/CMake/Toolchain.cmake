@@ -72,12 +72,12 @@ set(CMAKE_C_COMPILER "${ARRAKIS_LLVM_DIR}/clang-cl.exe")
 set(CMAKE_CXX_COMPILER "${ARRAKIS_LLVM_DIR}/clang-cl.exe")
 
 if (ARRAKIS_UseLLVMLinker)
-    # Linker can work after this issue or with patch mentined in it:
+    # Linker can work without CACHE after this issue or with patch mentined in it:
     #   https://gitlab.kitware.com/cmake/cmake/issues/18315
-    set(CMAKE_LINKER "${ARRAKIS_LLVM_DIR}/lld-link.exe")
+    set(CMAKE_LINKER "${ARRAKIS_LLVM_DIR}/lld-link.exe" CACHE FILEPATH "Linker")
 else()
     # have to set manually because:: set(CMAKE_CXX_COMPILER_FORCED 1)
-    set(CMAKE_LINKER "${ARRAKIS_MSVC_TOOL_DIR}/link.exe")
+    set(CMAKE_LINKER "${ARRAKIS_MSVC_TOOL_DIR}/link.exe" CACHE FILEPATH "Linker")
 endif()
 message(STATUS "Linker: ${CMAKE_LINKER}")
 
