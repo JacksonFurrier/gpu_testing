@@ -7,7 +7,20 @@ import subprocess
 import argparse
 import re
 import sys
-import six
+
+
+def install_and_import(package):
+    import importlib
+    try:
+        importlib.import_module(package)
+    except ImportError as e:
+        print(e, 'trying install it')
+        import pip
+        pip.main(['install', package])
+    globals()[package] = importlib.import_module(package)
+
+
+install_and_import('six')
 
 # https://docs.microsoft.com/hu-hu/cpp/build/setting-the-path-and-environment-variables-for-command-line-builds
 
