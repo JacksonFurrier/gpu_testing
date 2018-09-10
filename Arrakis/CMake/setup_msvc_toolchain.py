@@ -48,15 +48,15 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     check_output_extra_param = {}
-    if sys.version_info.major >= 3:
-        check_output_extra_param['encoding'] = 'utf8'
 
     output = subprocess.check_output([
         args.vs_path,
         args.arch,
         "&&",
         "SET"
-    ], shell=True, stderr=subprocess.STDOUT, **check_output_extra_param)
+    ], shell=True, stderr=subprocess.STDOUT)
+
+    output = output.decode('utf-8','replace')
 
     envs = {}
     path = None
@@ -70,10 +70,10 @@ if __name__ == "__main__":
                 break
 
     env_filename = args.out
-    with io.open(env_filename, "w") as f:
+    with io.open(env_filename, "wb") as f:
         for k, v in six.iteritems(envs):
-            f.write(k + u"=" + v + "\0")
-        f.write(u"\0")
+            f.write((k + "=" + v + "\0").encode('utf-8'))
+        f.write("\0".encode('utf-8'))
 
     tool_dir = None
     for p in path.split(os.pathsep):
