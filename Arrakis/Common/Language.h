@@ -9,3 +9,9 @@
 #else
 #    define ARRAKIS_FORCEINLINE
 #endif
+
+template <typename... Args>
+void _ignoreVariables(const Args&...) noexcept {
+}
+
+#define ARRAKIS_UNUSED(...) _ignoreVariables(__VA_ARGS__)

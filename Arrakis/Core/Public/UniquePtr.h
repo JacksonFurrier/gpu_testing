@@ -2,6 +2,8 @@
 
 #include <memory>
 
+namespace Arrakis
+{
 template <typename T>
 using UniquePtr = std::unique_ptr<T>;
 
@@ -43,3 +45,4 @@ inline UniquePtr<T> makeUnique(Args&&... args) {
 //         }
 //     }
 // };
+}  // namespace Arrakis

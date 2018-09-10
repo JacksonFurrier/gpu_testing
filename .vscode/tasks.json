@@ -7,11 +7,8 @@
       "label": "(Debug) ninja",
       "type": "process",
       "group": "build",
-      "command": "cmd.exe",
-      "args": [
-        "/C",
-        "cd . && vcvarsall.bat amd64 && ninja && cd ."
-      ],
+      "command": "ninja",
+      "args": [],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Debug"
       },
@@ -139,10 +136,7 @@
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
-      "args": [
-        "/C",
-        "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
-      ],
+      "args": ["/C", "cd . && ninja -t clean && ninja && cd ."],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Debug"
       },
@@ -191,13 +185,10 @@
       "label": "(Release) ninja",
       "type": "process",
       "group": "build",
-      "command": "cmd.exe",
-      "args": [
-        "/C",
-        "cd . && vcvarsall.bat amd64 && ninja && cd ."
-      ],
+      "command": "ninja",
+      "args": [],
       "options": {
-        "cwd": "${workspaceFolder}/Arrakis/build/Release"
+        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
       },
       "presentation": {
         "echo": true,
@@ -266,10 +257,7 @@
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
-      "args": [
-        "/C",
-        "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
-      ],
+      "args": ["/C", "cd . && ninja -t clean && ninja && cd ."],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Release"
       },

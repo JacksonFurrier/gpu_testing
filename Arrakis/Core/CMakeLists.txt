@@ -1,4 +1,5 @@
 add_library(Core 
+    Private/Error.cxx
     Private/Scene/ArrakisMesh.cxx
     Private/Timer.cxx
     Public/AML/aml.hpp
@@ -18,6 +19,10 @@ add_library(Core
     Public/Classes/ArrakisDelegate.inl
     Public/Classes/ArrakisDelegateMacros.h
     Public/Classes/ArrakisEvent.h
+    Public/Error.h
+    Public/Result.h
+    Public/UniquePtr.h
+    Public/SharedPtr.h
     Public/Timer.h
     Public/Scene/ArrakisMesh.h
     Public/LibraryUtil.h
