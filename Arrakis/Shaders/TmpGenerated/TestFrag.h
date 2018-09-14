@@ -10,25 +10,43 @@
 //#include "spirv_cross/external_interface.h"
 //#include "spirv_cross/internal_interface.hpp"
 
-#include "Renderer/Public/ArrakisShaderTypes.h"  // TODO: ez mi??
+#include "Renderer/Public/ArrakisShaderTypes.h"
 
 class TestFrag : public ArrakisShaderTransformed
 {
   public:
-    explicit TestFrag()
-      : ArrakisShaderTransformed(ArrakisShaderStage::FRAGMENT, 0, "Shaders/Test.frag.spv")
+    explicit TestFrag(ArrakisDynamicRHI* rhi)
+      : ArrakisShaderTransformed(ArrakisShaderStage::FRAGMENT, 3, "Shaders/Test.frag.spv"),
+        mparamblock(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 1, 0, nullptr)),
+        mvolumeinner(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 1, nullptr)),
+        mvolumeleaves(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 2, nullptr))
     /*moutColor(gDynamicRHI->RHICreateUniformBuffer(ArrakisBufferType::UNIFORM, 0,
                                                       new ArrakisBufferBlockContainer<vec4>()))*/
-    {}
+    {
+        mparamblock->mNext = mvolumeinner;
+        mvolumeinner->mNext = mvolumeleaves;
+    }
 
     //ArrakisBuffer* moutColor;
+    ArrakisBuffer* mparamblock;
+    ArrakisBuffer* mvolumeinner;
+    ArrakisBuffer* mvolumeleaves;
 
   public:
     void Execute() override {
         //TODO
     }
 
-    ArrakisFrameGraphResource* GetInput() const override { return nullptr; }
+    ArrakisBuffer*& getVolumeInnerData() { return mvolumeinner; }
+    ArrakisBuffer const* const& getVolumeInnerData() const { return mvolumeinner; }
+
+    ArrakisBuffer*& getVolumeLeafData() { return mvolumeleaves; }
+    ArrakisBuffer const* const& getVolumeLeafData() const { return mvolumeleaves; }
+
+    ArrakisBuffer*& getParamBlock() { return mparamblock; }
+    ArrakisBuffer const* const& getParamBlock() const { return mparamblock; }
+
+    ArrakisFrameGraphResource* GetInput() const override { return mparamblock; }
 
     ArrakisFrameGraphResource* GetOutput() const override { return nullptr; }
 

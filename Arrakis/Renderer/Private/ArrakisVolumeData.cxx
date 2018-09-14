@@ -1,0 +1,631 @@
+#include "Renderer/Public/ArrakisVolumeData.h"
+
+#define _USE_MATH_DEFINES
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <istream>
+#include <sstream>
+#include <string>
+
+#include <experimental/filesystem>
+
+namespace fs = std::experimental::filesystem;
+
+#include "Renderer/Public/ArrakisShaderTypes.h"
+// #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
+// #include "dcmtk/dcmdata/dcpxitem.h"
+// #include "dcmtk/dcmdata/dctk.h"
+// #include "dcmtk/dcmimgle/dcmimage.h"
+
+#ifndef M_PI
+#    define M_PI 3.14159265358979323846
+#endif
+
+void ArrakisVolumeData::ResizeVolume(const AML::uvec3& aDim) {
+    //std::vector::resize keeps the original values with index lower than the new size
+    mVolume.resize(aDim.x);
+    for (uint32_t i = 0; i < aDim.x; ++i) {
+        mVolume[i].resize(aDim.y);
+        for (uint32_t j = 0; j < aDim.y; ++j) {
+            mVolume[i][j].resize(aDim.z);
+        }
+    }
+}
+
+void ArrakisVolumeData::LoadTest(const AML::uvec3& aDim) {
+    SetDimensions(aDim);
+    for (uint32_t i = 0; i < mDim.x; ++i) {
+        for (uint32_t j = 0; j < mDim.y; ++j) {
+            for (uint32_t k = 0; k < mDim.z; ++k) {
+                AML::vec3 vPos((float)i / mDim.x, (float)j / mDim.x, (float)k / mDim.x);
+                vPos *= M_PI;
+                mVolume[i][j][k] = sin(vPos.x) * sin(vPos.y) * sin(vPos.z) > 0.5 ? 1 : 0;
+            }
+        }
+    }
+}
+
+void ArrakisVolumeData::LoadBunny() {
+    SetDimensions(AML::uvec3(32, 32, 32));
+    auto bunny = getBunny();
+    for (uint32_t i = 0; i < mDim.x; ++i) {
+        for (uint32_t j = 0; j < mDim.y; ++j) {
+            for (uint32_t k = 0; k < mDim.z; ++k) {
+                mVolume[i][j][k] = (bunny[i * 32 + k] & (1 << j)) ? 1.0f : 0.0f;
+            }
+        }
+    }
+}
+
+void ArrakisVolumeData::LoadEmpty(const AML::uvec3& aDim) {
+    SetDimensions(aDim);
+    for (uint32_t i = 0; i < mDim.x; ++i) {
+        for (uint32_t j = 0; j < mDim.y; ++j) {
+            for (uint32_t k = 0; k < mDim.z; ++k) {
+                mVolume[i][j][k] = 0;
+            }
+        }
+    }
+}
+
+void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername) {
+    std::vector<std::string> vFilenames;
+    for (auto& p : fs::directory_iterator(aFoldername)) {
+        std::stringstream vStringStream;
+        vStringStream << p;
+        vFilenames.push_back(std::string(vStringStream.str()));
+    }
+    LoadFromFiles(vFilenames);
+}
+
+void ArrakisVolumeData::Load(const ArrakisVolueConfig& aConfig, const std::string& aName) {
+    const ArrakisVolueConfig::VolumeData data = aConfig[aName];
+    LoadFromRawFile(data.filename, data.width, data.height, data.depth, data.bits);
+}
+
+void ArrakisVolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t aWidth,
+                                        uint32_t aHeight, uint32_t aDepth, uint32_t aBits) {
+    SetDimensions(AML::uvec3(aWidth, aHeight, aDepth));
+    std::ifstream in(aFilename.c_str(), std::ios::binary);
+    uint32_t vVoxels = aWidth * aHeight * aDepth;
+    uint32_t vSize = vVoxels * (aBits / 8);
+    char* buffer = new char[vSize];
+    in.read(buffer, vSize);
+    assert((bool)in);
+
+    uint32_t vBytes = aBits / 8;
+    uint32_t vMax = 1 << (aBits);
+    float vMaxValue = 0;
+    uint32_t vOffset = 0;
+    for (uint32_t z = 0; z < aDepth; ++z) {
+        for (uint32_t y = 0; y < aHeight; ++y) {
+            for (uint32_t x = 0; x < aWidth; ++x) {
+                uint32_t value = 0;
+                //uint32_t vOffset = x + y*aWidth + z*aWidth*aHeight;
+                for (uint32_t j = 0; j < vBytes; ++j) {
+                    value += (unsigned char)buffer[vOffset * vBytes + vBytes - 1 - j] << (j * 8);
+                }
+                vOffset++;
+                float fvalue = (float)value / vMax;
+                mVolume[x][y][z] = fvalue;
+                vMaxValue = std::max(vMaxValue, fvalue);
+            }
+        }
+    }
+    delete[] buffer;
+}
+
+void ArrakisVolumeData::LoadFromFile(const std::string& aFoldername, const std::string& aFilename) {
+    std::ifstream vInFile(aFilename.c_str());
+    assert(vInFile.is_open());
+    std::string vLine;
+    std::vector<std::string> vFilenames;
+    while (getline(vInFile, vLine)) {
+        std::stringstream vLineStream(vLine);
+        uint32_t vIndex = -1;
+        std::string vFilename;
+        if (vLineStream >> vIndex) {
+            vLineStream >> vFilename;
+            vIndex--;                             //offset is 0 (1 in the file)
+            vFilename = aFoldername + vFilename;  //WARNING: might not work on other platforms
+            if (
+              vIndex
+              == vFilenames.size()
+                   - 1) {  //this way we don't have to sort the array, but if one index is missing, it will fail
+                vFilenames.push_back(vFilename);
+            }
+            else {
+                if (vFilenames.size() <= vIndex)
+                    vFilenames.resize(vIndex + 1);
+                vFilenames[vIndex] = vFilename;
+            }
+        }
+        else {  //no index before filename
+            vFilename = aFoldername + vLine;
+            vFilenames.push_back(vFilename);
+        }
+    }
+    vInFile.close();
+    LoadFromFiles(vFilenames);
+}
+
+void ArrakisVolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames) {  //needs dcmtk
+    // for (uint32_t z = 0; z < aFilenames.size(); ++z) {
+    //     std::cout << "Loading file: " << aFilenames[z] << std::endl;
+    //     DicomImage vImage(aFilenames[z].c_str());
+    //     EI_Status vResult = vImage.getStatus();
+    //     assert(vResult == EIS_Normal);
+    //     if (vImage.isMonochrome()) {
+    //         vImage.setMinMaxWindow();
+    //         Uint8* pixelData = (Uint8*)(vImage.getOutputData(8));  //bits
+    //         assert(pixelData != NULL);
+    //         uint32_t vHeight = vImage.getHeight();
+    //         uint32_t vWidth = vImage.getWidth();
+    //         std::cout << vWidth << "x" << vHeight << std::endl;
+    //         if (z == 0) {  //set size
+    //             SetDimensions(AML::uvec3(vWidth, aFilenames.size(), vHeight));
+    //             std::cout << "Volume size: " << vWidth << "x" << vHeight << "x" << aFilenames.size()
+    //                       << std::endl;
+    //         }
+    //         for (uint32_t x = 0; x < vWidth; ++x) {
+    //             for (uint32_t y = 0; y < vHeight; ++y) {
+    //                 mVolume[x][mDim.y - z - 1][y] =
+    //                   static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
+    //             }
+    //         }
+    //     }
+    //     else {
+    //         assert(false);
+    //     }
+    // }
+}
+
+ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(
+  Node* aNode, InnerNode_gpu* aInnerNodes, LeafNode_gpu* aLeafNodes, uint32_t& aInnerLocation,
+  uint32_t& aLeafLocation) const {
+    if (aNode == nullptr) {  //empty
+        return 0;
+    }
+    LeafNode_t* vLeaf = dynamic_cast<LeafNode_t*>(aNode);
+    if (vLeaf != nullptr) {  //leaf
+        LeafNode_gpu* l = &aLeafNodes[aLeafLocation];
+        l->position = AML::vec4(aNode->position);
+        //std::cout<<l->position.w<<std::endl;
+        l->lightingData = vLeaf->mCacheData;
+        VolumeIndex vRet = -(
+          ++aLeafLocation);  //aLeafLocation is already incremented -> 0 = nullptr, indexing starts at -1 and is decreasing (for leaves)
+        for (uint32_t x = 0; x < LeafNode_t::sSIZEX; ++x) {
+            for (uint32_t y = 0; y < LeafNode_t::sSIZEY; ++y) {
+                for (uint32_t z = 0; z < LeafNode_t::sSIZEZ; ++z) {
+                    Voxel v = vLeaf->at(x, y, z);
+                    l->density[x + y * LeafNode_t::sSIZEX
+                               + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.density;
+                    l->material[x + y * LeafNode_t::sSIZEX
+                                + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.material;
+                }
+            }
+        }
+        return vRet;
+    }
+    else {  //inner node
+        InnerNode_t* vInnerNode = dynamic_cast<InnerNode_t*>(aNode);
+        assert(vInnerNode != nullptr);
+        InnerNode_gpu& l = aInnerNodes[aInnerLocation++];
+        VolumeIndex vRet =
+          aInnerLocation;  //aInnerLocation is already incremented -> 0 = nullptr, indexing starts at 1 and is increasing (for inner nodes)
+        for (uint32_t x = 0; x < InnerNode_t::sSIZEX; ++x) {
+            for (uint32_t y = 0; y < InnerNode_t::sSIZEY; ++y) {
+                for (uint32_t z = 0; z < InnerNode_t::sSIZEZ; ++z) {
+                    l.nodes[x + y * InnerNode_t::sSIZEX
+                            + z * InnerNode_t::sSIZEX * InnerNode_t::sSIZEY] =
+                      SerialzeInnerNodes(vInnerNode->at(x, y, z), aInnerNodes, aLeafNodes,
+                                         aInnerLocation, aLeafLocation);
+                }
+            }
+        }
+        return vRet;
+    }
+}
+
+void ArrakisVolumeData::Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const {
+    AML::ivec4* vDim = reinterpret_cast<AML::ivec4*>(aInnerPtr);
+    AML::vec4* vSize =
+      reinterpret_cast<AML::vec4*>(aInnerPtr + sizeof(AML::ivec4) / sizeof(uint8_t));
+    InnerNode_gpu* vBuffer = reinterpret_cast<InnerNode_gpu*>(
+      aInnerPtr + (sizeof(AML::ivec4) / sizeof(uint8_t)) + (sizeof(AML::vec4) / sizeof(uint8_t)));
+    LeafNode_gpu* vLeafBuffer = reinterpret_cast<LeafNode_gpu*>(aLeafPtr);
+    uint32_t p1, p2;
+    p1 = p2 = 0;
+    VolumeIndex vStartingIndex = SerialzeInnerNodes(mParentNode, vBuffer, vLeafBuffer, p1, p2);
+
+    (*vDim) = AML::ivec4(mDim.x, mDim.y, mDim.z, vStartingIndex);
+    (*vSize) = AML::vec4(mDim.x, mDim.y, mDim.z, 1)
+               / static_cast<float>(std::max(mDim.x, std::max(mDim.y, mDim.z)));
+
+    /*float *vData = reinterpret_cast<float*>(aPtr + (sizeof(AML::uvec4) + sizeof(AML::uvec4)) / sizeof(uint8_t));
+    for (uint32_t x = 0; x < mDim.x; ++x) {
+        for (uint32_t y = 0; y < mDim.y; ++y) {
+            for (uint32_t z = 0; z < mDim.z; ++z) {
+                uint32_t vCoord = z*mDim.y*mDim.x + mDim.x*y + x;
+                vData[vCoord] = mVolume[x][y][z];
+            }
+        }
+    }*/
+}
+
+void ArrakisVolumeData::SetDimensions(const AML::uvec3& aDim) {
+    mDim = aDim;
+    ResizeVolume(mDim);
+}
+
+/*VkDeviceSize ArrakisVolumeData::GetBufferSize() const
+{
+    return sizeof(AML::uvec4) + sizeof(AML::vec4) + mDim.x*mDim.y*mDim.z*sizeof(float);
+}*/
+
+size_t ArrakisVolumeData::GetInnerBufferSize() const {
+    return sizeof(AML::uvec4) + sizeof(AML::vec4) + InnerCount() * sizeof(InnerNode_gpu);
+}
+
+size_t ArrakisVolumeData::GetLeafBufferSize() const {
+    return LeafCount() * sizeof(LeafNode_gpu);
+}
+
+void ArrakisVolumeData::Rescale(const AML::uvec3& aDim) {
+    std::vector<std::vector<std::vector<Density> > > vVolume = mVolume;
+    ResizeVolume(aDim);
+    AML::vec3 vRate(mDim.x, mDim.y, mDim.z);
+    vRate /= aDim;
+    for (uint32_t x = 0; x < aDim.x; ++x) {
+        for (uint32_t y = 0; y < aDim.y; ++y) {
+            for (uint32_t z = 0; z < aDim.z; ++z) {
+                AML::uvec3 vMinPos((float)x * vRate.x, (float)y * vRate.y, (float)z * vRate.z);
+                AML::uvec3 vMaxPos((float)(x + 1) * vRate.x - 1, (float)(y + 1) * vRate.y - 1,
+                                   (float)(z + 1) * vRate.z - 1);
+                vMaxPos = AML::vec3(std::max(vMaxPos.x, vMinPos.x), std::max(vMaxPos.y, vMinPos.y),
+                                    std::max(vMaxPos.z, vMinPos.z));
+                mVolume[x][y][z] = 0;
+                for (uint32_t x2 = vMinPos.x; x2 <= vMaxPos.x; ++x2) {
+                    for (uint32_t y2 = vMinPos.y; y2 <= vMaxPos.y; ++y2) {
+                        for (uint32_t z2 = vMinPos.z; z2 <= vMaxPos.z; ++z2) {
+                            mVolume[x][y][z] += vVolume[x2][y2][z2];
+                        }
+                    }
+                }
+                AML::uvec3 vSize = AML::uvec3(1) + vMaxPos - vMinPos;
+                mVolume[x][y][z] /= (float)(vSize.x * vSize.y * vSize.z);  //use the average
+            }
+        }
+    }
+    mDim = aDim;
+}
+
+void ArrakisVolumeData::Save(const std::string aFilename) const {
+    std::ofstream vOut(aFilename.c_str(), std::ios::binary);
+    assert(vOut.is_open());
+    vOut.write(reinterpret_cast<char const*>(&mDim.x), sizeof(mDim.x));
+    vOut.write(reinterpret_cast<char const*>(&mDim.y), sizeof(mDim.y));
+    vOut.write(reinterpret_cast<char const*>(&mDim.z), sizeof(mDim.z));
+    for (uint32_t x = 0; x < mDim.x; ++x) {
+        for (uint32_t y = 0; y < mDim.y; ++y) {
+            for (uint32_t z = 0; z < mDim.z; ++z) {
+                vOut.write(reinterpret_cast<char const*>(&mVolume[x][y][z]),
+                           sizeof(mVolume[x][y][z]));
+            }
+        }
+    }
+    vOut.close();
+}
+
+void ArrakisVolumeData::Load(const std::string aFilename) {
+    std::ifstream vIn(aFilename.c_str(), std::ios::binary);
+    assert(vIn.is_open());
+    AML::uvec3 vDim;
+    vIn.read(reinterpret_cast<char*>(&vDim.x), sizeof(vDim.x));
+    vIn.read(reinterpret_cast<char*>(&vDim.y), sizeof(vDim.y));
+    vIn.read(reinterpret_cast<char*>(&vDim.z), sizeof(vDim.z));
+    SetDimensions(vDim);  //sets mDim
+    for (uint32_t x = 0; x < mDim.x; ++x) {
+        for (uint32_t y = 0; y < mDim.y; ++y) {
+            for (uint32_t z = 0; z < mDim.z; ++z) {
+                vIn.read(reinterpret_cast<char*>(&mVolume[x][y][z]), sizeof(mVolume[x][y][z]));
+            }
+        }
+    }
+    vIn.close();
+}
+
+ArrakisVolumeData::Voxel ArrakisVolumeData::TransferFunction::Get(float aValue) const {
+    Voxel vRet;
+    vRet.material = 0;
+    vRet.density = aValue;
+    float vDiff = std::numeric_limits<float>::infinity();
+    for (auto& v : mMaterials) {
+        if (std::abs(v.first - aValue) < vDiff) {
+            vDiff = std::abs(v.first - aValue);
+            vRet.material = v.second;
+            //vRet.density = 1;
+        }
+    }
+    return vRet;
+}
+
+bool ArrakisVolumeData::TransferFunction::IsUniform(const ArrakisVolumeData::Voxel& v1,
+                                                    const ArrakisVolumeData::Voxel& v2) const {
+    return v1.material == v2.material && std::abs(v1.density - v2.density) <= mDensityTolerance;
+}
+
+void ArrakisVolumeData::GenerateNTree(const TransferFunction& aTransfer, float aMinDensity) {
+    mParentNode =
+      GenerateNTree(aTransfer, AML::vec3(0, 0, 0), AML::vec3(GetDimensions()), aMinDensity);
+    uint32_t vOffset = 0;
+    if (mParentNode != nullptr) {
+        mParentNode->InitCache(vOffset);
+    }
+    else
+        std::cout << "The volume is empty" << std::endl;
+}
+
+AML::uvec3 ArrakisVolumeData::GetLightCacheResolution(const TransferFunction& aTransfer,
+                                                      const AML::vec3& aFrom,
+                                                      const AML::vec3& aTo) const {
+    return AML::uvec3((aTo - aFrom) * (float)MAX_CACHEENTRY_PER_AXIS / AML::vec3(GetDimensions()));
+}
+
+ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(
+  const TransferFunction& aTransfer, const AML::vec3& aFrom, const AML::vec3& aTo,
+  float aMinDensity) const  //ugly, but simple
+{
+    auto v = aFrom / AML::vec3(GetDimensions());
+    AML::vec4 vPosition(v.x, v.y, v.z, (aTo.x - aFrom.x) / GetDimensions().x);
+    //std::cout<<vPosition.x<<" "<<vPosition.y<<" "<<vPosition.z<<" "<<vPosition.w<<std::endl;
+    //AML::vec4 vPosition(0.5f);
+    if ((uint32_t)(aTo.x - aFrom.x) <= LeafNode_t::sSIZEX
+        && (uint32_t)(aTo.y - aFrom.y) <= LeafNode_t::sSIZEY
+        && (uint32_t)(aTo.z - aFrom.z) <= LeafNode_t::sSIZEZ) {  //leaf
+        LeafNode_t* vLeaf = new LeafNode_t();
+        vLeaf->uniform = true;
+        vLeaf->position = vPosition;
+        auto vRes = GetLightCacheResolution(aTransfer, aFrom, aTo);
+        vLeaf->mCacheData = AML::uvec4(vRes.x, vRes.y, vRes.z, 0);
+        //std::cout<<vLeaf->mCacheData.x<<" "<<vLeaf->mCacheData.y<<" "<<vLeaf->mCacheData.z<<std::endl;
+        bool empty = true;
+        for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
+            for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {
+                for (uint32_t iz = 0; iz < LeafNode_t::sSIZEZ; ++iz) {
+                    Density f = at(lerp(aFrom.x, aTo.x, ((float)(ix) + 0.5f) / LeafNode_t::sSIZEX),
+                                   lerp(aFrom.y, aTo.y, ((float)(iy) + 0.5f) / LeafNode_t::sSIZEY),
+                                   lerp(aFrom.z, aTo.z, ((float)(iz) + 0.5f) / LeafNode_t::sSIZEZ));
+                    vLeaf->at(ix, iy, iz) = aTransfer.Get(f);
+                    //vLeaf->at(ix, iy, iz).material = (ix+iy+iz) % 2 == 0 ? 0 : 1;
+                    if (!aTransfer.IsUniform(vLeaf->at(ix, iy, iz), vLeaf->at(0, 0, 0)))
+                        vLeaf->uniform = false;
+                    //if (vLeaf->at(ix, iy, iz).material != ArrakisMaterialManager::EmptyMaterial) empty = false;
+                    if (vLeaf->at(ix, iy, iz).density > aMinDensity)
+                        empty = false;
+                }
+            }
+        }
+        if (empty) {
+            delete vLeaf;
+            return nullptr;
+        }
+        else
+            return vLeaf;
+    }
+    else {  //inner node
+        InnerNode_t* vNode = new InnerNode_t();
+        vNode->position = vPosition;
+        bool empty = true;
+        bool uniform = true;
+        for (uint32_t ix = 0; ix < InnerNode_t::sSIZEX; ++ix) {
+            for (uint32_t iy = 0; iy < InnerNode_t::sSIZEY; ++iy) {
+                for (uint32_t iz = 0; iz < InnerNode_t::sSIZEZ; ++iz) {
+                    Node* vChild =
+                      GenerateNTree(aTransfer,
+                                    lerp(aFrom, aTo,
+                                         AML::vec3(ix, iy, iz)
+                                           / AML::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY,
+                                                       InnerNode_t::sSIZEZ)),
+                                    lerp(aFrom, aTo,
+                                         AML::vec3(ix + 1, iy + 1, iz + 1)
+                                           / AML::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY,
+                                                       InnerNode_t::sSIZEZ)),
+                                    aMinDensity);
+                    if (vChild != nullptr) {
+                        empty = false;
+                        if (uniform) {
+                            LeafNode_t* vLeaf = dynamic_cast<LeafNode_t*>(vChild);
+                            LeafNode_t* vFirst = dynamic_cast<LeafNode_t*>(vNode->at(0, 0, 0));
+                            if (vLeaf == nullptr || vFirst == nullptr || !vLeaf->uniform
+                                || !vFirst->uniform
+                                || !aTransfer.IsUniform(vLeaf->at(0, 0, 0), vFirst->at(0, 0, 0))) {
+                                uniform = false;
+                            }
+                        }
+                    }
+                    vNode->at(ix, iy, iz) = vChild;
+                }
+            }
+        }
+        if (empty) {
+            delete vNode;
+            return nullptr;
+        }
+        else {
+            if (uniform) {
+                LeafNode_t* vLeaf = new LeafNode_t();
+                vLeaf->uniform = true;
+                vLeaf->position = vPosition;
+                for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
+                    for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {
+                        for (uint32_t iz = 0; iz < LeafNode_t::sSIZEZ; ++iz) {
+                            vLeaf->at(ix, iy, iz) =
+                              static_cast<LeafNode_t*>(vNode->at(ix, iy, iz))->at(0, 0, 0);
+                            if (!aTransfer.IsUniform(vLeaf->at(ix, iy, iz), vLeaf->at(0, 0, 0)))
+                                vLeaf->uniform = false;
+                        }
+                    }
+                }
+                delete vNode;
+                return vLeaf;
+            }
+            else {
+                vNode->position = vPosition;
+                return vNode;
+            }
+        }
+    }
+}
+
+constexpr std::array<uint32_t, 1024> ArrakisVolumeData::getBunny() const {
+    return {
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          917504u,     917504u,     917504u,     0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          1966080u,    12531712u,   16742400u,   16742400u,
+      16723968u,   16711680u,   8323072u,    4128768u,    2031616u,    0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          6144u,       2063360u,
+      16776704u,   33553920u,   33553920u,   33553920u,   33553920u,   33520640u,   16711680u,
+      8323072u,    8323072u,    2031616u,    0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          268435456u,  402653184u,  134217728u,  201326592u,  67108864u,   0u,
+      0u,          7168u,       2031104u,    16776960u,   33554176u,   33554176u,   33554304u,
+      33554176u,   33554176u,   33554176u,   33553920u,   16744448u,   8323072u,    4128768u,
+      1572864u,    0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          805306368u,  939524096u,  402653184u,
+      478150656u,  260046848u,  260046848u,  260046848u,  125832192u,  130055680u,  67108608u,
+      33554304u,   33554304u,   33554304u,   33554304u,   33554304u,   33554304u,   33554304u,
+      33554176u,   16776704u,   8355840u,    4128768u,    917504u,     0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      805306368u,  1056964608u, 1056964608u, 528482304u,  528482304u,  260046848u,  260046848u,
+      260046848u,  130039296u,  130154240u,  67108739u,   67108807u,   33554375u,   33554375u,
+      33554370u,   33554368u,   33554368u,   33554304u,   33554304u,   16776960u,   8330240u,
+      4128768u,    393216u,     0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          939524096u,  1040187392u, 1040187392u, 520093696u,
+      251658240u,  251658240u,  260046848u,  125829120u,  125829120u,  130088704u,  63045504u,
+      33554375u,   33554375u,   33554375u,   33554407u,   33554407u,   33554370u,   33554370u,
+      33554374u,   33554310u,   16776966u,   4144642u,    917504u,     0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          15360u,      130816u,     262017u,     4194247u,    33554383u,   67108847u,
+      33554415u,   33554407u,   33554407u,   33554375u,   33554375u,   33554318u,   2031502u,
+      32262u,      0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          31744u,      130816u,
+      262019u,     2097151u,    134217727u,  134217727u,  67108863u,   33554415u,   33554407u,
+      33554415u,   33554383u,   2097102u,    982926u,     32262u,      0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          31744u,      130816u,     524263u,     117964799u,  127926271u,
+      134217727u,  67108863u,   16777215u,   4194303u,    4194303u,    2097151u,    1048574u,
+      65422u,      16134u,      0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          3u,          31751u,
+      130951u,     524287u,     252182527u,  261095423u,  261095423u,  59768830u,   2097150u,
+      1048574u,    1048575u,    262143u,     131070u,     65534u,      16134u,      0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          7u,          31751u,      130959u,     503840767u,  520617982u,
+      529530879u,  261095423u,  1048575u,    1048574u,    1048574u,    524286u,     524287u,
+      131070u,     65534u,      16134u,      0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          3u,          1799u,
+      32527u,      134348750u,  1040449534u, 1057488894u, 520617982u,  51380223u,   1048575u,
+      1048575u,    524287u,     524287u,     524287u,     131070u,     65534u,      15886u,
+      6u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          1536u,       3968u,       8175u,       65535u,      1006764030u, 1040449534u,
+      1057488894u, 50855934u,   524286u,     524286u,     524287u,     524287u,     524286u,
+      262142u,     131070u,     65534u,      32270u,      14u,         6u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          3968u,       8160u,
+      8191u,       805371903u,  2080505854u, 2114191358u, 101187582u,  34078718u,   524286u,
+      524286u,     524286u,     524286u,     524286u,     524286u,     262142u,     131070u,
+      32766u,      8078u,       3590u,       0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          8128u,       8176u,       16383u,      2013331455u, 2080505854u,
+      235143166u,  101187582u,  524286u,     1048574u,    1048574u,    1048574u,    1048574u,
+      524286u,     524286u,     262142u,     131070u,     32766u,      16382u,      8070u,
+      1024u,       0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          8160u,
+      8184u,       1879064574u, 2013331455u, 470024190u,  67371006u,   524286u,     1048574u,
+      1048574u,    1048574u,    1048574u,    1048574u,    1048574u,    524286u,     524286u,
+      262142u,     65534u,      16382u,      8160u,       1024u,       0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          8128u,       8184u,       805322750u,  402718719u,
+      134479870u,  524286u,     524286u,     1048574u,    1048574u,    1048574u,    1048574u,
+      1048574u,    1048574u,    1048574u,    524286u,     262142u,     65534u,      16382u,
+      16368u,      1792u,       0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      3968u,       8184u,       16382u,      131071u,     262142u,     524286u,     1048574u,
+      1048574u,    1048574u,    1048574u,    1048574u,    1048574u,    1048574u,    1048574u,
+      524286u,     262142u,     65534u,      16382u,      16368u,      1792u,       0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          1792u,       8184u,       16380u,
+      65535u,      262143u,     524286u,     524286u,     1048574u,    1048574u,    1048575u,
+      1048574u,    1048574u,    1048574u,    1048574u,    524286u,     262142u,     65534u,
+      16376u,      16368u,      1792u,       0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          8176u,       16376u,      32767u,      262143u,     524286u,
+      1048574u,    1048574u,    1048575u,    1048575u,    1048575u,    1048575u,    1048574u,
+      1048574u,    524286u,     262142u,     32766u,      16376u,      8176u,       0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          4032u,
+      8184u,       32766u,      262142u,     524286u,     524286u,     1048575u,    1048574u,
+      1048574u,    1048574u,    1048574u,    1048574u,    1048574u,    524286u,     262142u,
+      32766u,      16376u,      8176u,       0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          384u,        8184u,       32766u,      131070u,
+      262142u,     524286u,     1048575u,    1048574u,    1048574u,    1048574u,    1048574u,
+      1048574u,    524286u,     524286u,     131070u,     32766u,      16368u,      1920u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          4080u,       32764u,      65534u,      262142u,     524286u,     524286u,
+      524286u,     1048574u,    1048574u,    524286u,     524286u,     524286u,     262142u,
+      131070u,     32764u,      8160u,       0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          256u,        16376u,
+      32760u,      131068u,     262140u,     262142u,     524286u,     524286u,     524286u,
+      524286u,     524286u,     262142u,     131070u,     65532u,      16368u,      3840u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          3968u,       32752u,      65528u,      131068u,
+      262142u,     262142u,     262142u,     262142u,     262142u,     262142u,     262140u,
+      131064u,     32752u,      7936u,       0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          8064u,       32736u,      65528u,      131070u,     131070u,     131070u,
+      131070u,     131070u,     131070u,     65532u,      32752u,      8160u,       0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          3456u,
+      16376u,      32764u,      65534u,      65534u,      65534u,      32766u,      32764u,
+      16380u,      4048u,       0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          48u,         2680u,       8188u,
+      8188u,       8188u,       8188u,       4092u,       120u,        16u,         0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          120u,        248u,        508u,        508u,        508u,
+      248u,        240u,        0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          96u,
+      240u,        504u,        504u,        504u,        240u,        96u,         0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          224u,        224u,
+      224u,        0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u,          0u,          0u,          0u,          0u,          0u,
+      0u,          0u};
+}

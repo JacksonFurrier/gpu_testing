@@ -12,7 +12,7 @@ uint32_t ArrakisGPUAllocator::Allocate(uint32_t aMemoryType, uint32_t aSize, uin
                                        uint32_t aProperties) {
     uint32_t vResult = 0;
 
-    std::lock_guard<std::mutex> vMutex();
+    std::lock_guard<std::mutex> vMutex();  // I am not sure about this
     auto vPageIt = std::find_if(mTLB.begin(), mTLB.end(), [=](const ArrakisPage* aPage) {
         if (aPage == nullptr) {
             return false;

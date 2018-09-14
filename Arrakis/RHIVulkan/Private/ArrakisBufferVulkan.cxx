@@ -111,8 +111,12 @@ void ArrakisBufferVulkan::Create(uint64_t aSize) {
             vMemoryPropFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
         }
         else if (mDuration == ArrakisStorageDuration::TRANSIENT) {
-            vMemoryPropFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-                               | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;  //ONLY ON AMD -> HBC
+            // does not work on nvidia
+            //vMemoryPropFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
+            //                   | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;  //ONLY ON AMD -> HBC
+
+            vMemoryPropFlags =
+              VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
 
             // OLD IMPLEMENTATION : VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
         }

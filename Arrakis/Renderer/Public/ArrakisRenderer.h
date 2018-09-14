@@ -5,6 +5,7 @@
 #include "RHI/Public/ArrakisCommandQueue.h"
 #include "Renderer/Public/ArrakisFrameGraph.h"
 #include "Renderer/Public/ArrakisMeshManager.h"
+#include "Renderer/Public/ArrakisVolumeData.h"
 #include "Renderer/export.h"
 
 class ArrakisDynamicRHI;
@@ -18,6 +19,10 @@ class ARRAKISRENDERER_EXPORT ArrakisRenderer
   public:
     ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext);
     ArrakisRenderer(const ArrakisRenderer&) = delete;
+    ArrakisRenderer(ArrakisRenderer&&) = delete;
+    ArrakisRenderer& operator=(const ArrakisRenderer&) = delete;
+    ArrakisRenderer& operator=(ArrakisRenderer&&) = delete;
+    ~ArrakisRenderer() = default;
 
     void StartJobs();
     void QuitJobs();
@@ -34,4 +39,5 @@ class ARRAKISRENDERER_EXPORT ArrakisRenderer
     bool mQuit;  //TODO: volatile?
     std::thread mRenderThread;
     ArrakisMeshManager mMeshManager;
+    ArrakisVolumeData mVolumeData;
 };

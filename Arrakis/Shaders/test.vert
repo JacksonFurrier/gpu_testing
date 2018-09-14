@@ -6,6 +6,7 @@ layout(location = 1) in vec3 inNormal;
 layout(location = 2) in vec3 inColor;
 
 layout(location = 0) out vec3 fragColor;
+layout(location = 1) smooth out vec3 worldpos;
 
 out gl_PerVertex {
     vec4 gl_Position;
@@ -21,6 +22,8 @@ layout(set = 0, binding = 1) readonly uniform ObjectData {
 }
 gObjectdata;
 void main() {
-    gl_Position = gScenedata.mView * gObjectdata.mTransform * vec4(inPosition, 1.0);
+    vec4 pos = gObjectdata.mTransform * vec4(inPosition, 1.0);
+    gl_Position = gScenedata.mView * pos;
+    worldpos = pos.xyz / pos.w;
     fragColor = inColor;
 }
