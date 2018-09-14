@@ -2,10 +2,13 @@
 
 #include <functional>
 #include <memory>
+#include <string>
 #include <type_traits>
 #include <vector>
 
 #include "Renderer/Public/ArrakisFrameGraphBlackBoard.h"
+
+#include "Common/Language.h"
 
 class ArrakisFrameGraphBuilder;
 class ArrakisFrameGraphBlackBoard;
@@ -70,9 +73,9 @@ class ArrakisFrameGraph
     ArrakisFrameGraph();
 
     template <class T, typename L1, typename L2>
-    __forceinline const T AddCallBackPass(std::string aCallbackName, L1 aSetupLambda,
-                                          L2 aExecuteLambda,
-                                          const ArrakisModuleResources& aResouces) {
+    ARRAKIS_FORCEINLINE const T AddCallBackPass(std::string aCallbackName, L1 aSetupLambda,
+                                                L2 aExecuteLambda,
+                                                const ArrakisModuleResources& aResouces) {
         const T& vInstance = ArrakisFrameGraphBlackBoard::Get<T>();
 
         if (vInstance.mInput == nullptr || vInstance.mOutput == nullptr) {

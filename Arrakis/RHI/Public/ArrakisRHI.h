@@ -17,6 +17,8 @@
 
 class ArrakisWindow;
 
+//TODO:MP globals
+
 extern ARRAKISRHI_EXPORT bool gIsRHIInitialized;
 
 extern ARRAKISRHI_EXPORT bool gIsHardwareHomogeneous;

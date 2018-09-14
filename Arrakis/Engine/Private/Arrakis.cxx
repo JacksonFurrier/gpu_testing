@@ -2,6 +2,8 @@
 //
 #include "Engine/Public/ArrakisShellW32.h"
 
+#include <string>
+
 int main() {
     {
         std::string vAppName = "Arrakis";

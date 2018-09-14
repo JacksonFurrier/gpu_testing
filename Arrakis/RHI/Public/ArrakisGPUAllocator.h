@@ -14,10 +14,10 @@ struct ArrakisPage
     bool mFree;
     bool mAllocated;
 
-    uint32_t mMemoryType;
-    uint32_t mMemory;
-    uint32_t mBytesUsed;
-    uint32_t mSize;
+    uint64_t mMemoryType;
+    uint64_t mMemory;
+    uint64_t mBytesUsed;
+    uint64_t mSize;
 };
 
 struct ArrakisHeap

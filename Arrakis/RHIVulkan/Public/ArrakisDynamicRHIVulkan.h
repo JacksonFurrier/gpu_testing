@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <string>
 
 #include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHIVulkan/export.h"

@@ -569,7 +569,7 @@ void ArrakisRenderContextVulkan::RHIBeginFrame() {
     vRenderPassInfo.renderArea.extent = mExtent;
     VkClearValue vColor, vDepth;
     vColor.color = {0.0f, 0.0f, 0.0f, 1.0f};
-    vDepth.depthStencil = {1.f, 0.f};
+    vDepth.depthStencil = {1, 0};
     std::vector<VkClearValue> vClearValues{vColor, vDepth};
     vRenderPassInfo.clearValueCount = vClearValues.size();
     vRenderPassInfo.pClearValues = vClearValues.data();

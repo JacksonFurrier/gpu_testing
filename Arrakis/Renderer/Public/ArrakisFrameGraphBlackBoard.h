@@ -4,6 +4,8 @@
 #include <typeindex>
 #include <unordered_map>
 
+#include "Common/Language.h"
+
 class ArrakisFrameGraphResource;
 class ArrakisFrameGraphMutableResource;
 
@@ -40,7 +42,7 @@ class ArrakisFrameGraphBlackBoard
     ArrakisFrameGraphBlackBoard();
 
     template <class T>
-    __forceinline static T Add() {
+    ARRAKIS_FORCEINLINE static T Add() {
         using namespace ArrakisFrameGraphBlackBoardTMP;
         const auto vIt = mPassData.emplace(
           typeid(T), std::make_shared<ArrakisFrameGraphData>(ArrakisFrameGraphBlackBoardData<T>()));
@@ -50,7 +52,7 @@ class ArrakisFrameGraphBlackBoard
     }
 
     template <class T>
-    __forceinline static T Get() {
+    ARRAKIS_FORCEINLINE static T Get() {
         using namespace ArrakisFrameGraphBlackBoardTMP;
         const auto vIt = mPassData.find(typeid(T));
         if (vIt == mPassData.end())

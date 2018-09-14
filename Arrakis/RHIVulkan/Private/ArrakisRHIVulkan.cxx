@@ -5,6 +5,8 @@
 #include "RHIVulkan/Public/ArrakisDebugVulkan.h"
 #include "RHIVulkan/Public/ArrakisWindowVulkan.h"
 
+//TODO remove globals
+
 #ifdef ARRAKIS_WINDOWS  // _WIN32 ugly but works for now
 //add optimization for this part to slice header functionality
 #    include "Common/windows_h_wrapper.h"
