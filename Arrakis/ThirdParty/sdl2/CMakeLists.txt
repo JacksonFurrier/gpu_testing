@@ -1,6 +1,4 @@
-if(NOT WIN32)
-    message(FATAL_ERROR "This library is a Windows dll.")
-endif()
+if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
 
 add_library(ThirdParty-SDL2 STATIC IMPORTED GLOBAL)
 
@@ -19,3 +17,9 @@ add_custom_target(ThirdParty-SDL2-Copy
     )
 
 add_dependencies(ThirdParty-SDL2 ThirdParty-SDL2-Copy)
+
+else()
+
+    message(WARNING "TODO: need sdl2")
+
+endif()

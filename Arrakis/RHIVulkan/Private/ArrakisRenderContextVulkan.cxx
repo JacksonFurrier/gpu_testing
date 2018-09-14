@@ -541,7 +541,7 @@ void ArrakisRenderContextVulkan::RHISetShaderBuffer() {
 void ArrakisRenderContextVulkan::RHISetShaderParameter() {
 }
 
-void ArrakisRenderContextVulkan::RHIPushEvent() {
+void ArrakisRenderContextVulkan::RHIPushEvent(ArrakisEvent& aEvent) {
 }
 
 void ArrakisRenderContextVulkan::RHIPopEvent() {
@@ -630,6 +630,13 @@ void ArrakisRenderContextVulkan::RHIEndFrame() {
 
 ArrakisCommandBuffer* ArrakisRenderContextVulkan::RHIGetFrameCommandBuffer() const {
     return mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex];
+}
+
+void ArrakisRenderContextVulkan::RHIResizeAllTransientBuffers(ArrakisCommandBuffer* aCommandBuffer,
+                                                              uint32_t aSize) {
+    // for (auto vTransientBuffer : mTransientBuffers) {
+    //     vTransientBuffer->Resize(aCommandBuffer, aSize);
+    // }
 }
 
 void ArrakisRenderContextVulkan::RHIBeginScene() {

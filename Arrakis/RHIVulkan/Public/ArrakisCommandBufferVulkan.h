@@ -10,6 +10,7 @@
 
 class ArrakisCommandQueueVulkan;
 class ArrakisBufferVulkan;
+class ArrakisTextureVulkan;
 
 class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
 {
@@ -29,6 +30,14 @@ class ArrakisCommandBufferVulkan final : public ArrakisCommandBuffer
     void Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY, uint32_t aGroupCountZ) override;
     void CopyBuffers(const ArrakisBufferVulkan* aSrcBuffer, ArrakisBufferVulkan* aDstBuffer,
                      const uint64_t aSrcOffset, const uint64_t aDstOffset, const uint64_t aSize);
+
+    void CopyBufferToTexture(const ArrakisBufferVulkan* aSrcBuffer,
+                             ArrakisTextureVulkan* aDstTexture, const uint32_t aSrcOffset,
+                             const uint32_t aBufferRowLength, const uint32_t aBufferImageHeight,
+                             const uint32_t aImageOffsetX, const uint32_t aImageOffsetY,
+                             const uint32_t aImageOffsetZ, const uint32_t aImageExtentX,
+                             const uint32_t aImageExtentY, const uint32_t aImageExtentZ,
+                             const uint64_t aSize);
 
     void CopyBuffersVulkan(VkBuffer* aSrcBuffer, VkBuffer* aDstBuffer, const uint64_t aSrcOffset,
                            const uint64_t aDstOffset, const uint64_t aSize);

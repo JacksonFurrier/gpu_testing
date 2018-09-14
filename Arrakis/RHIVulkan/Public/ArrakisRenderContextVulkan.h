@@ -28,7 +28,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     void RHISetShaderBuffer() override;
     void RHISetShaderParameter() override;
 
-    void RHIPushEvent() override;
+    void RHIPushEvent(ArrakisEvent& aEvent) override;
     void RHIPopEvent() override;
     void RHISubmitCommandsHint() override;  //submission of command buffer to the GPU
 
@@ -83,6 +83,9 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     ArrakisCommandQueue* RHIGetGlobalComputeQueue() const override;
     ArrakisCommandBuffer* RHIGetFrameCommandBuffer() const override;
 
+    void RHIResizeAllTransientBuffers(ArrakisCommandBuffer* aCommandBuffer,
+                                      uint32_t aSize) override;
+
     VkRenderPass& GetRenderPass() { return mRenderPass; }
     const VkRenderPass& GetRenderPass() const { return mRenderPass; }
 
@@ -124,6 +127,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
         VkRenderPass mRenderPass;
     };
 
+    std::queue<ArrakisBuffer*> mTransientBuffers;
     std::queue<ArrakisBackbuffer> mBackbuffers;
     ArrakisBackbuffer mAcquiredBackbuffer;
     uint32_t mBackbufferCount;

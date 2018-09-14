@@ -1,6 +1,6 @@
 #include "RHI/Public/ArrakisWindow.h"
 
-#include "ArrakisDeviceVulkan.h"
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
 class ArrakisWindowVulkan final : public ArrakisWindow
 {

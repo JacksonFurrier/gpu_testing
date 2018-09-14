@@ -4,12 +4,15 @@
 #include <iostream>
 #include <string>
 
-#include "Common/windows_h_wrapper.h"
+#if defined(ARRAKIS_WINDOWS)
+#    include "Common/windows_h_wrapper.h"
+#endif
 
 namespace Windows
 {
 template <typename TFunc>
 TFunc LoadFunction(std::string aLibraryName, std::string aFunctionName) {
+#if defined(ARRAKIS_WINDOWS)
     HMODULE vLib = ::LoadLibraryA(aLibraryName.c_str());
     if (!vLib) {
         std::cout << "Can't load library " << aLibraryName << ". GetLastError:" << GetLastError()
@@ -24,5 +27,8 @@ TFunc LoadFunction(std::string aLibraryName, std::string aFunctionName) {
     }
 
     return vFunction;
+#else
+    throw "Unsupported platform";
+#endif
 }
 };  // namespace Windows

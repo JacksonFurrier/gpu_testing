@@ -1,7 +1,6 @@
 add_library(ArrakisCore 
     Private/Scene/ArrakisMesh.cxx
     Private/Timer.cxx
-    Private/Windows/LibraryUtilitiesWindows.cxx    
     Public/AML/aml.hpp
     Public/AML/mat/mat.hpp
     Public/AML/mat/mat.inl
@@ -18,10 +17,11 @@ add_library(ArrakisCore
     Public/Classes/ArrakisDelegate.h
     Public/Classes/ArrakisDelegate.inl
     Public/Classes/ArrakisDelegateMacros.h
+    Public/Classes/ArrakisEvent.h
     Public/Timer.h
     Public/Scene/ArrakisMesh.h
-    Public/Windows/LibraryUtilitiesWindows.h
-    Public/Windows/PlatformUtilitiesWindows.h    
+    Public/LibraryUtil.h
+    Public/PlatformUtil.h    
 	)
 
 target_link_libraries(ArrakisCore PUBLIC ArrakisConfig)

@@ -25,8 +25,8 @@ function(arrakis_include_user_cmake_file)
     get_filename_component(PARENT_DIR "${CMAKE_BINARY_DIR}" NAME_WE)
     include("../.vscode/${PARENT_DIR}.cmake"
         OPTIONAL
-        RESULT_VARIABLE ARRAKSI_HAS_USER_FILE_LOADED)
-    if (ARRAKSI_HAS_USER_FILE_LOADED)
+        RESULT_VARIABLE ARRAKIS_HAS_USER_FILE_LOADED)
+    if (ARRAKIS_HAS_USER_FILE_LOADED)
         message(STATUS "Found user file in .vscode directory and loaded: .vscode/${PARENT_DIR}.cmake")
     else()
         message(STATUS "You can create '.vscode/${PARENT_DIR}.cmake' file and preset variables like 'set(ARRAKIS_DebugCMake ON CACHE BOOL \"\" FORCE)'")
