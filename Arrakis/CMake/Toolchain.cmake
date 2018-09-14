@@ -28,7 +28,7 @@ endif()
 
 set(CMAKE_CONFIGURATION_TYPES Debug;Release)
 
-if(NOT DEFINED CMAKE_BUILD_TYPE)
+if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
 
