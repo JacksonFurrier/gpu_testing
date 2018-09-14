@@ -70,6 +70,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
 
           ArrakisRenderContext* vContext = aData.mContext->getRendererContext();
           vContext->RHIBeginFrame();
+
           ArrakisCommandBuffer* vCommandBuffer = vContext->RHIGetFrameCommandBuffer();
           //vModuleData->mDescriptorWrite->Write();
           vCommandBuffer->BindDescriptorSets(
@@ -80,6 +81,9 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
                                             aData.mMeshManager->GetMeshBuffer(i));
           }
           //vContext->RHIDrawTriangleList(aData.mMeshManager);
+          vContext->RHIResizeAllTransientBuffers(vCommandBuffer,
+                                                 256);  // TODO : use events for it laters!
+
           vContext->RHIEndFrame();
       },
       vModuleData->mResources);

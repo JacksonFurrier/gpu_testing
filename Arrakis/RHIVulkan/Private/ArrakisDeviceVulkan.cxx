@@ -93,6 +93,8 @@ void ArrakisDeviceVulkan::CreateDevice() {
     mQueueProps.resize(vQueueFamilyCount);
     vkGetPhysicalDeviceQueueFamilyProperties(mPhysDevice, &vQueueFamilyCount, mQueueProps.data());
 
+    vkGetPhysicalDeviceFeatures(mPhysDevice, &mPhysDeviceFeatures);
+
     /*int32_t vGraphicsQueueFamily = -1;
     int32_t vComputeQueueFamily = -1;
     int32_t vTransferQueueFamily = -1;*/

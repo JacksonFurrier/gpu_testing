@@ -17,6 +17,7 @@ add_library(ArrakisCore
     Public/Classes/ArrakisDelegate.h
     Public/Classes/ArrakisDelegate.inl
     Public/Classes/ArrakisDelegateMacros.h
+    Public/Classes/ArrakisEvent.h
     Public/Timer.h
     Public/Scene/ArrakisMesh.h
     Public/LibraryUtil.h

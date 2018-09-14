@@ -19,13 +19,13 @@ class TestVert : public ArrakisShaderTransformed
 
     explicit TestVert(ArrakisDynamicRHI* rhi)
       : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 2, "Shaders/Test.vert.spv"),
-        mobjectdata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)),
-        mscenedata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)) {
+        mscenedata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)),
+        mobjectdata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)) {
         mscenedata->mNext = mobjectdata;
     }
 
-    ArrakisBuffer* mobjectdata;
     ArrakisBuffer* mscenedata;
+    ArrakisBuffer* mobjectdata;
 
   public:
     void Execute() override {

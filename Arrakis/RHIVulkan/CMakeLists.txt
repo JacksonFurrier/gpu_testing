@@ -25,6 +25,7 @@ add_library(ArrakisRHIVulkan
     Private/ArrakisRHIVulkanPrivate.h
     Private/ArrakisShaderStageInfoVulkan.cxx
     Private/ArrakisWindowVulkan.cxx
+    Private/ArrakisTextureVulkan.cxx
     Private/ArrakisGPUAllocatorVulkan.cxx
     Public/ArrakisBufferVulkan.h
     Public/ArrakisConfigurationVulkan.h
@@ -43,6 +44,7 @@ add_library(ArrakisRHIVulkan
     Public/ArrakisShaderStageInfoVulkan.h
     Public/ArrakisWindowVulkan.h
     Public/ArrakisGPUAllocatorVulkan.h
+    Public/ArrakisTextureVulkan.h
     )
 
 target_link_libraries(ArrakisRHIVulkan 

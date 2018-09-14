@@ -9,6 +9,7 @@
 #include "RHIVulkan/Public/ArrakisPipelineLayoutVulkan.h"
 #include "RHIVulkan/Public/ArrakisPipelineVulkan.h"
 #include "RHIVulkan/Public/ArrakisRenderContextVulkan.h"
+#include "RHIVulkan/Public/ArrakisTextureVulkan.h"
 
 void ArrakisCommandBufferVulkan::StartRecording(BufferUsageType aType) {
     Clear();
@@ -114,24 +115,48 @@ void ArrakisCommandBufferVulkan::CopyBuffers(const ArrakisBufferVulkan* aSrcBuff
                                              ArrakisBufferVulkan* aDstBuffer,
                                              const uint64_t aSrcOffset, const uint64_t aDstOffset,
                                              const uint64_t aSize) {
-    VkBufferCopy copyRegion = {};
-    copyRegion.srcOffset = aSrcOffset;
-    copyRegion.dstOffset = aDstOffset;
-    copyRegion.size = aSize;
-    vkCmdCopyBuffer(mCommandBuffer, aSrcBuffer->mBuffer, aDstBuffer->mBuffer, 1, &copyRegion);
+    VkBufferCopy vCopyRegion = {};
+    vCopyRegion.srcOffset = aSrcOffset;
+    vCopyRegion.dstOffset = aDstOffset;
+    vCopyRegion.size = aSize;
+    vkCmdCopyBuffer(mCommandBuffer, aSrcBuffer->mBuffer, aDstBuffer->mBuffer, 1, &vCopyRegion);
+}
+
+void ArrakisCommandBufferVulkan::CopyBufferToTexture(
+  const ArrakisBufferVulkan* aSrcBuffer, ArrakisTextureVulkan* aDstTexture,
+  const uint32_t aSrcOffset, const uint32_t aBufferRowLength, const uint32_t aBufferImageHeight,
+  const uint32_t aImageOffsetX, const uint32_t aImageOffsetY, const uint32_t aImageOffsetZ,
+  const uint32_t aImageExtentX, const uint32_t aImageExtentY, const uint32_t aImageExtentZ,
+  const uint64_t aSize) {
+    VkBufferImageCopy vCopyRegion{};
+
+    vCopyRegion.bufferOffset = aSrcOffset;
+    vCopyRegion.bufferRowLength = aBufferRowLength;
+    vCopyRegion.bufferImageHeight = aBufferImageHeight;
+
+    vCopyRegion.imageOffset.x = aImageOffsetX;
+    vCopyRegion.imageOffset.y = aImageOffsetY;
+    vCopyRegion.imageOffset.z = aImageOffsetZ;
+
+    vCopyRegion.imageExtent.width = aImageExtentX;
+    vCopyRegion.imageExtent.height = aImageExtentY;
+    vCopyRegion.imageExtent.depth = aImageExtentZ;
+
+    vkCmdCopyBufferToImage(mCommandBuffer, aSrcBuffer->mBuffer, aDstTexture->mTexture,
+                           aDstTexture->GetLayout(), 1, &vCopyRegion);
 }
 
 void ArrakisCommandBufferVulkan::CopyBuffersVulkan(VkBuffer* aSrcBuffer, VkBuffer* aDstBuffer,
                                                    const uint64_t aSrcOffset,
                                                    const uint64_t aDstOffset,
                                                    const uint64_t aSize) {
-    VkBufferCopy copyRegion = {};
-    copyRegion.srcOffset = aSrcOffset;
-    copyRegion.dstOffset = aDstOffset;
-    copyRegion.size = aSize;
+    VkBufferCopy vCopyRegion = {};
+    vCopyRegion.srcOffset = aSrcOffset;
+    vCopyRegion.dstOffset = aDstOffset;
+    vCopyRegion.size = aSize;
 
     if (aSrcBuffer != nullptr && aDstBuffer != nullptr)
-        vkCmdCopyBuffer(mCommandBuffer, *aSrcBuffer, *aDstBuffer, 1, &copyRegion);
+        vkCmdCopyBuffer(mCommandBuffer, *aSrcBuffer, *aDstBuffer, 1, &vCopyRegion);
 }
 
 void ArrakisCommandBufferVulkan::Dispatch(uint32_t aGroupCountX, uint32_t aGroupCountY,

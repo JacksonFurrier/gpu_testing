@@ -58,12 +58,15 @@ And for Catch2 tehsting:
 }
 ```
 
-For keybindings `keybindings.json`
+For keybindings:
+File->Preferences->KeyBoard shortcuts->"For advanced customizations open and edit keybindings.json"
 
-```
-{
-  "key": "f7",
-  "command": "workbench.action.tasks.runTask",
-  "args": "(Debug) ninja"
-}
-```
+[
+  ```
+  {
+    "key": "f7",
+    "command": "workbench.action.tasks.runTask",
+    "args": "(Debug) ninja"
+  }
+  ```
+]
