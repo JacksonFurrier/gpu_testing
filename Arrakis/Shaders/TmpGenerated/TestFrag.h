@@ -16,21 +16,24 @@ class TestFrag : public ArrakisShaderTransformed
 {
   public:
     explicit TestFrag(ArrakisDynamicRHI* rhi)
-      : ArrakisShaderTransformed(ArrakisShaderStage::FRAGMENT, 3, "Shaders/Test.frag.spv"),
+      : ArrakisShaderTransformed(ArrakisShaderStage::FRAGMENT, 4, "Shaders/Test.frag.spv"),
         mparamblock(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 1, 0, nullptr)),
         mvolumeinner(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 1, nullptr)),
-        mvolumeleaves(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 2, nullptr))
+        mvolumeleaves(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 2, nullptr)),
+        mlights(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 3, nullptr))
     /*moutColor(gDynamicRHI->RHICreateUniformBuffer(ArrakisBufferType::UNIFORM, 0,
                                                       new ArrakisBufferBlockContainer<vec4>()))*/
     {
         mparamblock->mNext = mvolumeinner;
         mvolumeinner->mNext = mvolumeleaves;
+        mvolumeleaves->mNext = mlights;
     }
 
     //ArrakisBuffer* moutColor;
     ArrakisBuffer* mparamblock;
     ArrakisBuffer* mvolumeinner;
     ArrakisBuffer* mvolumeleaves;
+    ArrakisBuffer* mlights;
 
   public:
     void Execute() override {
@@ -45,6 +48,9 @@ class TestFrag : public ArrakisShaderTransformed
 
     ArrakisBuffer*& getParamBlock() { return mparamblock; }
     ArrakisBuffer const* const& getParamBlock() const { return mparamblock; }
+
+    ArrakisBuffer*& getLights() { return mlights; }
+    ArrakisBuffer const* const& getLights() const { return mlights; }
 
     ArrakisFrameGraphResource* GetInput() const override { return mparamblock; }
 

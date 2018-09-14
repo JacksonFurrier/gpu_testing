@@ -69,6 +69,20 @@ void ArrakisRenderer::SetupUp() {
     vTestFrag->getParamBlock()->CreateForType<TestFragResources::param_block>(1);
     vTestFrag->getParamBlock()->UploadType<TestFragResources::param_block>(&vParamBlock, 1);
 
+    std::vector<TestFragResources::PointLight> vPointLights{
+      {AML::vec4(0, 1, -1, 1), AML::vec4(1, 1, 1, 0)}};
+    AML::uvec4 vLightConfig;
+    //TODO do this better
+    std::vector<uint8_t> vSerializedLights(
+      sizeof(vLightConfig) + vPointLights.size() * sizeof(TestFragResources::PointLight));
+    *reinterpret_cast<AML::uvec4*>(vSerializedLights.data()) = vLightConfig;
+    for (uint32_t i = 0; i < vPointLights.size(); ++i) {
+        reinterpret_cast<TestFragResources::PointLight*>(
+          vSerializedLights.data() + sizeof(vLightConfig))[i] = vPointLights[i];
+    }
+    vTestFrag->getLights()->Create(vSerializedLights.size());
+    vTestFrag->getLights()->UploadData(vSerializedLights.data(), vSerializedLights.size());
+
     std::vector<ArrakisShaderTransformed*> vRenderShaders{vTestVert, vTestFrag};
     auto vRenderData = vBuilder.Build(mRhi, mRhiContext, vRenderShaders);
     ArrakisRenderModule::AddRenderPass(mFrameGraph, vRenderData);
@@ -87,6 +101,7 @@ void ArrakisRenderer::StartJobs() {
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     mVolumeData.LoadBunny();
+    mVolumeData.Map([](auto val) { return 100 * val; });
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
     mVolumeData.GenerateNTree(vTransfer, 0.01);

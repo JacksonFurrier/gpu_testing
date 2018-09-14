@@ -6,6 +6,7 @@
 
 #define INFINITY 100000
 #define EPSILON 0.00001f
+#define M_PI 3.14159265
 
 #define DEBUG
 
@@ -24,6 +25,7 @@ layout(location = 0) out vec4 outColor;
 
 layout(location = 0) in vec3 fragColor;
 layout(location = 1) smooth in vec3 worldpos;
+layout(location = 2) smooth in vec3 vertnormal;
 
 struct TransferSettings
 {
@@ -63,6 +65,24 @@ layout(std430, set = 1, binding = 2) readonly buffer LeafVolumeBlock {
 }
 leafvolume;
 
+struct PointLight
+{
+    vec4 pos;
+    vec4 color;
+};
+
+layout(std430, set = 0, binding = 3) readonly buffer LightBlock {
+    uvec4 config;
+    PointLight data[];
+}
+lights;
+
+struct MaterialData
+{
+    vec3 albedo;    // or absorption in volume
+    vec3 specular;  //or scattering in volume
+};
+
 struct RayState
 {
     float lastlight;  //distance to last light
@@ -74,7 +94,8 @@ struct RayState
     float distance;
     float range;
     float density;
-    uint material;
+    //uint material;
+    MaterialData materialData;
     vec3 luminance;
     vec3 normal;
 #ifdef DEBUG
@@ -127,7 +148,7 @@ bool GetRayState(vec3 origin, vec3 dir, float near, float far, inout RayState st
     float maxdistance = far - near;
     state.dir = dir;
     vec2 hit;
-    bool ret;  // = cube(origin, dir, hit.x, hit.y);
+    bool ret = cube(origin, dir, hit.x, hit.y);
     hit.y = min(hit.y, maxdistance);
     hit.x = min(max(0, hit.x), hit.y);
     origin += dir * hit.x;
@@ -313,6 +334,15 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
     }
 }
 
+MaterialData Transfer(float density) {
+    vec3 v =
+      vec3(sin(density * 2 * M_PI), sin(density * 2 * M_PI * 2), sin(density * 2 * M_PI * 3));
+    MaterialData ret;
+    ret.specular = v * v * density;
+    ret.albedo = v * v * v * density;
+    return ret;
+}
+
 void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
     vec3 voxelsize = innervolume.size.xyz / (innervolume.dim.xyz - 1);
     state.distance = fixedstepsize;
@@ -330,6 +360,7 @@ bool StepState(inout RayState state, vec2 steplimit) {
 
     ReconstructVolume(state, steplimit);
     //state.material = Transfer(state.density);
+    state.materialData = Transfer(state.density);
     //PushPosition(state.pos, state.dir, state.distance, spacepos, spacesize);
     state.pos = state.pos + state.dir * state.distance;
 
@@ -342,6 +373,7 @@ bool StepState(inout RayState state, vec2 steplimit) {
 bool StepStateLowQuality(inout RayState state, vec2 steplimit) {
     ReconstructVolumeLowQuality(state, steplimit);
     //state.material = Transfer(state.density);
+    state.materialData = Transfer(state.density);
     //PushPosition(state.pos, state.dir, state.distance, spacepos, spacesize);
     state.pos = state.pos + state.dir * state.distance;
 
@@ -349,6 +381,81 @@ bool StepStateLowQuality(inout RayState state, vec2 steplimit) {
     state.range -= state.distance;
     state.lastlight += state.distance;
     return ret;
+}
+
+vec3 collectLightSurface(vec3 pos, vec3 normal) {
+    vec3 S = vec3(0);
+    /*for (int i = 0; i < lights.config.x; ++i) {
+        vec3 Ldir = normalize(lights.data[i].pos.xyz - pos);
+        vec3 shadow = vec3(1);
+        float cos_term = clamp(dot(Ldir, normal), 0, 1);
+        if (cos_term > 0) {
+#ifdef DEBUG
+            if (params.options.z == 1)
+                shadow = vec3(1);
+            else {
+#endif
+                shadow = getTransmittance(
+                  pos + Ldir, Ldir, min(SHADOWRANGE, length(lights.data[i].pos.xyz - pos)), false);
+#ifdef DEBUG
+            }
+#endif
+            //shadow = vec3(1);
+        }
+        float Ldist = length(lights.data[i].pos.xyz - pos);
+        float Lattenuation = distanceAttenuation(Ldist);
+
+        S += lights.data[i].color.xyz * Lattenuation * shadow * cos_term;
+    }*/
+    return S;
+}
+
+vec3 getScattering(const MaterialData material) {
+    return material.albedo.xyz;
+}
+
+vec3 getAbsorption(const MaterialData material) {
+    return material.specular.xyz;
+}
+
+bool isSolid(const MaterialData mat) {
+    return false;
+}
+
+vec3 getExtinction(const MaterialData material) {
+    return getScattering(material) + getAbsorption(material);
+}
+
+void integrate(inout RayState rayState, out vec3 transmittance, out vec3 scatteredLuminance) {
+    //mat = materials.data[rayState.material];
+    //vec3 sampleExtinction = max(vec3(0.0000000001), getExtinction(mat));
+    vec3 scattering = getScattering(rayState.materialData);
+    vec3 sampleExtinction = getExtinction(rayState.materialData);
+
+    vec3 S = vec3(0);
+    //scatteredLuminance = vec3(0);
+    if (rayState.lastlight >= luminance_stepsize && dot(scattering, scattering) > 0) {
+        //S = collectLight(rayState.pos);
+        //S = collectLightSurface(rayState.pos, rayState.normal) * getScattering(mat);
+        //S = vec3(rayState.lastlight/luminance_stepsize,1,0);
+        //scatteredLuminance = vec3(0,0,0.01);
+        rayState.luminance = S;
+        rayState.lastlight = 0;
+    }
+    else {
+        S = rayState.luminance;
+    }
+    // SphericalHarmonics sh;
+    // getLighting(sh, rayState.pos - rayState.dir * rayState.distance, rayState.pos,
+    //             -rayState.node - 1);
+    // S += sh.constant.xyz;
+    //S *= rayState.distance;
+    //scatteredLuminance = (S - S * exp(-sampleExtinction * rayState.distance)) / sampleExtinction;
+    //scatteredLuminance += sh.constant.xyz;
+    //scatteredLuminance = S*rayState.distance;
+    scatteredLuminance = S * (1.f - exp(-scattering * rayState.distance));
+
+    transmittance = exp(-sampleExtinction * rayState.distance);
 }
 
 void main() {
@@ -363,12 +470,71 @@ void main() {
 
     RayState rayState;
 
+    vec3 intersection = worldpos;
+    MaterialData surfacematerial;
+    surfacematerial.albedo = fragColor;
+    vec3 surfacenormal = vertnormal;
+
     if (GetRayState(r.o, r.d, 0, length(worldpos - r.o), rayState)) {
-        // while (max(transmittance) > earlyterminationlimit && StepState(rayState, stepsize_limit)) {
-        //     if (rayState.density == 0)
-        //         continue;
-        // }
+        while (max(transmittance) > earlyterminationlimit && StepState(rayState, stepsize_limit)) {
+            if (rayState.density == 0)
+                continue;
+
+            vec3 tr;
+            vec3 sl;
+            integrate(rayState, tr, sl);
+            if (isSolid(rayState.materialData)) {
+                intersection = rayState.pos;
+                surfacematerial = rayState.materialData;
+                //surfacenormal = getSurfaceNormal(intersection, r.d);
+                surfacenormal = rayState.normal;
+                break;
+            }
+            else {
+                //scatteredLuminance += vec3(0,0.005f,0);
+#ifdef DEBUG
+                // if (params.options.y == 1) {
+                //     vec3 photons_energy = vec3(1);
+                //     FindPhoton(rayState.pos, photonrange, traced.offsets.y, photons_energy);
+                //     sl += photons_energy;
+                // }
+#endif
+                //sl += sh.constant.xyz;
+                //if (params.options.z == 1)
+                scatteredLuminance += transmittance * sl;
+                //scatteredLuminance = scatteredLuminance*transmittance + sl;
+                //else
+                //scatteredLuminance += sl;
+                transmittance *= tr;
+            }
+        }
+#ifdef DEBUG
+        if (params.options.w == 1) {
+            outColor = vec4(vec3(0.01) * rayState.testdata.xyz, 1);
+            return;
+        }
+#endif
+        color = transmittance * color + scatteredLuminance;
     }
 
-    outColor = vec4(fragColor, 1.0);
+    //outColor = vec4(fragColor, 1.0);
+
+    //Material m = materials.data[surfacematerial];
+    //vec3 color2 = collectLightSurface(intersection, surfacenormal);
+    vec3 color2 = vec3(1);
+
+    color2 *= surfacematerial.albedo.xyz;  //albedo is applied to surface photons here
+
+#ifdef DEBUG
+    // if (params.options.y == 1) {
+    //     vec3 photons_energy = vec3(0);
+    //     FindPhoton(intersection, photonrange, 0, photons_energy);
+    //     color2 += photons_energy;
+    // }
+#endif
+
+    color2 *= transmittance;
+
+    outColor = vec4(pow(color + color2, vec3(1.0 / 2.2)), 1.0);  // simple linera to gamma
+    //fragcolor = vec4(lights.data[0].pos, 1);
 }

@@ -14,4 +14,10 @@ struct param_block
     TransferSettings transfer;
 };
 
+struct PointLight
+{
+    AML::vec4 pos;
+    AML::vec4 color;
+};
+
 }  // namespace TestFragResources
