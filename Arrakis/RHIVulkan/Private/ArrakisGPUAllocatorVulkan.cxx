@@ -3,6 +3,8 @@
 #include <type_traits>
 #include "RHIVulkan/Public/ArrakisMemoryVulkan.h"
 
+#include <cstdio>  // only for warning output
+
 //WTF?!?!?!
 #undef max
 
@@ -12,14 +14,18 @@ ArrakisGPUAllocatorVulkan::ArrakisGPUAllocatorVulkan(const ArrakisDeviceVulkan* 
 
     for (auto vHeap : vMemProperties.memoryHeaps) {
         if (!vHeap.size)
-            break;
+            continue;
 
         mHeaps.emplace_back(ArrakisHeap{vHeap.size, {}});
     }
 
     for (const auto vMemory : vMemProperties.memoryTypes) {
         if (!vMemory.propertyFlags)
-            break;
+            continue;
+        if (vMemory.heapIndex == 0xcdcdcdcd) {  //3452816845
+            std::puts("invalid memory properties value (value ignored)");
+            continue;
+        }
 
         mMemoryPager.insert({vMemory.propertyFlags, vMemory.heapIndex});
     }
@@ -46,7 +52,13 @@ uint32_t ArrakisGPUAllocatorVulkan::AllocateAPISpecific(uint32_t aMemoryType, ui
 
     auto vMemoryIndex = std::numeric_limits<uint32_t>::max();
     for (auto&& [vMemType, vHeapIndex] : mMemoryPager) {
+<<<<<<< HEAD
         if (aProperties & vMemType) {
+=======
+        if (
+          aMemoryType
+          & vMemType) {  // == aMemoryType (the picked memory type should support all requested features)
+>>>>>>> c35733a936d04f1c1c0ab6138b46e83f3f822bb7
             vMemoryIndex = vHeapIndex;
         }
     }

@@ -98,7 +98,7 @@ void ArrakisPipelineVulkan::CreateGraphicsPipeline(
     //Rasterizer
     VkPipelineRasterizationStateCreateInfo vRasterizer = {};
     vRasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
-    vRasterizer.depthClampEnable = VK_TRUE;
+    vRasterizer.depthClampEnable = VK_FALSE;
     vRasterizer.rasterizerDiscardEnable = VK_FALSE;
     vRasterizer.polygonMode = VK_POLYGON_MODE_FILL;
     vRasterizer.lineWidth = 1.0f;

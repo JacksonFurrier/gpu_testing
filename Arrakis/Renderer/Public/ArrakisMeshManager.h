@@ -5,6 +5,7 @@
 
 #include "Core/Public/Scene/ArrakisMesh.h"
 #include "RHI/Public/ArrakisBuffer.h"
+#include "Renderer/Public/ArrakisShaderTypes.h"
 
 class ArrakisDynamicRHI;
 
@@ -14,9 +15,26 @@ class ArrakisMeshManager
     ArrakisMeshManager(ArrakisDynamicRHI* aRhi);
     ~ArrakisMeshManager();
 
-    ArrakisMesh* Load(const std::string& aFilename);
+    std::vector<ArrakisVertex> Load(const std::string& aFilename);
 
     void EnsureUploaded();
+
+    //void LoadMeshFromFile();
+    std::vector<ArrakisVertex> GenerateCornellBox(const AML::vec3 aDim, const AML::vec3& aOrigin,
+                                                  uint16_t aBaseMaterial, uint16_t aLeftMaterial,
+                                                  uint16_t aRightMaterial);
+    // void FillScreenWithMesh();
+    std::vector<ArrakisVertex> GenerateBoundingBox(float aSize, const AML::vec3& aColor,
+                                                   uint16_t aMaterial = 0);
+    void Clear();
+
+    std::vector<ArrakisVertex> GenerateTriangle(const AML::vec3& aP1, const AML::vec3& aP2,
+                                                const AML::vec3& aP3, const AML::vec3& aColor,
+                                                const AML::vec3& aNormal, uint16_t aMaterial);
+    std::vector<ArrakisVertex> GenerateQuad(const AML::vec3& aP1, const AML::vec3& aP2,
+                                            const AML::vec3& aP3, const AML::vec3& aP4,
+                                            const AML::vec3& aColor, const AML::vec3& aNormal,
+                                            uint16_t aMaterial);
 
     /*using MESH = ArrakisRenderingPrimitive::PRIMITIVE;
     using Position = ArrakisRenderingPrimitive::Position;
@@ -26,14 +44,6 @@ class ArrakisMeshManager
 
     ArrakisMeshManager(MESH aPrimitive) : mPrimitive(aPrimitive) {}
 
-    void LoadMeshFromFile();
-    void GenerateCornellBox(const glm::vec3 aDim, const glm::vec3 &aOrigin, uint16_t aBaseMaterial, uint16_t aLeftMaterial, uint16_t aRightMaterial);
-    void FillScreenWithMesh();
-    void GenerateBoundingBox(float aSize, const glm::vec3 &aColor, uint16_t aMaterial = 0);
-    void Clear();
-
-    void GenerateTriangle(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aColor, const glm::vec3 &aNormal, uint16_t aMaterial);
-    void GenerateQuad(const glm::vec3 &aP1, const glm::vec3 &aP2, const glm::vec3 &aP3, const glm::vec3 &aP4, const glm::vec3 &aColor, const glm::vec3 &aNormal, uint16_t aMaterial);
 
 
 
@@ -53,6 +63,8 @@ class ArrakisMeshManager
     size_t GetMeshCount() const;
     ArrakisBuffer* GetMeshBuffer(size_t aIndex) const;
     ArrakisMesh* GetMesh(size_t aIndex) const;
+
+    ArrakisMesh* AddVertices(const std::vector<ArrakisVertex>& aVertices);
 
   private:
     struct MeshData

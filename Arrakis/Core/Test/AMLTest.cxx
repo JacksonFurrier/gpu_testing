@@ -1,12 +1,10 @@
-#define CATCH_CONFIG_MAIN
-#include "catch2/catch.hpp"
-
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <tuple>
 #include <vector>
 
+#include "catch2/catch.hpp"
 #include "glm/glm.hpp"
 
 #include "Core/Public/AML/aml.hpp"
