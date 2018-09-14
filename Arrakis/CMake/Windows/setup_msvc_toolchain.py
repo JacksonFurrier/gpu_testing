@@ -7,7 +7,6 @@ import subprocess
 import argparse
 import re
 import sys
-import six
 
 # https://docs.microsoft.com/hu-hu/cpp/build/setting-the-path-and-environment-variables-for-command-line-builds
 
@@ -58,8 +57,8 @@ if __name__ == "__main__":
 
     env_filename = args.out
     with io.open(env_filename, "wb") as f:
-        for k, v in six.iteritems(envs):
-            f.write((k + "=" + v + "\0").encode('utf-8'))
+        for k in envs.keys():
+            f.write((k + "=" + envs[k] + "\0").encode('utf-8'))
         f.write("\0".encode('utf-8'))
 
     tool_dir = None
