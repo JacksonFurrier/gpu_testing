@@ -127,7 +127,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
         VkRenderPass mRenderPass;
     };
 
-    std::queue<ArrakisBuffer*> mTransientBuffers;
+    std::vector<ArrakisBuffer*> mTransientBuffers;
     std::queue<ArrakisBackbuffer> mBackbuffers;
     ArrakisBackbuffer mAcquiredBackbuffer;
     uint32_t mBackbufferCount;

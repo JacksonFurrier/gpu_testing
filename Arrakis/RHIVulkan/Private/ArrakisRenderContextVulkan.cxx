@@ -18,10 +18,7 @@
 #endif
 
 ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* aRHI)
-  : mRHI(aRHI),
-    mDevice(aRHI->mDevice),
-    mBackbufferCount(2)  //default
-{
+  : mRHI(aRHI), mDevice(aRHI->mDevice), mBackbufferCount(2) {
     //graphics queue, not thread safe
     mPresentQueue = static_cast<ArrakisCommandQueueVulkan*>(
       mDevice->GetQueueManager()->GetCommandQueue(ArrakisQueueManager::GRAPHICS_BIT, false));
@@ -32,6 +29,7 @@ ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* 
 
     CreateBackbuffers();
 
+    mTransientBuffers = {new ArrakisBufferVulkan(), new ArrakisBufferVulkan()};
     //mRenderPassCommandBuffer = gDynamicRHI->RHICreateCommandBuffer(mPresentQueue);
 }
 
@@ -634,9 +632,9 @@ ArrakisCommandBuffer* ArrakisRenderContextVulkan::RHIGetFrameCommandBuffer() con
 
 void ArrakisRenderContextVulkan::RHIResizeAllTransientBuffers(ArrakisCommandBuffer* aCommandBuffer,
                                                               uint32_t aSize) {
-    // for (auto vTransientBuffer : mTransientBuffers) {
-    //     vTransientBuffer->Resize(aCommandBuffer, aSize);
-    // }
+    for (auto vTransientBuffer : mTransientBuffers) {
+        vTransientBuffer->Resize(aCommandBuffer, aSize);
+    }
 }
 
 void ArrakisRenderContextVulkan::RHIBeginScene() {
