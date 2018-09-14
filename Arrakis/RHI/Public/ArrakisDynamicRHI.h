@@ -4,6 +4,7 @@
 
 #include "RHI/export.h"
 
+#include "Core/Public/Classes/ArrakisEvent.h"
 #include "RHI/Public/ArrakisBuffer.h"
 #include "RHI/Public/ArrakisPipeline.h"
 #include "RHI/Public/ArrakisShaderTransformed.h"
@@ -28,7 +29,7 @@ class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
     virtual void RHISetShaderParameter() = 0;
 
     //setting events, queues etc.
-    virtual void RHIPushEvent() = 0;
+    virtual void RHIPushEvent(ArrakisEvent& aEvent) = 0;
     virtual void RHIPopEvent() = 0;
     virtual void RHISubmitCommandsHint() = 0;  //submission of command buffer to the GPU
 };
@@ -109,6 +110,10 @@ class ArrakisRenderContext : public ArrakisComputeContext
 
     virtual ArrakisCommandQueue* RHIGetGlobalComputeQueue() const = 0;
     virtual ArrakisCommandBuffer* RHIGetFrameCommandBuffer() const = 0;
+
+    //Replace this with event based communication
+    virtual void RHIResizeAllTransientBuffers(ArrakisCommandBuffer* aCommandBuffer,
+                                              uint32_t aSize) = 0;
 
     //and further more useless functionality...
 };
