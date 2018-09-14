@@ -58,11 +58,11 @@ class invmat
     }
 
     FUNC_DECL bool operator==(const type& other) const {
-        return (mMatrix == other.mMatrix mInverse = other.mInverse);
+        return (mMatrix == other.mMatrix && mInverse == other.mInverse);
     }
     template <typename OtherType>
     FUNC_DECL bool operator==(const invmat<OtherType, N>& other) const {
-        return (mMatrix == other.mMatrix mInverse = other.mInverse);
+        return (mMatrix == other.mMatrix && mInverse == other.mInverse);
     }
 
     FUNC_DECL bool operator!=(const type& other) const { return !(*this == other); }
@@ -87,7 +87,7 @@ class invmat
         for (uint32_t i = 0; i < N; ++i) {
             vRet += sqLength(vDiff[i]);  //square sum of all elements in the matrix
         }
-        return ret;
+        return vRet;
     }
     FUNC_DECL void Repair() {
         type vNew = *this;

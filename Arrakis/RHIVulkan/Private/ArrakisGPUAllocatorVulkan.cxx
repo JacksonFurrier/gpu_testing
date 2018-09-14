@@ -52,7 +52,9 @@ uint32_t ArrakisGPUAllocatorVulkan::AllocateAPISpecific(uint32_t aMemoryType, ui
 
     auto vMemoryIndex = std::numeric_limits<uint32_t>::max();
     for (auto&& [vMemType, vHeapIndex] : mMemoryPager) {
-        if (aProperties & vMemType) {
+        if (
+          aMemoryType
+          & vMemType) {  // == aMemoryType (the picked memory type should support all requested features)
             vMemoryIndex = vHeapIndex;
         }
     }

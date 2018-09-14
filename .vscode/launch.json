@@ -2,26 +2,36 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Launch Debug",
-      "type": "cppvsdbg",
+      "name": "Debug Arrakis",
       "request": "launch",
-      "program": "${workspaceRoot}/Arrakis//build/Debug/Arrakis.exe",
       "args": [],
       "stopAtEntry": false,
-      "cwd": "${workspaceRoot}/Arrakis//build/Debug",
+      "cwd": "${workspaceRoot}/Arrakis/build/Debug",
       "environment": [],
-      "externalConsole": true
+      "externalConsole": true,
+      "type": "cppvsdbg",
+      "program": "${workspaceRoot}/Arrakis/build/Debug/Arrakis.exe",
+      "osx": {
+        "type": "cppdbg",
+        "MIMode": "lldb",
+        "program": "${workspaceRoot}/Arrakis/build/Debug/Arrakis"
+      }
     },
     {
-      "name": "Launch RelWithDebInfo",
-      "type": "cppvsdbg",
+      "name": "Debug CoreTest",
       "request": "launch",
-      "program": "${workspaceRoot}/Arrakis//build/RelWithDebInfo/Arrakis.exe",
       "args": [],
       "stopAtEntry": false,
-      "cwd": "${workspaceRoot}/Arrakis//build/RelWithDebInfo",
+      "cwd": "${workspaceRoot}/Arrakis/build/debug",
       "environment": [],
-      "externalConsole": true
+      "externalConsole": true,
+      "type": "cppvsdbg",
+      "program": "${workspaceRoot}/Arrakis/build/Debug/CoreTest.exe",
+      "osx": {
+        "type": "cppdbg",
+        "MIMode": "lldb",
+        "program": "${workspaceRoot}/Arrakis/build/Debug/CoreTest"
+      }
     }
   ]
 }
