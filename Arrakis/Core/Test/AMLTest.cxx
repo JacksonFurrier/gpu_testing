@@ -1040,7 +1040,7 @@ void TestMatMxN(const std::vector<double>& testvalues) {
     std::vector<matmxn> mats;
     std::vector<matnxk> nkmats;
     std::vector<vecnt> vecs;
-    uint32_t count = 20;
+    const uint32_t count = 20;
     for (uint32_t i = 0; i < count; ++i) {
         vecnt v;
         for (uint32_t j = 0; j < N; ++j) {
@@ -1058,8 +1058,8 @@ void TestMatMxN(const std::vector<double>& testvalues) {
         matnxk m2;
         for (uint32_t j = 0; j < N; ++j)
             for (uint32_t k = 0; k < K; ++k) {
-                m[j][k] = vecs[(i * k) % vecs.size()]
-                              [j];  // the vecnt is the same as the rowtype of the matrix
+                m2[j][k] = vecs[(i * k) % vecs.size()]
+                               [j];  // the vecnt is the same as the rowtype of the matrix
             }
         nkmats.push_back(m2);
     }

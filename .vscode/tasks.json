@@ -14,7 +14,7 @@
       },
       "presentation": {
         "echo": true,
-        "reveal": "always",
+        "reveal": "silent",
         "focus": true,
         "panel": "shared",
         "showReuseMessage": true
@@ -195,7 +195,7 @@
       },
       "presentation": {
         "echo": true,
-        "reveal": "always",
+        "reveal": "silent",
         "focus": true,
         "panel": "shared",
         "showReuseMessage": true

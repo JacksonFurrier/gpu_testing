@@ -2,7 +2,6 @@
 
 #include <iostream>
 
-#include "Core/Public/Windows/LibraryUtilitiesWindows.h"
 #include "RHI/Public/ArrakisRHI.h"
 #include "RHI/Public/ArrakisRHIContext.h"
 #include "RHI/Public/ArrakisWindow.h"
