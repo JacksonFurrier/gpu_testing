@@ -4,3 +4,6 @@
 [submodule "Arrakis/ThirdParty/glm/glm.g-truc.github"]
 	path = Arrakis/ThirdParty/glm/glm.g-truc.github
 	url = https://github.com/g-truc/glm.git
+[submodule "Arrakis/ThirdParty/glslang/glslang.KhronosGroup.github"]
+	path = Arrakis/ThirdParty/glslang/glslang.KhronosGroup.github
+	url = https://github.com/KhronosGroup/glslang.git
