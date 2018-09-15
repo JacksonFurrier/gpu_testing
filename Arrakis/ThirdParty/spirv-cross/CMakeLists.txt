@@ -1,4 +1,6 @@
-set(CMAKE_CXX_FLAGS "-w") # disable warnings from third party
+if(NOT ARRAKIS_DebugCMake)
+    set(CMAKE_CXX_FLAGS "-w") # disable warnings from third party
+endif()
 add_definitions(-DSPIRV_CROSS_EXCEPTIONS_TO_ASSERTIONS=1)
 
 add_subdirectory(SPIRV-Cross-e14bf77b1ac99943aa27c6b9f6446ea2c4a824f7 EXCLUDE_FROM_ALL)
