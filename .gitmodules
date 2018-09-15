@@ -1,3 +1,6 @@
 [submodule "Arrakis/ThirdParty/Catch2/Catch2.cathorg.github"]
 	path = Arrakis/ThirdParty/Catch2/Catch2.cathorg.github
 	url = https://github.com/catchorg/Catch2.git
+[submodule "Arrakis/ThirdParty/glm/glm.g-truc.github"]
+	path = Arrakis/ThirdParty/glm/glm.g-truc.github
+	url = https://github.com/g-truc/glm.git
