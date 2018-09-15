@@ -6,11 +6,11 @@ function(arrakis_target_generate_sources Target GENERATE SPVFile HPPFile HPPReso
         DEPENDS ThirdParty-glslangValidator
         COMMENT "Generate ${SPVFile} file."
         VERBATIM)
-    get_target_property(spirvCrossExec ThirdParty-spirv-cross IMPORTED_LOCATION)
+    get_target_property(spirvCrossExec ThirdParty-SPIRV-Cross IMPORTED_LOCATION)
     add_custom_command(OUTPUT "${HPPFile}" "${HPPResourcesFile}"
         COMMAND "${spirvCrossExec}" --cpp --output "${HPPFile}" "${CMAKE_CURRENT_BINARY_DIR}/${SPVFile}"
         MAIN_DEPENDENCY "${CMAKE_CURRENT_BINARY_DIR}/${SPVFile}"
-        DEPENDS ThirdParty-spirv-cross
+        DEPENDS ThirdParty-SPIRV-Cross
         COMMENT "Generate ${HPPFile}, ${HPPResourcesFile} files."
         VERBATIM)
     add_custom_target("GeneratedFrom${ShaderFile}"

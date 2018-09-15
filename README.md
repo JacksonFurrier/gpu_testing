@@ -17,7 +17,7 @@ The repo of newer done, in all of its highness.
 * [clang](http://releases.llvm.org) ^6.0.0
 * [ninja](https://ninja-build.org/) ^1.8.2
 * access right to [Zeno Vision Limited / Arrakis](https://gitlab.com/ZenoVisionLimited/Arrakis) repository
-* access right to [Zeno Vision Limited / ArrakisThirdParty](https://gitlab.com/ZenoVisionLimited/ArrakisThirdParty) repository
+* access right to [Zeno Vision Limited / SPIRV-Cross](git@gitlab.com:ZenoVisionLimited/spirv-cross.git) repository
 
 ## Setting up
 
