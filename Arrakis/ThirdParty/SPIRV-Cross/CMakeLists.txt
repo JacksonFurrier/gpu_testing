@@ -1,7 +1,9 @@
 if(NOT ARRAKIS_DebugCMake)
     set(CMAKE_CXX_FLAGS "-w") # disable warnings from third party
 endif()
+
 add_definitions(-DSPIRV_CROSS_EXCEPTIONS_TO_ASSERTIONS=1)
+set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
 
 add_subdirectory("SPIRV-Cross.ZenoVisionLimited.gitlab" EXCLUDE_FROM_ALL)
 

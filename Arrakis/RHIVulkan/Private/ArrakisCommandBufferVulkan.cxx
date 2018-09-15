@@ -1,5 +1,6 @@
 #include "RHIVulkan/Public/ArrakisCommandBufferVulkan.h"
 
+#include <algorithm>
 #include <vector>
 
 #include "RHIVulkan/Public/ArrakisBufferVulkan.h"

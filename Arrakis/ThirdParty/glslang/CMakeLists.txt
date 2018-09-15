@@ -5,6 +5,7 @@ if(NOT ARRAKIS_DebugCMake)
 endif()
 
 set(BUILD_SHARED_LIBS OFF)
+set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
 
 set(ARRAKIS_MESSAGE_QUIET ON) # We dont care about much of third party messages
 
