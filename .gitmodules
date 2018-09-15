@@ -7,3 +7,6 @@
 [submodule "Arrakis/ThirdParty/glslang/glslang.KhronosGroup.github"]
 	path = Arrakis/ThirdParty/glslang/glslang.KhronosGroup.github
 	url = https://github.com/KhronosGroup/glslang.git
+[submodule "Arrakis/ThirdParty/Vulkan-Headers/Vulkan-Headers.KhronosGroup.github"]
+	path = Arrakis/ThirdParty/Vulkan-Headers/Vulkan-Headers.KhronosGroup.github
+	url = https://github.com/KhronosGroup/Vulkan-Headers.git
