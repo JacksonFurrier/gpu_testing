@@ -25,7 +25,7 @@ add_subdirectory(ThirdParty/Catch2)
 add_subdirectory(ThirdParty/glm)
 add_subdirectory(ThirdParty/glslang)
 add_subdirectory(ThirdParty/sdl2)
-add_subdirectory(ThirdParty/spirv-cross)
+add_subdirectory(ThirdParty/SPIRV-Cross)
 add_subdirectory(ThirdParty/Vulkan-Headers)
 
 # third parties must precede dependencies
