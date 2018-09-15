@@ -234,12 +234,17 @@ ArrakisCommandBuffer* ArrakisDynamicRHIVulkan::RHICreateCommandBuffer(ArrakisCom
 }
 
 static void FreeVulkanDynamicLibrary(void* vulkanModule) {
+#ifdef ARRAKIS_WINDOWS
     if (vulkanModule != nullptr) {
         ::FreeLibrary(static_cast<HMODULE>(vulkanModule));
     }
+#else
+    throw "Unsupported";
+#endif
 }
 
 static void LoadBaseVulkanFunctions(void* vulkanModule) {
+#ifdef ARRAKIS_WINDOWS
     vkEnumerateInstanceExtensionProperties =
       reinterpret_cast<PFN_vkEnumerateInstanceExtensionProperties>(GetProcAddress(
         static_cast<HMODULE>(vulkanModule), "vkEnumerateInstanceExtensionProperties"));
@@ -251,6 +256,9 @@ static void LoadBaseVulkanFunctions(void* vulkanModule) {
       GetProcAddress(static_cast<HMODULE>(vulkanModule), "vkGetInstanceProcAddr"));
     vkGetDeviceProcAddr = reinterpret_cast<PFN_vkGetDeviceProcAddr>(
       GetProcAddress(static_cast<HMODULE>(vulkanModule), "vkGetDeviceProcAddr"));
+#else
+    throw "Unsupported";
+#endif      
 }
 
 static void* LoadVulkanDynamicLibrary() {

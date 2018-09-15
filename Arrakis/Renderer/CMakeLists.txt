@@ -36,7 +36,11 @@ target_link_libraries(ArrakisRenderer
         ArrakisRHI
     PRIVATE
         ArrakisShaders
-        #ThirdParty-dcmtk
     )
 
 arrakis_generate_and_apply_export_header(ArrakisRenderer)
+
+
+if("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
+    target_link_libraries(ArrakisRenderer PRIVATE "stdc++fs")
+endif()
