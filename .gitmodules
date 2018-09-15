@@ -1,0 +1,15 @@
+[submodule "Arrakis/ThirdParty/Catch2/Catch2.cathorg.github"]
+	path = Arrakis/ThirdParty/Catch2/Catch2.cathorg.github
+	url = https://github.com/catchorg/Catch2.git
+[submodule "Arrakis/ThirdParty/glm/glm.g-truc.github"]
+	path = Arrakis/ThirdParty/glm/glm.g-truc.github
+	url = https://github.com/g-truc/glm.git
+[submodule "Arrakis/ThirdParty/glslang/glslang.KhronosGroup.github"]
+	path = Arrakis/ThirdParty/glslang/glslang.KhronosGroup.github
+	url = https://github.com/KhronosGroup/glslang.git
+[submodule "Arrakis/ThirdParty/Vulkan-Headers/Vulkan-Headers.KhronosGroup.github"]
+	path = Arrakis/ThirdParty/Vulkan-Headers/Vulkan-Headers.KhronosGroup.github
+	url = https://github.com/KhronosGroup/Vulkan-Headers.git
+[submodule "Arrakis/ThirdParty/SPIRV-Cross/SPIRV-Cross.ZenoVisionLimited.gitlab"]
+	path = Arrakis/ThirdParty/SPIRV-Cross/SPIRV-Cross.ZenoVisionLimited.gitlab
+	url = git@gitlab.com:ZenoVisionLimited/spirv-cross.git

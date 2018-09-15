@@ -10,6 +10,7 @@ Thumbs.db
 
 .clang_complete
 *.sublime-*
+*.code-workspace
 
 __pycache__
 *.pyc

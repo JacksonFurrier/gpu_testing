@@ -1,3 +1,5 @@
+# TODO:MP apply ThirdParty flags and defines on this directory
+
 if(NOT ARRAKIS_DebugCMake)
     set(CMAKE_CXX_FLAGS "-w") # disable warnings from third party
 endif()
@@ -6,7 +8,7 @@ set(BUILD_SHARED_LIBS OFF)
 
 set(ARRAKIS_MESSAGE_QUIET ON) # We dont care about much of third party messages
 
-add_subdirectory(glslang-vulkan-1.1-rc9 EXCLUDE_FROM_ALL)
+add_subdirectory("glslang.KhronosGroup.github" EXCLUDE_FROM_ALL)
 
 set(ARRAKIS_MESSAGE_QUIET OFF)
 

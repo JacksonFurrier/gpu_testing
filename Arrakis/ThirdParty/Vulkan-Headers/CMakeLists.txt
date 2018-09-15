@@ -1,0 +1,7 @@
+add_library(ThirdParty-Vulkan-Headers INTERFACE)
+
+target_link_libraries(ThirdParty-Vulkan-Headers 
+    INTERFACE ThirPartyConfig)
+
+target_include_directories(ThirdParty-Vulkan-Headers
+    INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/Vulkan-Headers.KhronosGroup.github/include")
