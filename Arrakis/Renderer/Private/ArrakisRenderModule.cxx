@@ -81,8 +81,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
                                             aData.mMeshManager->GetMeshBuffer(i));
           }
           //vContext->RHIDrawTriangleList(aData.mMeshManager);
-          vContext->RHIResizeAllTransientBuffers(vCommandBuffer,
-                                                 256);  // TODO : use events for it laters!
+          //vContext->RHIResizeAllTransientBuffers(vCommandBuffer, 256);  // TODO : use events for it laters!
 
           vContext->RHIEndFrame();
       },

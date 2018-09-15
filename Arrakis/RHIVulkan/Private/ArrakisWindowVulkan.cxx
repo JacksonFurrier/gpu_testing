@@ -1,6 +1,8 @@
 #include "RHIVulkan/Public/ArrakisWindowVulkan.h"
 
+#include <cstdio>
 #include <iostream>
+#include <string>
 
 #include "SDL.h"
 #include "SDL_vulkan.h"
@@ -9,24 +11,22 @@ ArrakisWindowVulkan::ArrakisWindowVulkan(const char* aName, uint32_t aWidth, uin
   : ArrakisWindow(aName, aWidth, aHeight) {
     InitWindow(aName, aWidth, aHeight);
     uint32_t vExtensionCount;
-    SDL_Vulkan_GetInstanceExtensions(static_cast<SDL_Window*>(mWindowHandle), &vExtensionCount,
-                                     nullptr);
+    SDL_Vulkan_GetInstanceExtensions(mWindowHandle, &vExtensionCount, nullptr);
     mExtensions.resize(vExtensionCount);
-    SDL_Vulkan_GetInstanceExtensions(static_cast<SDL_Window*>(mWindowHandle), &vExtensionCount,
-                                     mExtensions.data());
+    SDL_Vulkan_GetInstanceExtensions(mWindowHandle, &vExtensionCount, mExtensions.data());
 }
 
 ArrakisWindowVulkan::~ArrakisWindowVulkan() {
     if (mSurface != VK_NULL_HANDLE) {
         vkDestroySurfaceKHR(mInstance, mSurface, nullptr);
     }
-    SDL_DestroyWindow(static_cast<SDL_Window*>(mWindowHandle));
+    SDL_DestroyWindow(mWindowHandle);
     SDL_Quit();
 }
 
 void ArrakisWindowVulkan::CreateSurface(VkInstance aInstance) {
     mInstance = aInstance;
-    SDL_Vulkan_CreateSurface(static_cast<SDL_Window*>(mWindowHandle), aInstance, &mSurface);
+    SDL_Vulkan_CreateSurface(mWindowHandle, aInstance, &mSurface);
 }
 
 void ArrakisWindowVulkan::InitWindow(const char* aName, uint32_t aWidth,
@@ -58,6 +58,22 @@ bool ArrakisWindowVulkan::HandleEvents() {
     while (SDL_PollEvent(&e) != 0) {
         if (e.type == SDL_QUIT) {
             return true;
+        }
+        else if (e.type == SDL_KEYDOWN) {
+            if (e.key.keysym.sym == SDLK_PRINTSCREEN) {
+                //TODO this does not work, probably because of the vulkan surface
+                std::string vFilename = "screenshot.bmp";
+                SDL_vulkanSurface* vVulkanSurface = &mSurface;
+                SDL_Surface* vSurface = SDL_GetWindowSurface(mWindowHandle);
+                if (int retcode = SDL_SaveBMP(vSurface, vFilename.c_str()); retcode == 0) {
+                    std::puts(("Screenshot has been taken to: '" + vFilename + "'\n").c_str());
+                }
+                else {
+                    std::puts(
+                      ("Failed to take screenshot, error code: " + std::to_string(retcode) + "\n")
+                        .c_str());
+                }
+            }
         }
     }
     return false;

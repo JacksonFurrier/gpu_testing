@@ -44,7 +44,7 @@ void ArrakisRenderer::SetupUp() {
     vTestVert->getObjectData()->UploadType<ArrakisModelData>(&d, 1);
 
     vTestVert->getSceneData()->CreateForType<ArrakisSceneData>(1);
-    AML::vec3 campos = AML::vec3(0, 1, -1);
+    AML::vec3 campos = AML::vec3(1, 1, -1);
     AML::mat4 mView =
       AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f)
       * AML::LookAt(campos, AML::vec3(0.5f), AML::vec3(0, 1, 0), AML::vec3(0, 0, 1));
@@ -70,8 +70,9 @@ void ArrakisRenderer::SetupUp() {
     vTestFrag->getParamBlock()->UploadType<TestFragResources::param_block>(&vParamBlock, 1);
 
     std::vector<TestFragResources::PointLight> vPointLights{
-      {AML::vec4(0, 1, -1, 1), AML::vec4(1, 1, 1, 0)}};
+      {AML::vec4(0, 1, -1, 1), AML::vec4(1, 0.95, 0.7, 0) * 4}};
     AML::uvec4 vLightConfig;
+    vLightConfig.x = vPointLights.size();
     //TODO do this better
     std::vector<uint8_t> vSerializedLights(
       sizeof(vLightConfig) + vPointLights.size() * sizeof(TestFragResources::PointLight));
@@ -101,7 +102,7 @@ void ArrakisRenderer::StartJobs() {
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     mVolumeData.LoadBunny();
-    mVolumeData.Map([](auto val) { return 100 * val; });
+    //mVolumeData.Map([](auto val) { return 100 * val; });
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
     mVolumeData.GenerateNTree(vTransfer, 0.01);

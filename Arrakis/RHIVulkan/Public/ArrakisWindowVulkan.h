@@ -2,6 +2,8 @@
 
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
+struct SDL_Window;
+
 class ArrakisWindowVulkan final : public ArrakisWindow
 {
   public:
@@ -21,7 +23,7 @@ class ArrakisWindowVulkan final : public ArrakisWindow
     void InitWindow(const char* aName, uint32_t aWidth, uint32_t aHeight) override;
 
   private:
-    void* mWindowHandle;
+    SDL_Window* mWindowHandle;
     VkSurfaceKHR mSurface = VK_NULL_HANDLE;
 
     VkInstance mInstance;
