@@ -108,6 +108,7 @@ class ARRAKISRHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 
   protected:
     void* mInstance;
+    void* mVulkanModule;
 
     std::vector<std::string> mInstanceExtensions;
     std::vector<std::string> mInstanceLayers;

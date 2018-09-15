@@ -21,7 +21,6 @@ add_library(ArrakisRHIVulkan
     Private/ArrakisRenderPassVulkan.cxx
     Private/ArrakisRenderPassVulkan.h
     Private/ArrakisRHIContextVulkan.cxx
-    Private/ArrakisRHIVulkan.cxx
     Private/ArrakisRHIVulkanPrivate.h
     Private/ArrakisShaderStageInfoVulkan.cxx
     Private/ArrakisWindowVulkan.cxx
@@ -40,7 +39,6 @@ add_library(ArrakisRHIVulkan
     Public/ArrakisPipelineVulkan.h
     Public/ArrakisRenderContextVulkan.h
     Public/ArrakisRHIContextVulkan.h
-    Public/ArrakisRHIVulkan.h
     Public/ArrakisShaderStageInfoVulkan.h
     Public/ArrakisWindowVulkan.h
     Public/ArrakisGPUAllocatorVulkan.h
