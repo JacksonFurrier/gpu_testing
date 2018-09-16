@@ -6,7 +6,7 @@ message(STATUS "ARRAKIS_BuildLibsAsShared: ${ARRAKIS_BuildLibsAsShared}")
 
 add_library(ArrakisConfig INTERFACE)
 
-target_link_libraries(ArrakisConfig INTERFACE CommonConfig)
+target_link_libraries(ArrakisConfig INTERFACE Config.Common)
 
 target_include_directories(ArrakisConfig INTERFACE 
     ${PROJECT_SOURCE_DIR}
@@ -15,6 +15,9 @@ target_include_directories(ArrakisConfig INTERFACE
 
 target_compile_options(ArrakisConfig INTERFACE
     "${OS_DEPENDENT_PREFIX}-Wno-c++98-compat"
+    )
+
+target_compile_options(ArrakisConfig INTERFACE
     "${OS_DEPENDENT_PREFIX}-w" # TODO: this is temporary
     #"${OS_DEPENDENT_PREFIX}-Wall" later we should enable this
     #"${OS_DEPENDENT_PREFIX}-Werror" later we should enable this
@@ -42,7 +45,7 @@ target_compile_definitions(ArrakisConfig INTERFACE
 
 add_library(ThirPartyConfig INTERFACE)
 
-target_link_libraries(ThirPartyConfig INTERFACE CommonConfig)
+target_link_libraries(ThirPartyConfig INTERFACE Config.Common)
 
 ###
 ###

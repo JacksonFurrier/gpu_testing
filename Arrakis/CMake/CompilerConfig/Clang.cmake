@@ -1,4 +1,4 @@
-add_library(CommonConfig INTERFACE)
+add_library(Config.Common INTERFACE)
 
 
 set(OS_DEPENDENT_PREFIX "")
@@ -7,14 +7,13 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL Windows)
 endif()
 
 
-target_compile_options(CommonConfig INTERFACE 
+target_compile_options(Config.Common INTERFACE 
     "${OS_DEPENDENT_PREFIX}-std=c++17"
     "${OS_DEPENDENT_PREFIX}-fcolor-diagnostics"
-    "-ferror-limit=10" #something is wrong with this, does not need prefix
+    #"-ferror-limit=10" #something is wrong with this, does not need prefix
     )
 
-target_compile_definitions(CommonConfig INTERFACE
-    "_DEBUG"
+target_compile_definitions(Config.Common INTERFACE
     "UNICODE"
     "_UNICODE"
     )
@@ -22,4 +21,29 @@ target_compile_definitions(CommonConfig INTERFACE
 ###
 ###
 
-#add_library()
+add_library(Config.Debug INTERFACE)
+# TODO: replace MSDN flags
+target_compile_definitions(Config.Debug INTERFACE
+    "_DEBUG"
+    "NDEBUG"
+    )
+
+###
+###
+
+add_library(Config.Release INTERFACE)
+# TODO: replace MSDN flags
+
+###
+
+add_library(Config.ASAN INTERFACE)
+
+target_compile_options(Config.ASAN INTERFACE 
+    "${OS_DEPENDENT_PREFIX}-std=c++17"
+    "${OS_DEPENDENT_PREFIX}-fsanitize=address"
+    )
+
+target_link_libraries(Config.ASAN INTERFACE
+    "${OS_DEPENDENT_PREFIX}-fsanitize=address"
+    "${OS_DEPENDENT_PREFIX}-fno-omit-frame-pointer"
+    )
