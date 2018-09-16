@@ -34,5 +34,8 @@ NOTE: @mate.pek has a TEMPLATE which can be easily clonned. This case one can st
 REMARK: The private ssh key should end with 1 enter (not 2 or zero) AND can't be protected. (It is possibly a gitlab bug.)
 REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at least a Reporter for SPIRV-Cross.
 
+Set [runner job timeout](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/17221).
+Once: Set the project's timeout to a big number because our runner aren't works on the weekend and at night. (for now)
+
 ## Notes:
 It seems it requires around a hundred MB RAM

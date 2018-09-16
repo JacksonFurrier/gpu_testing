@@ -9,7 +9,7 @@ namespace Arrakis
 {
 namespace internal
 {
-class ARRAKISCORE_EXPORT ErrorBase : public std::exception
+class ARRAKIS_CORE_EXPORT ErrorBase : public std::exception
 {
     const char* mMessage;
     const char* mFile;
@@ -34,7 +34,7 @@ class ARRAKISCORE_EXPORT ErrorBase : public std::exception
 }  // namespace internal
 
 template <typename SpecialErrorCodeType>
-class[[nodiscard]] GeneralError final : public internal::ErrorBase {
+class [[nodiscard]] GeneralError final : public internal::ErrorBase {
     static_assert(std::is_enum<SpecialErrorCodeType>::value, "Should be an enum!");
     SpecialErrorCodeType mErrorCode;
 
@@ -59,7 +59,7 @@ class[[nodiscard]] GeneralError final : public internal::ErrorBase {
 };
 
 template <>
-class ARRAKISCORE_EXPORT[[nodiscard]] GeneralError<void> final : public internal::ErrorBase {
+class ARRAKIS_CORE_EXPORT [[nodiscard]] GeneralError<void> final : public internal::ErrorBase {
   public:
     GeneralError(GeneralError && other, const char* file, uint32_t line) noexcept
       : ErrorBase(std::move(other), file, line) {}

@@ -1,6 +1,15 @@
 #pragma once
 
-#include <optional>
+#ifndef ARRAKIS_MACOS
+#    include <optional>
+#else
+#    include <experimental/optional>
+namespace std
+{
+using experimental::optional;
+}
+#endif
+
 #include <tuple>
 
 #include "Common/Language.h"
@@ -30,19 +39,19 @@ class ResultBase
   public:
     const ErrorType& getError() const& {
         if (mError == nullptr)
-            throw std::exception("unexpected");
+            throw std::exception();
         return *reinterpret_cast<const ErrorType*>(mError.get());
     }
 
     ErrorType& getError() & {
         if (mError == nullptr)
-            throw std::exception("unexpected");
+            throw std::exception();
         return *reinterpret_cast<ErrorType*>(mError.get());
     }
 
     ErrorType&& getError() && {
         if (mError == nullptr)
-            throw std::exception("unexpected");
+            throw std::exception();
         return std::move(*reinterpret_cast<ErrorType*>(mError.get()));
     }
 
@@ -78,41 +87,43 @@ class GeneralResult : public internal::ResultBase<ErrorType>
 
     GeneralResult& operator=(std::tuple<ResultTypes...>&& tup) /*TODO noexcept*/ {
         mResults.emplace(std::move(tup));
-        mError.reset();
+        this->mError.reset();
         return *this;
     }
 
     GeneralResult& operator=(ErrorType&& error) {
+#ifndef ARRAKIS_MACOS
         mResults.reset();
-        mError = makeUnique<ErrorType>(std::move(error));
+#endif
+        this->mError = makeUnique<ErrorType>(std::move(error));
         return *this;
     }
 
-    const std::tuple<ResultTypes...>& operator*() const& { return mResult.value(); }
+    const std::tuple<ResultTypes...>& operator*() const& { return *mResults; }
 
-    std::tuple<ResultTypes...>& operator*() & { return mResult.value(); }
+    std::tuple<ResultTypes...>& operator*() & { return *mResults; }
 
-    std::tuple<ResultTypes...>&& operator*() && { return std::move(mResult.value()); }
+    std::tuple<ResultTypes...>&& operator*() && { return std::move(*mResults); }
 
     template <size_t I>
     const typename std::tuple_element<I, std::tuple<ResultTypes...>>::type& get() const& {
-        if (isError())
-            throw getError();
-        return std::get<I>(mResults.value());
+        if (this->isError())
+            throw this->getError();
+        return std::get<I>(*mResults);
     }
 
     template <size_t I>
     typename std::tuple_element<I, std::tuple<ResultTypes...>>::type& get() & {
-        if (isError())
-            throw getError();
-        return std::get<I>(mResults.value());
+        if (this->isError())
+            throw this->getError();
+        return std::get<I>(*mResults);
     }
 
     template <size_t I>
     typename std::tuple_element<I, std::tuple<ResultTypes...>>::type&& get() && {
-        if (isError())
-            throw getError();
-        return std::get<I>(std::move(mResults.value()));
+        if (this->isError())
+            throw this->getError();
+        return std::get<I>(std::move(*mResults));
     }
 };
 
@@ -134,38 +145,40 @@ class GeneralResult<ErrorType, ResultType> : public internal::ResultBase<ErrorTy
 
     GeneralResult& operator=(ResultType&& val) /*TODO: noexcept*/ {
         mResult.emplace(std::move(val));
-        mError.reset();
+        this->mError.reset();
         return *this;
     }
 
     GeneralResult& operator=(ErrorType&& error) {
+#ifndef ARRAKIS_MACOS
         mResult.reset();
-        mError = makeUnique<ErrorType>(std::move(error));
+#endif
+        this->mError = makeUnique<ErrorType>(std::move(error));
         return *this;
     }
 
-    const ResultType& operator*() const& { return mResult.value(); }
+    const ResultType& operator*() const& { return *mResult; }
 
-    ResultType& operator*() & { return mResult.value(); }
+    ResultType& operator*() & { return *mResult; }
 
-    ResultType&& operator*() && { return std::move(mResult.value()); }
+    ResultType&& operator*() && { return std::move(*mResult); }
 
     const ResultType& get() const& {
-        if (isError())
-            throw getError();
-        return mResult.value();
+        if (this->isError())
+            throw this->getError();
+        return *mResult;
     }
 
     ResultType& get() & {
-        if (isError())
-            throw getError();
-        return mResult.value();
+        if (this->isError())
+            throw this->getError();
+        return *mResult;
     }
 
     ResultType&& get() && {
-        if (isError())
-            throw getError();
-        return mResult.value();
+        if (this->isError())
+            throw this->getError();
+        return *mResult;
     }
 };
 
@@ -183,12 +196,12 @@ class GeneralResult<ErrorType> : public internal::ResultBase<ErrorType>
       : internal::ResultBase<ErrorType>(makeUnique<ErrorType>(std::move(error))) {}
 
     GeneralResult& operator=(GeneralResult&& res) {
-        mError = std::move(res.mError);
+        this->mError = std::move(res.mError);
         return *this;
     }
 
     GeneralResult& operator=(ErrorType&& error) {
-        mError = makeUnique<ErrorType>(std::move(error));
+        this->mError = makeUnique<ErrorType>(std::move(error));
         return *this;
     }
 };
