@@ -13,3 +13,5 @@ option(ARRAKIS_UseLLVMLinker "Use LLVM linker instead of MSVC linker. (Requires:
 option(ARRAKIS_DebugCMake "Enable CMake debugging" OFF)
 
 option(ARRAKIS_BuildLibsAsShared "Libraries are building as static(OFF) or shared(ON)" ON)
+
+option(ARRAKIS_TreatWarningAsError "(Common/Diagnistic.h)we want to get rid of the warnings. We cant do it once. This is a helper option. Set ON for warning elimination." OFF)
