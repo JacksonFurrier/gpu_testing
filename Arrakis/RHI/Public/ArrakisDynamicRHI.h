@@ -10,7 +10,7 @@
 #include "RHI/Public/ArrakisShaderTransformed.h"
 
 //Interface
-class ARRAKISRHI_NO_EXPORT ArrakisComputeContext
+class ARRAKIS_RHI_NO_EXPORT ArrakisComputeContext
 {
   public:
     virtual ~ArrakisComputeContext() = default;
@@ -130,7 +130,7 @@ class ArrakisPipelineLayout;
 class ArrakisShaderTransformed;
 
 //Huge interface
-class ARRAKISRHI_EXPORT ArrakisDynamicRHI
+class ARRAKIS_RHI_EXPORT ArrakisDynamicRHI
 {
   public:
     virtual ~ArrakisDynamicRHI() {}

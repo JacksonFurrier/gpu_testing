@@ -10,7 +10,7 @@ class ArrakisRenderContext;
 class ArrakisWindow;
 
 //same as glfw context and mix-in parallel primitives and functionality
-class ARRAKISRHI_EXPORT ArrakisRHIContext
+class ARRAKIS_RHI_EXPORT ArrakisRHIContext
 {
   public:
     ArrakisRHIContext();

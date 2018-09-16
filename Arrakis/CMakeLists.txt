@@ -9,14 +9,14 @@ project(Arrakis
 	)
 
 
-include(BuildOption) # must precede BuildConfig
+include(Arrakis.BuildOption) # must precede Toolchain
 
 include(ArrakisFunctions)
 arrakis_include_user_cmake_file() # must precede Toolchain
 
 include(Toolchain) # must precede LANGUAGES: thats why project(... LANGUAGES NONE)
 
-include(ArrakisConfig)
+include(Arrakis.Config)
 
 enable_testing()
 

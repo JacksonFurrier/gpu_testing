@@ -1,7 +1,7 @@
 #pragma once
 
-#include <vector>
 #include <string>
+#include <vector>
 
 #include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHIVulkan/export.h"
@@ -14,7 +14,7 @@ class ArrakisDeviceVulkan;
 class ArrakisQueueVulkan;
 class ArrakisWindow;
 
-class ARRAKISRHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
+class ARRAKIS_RHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 {
   public:
     ArrakisDynamicRHIVulkan();

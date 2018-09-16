@@ -11,10 +11,10 @@
 class ArrakisDynamicRHI;
 class ArrakisRHIContext;
 
-extern ARRAKISRENDERER_EXPORT void StartRenderJobs(ArrakisRHIContext* aContext);
-extern ARRAKISRENDERER_EXPORT void QuitRenderJobs();
+extern ARRAKIS_RENDERER_EXPORT void StartRenderJobs(ArrakisRHIContext* aContext);
+extern ARRAKIS_RENDERER_EXPORT void QuitRenderJobs();
 
-class ARRAKISRENDERER_EXPORT ArrakisRenderer
+class ARRAKIS_RENDERER_EXPORT ArrakisRenderer
 {
   public:
     ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext);

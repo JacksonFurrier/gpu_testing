@@ -15,11 +15,11 @@ set_target_properties(spirv-cross
         RUNTIME_OUTPUT_NAME "${EXEC_NAME}"
     )
 
-add_executable(ThirdParty-SPIRV-Cross IMPORTED GLOBAL)
+add_executable(ThirdParty.SPIRV-Cross IMPORTED GLOBAL)
 
-add_dependencies(ThirdParty-SPIRV-Cross spirv-cross)
+add_dependencies(ThirdParty.SPIRV-Cross spirv-cross)
 
-set_target_properties(ThirdParty-SPIRV-Cross 
+set_target_properties(ThirdParty.SPIRV-Cross 
     PROPERTIES 
         IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/${EXEC_NAME}${CMAKE_EXECUTABLE_SUFFIX}"
     )

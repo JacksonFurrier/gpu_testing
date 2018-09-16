@@ -1,7 +1,7 @@
 #pragma once
 #include "RHI/export.h"
 
-class ARRAKISRHI_EXPORT ArrakisFrameGraphResource
+class ARRAKIS_RHI_EXPORT ArrakisFrameGraphResource
 {
   public:
     ArrakisFrameGraphResource();

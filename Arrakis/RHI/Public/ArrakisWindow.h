@@ -5,7 +5,7 @@
 #include "RHI/export.h"
 
 class ArrakisRHIContext;
-class ARRAKISRHI_EXPORT ArrakisWindow
+class ARRAKIS_RHI_EXPORT ArrakisWindow
 {
   public:
     ArrakisWindow();

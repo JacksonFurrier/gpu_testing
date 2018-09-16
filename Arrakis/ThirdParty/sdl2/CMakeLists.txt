@@ -1,10 +1,10 @@
 if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
 
-    add_library(ThirdParty-SDL2 STATIC IMPORTED GLOBAL)
+    add_library(ThirdParty.SDL2 STATIC IMPORTED GLOBAL)
 
-    set_target_properties(ThirdParty-SDL2 PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.lib")
+    set_target_properties(ThirdParty.SDL2 PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.lib")
 
-    target_include_directories(ThirdParty-SDL2 INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
+    target_include_directories(ThirdParty.SDL2 INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
 
     add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/SDL2.dll"
         COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.dll" "${CMAKE_BINARY_DIR}/SDL2.dll"
@@ -12,11 +12,11 @@ if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
         COMMENT "Copying SDL2.dll"
         )
 
-    add_custom_target(ThirdParty-SDL2-Copy
+    add_custom_target(ThirdParty.SDL2-Copy
         DEPENDS "${CMAKE_BINARY_DIR}/SDL2.dll"
         )
 
-    add_dependencies(ThirdParty-SDL2 ThirdParty-SDL2-Copy)
+    add_dependencies(ThirdParty.SDL2 ThirdParty.SDL2-Copy)
 
 elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
 
@@ -33,8 +33,8 @@ elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
     if(NOT EXISTS "${ARRAKIS_SDL2_LIB_DIR}/libSDL2.so" || NOT EXISTS "${ARRAKIS_SDL2_INCLUDE_DIR}/SDL.h")
         message(WARNING "!!! Warning: Couldn't find SDL2, but it is faked for building. !!!")
     else()
-        add_library(ThirdParty-SDL2 STATIC IMPORTED GLOBAL)
-        set_target_properties(ThirdParty-SDL2 PROPERTIES
+        add_library(ThirdParty.SDL2 STATIC IMPORTED GLOBAL)
+        set_target_properties(ThirdParty.SDL2 PROPERTIES
             INTERFACE_INCLUDE_DIRECTORIES "/usr/include/SDL2"
             IMPORTED_LOCATION "/usr/lib/x86_64-linux-gnu/libSDL2.so"
             )
@@ -43,9 +43,9 @@ elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
 else()
 
     message(WARNING "!!! Warning: SDL2 doesnt really work on MACOS, it is just faked for build reasons !!!")
-    add_library(ThirdParty-SDL2
+    add_library(ThirdParty.SDL2
         Fake-SDL2/Fake-SDL2-lib.cxx
     )
-    target_include_directories(ThirdParty-SDL2 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
+    target_include_directories(ThirdParty.SDL2 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
     
 endif()

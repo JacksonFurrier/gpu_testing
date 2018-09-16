@@ -1,6 +1,6 @@
-add_library(ThirdParty-catch2 INTERFACE)
+add_library(ThirdParty.Catch2 INTERFACE)
 
-target_link_libraries(ThirdParty-catch2 INTERFACE ThirPartyConfig)
+target_link_libraries(ThirdParty.Catch2 INTERFACE ThirParty.Config)
 
-target_include_directories(ThirdParty-catch2 
+target_include_directories(ThirdParty.Catch2 
     INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/Catch2.cathorg.github/single_include")
