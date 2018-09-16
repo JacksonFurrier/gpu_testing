@@ -8,9 +8,11 @@
 #include <sstream>
 #include <string>
 
-#include <experimental/filesystem>
+#ifndef ARRAKIS_MACOS
+#    include <experimental/filesystem>
 
 namespace fs = std::experimental::filesystem;
+#endif
 
 #include "Renderer/Public/ArrakisShaderTypes.h"
 // #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
@@ -70,6 +72,7 @@ void ArrakisVolumeData::LoadEmpty(const AML::uvec3& aDim) {
 }
 
 void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername) {
+#ifndef ARRAKIS_MACOS
     std::vector<std::string> vFilenames;
     for (auto& p : fs::directory_iterator(aFoldername)) {
         std::stringstream vStringStream;
@@ -77,6 +80,9 @@ void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername) {
         vFilenames.push_back(std::string(vStringStream.str()));
     }
     LoadFromFiles(vFilenames);
+#else
+    throw "Usupported";
+#endif
 }
 
 void ArrakisVolumeData::Load(const ArrakisVolueConfig& aConfig, const std::string& aName) {
