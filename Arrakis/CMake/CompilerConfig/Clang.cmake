@@ -6,6 +6,7 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL Windows)
     set(OS_DEPENDENT_PREFIX "SHELL:-Xclang ")
 endif()
 
+
 target_compile_options(CommonConfig INTERFACE 
     "${OS_DEPENDENT_PREFIX}-std=c++17"
     "${OS_DEPENDENT_PREFIX}-fcolor-diagnostics"
@@ -17,3 +18,8 @@ target_compile_definitions(CommonConfig INTERFACE
     "UNICODE"
     "_UNICODE"
     )
+
+###
+###
+
+#add_library()

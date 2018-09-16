@@ -4,12 +4,6 @@ message(STATUS "ARRAKIS_BuildLibsAsShared: ${ARRAKIS_BuildLibsAsShared}")
 ###
 ###
 
-include("Config/${CMAKE_CXX_COMILER_ID}")
-# Previous line included OS_DEPENDENT_PREFIX. Now we have to use it.
-
-###
-###
-
 add_library(ArrakisConfig INTERFACE)
 
 target_link_libraries(ArrakisConfig INTERFACE CommonConfig)
