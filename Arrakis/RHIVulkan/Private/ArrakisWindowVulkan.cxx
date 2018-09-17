@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <iostream>
+#include <map>
 #include <string>
 
 #include "SDL.h"
@@ -55,11 +56,23 @@ uint32_t ArrakisWindowVulkan::GetRequiredExtensionCount() const {
 
 bool ArrakisWindowVulkan::HandleEvents(std::shared_ptr<TmpSharedData> aData) {
     SDL_Event e;
+    std::map<int, uint32_t*> mMouseKeyMap{{SDL_BUTTON_LEFT, &mButtonStates.mLeftMouseButton},
+                                          {SDL_BUTTON_RIGHT, &mButtonStates.mRightMouseButton},
+                                          {SDL_BUTTON_MIDDLE, &mButtonStates.mMiddleMouseButton}};
+    std::map<int, uint32_t*> mKeyboardKeyMap{{SDLK_1, &mButtonStates.mButton_1},
+                                             {SDLK_2, &mButtonStates.mButton_2},
+                                             {SDLK_3, &mButtonStates.mButton_3},
+                                             {SDLK_LSHIFT, &mButtonStates.mButton_lshift},
+                                             {SDLK_LCTRL, &mButtonStates.mButton_lctrl}};
+    //mKeyMap[SDL_BUTTON_LEFT] = &mButtonStates.mLeftMouseButton;
     while (SDL_PollEvent(&e) != 0) {
         if (e.type == SDL_QUIT) {
             return true;
         }
         else if (e.type == SDL_KEYDOWN) {
+            if (auto itr = mKeyboardKeyMap.find(e.key.keysym.sym); itr != mKeyboardKeyMap.end()) {
+                *itr->second = 1;
+            }
             if (e.key.keysym.sym == SDLK_PRINTSCREEN) {
                 //TODO this does not work, probably because of the vulkan surface
                 std::string vFilename = "screenshot.bmp";
@@ -83,26 +96,19 @@ bool ArrakisWindowVulkan::HandleEvents(std::shared_ptr<TmpSharedData> aData) {
                   SharedEventQueue::Feature::TOGGLE_ROTATE, mButtonStates});
             }
         }
+        else if (e.type == SDL_KEYUP) {
+            if (auto itr = mKeyboardKeyMap.find(e.key.keysym.sym); itr != mKeyboardKeyMap.end()) {
+                *itr->second = 0;
+            }
+        }
         else if (e.type == SDL_MOUSEBUTTONDOWN) {
-            if (e.button.button == SDL_BUTTON_LEFT) {
-                mButtonStates.mLeftMouseButton = 1;
-            }
-            else if (e.button.button == SDL_BUTTON_RIGHT) {
-                mButtonStates.mRightMouseButton = 1;
-            }
-            else if (e.button.button == SDL_BUTTON_MIDDLE) {
-                mButtonStates.mMiddleMouseButton = 1;
+            if (auto itr = mMouseKeyMap.find(e.button.button); itr != mMouseKeyMap.end()) {
+                *itr->second = 1;
             }
         }
         else if (e.type == SDL_MOUSEBUTTONUP) {
-            if (e.button.button == SDL_BUTTON_LEFT) {
-                mButtonStates.mLeftMouseButton = 0;
-            }
-            else if (e.button.button == SDL_BUTTON_RIGHT) {
-                mButtonStates.mRightMouseButton = 0;
-            }
-            else if (e.button.button == SDL_BUTTON_MIDDLE) {
-                mButtonStates.mMiddleMouseButton = 0;
+            if (auto itr = mMouseKeyMap.find(e.button.button); itr != mMouseKeyMap.end()) {
+                *itr->second = 0;
             }
         }
         else if (e.type == SDL_MOUSEMOTION) {
@@ -112,7 +118,7 @@ bool ArrakisWindowVulkan::HandleEvents(std::shared_ptr<TmpSharedData> aData) {
         }
         else if (e.type == SDL_MOUSEWHEEL) {
             aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
-              SharedEventQueue::MouseWheel{e.wheel.y}, mButtonStates});
+              SharedEventQueue::MouseWheel{static_cast<float>(e.wheel.y)}, mButtonStates});
         }
     }
     return false;

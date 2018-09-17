@@ -29,7 +29,9 @@ layout(location = 2) smooth in vec3 vertnormal;
 
 struct TransferSettings
 {
-    vec4 options;
+    vec4 roptions;
+    vec4 goptions;
+    vec4 boptions;
 };
 
 layout(std140, set = 1, binding = 0) readonly uniform param_block {
@@ -337,10 +339,43 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
     }
 }
 
+void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
+    vec3 voxelsize = innervolume.size.xyz / (innervolume.dim.xyz - 1);
+    state.distance = fixedstepsize;
+    vec3 pos = state.pos + vec3(0.5) * voxelsize;
+    if (inside(pos, vec3(0), innervolume.size.xyz - voxelsize)) {
+        state.density = SampleVolume(pos, state.node, state.spacepos, state.spacesize);
+    }
+    else
+        state.density = 0;
+}
+
+float showvalueTransfer(float x, float a, float d) {
+    return 1 / ((x - a) * (x - a) / d + 1);
+}
+
 MaterialData Transfer(float density, float gradientMagnitude) {
     MaterialData ret;
-    ret.specular = vec3(tanh(density) * 20);
-    ret.albedo = vec3(tanh(gradientMagnitude) * 5);
+    ret.specular =
+      vec3(1, 0, 0)
+        * showvalueTransfer(density, params.transfer.roptions.x, params.transfer.roptions.y)
+        * params.transfer.roptions.z
+      + vec3(0, 1, 0)
+          * showvalueTransfer(density, params.transfer.goptions.x, params.transfer.goptions.y)
+          * params.transfer.goptions.z
+      + vec3(0, 0, 1)
+          * showvalueTransfer(density, params.transfer.boptions.x, params.transfer.boptions.y)
+          * params.transfer.boptions.z;
+    ret.albedo =
+      vec3(1, 0, 0)
+        * showvalueTransfer(density, params.transfer.roptions.x, params.transfer.roptions.y)
+        * params.transfer.roptions.w
+      + vec3(0, 1, 0)
+          * showvalueTransfer(density, params.transfer.goptions.x, params.transfer.goptions.y)
+          * params.transfer.goptions.w
+      + vec3(0, 0, 1)
+          * showvalueTransfer(density, params.transfer.boptions.x, params.transfer.boptions.y)
+          * params.transfer.boptions.w;
     return ret;
 }
 
@@ -358,16 +393,6 @@ bool isSolid(const MaterialData mat) {
 
 vec3 getExtinction(const MaterialData material) {
     return getScattering(material) + getAbsorption(material);
-}
-
-void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
-    vec3 voxelsize = innervolume.size.xyz / (innervolume.dim.xyz - 1);
-    state.distance = fixedstepsize;
-    if (inside(state.pos, vec3(0), innervolume.size.xyz - voxelsize)) {
-        state.density = SampleVolume(state.pos, state.node, state.spacepos, state.spacesize);
-    }
-    else
-        state.density = 0;
 }
 
 float GradientMagnitude(vec3 aGradient) {
@@ -460,7 +485,7 @@ vec3 collectLightSurface(vec3 pos, vec3 normal) {
         float cos_term = clamp(dot(Ldir, normal), 0, 1);
         if (cos_term > 0) {
             shadow = getTransmittance(
-              pos + Ldir, Ldir, min(SHADOWRANGE, length(lights.data[i].pos.xyz - pos)), false);
+              pos, Ldir, min(SHADOWRANGE, length(lights.data[i].pos.xyz - pos)), false);
             //shadow = vec3(1);
         }
         float Ldist = length(lights.data[i].pos.xyz - pos);

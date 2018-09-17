@@ -17,9 +17,14 @@ class SharedEventQueue
     };
     struct ButtonStates
     {
-        uint32_t mLeftMouseButton : 1 = 0;
-        uint32_t mRightMouseButton : 1 = 0;
-        uint32_t mMiddleMouseButton : 1 = 0;
+        uint32_t mLeftMouseButton = 0;
+        uint32_t mRightMouseButton = 0;
+        uint32_t mMiddleMouseButton = 0;
+        uint32_t mButton_1 = 0;
+        uint32_t mButton_2 = 0;
+        uint32_t mButton_3 = 0;
+        uint32_t mButton_lctrl = 0;
+        uint32_t mButton_lshift = 0;
     };
     struct MouseMovement
     {
