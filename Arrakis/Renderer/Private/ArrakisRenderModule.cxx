@@ -50,6 +50,9 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
 
     TestFragResources::param_block vParamBlock;  //TODO this should be somewhere else
     vParamBlock.options.z = 1;
+    vParamBlock.transfer.roptions = AML::vec4(0.7, 0.01, 20, 0);
+    vParamBlock.transfer.goptions = AML::vec4(0.6, 0.005, 20, 0);
+    vParamBlock.transfer.boptions = AML::vec4(0.5, 0.003, 10, 10);
 
     auto vperspective = AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f);
 
@@ -130,11 +133,34 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
               }
               else if (auto mousewheel = std::get_if<SharedEventQueue::MouseWheel>(&event.mEvent);
                        mousewheel != nullptr) {
-                  float vZoom = mousewheel->mValue;
-                  float vZoomSpeed = 0.9;
-                  auto vDiff = cameraData.mEyepos - cameraData.mLookat;
-                  vDiff = pow(vZoomSpeed, vZoom) * vDiff;
-                  cameraData.mEyepos = cameraData.mLookat + vDiff;
+                  auto settransfer = [&event, mousewheel](AML::vec4& options) {
+                      if (event.mButtonStates.mButton_lctrl == 1) {  //set width
+                          float vZoom = mousewheel->mValue;
+                          float vZoomSpeed = 1.01;
+                          options.y = pow(vZoomSpeed, vZoom) * options.y;
+                      }
+                      else {  //set origin
+                          float vZoom = mousewheel->mValue;
+                          float vZoomSpeed = 1.1;
+                          options.x = pow(vZoomSpeed, vZoom) * options.x;
+                      }
+                  };
+                  if (event.mButtonStates.mButton_1 == 1) {
+                      settransfer(vParamBlock.transfer.roptions);
+                  }
+                  else if (event.mButtonStates.mButton_2 == 1) {
+                      settransfer(vParamBlock.transfer.goptions);
+                  }
+                  else if (event.mButtonStates.mButton_3 == 1) {
+                      settransfer(vParamBlock.transfer.boptions);
+                  }
+                  else {
+                      float vZoom = mousewheel->mValue;
+                      float vZoomSpeed = 0.9;
+                      auto vDiff = cameraData.mEyepos - cameraData.mLookat;
+                      vDiff = pow(vZoomSpeed, vZoom) * vDiff;
+                      cameraData.mEyepos = cameraData.mLookat + vDiff;
+                  }
               }
           }
 

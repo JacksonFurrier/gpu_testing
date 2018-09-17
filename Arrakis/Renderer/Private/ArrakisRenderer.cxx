@@ -107,7 +107,8 @@ void ArrakisRenderer::StartJobs() {
       mMeshManager.GenerateCornellBox(AML::vec3(1.05f), AML::vec3(0.5f), 0, 0, 0));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
-    mVolumeData.LoadBunny();
+    //mVolumeData.LoadBunny();
+    mVolumeData.Load("D:/Models/Generated/ctaSE1");
     //mVolumeData.Map([](auto val) { return 100 * val; });
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
