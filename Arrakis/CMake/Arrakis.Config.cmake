@@ -18,34 +18,30 @@ target_compile_options(Arrakis.Config INTERFACE
     "${OS_DEPENDENT_PREFIX}-Wno-c++98-compat"
     )
 
-set(ARRAKIS_TREAT_AS_ERROR_PREFIX "")
-if(ARRAKIS_TreatWarningAsError)
-    set(ARRAKIS_TREAT_AS_ERROR_PREFIX "error=")
+if(ARRAKIS_TreatWarningAsError1)
+    target_compile_options(Arrakis.Config INTERFACE
+        # Level 1 warnings    
+        "${OS_DEPENDENT_PREFIX}-Werror=inconsistent-missing-override"
+        "${OS_DEPENDENT_PREFIX}-Werror=unused-argument"
+        "${OS_DEPENDENT_PREFIX}-Werror=unused-parameter"
+        "${OS_DEPENDENT_PREFIX}-Werror=unused-value"
+        "${OS_DEPENDENT_PREFIX}-Werror=unused-variable"
+        )
 endif()
 
-# Check Common/Diagnistic.h for macros to ignore some if valid.
+if(ARRAKIS_TreatWarningAsError2)
+    target_compile_options(Arrakis.Config INTERFACE
+        # Level 2 warnings: Eat a chocolate (you deserve it)
+        "${OS_DEPENDENT_PREFIX}-Werror=unused-exception-parameter"
+        "${OS_DEPENDENT_PREFIX}-Werror=return-stack-address"
+        "${OS_DEPENDENT_PREFIX}-Werror=return-type"
+        "${OS_DEPENDENT_PREFIX}-Werror=macro-redefined"
+        "${OS_DEPENDENT_PREFIX}-Werror=sign-compare"
+        "${OS_DEPENDENT_PREFIX}-Werror=ignored-qualifiers"
+        )
+endif()
+
 target_compile_options(Arrakis.Config INTERFACE
-    # Level 0 warnings: essential
-    "${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}inconsistent-missing-override"
-
-    # Level 1 warnings
-    
-    "${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}unused-argument"
-    "${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}unused-parameter"
-    "${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}unused-value"
-    "${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}unused-variable"
-
-    # Level 2 warnings: Eat a chocolate (you deserve it) and 
-    #   uncomment these if you finished the Level 1 ones. ^^
-    
-    #"${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}unused-exception-parameter"
-    #"${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}return-stack-address"
-    #"${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}return-type"
-    #"${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}macro-redefined"
-    #"${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}sign-compare"
-    #"${OS_DEPENDENT_PREFIX}-W${ARRAKIS_TREAT_AS_ERROR_PREFIX}ignored-qualifiers"
-
-
     # The following lines are the goal.
     #"${OS_DEPENDENT_PREFIX}-Wall" later we should enable this
     #"${OS_DEPENDENT_PREFIX}-Werror" later we should enable this
