@@ -26,7 +26,7 @@ struct ArrakisHeap
     std::vector<ArrakisPage> mPages;
 };
 
-class ARRAKISRHI_EXPORT ArrakisGPUAllocator
+class ARRAKIS_RHI_EXPORT ArrakisGPUAllocator
 {
   public:
     using tMemType = uint32_t;

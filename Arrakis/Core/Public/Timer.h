@@ -8,7 +8,7 @@
 
 #include "Core/export.h"
 
-struct ARRAKISCORE_EXPORT TimerData
+struct ARRAKIS_CORE_EXPORT TimerData
 {
     std::string name;
     std::string platform;
@@ -21,7 +21,7 @@ struct ARRAKISCORE_EXPORT TimerData
 
 bool operator<(const TimerData& lhs, const TimerData& rhs);
 
-class ARRAKISCORE_EXPORT TimeStat
+class ARRAKIS_CORE_EXPORT TimeStat
 {
     const double unit = 1000;
     struct Stat
@@ -54,7 +54,7 @@ class ARRAKISCORE_EXPORT TimeStat
     void record(const TimerData& key, const RecordData& data);
 };
 
-class ARRAKISCORE_EXPORT Timer
+class ARRAKIS_CORE_EXPORT Timer
 {
   public:
     using Time = std::chrono::high_resolution_clock;

@@ -1,6 +1,9 @@
 #include "RHI/Public/ArrakisGPUAllocator.h"
+
+#include <algorithm>
 #include <cassert>
 #include <mutex>
+
 #include "Core/Public/PlatformUtil.h"
 
 const uint32_t gPageSize = GetPageSize();

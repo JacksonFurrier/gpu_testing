@@ -3,7 +3,7 @@
 #include <queue>  //use namespace std{ class queue; } later
 #include "RHI/Public/ArrakisRHIContext.h"
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
-#include "RHIVulkan/Public/ArrakisRHIVulkan.h"
+#include "RHIVulkan/Public/ArrakisDynamicRHIVulkan.h"
 
 class ArrakisCommandQueueVulkan;
 class ArrakisCommandBuffer;

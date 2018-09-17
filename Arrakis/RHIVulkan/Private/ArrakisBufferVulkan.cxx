@@ -1,5 +1,8 @@
 #include "RHIVulkan/Public/ArrakisBufferVulkan.h"
+
 #include <cassert>
+#include <cstring>
+
 #include "RHIVulkan/Public/ArrakisCommandBufferVulkan.h"
 #include "RHIVulkan/Public/ArrakisMemoryVulkan.h"
 

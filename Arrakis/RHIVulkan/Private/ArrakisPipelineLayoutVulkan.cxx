@@ -1,4 +1,6 @@
 #include "RHIVulkan/Public/ArrakisPipelineLayoutVulkan.h"
+
+#include <algorithm>
 #include <cassert>
 
 #if defined(NDEBUG) && defined(__GNUC__)

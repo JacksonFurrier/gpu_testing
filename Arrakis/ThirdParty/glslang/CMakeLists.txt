@@ -5,6 +5,7 @@ if(NOT ARRAKIS_DebugCMake)
 endif()
 
 set(BUILD_SHARED_LIBS OFF)
+set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
 
 set(ARRAKIS_MESSAGE_QUIET ON) # We dont care about much of third party messages
 
@@ -20,11 +21,11 @@ set_target_properties(glslangValidator
         RUNTIME_OUTPUT_NAME "${EXEC_NAME}"
     )
 
-add_executable(ThirdParty-glslangValidator IMPORTED GLOBAL)
+add_executable(ThirdParty.glslangValidator IMPORTED GLOBAL)
 
-add_dependencies(ThirdParty-glslangValidator glslangValidator)
+add_dependencies(ThirdParty.glslangValidator glslangValidator)
 
-set_target_properties(ThirdParty-glslangValidator 
+set_target_properties(ThirdParty.glslangValidator 
     PROPERTIES 
         IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/${EXEC_NAME}${CMAKE_EXECUTABLE_SUFFIX}"
     )

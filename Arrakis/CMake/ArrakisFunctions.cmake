@@ -40,6 +40,7 @@ function(arrakis_generate_and_apply_export_header Target)
     include(GenerateExportHeader)
     generate_export_header("${Target}"
         EXPORT_FILE_NAME "export.h"
+        PREFIX_NAME "ARRAKIS_"
     )
-    target_compile_definitions("${Target}" PRIVATE "${Target}_EXPORTS")
+    target_compile_definitions("${Target}" PRIVATE "ARRAKIS_${Target}_EXPORTS")
 endfunction()

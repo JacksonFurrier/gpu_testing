@@ -1,13 +1,13 @@
-add_executable(CoreTest
+add_executable(Core.Test
     CoreTestMain.cxx
     AMLTest.cxx
     SmartPointerTest.cxx
     )
 
-target_link_libraries(CoreTest PUBLIC
-    ArrakisCore
-    ThirdParty-glm
-    ThirdParty-catch2
+target_link_libraries(Core.Test PUBLIC
+    Core
+    ThirdParty.Catch2
+    ThirdParty.glm
     )
 
-arrakis_add_test_and_run_if_enabled(CoreTest)
+arrakis_add_test_and_run_if_enabled(Core.Test)

@@ -1,4 +1,4 @@
-add_library(ArrakisRHIVulkan  
+add_library(RHIVulkan  
     Private/ArrakisBufferVulkan.cxx
     Private/ArrakisCommandBufferVulkan.cxx
     Private/ArrakisCommandQueueVulkan.cxx
@@ -21,7 +21,6 @@ add_library(ArrakisRHIVulkan
     Private/ArrakisRenderPassVulkan.cxx
     Private/ArrakisRenderPassVulkan.h
     Private/ArrakisRHIContextVulkan.cxx
-    Private/ArrakisRHIVulkan.cxx
     Private/ArrakisRHIVulkanPrivate.h
     Private/ArrakisShaderStageInfoVulkan.cxx
     Private/ArrakisWindowVulkan.cxx
@@ -40,21 +39,20 @@ add_library(ArrakisRHIVulkan
     Public/ArrakisPipelineVulkan.h
     Public/ArrakisRenderContextVulkan.h
     Public/ArrakisRHIContextVulkan.h
-    Public/ArrakisRHIVulkan.h
     Public/ArrakisShaderStageInfoVulkan.h
     Public/ArrakisWindowVulkan.h
     Public/ArrakisGPUAllocatorVulkan.h
     Public/ArrakisTextureVulkan.h
     )
 
-target_link_libraries(ArrakisRHIVulkan 
+target_link_libraries(RHIVulkan 
   PUBLIC
-    ArrakisConfig
-    ArrakisRHI
+    Config
+    RHI
   PRIVATE
-    ThirdParty-glm
-    ThirdParty-Vulkan-Headers
-    ThirdParty-SDL2
+    ThirdParty.SDL2
+    ThirdParty.glm
+    ThirdParty.Vulkan-Headers
     )
 
-arrakis_generate_and_apply_export_header(ArrakisRHIVulkan)
+arrakis_generate_and_apply_export_header(RHIVulkan)
