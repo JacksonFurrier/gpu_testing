@@ -30,7 +30,7 @@ elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
         DOC "SDL2 include directory."
         )
 
-    if(NOT EXISTS "${ARRAKIS_SDL2_LIB_DIR}/libSDL2.so" || NOT EXISTS "${ARRAKIS_SDL2_INCLUDE_DIR}/SDL.h")
+    if(NOT EXISTS "${ARRAKIS_SDL2_LIB_DIR}/libSDL2.so" OR NOT EXISTS "${ARRAKIS_SDL2_INCLUDE_DIR}/SDL.h")
         message(WARNING "!!! Warning: Couldn't find SDL2, but it is faked for building. !!!")
     else()
         add_library(ThirdParty.SDL2 STATIC IMPORTED GLOBAL)
