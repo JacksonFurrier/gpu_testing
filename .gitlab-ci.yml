@@ -1,8 +1,7 @@
 stages:
   - build
-  - test
 
-arrakis_build:
+arrakis-build:
   stage: build
   variables:
     GIT_STRATEGY: clone
@@ -15,7 +14,11 @@ arrakis_build:
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - eval $(ssh-agent -s)
+    - echo "if this file exists, there was an error" > error-indicator.wasd
+  after_script:
+    - test -f error-indicator.wasd && curl -X POST --data-urlencode "$SLACK_BUILD_PAYLOAD" $SLACK_WEBHOOK
   script:
+    - ERROR_INDICATOR_PATH=`pwd`/error-indicator.wasd
     - git submodule update --init --recursive
     - rm -rf Arrakis/build/gitlab-ci
     - mkdir Arrakis/build/gitlab-ci
@@ -23,6 +26,7 @@ arrakis_build:
     - cmake -G Ninja -D ARRAKIS_RunUnitTestsToo=OFF ../..
     - ninja
     - ctest
+    - rm "$ERROR_INDICATOR_PATH"
 
 #.arrakis_test:
 #  stage: test
