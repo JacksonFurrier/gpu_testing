@@ -1,5 +1,7 @@
-Arrakis
--------
+## Arrakis
+
+[![pipeline status](https://gitlab.com/ZenoVisionLimited/Arrakis/badges/feature-RHI-FrameGraph/pipeline.svg)](https://gitlab.com/ZenoVisionLimited/Arrakis/commits/feature-RHI-FrameGraph)
+[![coverage report](https://gitlab.com/ZenoVisionLimited/Arrakis/badges/feature-RHI-FrameGraph/coverage.svg)](https://gitlab.com/ZenoVisionLimited/Arrakis/commits/feature-RHI-FrameGraph)
 
 The repo of newer done, in all of its highness.
 
@@ -11,20 +13,20 @@ The repo of newer done, in all of its highness.
 
 ## Requirements:
 
-* [git](https://git-scm.com) ^3.18 and understanding the basics of git. ([Check this awesome tutorial!](https://learngitbranching.js.org/))
-* [python](https://www.python.org/) ^2.0 or ^3.0
-* [cmake](https://cmake.org/) ^3.12
-* [clang](http://releases.llvm.org) ^6.0.0
-* [ninja](https://ninja-build.org/) ^1.8.2
-* access right to [Zeno Vision Limited / Arrakis](https://gitlab.com/ZenoVisionLimited/Arrakis) repository
-* access right to [Zeno Vision Limited / SPIRV-Cross](git@gitlab.com:ZenoVisionLimited/spirv-cross.git) repository
+- [git](https://git-scm.com) ^3.18 and understanding the basics of git. ([Check this awesome tutorial!](https://learngitbranching.js.org/))
+- [python](https://www.python.org/) ^2.0 or ^3.0
+- [cmake](https://cmake.org/) ^3.12
+- [clang](http://releases.llvm.org) ^6.0.0
+- [ninja](https://ninja-build.org/) ^1.8.2
+- access right to [Zeno Vision Limited / Arrakis](https://gitlab.com/ZenoVisionLimited/Arrakis) repository
+- access right to [Zeno Vision Limited / SPIRV-Cross](git@gitlab.com:ZenoVisionLimited/spirv-cross.git) repository
 
 ## Setting up
 
-* [Generate](https://docs.gitlab.com/ee/ssh/) and [add](https://docs.gitlab.com/ee/gitlab-basics/create-your-ssh-keys.html) and ssh key to your gitlab account.
-* cmd: `$ git config --global user.name "<Your full name>"`
-* cmd: `$ git config --global user.email "<Your email address>"`
-* cmd: `$ git config --global branch.autosetuprebase always`
+- [Generate](https://docs.gitlab.com/ee/ssh/) and [add](https://docs.gitlab.com/ee/gitlab-basics/create-your-ssh-keys.html) and ssh key to your gitlab account.
+- cmd: `$ git config --global user.name "<Your full name>"`
+- cmd: `$ git config --global user.email "<Your email address>"`
+- cmd: `$ git config --global branch.autosetuprebase always`
 
 ## Downloading
 
@@ -42,9 +44,10 @@ This will initilize and fetch the repo and it's submodules.
 
 ## Useful
 
-* If you are not fond of VIM but Notepad++: `$ git config --global core.editor "'C:/Program Files/Notepad++/notepad++.exe' -multiInst -nosession"`
+- If you are not fond of VIM but Notepad++: `$ git config --global core.editor "'C:/Program Files/Notepad++/notepad++.exe' -multiInst -nosession"`
 
-* Additional `~/.gitconfig` settings:
+- Additional `~/.gitconfig` settings:
+
 ```
 [alias]
     graph = log --graph --oneline --decorate
@@ -68,9 +71,10 @@ This will initilize and fetch the repo and it's submodules.
     helper = cache --timeout=3600
 ```
 
-* `git config --global diff.submodule log`
+- `git config --global diff.submodule log`
 
-* Beyond Compare or WinMerge. Example `~/.gitconfig` settings:
+- Beyond Compare or WinMerge. Example `~/.gitconfig` settings:
+
 ```
 [merge]
     tool = bc3
@@ -86,11 +90,11 @@ This will initilize and fetch the repo and it's submodules.
     trustExitCode = true
 ```
 
-* Working with submodules ([details](https://git-scm.com/book/en/v2/Git-Tools-Submodules):
-    * `$ git config --global push.recurseSubmodules check`
-    * `$ git config alias.sdiff '!'"git diff && git submodule foreach 'git diff'"`
-    * `$ git config alias.spush 'push --recurse-submodules=on-demand'`
-    * `$ git config alias.supdate 'submodule update --remote --rebase'`
+- Working with submodules ([details](https://git-scm.com/book/en/v2/Git-Tools-Submodules):
+  - `$ git config --global push.recurseSubmodules check`
+  - `$ git config alias.sdiff '!'"git diff && git submodule foreach 'git diff'"`
+  - `$ git config alias.spush 'push --recurse-submodules=on-demand'`
+  - `$ git config alias.supdate 'submodule update --remote --rebase'`
 
 # Contac
 

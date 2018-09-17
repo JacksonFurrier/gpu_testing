@@ -16,12 +16,14 @@ Install requirements:
 - `$ sudo apt update`
 - `$ sudo apt install -y libsdl2-dev`
 - `$ sudo apt install -y ninja-build`
+- `$ sudo apt install -y mailutils`
 
 Installing gitlab-ci runner
 
 - `$ sudo apt install -y gitlab-runner` [link](https://docs.gitlab.com/runner/install/linux-repository.html)
 
 Set up SSH_PRIVATE_KEY variable for Arrakis build. (This has to be done once. You probably don't need it.)
+
 - [Also need a private key](https://docs.gitlab.com/ce/ci/ssh_keys/README.html)
 - [This is also useful.](https://stackoverflow.com/questions/25689231/getting-gitlab-ci-to-clone-private-repositories/38570269#38570269)
 
@@ -35,4 +37,5 @@ REMARK: The private ssh key should end with 1 enter (not 2 or zero) AND can't be
 REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at least a Reporter for SPIRV-Cross.
 
 ## Notes:
+
 It seems it requires around a hundred MB RAM
