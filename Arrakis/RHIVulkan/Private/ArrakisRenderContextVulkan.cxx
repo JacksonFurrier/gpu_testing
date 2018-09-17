@@ -18,7 +18,7 @@
 #endif
 
 ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* aRHI)
-  : mRHI(aRHI), mDevice(aRHI->mDevice), mBackbufferCount(2) {
+  : mRHI(aRHI), mDevice(aRHI->mDevice), mBackbufferCount(1) {
     //graphics queue, not thread safe
     mPresentQueue = static_cast<ArrakisCommandQueueVulkan*>(
       mDevice->GetQueueManager()->GetCommandQueue(ArrakisQueueManager::GRAPHICS_BIT, false));

@@ -17,6 +17,7 @@ void ArrakisShellW32::AddGameTime(float aTime) {
 }
 
 void ArrakisShellW32::InitRenderingEnvironment() {
+    mSharedData = std::make_shared<TmpSharedData>();
     mRhi.reset(new ArrakisDynamicRHIVulkan);
 
     mWindow.reset(mRhi->RHICreateWindow(1920, 1080, "Arrakis", nullptr));
@@ -25,13 +26,13 @@ void ArrakisShellW32::InitRenderingEnvironment() {
 
     mContext.reset(mRhi->RHISetContext(mWindow.get()));
 
-    mRenderer.reset(new ArrakisRenderer(mRhi.get(), mContext.get()));
+    mRenderer.reset(new ArrakisRenderer(mRhi.get(), mContext.get(), mSharedData));
 
     mRenderer->StartJobs();
 }
 
 void ArrakisShellW32::Run() {
-    while (!mWindow->HandleEvents()) {
+    while (!mWindow->HandleEvents(mSharedData)) {
         //std::cout << "main thread running..." << std::endl;
     }
 }

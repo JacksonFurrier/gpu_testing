@@ -2,6 +2,8 @@
 
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
+#include "Renderer/Public/TmpSharedData.h"
+
 struct SDL_Window;
 
 class ArrakisWindowVulkan final : public ArrakisWindow
@@ -14,7 +16,7 @@ class ArrakisWindowVulkan final : public ArrakisWindow
     const char* const* GetRequiredExtensions() const override;
     uint32_t GetRequiredExtensionCount() const override;
     void CreateSurface(VkInstance aInstance);
-    bool HandleEvents() override;
+    bool HandleEvents(std::shared_ptr<TmpSharedData> aData) override;
 
     VkSurfaceKHR& GetSurface() { return mSurface; }
     const VkSurfaceKHR& GetSurface() const { return mSurface; }
@@ -29,4 +31,5 @@ class ArrakisWindowVulkan final : public ArrakisWindow
     VkInstance mInstance;
 
     std::vector<const char*> mExtensions;
+    SharedEventQueue::ButtonStates mButtonStates;
 };

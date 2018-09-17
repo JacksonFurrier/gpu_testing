@@ -53,7 +53,7 @@ uint32_t ArrakisWindowVulkan::GetRequiredExtensionCount() const {
     return mExtensions.size();
 }
 
-bool ArrakisWindowVulkan::HandleEvents() {
+bool ArrakisWindowVulkan::HandleEvents(std::shared_ptr<TmpSharedData> aData) {
     SDL_Event e;
     while (SDL_PollEvent(&e) != 0) {
         if (e.type == SDL_QUIT) {
@@ -74,6 +74,45 @@ bool ArrakisWindowVulkan::HandleEvents() {
                         .c_str());
                 }
             }
+            else if (e.key.keysym.sym == SDLK_t) {
+                aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
+                  SharedEventQueue::Feature::TOGGLE_TRANSMITTANCE, mButtonStates});
+            }
+            else if (e.key.keysym.sym == SDLK_r) {
+                aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
+                  SharedEventQueue::Feature::TOGGLE_ROTATE, mButtonStates});
+            }
+        }
+        else if (e.type == SDL_MOUSEBUTTONDOWN) {
+            if (e.button.button == SDL_BUTTON_LEFT) {
+                mButtonStates.mLeftMouseButton = 1;
+            }
+            else if (e.button.button == SDL_BUTTON_RIGHT) {
+                mButtonStates.mRightMouseButton = 1;
+            }
+            else if (e.button.button == SDL_BUTTON_MIDDLE) {
+                mButtonStates.mMiddleMouseButton = 1;
+            }
+        }
+        else if (e.type == SDL_MOUSEBUTTONUP) {
+            if (e.button.button == SDL_BUTTON_LEFT) {
+                mButtonStates.mLeftMouseButton = 0;
+            }
+            else if (e.button.button == SDL_BUTTON_RIGHT) {
+                mButtonStates.mRightMouseButton = 0;
+            }
+            else if (e.button.button == SDL_BUTTON_MIDDLE) {
+                mButtonStates.mMiddleMouseButton = 0;
+            }
+        }
+        else if (e.type == SDL_MOUSEMOTION) {
+            aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
+              SharedEventQueue::MouseMovement{AML::vec2(e.motion.xrel, e.motion.yrel)},
+              mButtonStates});
+        }
+        else if (e.type == SDL_MOUSEWHEEL) {
+            aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
+              SharedEventQueue::MouseWheel{e.wheel.y}, mButtonStates});
         }
     }
     return false;

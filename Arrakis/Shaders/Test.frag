@@ -405,7 +405,10 @@ bool StepStateLowQuality(inout RayState state, vec2 steplimit) {
 }
 
 vec3 getTransmittance(vec3 pos, vec3 dir, float range, bool solid_last) {
-    return vec3(1);
+#ifdef DEBUG
+    if (params.options.z == 1)
+        return vec3(1);
+#endif
     // if (pos.x > 0.25 && pos.x < 0.75 && pos.y > 0.25 && pos.y < 0.75)
     //     return vec3(1);
     // else
@@ -436,10 +439,6 @@ float distanceAttenuation(float distance) {
 }
 
 vec3 collectLight(vec3 pos) {
-#ifdef DEBUG
-    if (params.options.z == 1)
-        return vec3(1);
-#endif
     vec3 S = vec3(0);
     for (int i = 0; i < lights.config.x; ++i) {
         vec3 Ldir = normalize(lights.data[i].pos.xyz - pos);
@@ -457,19 +456,11 @@ vec3 collectLightSurface(vec3 pos, vec3 normal) {
     vec3 S = vec3(0);
     for (int i = 0; i < lights.config.x; ++i) {
         vec3 Ldir = normalize(lights.data[i].pos.xyz - pos);
-        vec3 shadow = vec3(1);
+        vec3 shadow = vec3(0);
         float cos_term = clamp(dot(Ldir, normal), 0, 1);
         if (cos_term > 0) {
-#ifdef DEBUG
-            if (params.options.z == 1)
-                shadow = vec3(1);
-            else {
-#endif
-                shadow = getTransmittance(
-                  pos + Ldir, Ldir, min(SHADOWRANGE, length(lights.data[i].pos.xyz - pos)), false);
-#ifdef DEBUG
-            }
-#endif
+            shadow = getTransmittance(
+              pos + Ldir, Ldir, min(SHADOWRANGE, length(lights.data[i].pos.xyz - pos)), false);
             //shadow = vec3(1);
         }
         float Ldist = length(lights.data[i].pos.xyz - pos);
