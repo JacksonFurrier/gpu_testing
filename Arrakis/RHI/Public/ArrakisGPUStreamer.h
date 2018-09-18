@@ -11,7 +11,7 @@ enum class ArrakisTaskType : uint8_t
 };
 
 class ArrakisEvent;
-class ARRAKISRHI_EXPORT ArrakisGPUStreamer
+class ARRAKIS_RHI_EXPORT ArrakisGPUStreamer
 {
   public:
     ArrakisGPUStreamer() = default;

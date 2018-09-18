@@ -8,7 +8,10 @@
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
-      "args": ["/C", "cd . && vcvarsall.bat amd64 && ninja && cd ."],
+      "args": [
+        "/C",
+        "cd . && vcvarsall.bat amd64 && ninja && cd ."
+      ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Debug"
       },
@@ -185,13 +188,16 @@
       ]
     },
     {
-      "label": "(RelWithDebInfo) ninja",
+      "label": "(Release) ninja",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
-      "args": ["/C", "cd . && vcvarsall.bat amd64 && ninja && cd ."],
+      "args": [
+        "/C",
+        "cd . && vcvarsall.bat amd64 && ninja && cd ."
+      ],
       "options": {
-        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+        "cwd": "${workspaceFolder}/Arrakis/build/Release"
       },
       "presentation": {
         "echo": true,
@@ -206,7 +212,7 @@
           "base": "$gcc",
           "fileLocation": [
             "relative",
-            "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+            "${workspaceFolder}/Arrakis/build/Release"
           ],
           "pattern": [
             {
@@ -235,13 +241,13 @@
       ]
     },
     {
-      "label": "(RelWithDebInfo) cmake configure",
+      "label": "(Release) cmake configure",
       "type": "shell",
       "group": "build",
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && mkdir RelWithDebInfo & cd RelWithDebInfo && vcvarsall.bat amd64 && cmake -D CMAKE_BUILD_TYPE=RelWithDebInfo -Wno-dev -G Ninja ../.. && cd ."
+        "cd . && mkdir Release & cd Release && vcvarsall.bat amd64 && cmake -D CMAKE_BUILD_TYPE=Release -Wno-dev -G Ninja ../.. && cd ."
       ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build"
@@ -256,7 +262,7 @@
       "problemMatcher": []
     },
     {
-      "label": "(RelWithDebInfo) clean rebuild",
+      "label": "(Release) clean rebuild",
       "type": "process",
       "group": "build",
       "command": "cmd.exe",
@@ -265,7 +271,7 @@
         "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
       ],
       "options": {
-        "cwd": "${workspaceFolder}/Arrakis/build/RelWithDebInfo"
+        "cwd": "${workspaceFolder}/Arrakis/build/Release"
       },
       "presentation": {
         "echo": true,

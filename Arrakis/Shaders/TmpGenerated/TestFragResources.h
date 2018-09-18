@@ -4,7 +4,9 @@ namespace TestFragResources
 {
 struct TransferSettings
 {
-    AML::vec4 options;
+    AML::vec4 roptions;
+    AML::vec4 goptions;
+    AML::vec4 boptions;
 };
 
 struct param_block

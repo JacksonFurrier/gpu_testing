@@ -1,4 +1,4 @@
-add_library(ArrakisRHI 
+add_library(RHI 
 	Private/ArrakisFrameGraphResource.cxx	
 	Private/ArrakisRHI.cxx
 	Private/ArrakisRHIContext.cxx
@@ -24,7 +24,8 @@ add_library(ArrakisRHI
 	Public/ArrakisGPUAllocator.h
 	)
 
-target_link_libraries(ArrakisRHI PUBLIC
-    ArrakisConfig)
+target_link_libraries(RHI PUBLIC
+	Config
+	)
 
-arrakis_generate_and_apply_export_header(ArrakisRHI)
+arrakis_generate_and_apply_export_header(RHI)

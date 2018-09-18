@@ -17,15 +17,17 @@
 
 class ArrakisWindow;
 
-extern ARRAKISRHI_EXPORT bool gIsRHIInitialized;
+//TODO:MP globals
 
-extern ARRAKISRHI_EXPORT bool gIsHardwareHomogeneous;
+extern ARRAKIS_RHI_EXPORT bool gIsRHIInitialized;
 
-extern ARRAKISRHI_EXPORT bool gHasMultiAdapter;
+extern ARRAKIS_RHI_EXPORT bool gIsHardwareHomogeneous;
 
-extern ARRAKISRHI_EXPORT void ArrakisRHIPostInit();
+extern ARRAKIS_RHI_EXPORT bool gHasMultiAdapter;
 
-extern ARRAKISRHI_EXPORT void ArrakisRHIExit();
+extern ARRAKIS_RHI_EXPORT void ArrakisRHIPostInit();
+
+extern ARRAKIS_RHI_EXPORT void ArrakisRHIExit();
 
 //hacky but works!
 #define VULKAN_DYNAMICALLYLOADED

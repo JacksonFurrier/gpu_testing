@@ -102,7 +102,7 @@ void ArrakisPipelineVulkan::CreateGraphicsPipeline(
     vRasterizer.rasterizerDiscardEnable = VK_FALSE;
     vRasterizer.polygonMode = VK_POLYGON_MODE_FILL;
     vRasterizer.lineWidth = 1.0f;
-    vRasterizer.cullMode = VK_CULL_MODE_NONE;
+    vRasterizer.cullMode = VK_CULL_MODE_BACK_BIT;
     vRasterizer.frontFace = VK_FRONT_FACE_CLOCKWISE;
     vRasterizer.depthBiasEnable = VK_FALSE;
     vRasterizer.depthBiasConstantFactor = 0.0f;  // Optional

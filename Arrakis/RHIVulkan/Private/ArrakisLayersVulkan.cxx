@@ -1,6 +1,7 @@
+#include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 #include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
 #include "RHIVulkan/Public/ArrakisConfigurationVulkan.h"
-#include "RHIVulkan/Public/ArrakisRHIVulkan.h"
+#include "RHIVulkan/Public/ArrakisDynamicRHIVulkan.h"
 
 #include <cassert>
 #include <cstring>

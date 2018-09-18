@@ -1,32 +1,31 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.10)
 
 LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
 
 project(Arrakis 
 	VERSION 0.1.0
-	HOMEPAGE_URL "https://gitlab.com/ZenoVisionLimited/Arrakis"
 	LANGUAGES NONE # being set in Toolchain files
 	)
 
 
-include(BuildOption) # must precede BuildConfig
+include(Arrakis.BuildOption) # must precede Toolchain
 
 include(ArrakisFunctions)
 arrakis_include_user_cmake_file() # must precede Toolchain
 
 include(Toolchain) # must precede LANGUAGES: thats why project(... LANGUAGES NONE)
 
-include(ArrakisConfig)
+include(Arrakis.Config)
 
 enable_testing()
 
-add_subdirectory(ThirdParty/catch2)
+add_subdirectory(ThirdParty/Catch2)
 add_subdirectory(ThirdParty/glm)
 add_subdirectory(ThirdParty/glslang)
 add_subdirectory(ThirdParty/sdl2)
-add_subdirectory(ThirdParty/spirv-cross)
-add_subdirectory(ThirdParty/vulkan)
+add_subdirectory(ThirdParty/SPIRV-Cross)
+add_subdirectory(ThirdParty/Vulkan-Headers)
 
 # third parties must precede dependencies
 

@@ -18,7 +18,7 @@
 #endif
 
 ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* aRHI)
-  : mRHI(aRHI), mDevice(aRHI->mDevice), mBackbufferCount(2) {
+  : mRHI(aRHI), mDevice(aRHI->mDevice), mBackbufferCount(1) {
     //graphics queue, not thread safe
     mPresentQueue = static_cast<ArrakisCommandQueueVulkan*>(
       mDevice->GetQueueManager()->GetCommandQueue(ArrakisQueueManager::GRAPHICS_BIT, false));
@@ -569,7 +569,7 @@ void ArrakisRenderContextVulkan::RHIBeginFrame() {
     vRenderPassInfo.renderArea.extent = mExtent;
     VkClearValue vColor, vDepth;
     vColor.color = {0.0f, 0.0f, 0.0f, 1.0f};
-    vDepth.depthStencil = {1.f, 0.f};
+    vDepth.depthStencil = {1, 0};
     std::vector<VkClearValue> vClearValues{vColor, vDepth};
     vRenderPassInfo.clearValueCount = vClearValues.size();
     vRenderPassInfo.pClearValues = vClearValues.data();

@@ -6,18 +6,20 @@
 #include "Renderer/Public/ArrakisFrameGraph.h"
 #include "Renderer/Public/ArrakisMeshManager.h"
 #include "Renderer/Public/ArrakisVolumeData.h"
+#include "Renderer/Public/TmpSharedData.h"
 #include "Renderer/export.h"
 
 class ArrakisDynamicRHI;
 class ArrakisRHIContext;
 
-extern ARRAKISRENDERER_EXPORT void StartRenderJobs(ArrakisRHIContext* aContext);
-extern ARRAKISRENDERER_EXPORT void QuitRenderJobs();
+extern ARRAKIS_RENDERER_EXPORT void StartRenderJobs(ArrakisRHIContext* aContext);
+extern ARRAKIS_RENDERER_EXPORT void QuitRenderJobs();
 
-class ARRAKISRENDERER_EXPORT ArrakisRenderer
+class ARRAKIS_RENDERER_EXPORT ArrakisRenderer
 {
   public:
-    ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext);
+    ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext,
+                    std::shared_ptr<TmpSharedData> aSharedData);
     ArrakisRenderer(const ArrakisRenderer&) = delete;
     ArrakisRenderer(ArrakisRenderer&&) = delete;
     ArrakisRenderer& operator=(const ArrakisRenderer&) = delete;
@@ -33,6 +35,7 @@ class ARRAKISRENDERER_EXPORT ArrakisRenderer
   private:
     ArrakisDynamicRHI* mRhi;
     ArrakisRHIContext* mRhiContext;
+    std::shared_ptr<TmpSharedData> mSharedData;
 
     ArrakisFrameGraph mFrameGraph;
     ArrakisCommandQueue* mQueue;

@@ -239,6 +239,12 @@ class ArrakisVolumeData
     void Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const;
     void GenerateNTree(const TransferFunction& aTransfer, float aMinDensity);
     void Load(const ArrakisVolueConfig& aConfig, const std::string& aName);
+    void Export(const std::string& aFilename) const;
+    void Import(const std::string& aFilename);
+
+    void Save(const std::string aFilename) const;
+    void Load(const std::string aFilename);
+
     uint32_t getIGCount() const {
         assert(mParentNode != nullptr);
         return mParentNode->getLightDataCount();
@@ -275,9 +281,6 @@ class ArrakisVolumeData
     }
 
     void Rescale(const AML::uvec3& aDim);
-
-    void Save(const std::string aFilename) const;
-    void Load(const std::string aFilename);
 
     template <typename Functor>
     void Map(Functor aFunctor) {

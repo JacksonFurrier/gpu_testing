@@ -13,7 +13,7 @@
 #ifdef VULKAN_DYNAMICALLYLOADED
 #    include "ArrakisLoaderVulkan.h"
 #else
-#    include <vulkan/vulkan.h>
+#    include "vulkan/vulkan_h_wrapper.h"
 #endif
 
 #if defined(NDEBUG) && defined(__GNUC__)

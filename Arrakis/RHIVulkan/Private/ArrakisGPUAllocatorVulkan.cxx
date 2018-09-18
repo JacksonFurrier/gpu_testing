@@ -65,7 +65,7 @@ uint32_t ArrakisGPUAllocatorVulkan::AllocateAPISpecific(uint32_t aMemoryType, ui
         vHeap.mSize = aSize + aAlignment;
         auto& vPages = vHeap.mPages;
 
-        const uint32_t vMemory = reinterpret_cast<uint32_t>(mMemory.back());
+        const uint64_t vMemory = reinterpret_cast<uint64_t>(mMemory.back());
         vPages.emplace_back(ArrakisPage{false, true, aMemoryType, vMemory, aSize, aSize});
 
         return vMemory;

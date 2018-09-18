@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "RHI/Public/ArrakisDynamicRHI.h"
@@ -13,7 +14,7 @@ class ArrakisDeviceVulkan;
 class ArrakisQueueVulkan;
 class ArrakisWindow;
 
-class ARRAKISRHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
+class ARRAKIS_RHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 {
   public:
     ArrakisDynamicRHIVulkan();
@@ -107,6 +108,7 @@ class ARRAKISRHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRHI
 
   protected:
     void* mInstance;
+    void* mVulkanModule;
 
     std::vector<std::string> mInstanceExtensions;
     std::vector<std::string> mInstanceLayers;

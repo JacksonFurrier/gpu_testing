@@ -1,4 +1,4 @@
-add_library(ArrakisCore 
+add_library(Core 
     Private/Scene/ArrakisMesh.cxx
     Private/Timer.cxx
     Public/AML/aml.hpp
@@ -24,8 +24,8 @@ add_library(ArrakisCore
     Public/PlatformUtil.h    
 	)
 
-target_link_libraries(ArrakisCore PUBLIC ArrakisConfig)
+target_link_libraries(Core PUBLIC Config)
 
-arrakis_generate_and_apply_export_header(ArrakisCore)
+arrakis_generate_and_apply_export_header(Core)
 
 add_subdirectory(Test)

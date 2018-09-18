@@ -1,9 +1,11 @@
 #pragma once
 
-#include "Engine/Public/ArrakisShell.h"
-
 #include <memory>
 #include <thread>
+
+#include "Engine/Public/ArrakisShell.h"
+
+#include "Renderer/Public/TmpSharedData.h"
 
 class ArrakisDynamicRHI;
 class ArrakisWindow;
@@ -25,6 +27,8 @@ class ArrakisShellW32 : public ArrakisShell
     std::unique_ptr<ArrakisWindow> mWindow;
     std::unique_ptr<ArrakisRHIContext> mContext;
     std::unique_ptr<ArrakisRenderer> mRenderer;
+
+    std::shared_ptr<TmpSharedData> mSharedData;
 
     ~ArrakisShellW32();
 

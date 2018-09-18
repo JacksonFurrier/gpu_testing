@@ -83,7 +83,7 @@ std::vector<ArrakisVertex> ArrakisMeshManager::GenerateQuad(
   const AML::vec3& aP1, const AML::vec3& aP2, const AML::vec3& aP3, const AML::vec3& aP4,
   const AML::vec3& aColor, const AML::vec3& aNormal, uint16_t aMaterial) {
     return {{aP1, aNormal, aColor}, {aP2, aNormal, aColor}, {aP3, aNormal, aColor},
-            {aP2, aNormal, aColor}, {aP3, aNormal, aColor}, {aP4, aNormal, aColor}};
+            {aP3, aNormal, aColor}, {aP2, aNormal, aColor}, {aP4, aNormal, aColor}};
 }
 
 std::vector<ArrakisVertex> ArrakisMeshManager::GenerateCornellBox(const AML::vec3 aDim,
@@ -101,20 +101,20 @@ std::vector<ArrakisVertex> ArrakisMeshManager::GenerateCornellBox(const AML::vec
       AML::vec3(-vDim.x, -vDim.y, vDim.z) + aOrigin, AML::vec3(-vDim.x, vDim.y, vDim.z) + aOrigin,
       AML::vec3(0, 1, 0), AML::vec3(1, 0, 0), aRightMaterial));  //right
     append(GenerateQuad(
-      AML::vec3(vDim.x, -vDim.y, -vDim.z) + aOrigin, AML::vec3(vDim.x, vDim.y, -vDim.z) + aOrigin,
       AML::vec3(vDim.x, -vDim.y, vDim.z) + aOrigin, AML::vec3(vDim.x, vDim.y, vDim.z) + aOrigin,
+      AML::vec3(vDim.x, -vDim.y, -vDim.z) + aOrigin, AML::vec3(vDim.x, vDim.y, -vDim.z) + aOrigin,
       AML::vec3(1, 0, 0), AML::vec3(-1, 0, 0), aLeftMaterial));  //left
     append(GenerateQuad(
-      AML::vec3(-vDim.x, -vDim.y, -vDim.z) + aOrigin, AML::vec3(vDim.x, -vDim.y, -vDim.z) + aOrigin,
       AML::vec3(-vDim.x, -vDim.y, vDim.z) + aOrigin, AML::vec3(vDim.x, -vDim.y, vDim.z) + aOrigin,
+      AML::vec3(-vDim.x, -vDim.y, -vDim.z) + aOrigin, AML::vec3(vDim.x, -vDim.y, -vDim.z) + aOrigin,
       AML::vec3(1, 1, 1), AML::vec3(0, 1, 0), aBaseMaterial));  //bottom
     append(GenerateQuad(
       AML::vec3(-vDim.x, vDim.y, -vDim.z) + aOrigin, AML::vec3(vDim.x, vDim.y, -vDim.z) + aOrigin,
       AML::vec3(-vDim.x, vDim.y, vDim.z) + aOrigin, AML::vec3(vDim.x, vDim.y, vDim.z) + aOrigin,
       AML::vec3(1, 1, 1), AML::vec3(0, -1, 0), aBaseMaterial));  //top
     append(GenerateQuad(
-      AML::vec3(-vDim.x, -vDim.y, vDim.z) + aOrigin, AML::vec3(vDim.x, -vDim.y, vDim.z) + aOrigin,
       AML::vec3(-vDim.x, vDim.y, vDim.z) + aOrigin, AML::vec3(vDim.x, vDim.y, vDim.z) + aOrigin,
+      AML::vec3(-vDim.x, -vDim.y, vDim.z) + aOrigin, AML::vec3(vDim.x, -vDim.y, vDim.z) + aOrigin,
       AML::vec3(1, 1, 1), AML::vec3(0, 0, -1), aBaseMaterial));  //back
     return ret;
 }
@@ -141,21 +141,21 @@ std::vector<ArrakisVertex> ArrakisMeshManager::GenerateBoundingBox(float aSize,
                         AML::vec3(-vDim.x, vDim.y, vDim.z) + vOrigin, aColor, AML::vec3(1, 0, 0),
                         aMaterial));  //right
     append(GenerateQuad(
-      AML::vec3(vDim.x, -vDim.y, -vDim.z) + vOrigin, AML::vec3(vDim.x, vDim.y, -vDim.z) + vOrigin,
       AML::vec3(vDim.x, -vDim.y, vDim.z) + vOrigin, AML::vec3(vDim.x, vDim.y, vDim.z) + vOrigin,
+      AML::vec3(vDim.x, -vDim.y, -vDim.z) + vOrigin, AML::vec3(vDim.x, vDim.y, -vDim.z) + vOrigin,
       aColor, AML::vec3(-1, 0, 0), aMaterial));  //left
-    append(GenerateQuad(AML::vec3(-vDim.x, -vDim.y, -vDim.z) + vOrigin,
-                        AML::vec3(vDim.x, -vDim.y, -vDim.z) + vOrigin,
-                        AML::vec3(-vDim.x, -vDim.y, vDim.z) + vOrigin,
-                        AML::vec3(vDim.x, -vDim.y, vDim.z) + vOrigin, aColor, AML::vec3(0, 1, 0),
+    append(GenerateQuad(AML::vec3(-vDim.x, -vDim.y, vDim.z) + vOrigin,
+                        AML::vec3(vDim.x, -vDim.y, vDim.z) + vOrigin,
+                        AML::vec3(-vDim.x, -vDim.y, -vDim.z) + vOrigin,
+                        AML::vec3(vDim.x, -vDim.y, -vDim.z) + vOrigin, aColor, AML::vec3(0, 1, 0),
                         aMaterial));  //bottom
     append(GenerateQuad(
       AML::vec3(-vDim.x, vDim.y, -vDim.z) + vOrigin, AML::vec3(vDim.x, vDim.y, -vDim.z) + vOrigin,
       AML::vec3(-vDim.x, vDim.y, vDim.z) + vOrigin, AML::vec3(vDim.x, vDim.y, vDim.z) + vOrigin,
       aColor, AML::vec3(0, -1, 0), aMaterial));  //top
     append(GenerateQuad(
-      AML::vec3(-vDim.x, -vDim.y, vDim.z) + vOrigin, AML::vec3(vDim.x, -vDim.y, vDim.z) + vOrigin,
       AML::vec3(-vDim.x, vDim.y, vDim.z) + vOrigin, AML::vec3(vDim.x, vDim.y, vDim.z) + vOrigin,
+      AML::vec3(-vDim.x, -vDim.y, vDim.z) + vOrigin, AML::vec3(vDim.x, -vDim.y, vDim.z) + vOrigin,
       aColor, AML::vec3(0, 0, -1), aMaterial));  //back
     append(GenerateQuad(AML::vec3(-vDim.x, -vDim.y, -vDim.z) + vOrigin,
                         AML::vec3(vDim.x, -vDim.y, -vDim.z) + vOrigin,

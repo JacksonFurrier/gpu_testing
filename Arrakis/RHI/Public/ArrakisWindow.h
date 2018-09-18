@@ -1,11 +1,14 @@
 #pragma once
 
 #include <stdint.h>
+#include <memory>
 
 #include "RHI/export.h"
 
+#include "Renderer/Public/TmpSharedData.h"
+
 class ArrakisRHIContext;
-class ARRAKISRHI_EXPORT ArrakisWindow
+class ARRAKIS_RHI_EXPORT ArrakisWindow
 {
   public:
     ArrakisWindow();
@@ -17,7 +20,7 @@ class ARRAKISRHI_EXPORT ArrakisWindow
     virtual ~ArrakisWindow() = default;
     virtual const char* const* GetRequiredExtensions() const = 0;
     virtual uint32_t GetRequiredExtensionCount() const = 0;
-    virtual bool HandleEvents() = 0;  //return true to Quit
+    virtual bool HandleEvents(std::shared_ptr<TmpSharedData> aData) = 0;  //return true to Quit
 
     ArrakisRHIContext* mContext;
 

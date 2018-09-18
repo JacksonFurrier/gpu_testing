@@ -62,3 +62,5 @@ enable_language(CXX)
 
 set(CMAKE_C_COMILER_ID "Clang")
 set(CMAKE_CXX_COMILER_ID "Clang")
+
+include("CompilerConfig/${CMAKE_CXX_COMILER_ID}")
