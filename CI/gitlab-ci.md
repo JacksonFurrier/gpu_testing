@@ -1,8 +1,8 @@
-## Creating an Ubuntu 18 server to be a gitlab-ci slave (sketch)
+## Creating an Ubuntu 18 server image to be a gitlab-ci slave
 
-Install ubuntu 18 server (dont waste too much space , memory and proc).
+- Install ubuntu 18 server (dont waste too much space , memory and proc).
 
-Install requirements:
+Then
 
 - Install additional [stuffs](https://www.techrepublic.com/article/how-to-install-virtualbox-guest-additions-on-a-gui-less-ubuntu-server-host/)
 - `$ sudo apt update ; sudo apt upgrade -y`
@@ -30,11 +30,34 @@ Set up SSH_PRIVATE_KEY variable for Arrakis build. (This has to be done once. Yo
 NOTE: @mate.pek has a TEMPLATE which can be easily clonned. This case one can start with the following.
 
 - `$ sudo gitlab-runner stop`
-- `$ sudo gitlab-runner register` (Type: shell) [link](https://docs.gitlab.com/runner/register/index.html)
+- `$ sudo gitlab-runner register`
+  Type: shell [link](https://docs.gitlab.com/runner/register/index.html)
+  Example for a set of tags: arrakis-build, arrakis-test, linux64, ubuntu64
 - `$ sudo gitlab-runner start`
 
 REMARK: The private ssh key should end with 1 enter (not 2 or zero) AND can't be protected. (It is possibly a gitlab bug.)
 REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at least a Reporter for SPIRV-Cross.
+
+## Creating a Window 10 image to be a gitlab-ci slave
+
+- Install Windows 10 Pro (not N) from iso.
+- Install
+  - "Build Tools for Visual Studio 2017"
+  - CMake ^3.10
+    - Add CMake to the system PATH for all users
+  - ninja (Make sure, that ninja is accessible from the PATH)
+  - clang ^6
+    - Add LLVM to the system PATH for all users
+  - git
+  - python 3 x64
+    - Advanced:
+      - Install for all users
+      - Add python to environment variables
+- Install [gitlab-runner](https://docs.gitlab.com/runner/install/windows.html)
+- https://struanclark.com/blog/adding-ssh-key-windows-system-account-git
+
+Workaround: Set aup a user and place the private key into the .ssh directory.
+Install service with `gitlab-runner install --user ".\ENTER-YOUR-USERNAME" --password "ENTER-YOUR-PASSWORD"`
 
 ## Notes:
 

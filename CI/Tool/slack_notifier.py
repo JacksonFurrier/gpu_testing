@@ -7,7 +7,6 @@ import re
 import os
 import subprocess
 import json
-import StringIO
 
 
 environ = {}
