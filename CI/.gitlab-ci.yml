@@ -42,10 +42,13 @@ arrakis-build-windows:
     - arrakis-test
     - windows-64
   before_script:
+    #- if not exist "%userprofile%\.ssh" mkdir "%userprofile%\.ssh"
+    #- echo "%SSH_PRIVATE_KEY%" > "%userprofile%\.ssh\id_rsa"
     - rmdir /S /Q "%OUTPUT_DIR%"
     - mkdir "%OUTPUT_DIR%""
     - echo "if this file exists, there was an error" > "%OUTPUT_DIR%\error-indicator.wasd"
   after_script:
+    #- del "%userprofile%\.ssh\id_rsa"
     - if exist "%OUTPUT_DIR%\error-indicator.wasd" python "CI\Tool\slack_notifier.py"
   script:
     - git submodule update --init --recursive
