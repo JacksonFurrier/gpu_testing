@@ -18,6 +18,7 @@ class ArrakisModuleResources;
 class ArrakisCommandQueue;
 class ArrakisRHIContext;
 class ArrakisMeshManager;
+class TmpSharedData;
 
 struct ArrakisFrameGraphBuildData
 {
@@ -30,6 +31,7 @@ struct ArrakisFrameGraphExecuteData
     //const ArrakisRenderPassResource& aResources;
     ArrakisRHIContext* mContext;
     ArrakisMeshManager* mMeshManager;
+    TmpSharedData* mSharedData;
 };
 
 namespace ArrakisFrameGraphTMP

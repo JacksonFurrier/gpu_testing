@@ -1,8 +1,12 @@
-## Creating an Ubuntu 18 server to be a gitlab-ci slave (sketch)
+# Using gitlab-ci
 
-Install ubuntu 18 server (dont waste too much space , memory and proc).
+Set [runner job timeout](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/17221).
 
-Install requirements:
+## Creating an Ubuntu 18 server image to be a gitlab-ci slave
+
+- Install ubuntu 18 server (dont waste too much space , memory and proc).
+
+Then
 
 - Install additional [stuffs](https://www.techrepublic.com/article/how-to-install-virtualbox-guest-additions-on-a-gui-less-ubuntu-server-host/)
 - `$ sudo apt update ; sudo apt upgrade -y`
@@ -16,26 +20,51 @@ Install requirements:
 - `$ sudo apt update`
 - `$ sudo apt install -y libsdl2-dev`
 - `$ sudo apt install -y ninja-build`
+- `$ sudo apt install -y mailutils`
 
 Installing gitlab-ci runner
 
 - `$ sudo apt install -y gitlab-runner` [link](https://docs.gitlab.com/runner/install/linux-repository.html)
 
 Set up SSH_PRIVATE_KEY variable for Arrakis build. (This has to be done once. You probably don't need it.)
+
 - [Also need a private key](https://docs.gitlab.com/ce/ci/ssh_keys/README.html)
 - [This is also useful.](https://stackoverflow.com/questions/25689231/getting-gitlab-ci-to-clone-private-repositories/38570269#38570269)
 
 NOTE: @mate.pek has a TEMPLATE which can be easily clonned. This case one can start with the following.
 
 - `$ sudo gitlab-runner stop`
-- `$ sudo gitlab-runner register` (Type: shell) [link](https://docs.gitlab.com/runner/register/index.html)
+- `$ sudo gitlab-runner register`
+  Type: shell [link](https://docs.gitlab.com/runner/register/index.html)
+  Example for a set of tags: arrakis-build, arrakis-test, linux64, ubuntu64
 - `$ sudo gitlab-runner start`
 
 REMARK: The private ssh key should end with 1 enter (not 2 or zero) AND can't be protected. (It is possibly a gitlab bug.)
 REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at least a Reporter for SPIRV-Cross.
 
-Set [runner job timeout](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/17221).
-Once: Set the project's timeout to a big number because our runner aren't works on the weekend and at night. (for now)
+## Creating a Window 10 image to be a gitlab-ci slave
+
+- Install Windows 10 Pro (not N) from iso.
+- Install
+  - "Build Tools for Visual Studio 2017"
+  - CMake ^3.10
+    - Add CMake to the system PATH for all users
+  - ninja (Make sure, that ninja is accessible from the PATH)
+  - clang ^6
+    - Add LLVM to the system PATH for all users
+  - git
+  - python 3 x64
+    - Advanced:
+      - Install for all users
+      - Add python to environment variables
+- Install [gitlab-runner](https://docs.gitlab.com/runner/install/windows.html)
+- https://struanclark.com/blog/adding-ssh-key-windows-system-account-git
+
+Workaround: Set aup a user and place the private key into the .ssh directory.
+Install service with `gitlab-runner install --user ".\ENTER-YOUR-USERNAME" --password "ENTER-YOUR-PASSWORD"`
+
+> REMARK: This wasn't sufficient. I had to open the `Windows Service Manager` and manually set the password again and start the service there.
 
 ## Notes:
+
 It seems it requires around a hundred MB RAM

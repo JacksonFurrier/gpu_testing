@@ -1,6 +1,5 @@
 #include "Renderer/Public/ArrakisRenderer.h"
 
-#include "Core/Public/AML/Geometry.hpp"  // For testing
 #include "Core/Public/Scene/ArrakisScene.h"
 #include "Core/Public/Timer.h"
 #include "RHI/Public/ArrakisDynamicRHI.h"
@@ -14,8 +13,14 @@
 #include "Shaders/TmpGenerated/TestFrag.h"
 #include "Shaders/TmpGenerated/TestVert.h"
 
-ArrakisRenderer::ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext)
-  : mRhi(rhi), mRhiContext(rhiContext), mMeshManager(rhi), mQuit(false), mRenderThread() {
+ArrakisRenderer::ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext,
+                                 std::shared_ptr<TmpSharedData> aSharedData)
+  : mRhi(rhi),
+    mRhiContext(rhiContext),
+    mSharedData(aSharedData),
+    mMeshManager(rhi),
+    mQuit(false),
+    mRenderThread() {
 }
 
 void ArrakisRenderer::SetupUp() {
@@ -44,15 +49,15 @@ void ArrakisRenderer::SetupUp() {
     vTestVert->getObjectData()->UploadType<ArrakisModelData>(&d, 1);
 
     vTestVert->getSceneData()->CreateForType<ArrakisSceneData>(1);
-    AML::vec3 campos = AML::vec3(0, 1, -1);
-    AML::mat4 mView =
-      AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f)
-      * AML::LookAt(campos, AML::vec3(0.5f), AML::vec3(0, 1, 0), AML::vec3(0, 0, 1));
-    //mat4 = AML::rotate(3.14159265f / 2, AML::vec3(0, 0, 1));
+    // AML::vec3 campos = AML::vec3(1, 1, -1);
+    // AML::mat4 mView =
+    //   AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f)
+    //   * AML::LookAt(campos, AML::vec3(0.5f), AML::vec3(0, 1, 0), AML::vec3(0, 0, 1));
+    // //mat4 = AML::rotate(3.14159265f / 2, AML::vec3(0, 0, 1));
 
-    ArrakisSceneData sd;
-    sd.mViewTransform = AML::ConvertToGl(mView);
-    vTestVert->getSceneData()->UploadType<ArrakisSceneData>(&sd, 1);
+    // ArrakisSceneData sd;
+    // sd.mViewTransform = AML::ConvertToGl(mView);
+    // vTestVert->getSceneData()->UploadType<ArrakisSceneData>(&sd, 1);
 
     //gMeshManager.EnsureUploaded();
 
@@ -64,14 +69,10 @@ void ArrakisRenderer::SetupUp() {
     vTestFrag->getVolumeInnerData()->UploadType(vInnerData);
     vTestFrag->getVolumeLeafData()->UploadType(vLeafData);
 
-    TestFragResources::param_block vParamBlock;  //TODO this should be somewhere else
-    vParamBlock.campos = AML::vec4(campos.x, campos.y, campos.z, 1);
-    vTestFrag->getParamBlock()->CreateForType<TestFragResources::param_block>(1);
-    vTestFrag->getParamBlock()->UploadType<TestFragResources::param_block>(&vParamBlock, 1);
-
     std::vector<TestFragResources::PointLight> vPointLights{
-      {AML::vec4(0, 1, -1, 1), AML::vec4(1, 1, 1, 0)}};
+      {AML::vec4(0.5f, 0.5f, -1, 1), AML::vec4(1, 0.95, 0.7, 0) * 4}};
     AML::uvec4 vLightConfig;
+    vLightConfig.x = vPointLights.size();
     //TODO do this better
     std::vector<uint8_t> vSerializedLights(
       sizeof(vLightConfig) + vPointLights.size() * sizeof(TestFragResources::PointLight));
@@ -83,9 +84,15 @@ void ArrakisRenderer::SetupUp() {
     vTestFrag->getLights()->Create(vSerializedLights.size());
     vTestFrag->getLights()->UploadData(vSerializedLights.data(), vSerializedLights.size());
 
+    vTestFrag->getParamBlock()->CreateForType<TestFragResources::param_block>(1);
+
+    //ArrakisFrameGraphBuilder::ModuleData* vEventData = new ArrakisFrameGraphBuilder::ModuleData;
+    //vEventData->mResources = ArrakisModuleResources({}, {}, {});
+    //It should use an other ModuleData object, but there is a bug, it cannot
+
     std::vector<ArrakisShaderTransformed*> vRenderShaders{vTestVert, vTestFrag};
     auto vRenderData = vBuilder.Build(mRhi, mRhiContext, vRenderShaders);
-    ArrakisRenderModule::AddRenderPass(mFrameGraph, vRenderData);
+    ArrakisRenderModule::AddRenderPass(mFrameGraph, vRenderData, vTestFrag, vTestVert);
 
     ArrakisFrameGraphBuildData vData;
     vData.mContext = mRhiContext;
@@ -100,8 +107,9 @@ void ArrakisRenderer::StartJobs() {
       mMeshManager.GenerateCornellBox(AML::vec3(1.05f), AML::vec3(0.5f), 0, 0, 0));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
-    mVolumeData.LoadBunny();
-    mVolumeData.Map([](auto val) { return 100 * val; });
+    //mVolumeData.LoadBunny();
+    mVolumeData.Load("D:/Models/Generated/ctaSE1");
+    //mVolumeData.Map([](auto val) { return 100 * val; });
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
     mVolumeData.GenerateNTree(vTransfer, 0.01);
@@ -125,6 +133,7 @@ void ArrakisRenderer::StartJobs() {
         ArrakisFrameGraphExecuteData vData;
         vData.mContext = mRhiContext;
         vData.mMeshManager = &mMeshManager;
+        vData.mSharedData = mSharedData.get();
         while (!mQuit) {
             Timer t(TimerData("render frame", "Renderer", {}));
             ArrakisRenderPassResource vResource;
