@@ -59,6 +59,8 @@ REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at
 Workaround: Set aup a user and place the private key into the .ssh directory.
 Install service with `gitlab-runner install --user ".\ENTER-YOUR-USERNAME" --password "ENTER-YOUR-PASSWORD"`
 
+> REMARK: This wasn't sufficient. I had to open the `Windows Service Manager` and manually set the password again and start the service there.
+
 ## Notes:
 
 It seems it requires around a hundred MB RAM

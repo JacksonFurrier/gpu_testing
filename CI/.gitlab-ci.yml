@@ -5,6 +5,7 @@ arrakis-build-linux:
   stage: build
   variables:
     GIT_STRATEGY: clone
+    OUTPUT_DIR: "Arrakis/build/gitlab-ci"
     CC: clang-6.0
     CXX: clang++-6.0
   tags:
@@ -16,38 +17,41 @@ arrakis-build-linux:
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - eval $(ssh-agent -s)
-    - echo "if this file exists, there was an error" > "$CI_PROJECT_DIR/Arrakis/build/error-indicator.wasd"
+    - rm -rf "$OUTPUT_DIR"
+    - mkdir "$OUTPUT_DIR"
+    - echo "if this file exists, there was an error" > "$OUTPUT_DIR/error-indicator.wasd"
   after_script:
     - rm ~/.ssh/id_rsa
-    - test -f "$CI_PROJECT_DIR/Arrakis/build/error-indicator.wasd" && python "$CI_PROJECT_DIR/CI/Tool/slack_notifier.py"
+    - test -f "$OUTPUT_DIR/error-indicator.wasd" && python "CI/Tool/slack_notifier.py"
   script:
     - git submodule update --init --recursive
-    - rm -rf Arrakis/build/gitlab-ci
-    - mkdir Arrakis/build/gitlab-ci
-    - cd Arrakis/build/gitlab-ci
+    - cd "$OUTPUT_DIR"
     - cmake -G Ninja -D ARRAKIS_RunUnitTestsToo=OFF ../..
     - ninja
-    - ctest
-    - rm "$CI_PROJECT_DIR/Arrakis/build/error-indicator.wasd"
+    - ls -all
+    - ./Core.Test
+    - rm "error-indicator.wasd"
 
 arrakis-build-windows:
   stage: build
   variables:
     GIT_STRATEGY: clone
+    OUTPUT_DIR: "Arrakis\\build\\gitlab-ci"
   tags:
     - arrakis-build
     - arrakis-test
     - windows-64
   before_script:
-    - echo "if this file exists, there was an error" > "%CI_PROJECT_DIR%\Arrakis\build\error-indicator.wasd"
+    - rmdir /S /Q "%OUTPUT_DIR%"
+    - mkdir "%OUTPUT_DIR%""
+    - echo "if this file exists, there was an error" > "%OUTPUT_DIR%\error-indicator.wasd"
   after_script:
-    - if exist "%CI_PROJECT_DIR%\Arrakis\build\error-indicator.wasd" python "%CI_PROJECT_DIR%\CI\Tool\slack_notifier.py"
+    - if exist "%OUTPUT_DIR%\error-indicator.wasd" python "CI\Tool\slack_notifier.py"
   script:
     - git submodule update --init --recursive
-    - rmdir /S /Q Arrakis\build\gitlab-ci
-    - mkdir Arrakis\build\gitlab-ci
-    - cd Arrakis\build\gitlab-ci
+    - cd "%OUTPUT_DIR%"
     - cmake -G Ninja -D ARRAKIS_RunUnitTestsToo=OFF ../..
     - ninja
-    - ctest
-    - del "%CI_PROJECT_DIR%\Arrakis\build\error-indicator.wasd"
+    - dir
+    - call Core.Test.exe
+    - del "error-indicator.wasd"
