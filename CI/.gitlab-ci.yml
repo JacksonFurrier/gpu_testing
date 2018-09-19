@@ -1,58 +1,59 @@
 stages:
   - build
 
-arrakis-build-linux:
+.build_template: &build_definition
   stage: build
   variables:
     GIT_STRATEGY: clone
-    OUTPUT_DIR: "Arrakis/build/gitlab-ci"
-    CC: clang-6.0
-    CXX: clang++-6.0
+    OUTPUT_DIR_LINUX: "Arrakis/build/gitlab-ci"
+    OUTPUT_DIR_WINDOWS: "Arrakis\\build\\gitlab-ci"
   tags:
     - arrakis-build
     - arrakis-test
+
+build:linux:
+  <<: *build_definition
+  variables:
+    CC: clang-6.0
+    CXX: clang++-6.0
+  tags:
     - linux64
   before_script:
     - "which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )"
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - eval $(ssh-agent -s)
-    - rm -rf "$OUTPUT_DIR"
-    - mkdir "$OUTPUT_DIR"
-    - echo "if this file exists, there was an error" > "$OUTPUT_DIR/error-indicator.wasd"
+    - rm -rf "$OUTPUT_DIR_LINUX"
+    - mkdir "$OUTPUT_DIR_LINUX"
+    - echo "if this file exists, there was an error" > "$OUTPUT_DIR_LINUX/error-indicator.wasd"
   after_script:
     - rm ~/.ssh/id_rsa
-    - test -f "$OUTPUT_DIR/error-indicator.wasd" && python "CI/Tool/slack_notifier.py"
+    - test -f "$OUTPUT_DIR_LINUX/error-indicator.wasd" && python "CI/Tool/slack_notifier.py"
   script:
     - git submodule update --init --recursive
-    - cd "$OUTPUT_DIR"
+    - cd "$OUTPUT_DIR_LINUX"
     - cmake -G Ninja -D ARRAKIS_RunUnitTestsToo=OFF ../..
     - ninja
     - ls -all
     - ./Core.Test
     - rm "error-indicator.wasd"
 
-arrakis-build-windows:
-  stage: build
-  variables:
-    GIT_STRATEGY: clone
-    OUTPUT_DIR: "Arrakis\\build\\gitlab-ci"
+build:windows:
+  <<: *build_definition
   tags:
-    - arrakis-build
-    - arrakis-test
     - windows-64
   before_script:
     #- if not exist "%userprofile%\.ssh" mkdir "%userprofile%\.ssh"
-    #- echo "%SSH_PRIVATE_KEY%" > "%userprofile%\.ssh\id_rsa"
-    - rmdir /S /Q "%OUTPUT_DIR%"
-    - mkdir "%OUTPUT_DIR%""
-    - echo "if this file exists, there was an error" > "%OUTPUT_DIR%\error-indicator.wasd"
+    #- echo "%SSH_PRIVATE_KEY%" > "%userprofile%\.ssh\id_rsa" <-- not working, but it would be nice
+    - rmdir /S /Q "%OUTPUT_DIR_WINDOWS%"
+    - mkdir "%OUTPUT_DIR_WINDOWS%""
+    - echo "if this file exists, there was an error" > "%OUTPUT_DIR_WINDOWS%\error-indicator.wasd"
   after_script:
     #- del "%userprofile%\.ssh\id_rsa"
-    - if exist "%OUTPUT_DIR%\error-indicator.wasd" python "CI\Tool\slack_notifier.py"
+    - if exist "%OUTPUT_DIR_WINDOWS%\error-indicator.wasd" python "CI\Tool\slack_notifier.py"
   script:
     - git submodule update --init --recursive
-    - cd "%OUTPUT_DIR%"
+    - cd "%OUTPUT_DIR_WINDOWS%"
     - cmake -G Ninja -D ARRAKIS_RunUnitTestsToo=OFF ../..
     - ninja
     - dir
