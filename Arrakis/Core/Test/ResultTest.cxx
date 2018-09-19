@@ -1,15 +1,87 @@
 #include "catch2/catch.hpp"
 
+#include <iostream>
+
+#include "Common/Diagnostic.h"
 #include "Common/Language.h"
 #include "Core/Public/Result.h"
 
 namespace Arrakis::Test
 {
+namespace
+{
+ARRAKIS_DIAGNOSTIC_PUSH()
+ARRAKIS_DIAGNOSTIC_IGNORED(ARRAKIS_WARNING_UNUSED_FUNCTION)
 Result<> returnGivenResult(Result<>& r) {
     return std::move(r);
     // return r; sould fail: RVO cant work.
     //  TODO:MP check it sometimes
 }
+ARRAKIS_DIAGNOSTIC_POP()
+
+struct What
+{
+    enum Type
+    {
+        Constructed,
+        CopyConstructed,
+        MoveConstructed,
+        CopyAssigned,
+        MoveAssigned,
+        CalledAsLeftVal,
+        CalledAsRightVal
+    };
+
+    std::vector<Type> action;
+
+    What() : action({Constructed}) {}
+    What(const What& other) : action(other.action) { action.push_back(CopyConstructed); }
+    What(What&& other) : action(other.action) { action.push_back(MoveConstructed); }
+
+    What& operator=(const What& other) {
+        action = other.action;
+        action.push_back(CopyAssigned);
+        return *this;
+    }
+    What& operator=(What&& other) {
+        action = other.action;
+        action.push_back(MoveAssigned);
+        return *this;
+    }
+
+    void call() & { action.push_back(CalledAsLeftVal); }
+    void call() && { action.push_back(CalledAsRightVal); }
+};
+
+// For nicer error message
+std::ostream& operator<<(std::ostream& os, const What::Type& t) {
+    switch (t) {
+        case What::Constructed:
+            os << "Constructed";
+            return os;
+        case What::CopyConstructed:
+            os << "CopyConstructed";
+            return os;
+        case What::MoveConstructed:
+            os << "MoveConstructed";
+            return os;
+        case What::CopyAssigned:
+            os << "CopyAssigned";
+            return os;
+        case What::MoveAssigned:
+            os << "MoveAssigned";
+            return os;
+        case What::CalledAsLeftVal:
+            os << "CalledAsLeftVal";
+            return os;
+        case What::CalledAsRightVal:
+            os << "CalledAsRightVal";
+            return os;
+    }
+}
+
+using Equals = Catch::Vector::EqualsMatcher<What::Type>;
+}  // namespace
 
 TEST_CASE("Arrakis::Result<>") {
     {
@@ -122,6 +194,21 @@ TEST_CASE("Arrakis::Result<int>") {
         auto func = [&]() -> Result<int> { return Result<int>(Error(errMsg, __FILE__, __LINE__)); };
         auto res = func();
         REQUIRE(res.isError() == true);
+    }
+}
+
+TEST_CASE("Arrakis::Result<What>") {
+    {
+        auto func = []() -> Result<What> { return {{}}; };
+        {
+            auto res = func();
+            REQUIRE(res.isError() == false);
+            REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
+        }
+        auto func_return_func = [&]() -> Result<What> { return func(); };
+        auto res = func_return_func();
+        REQUIRE(res.isError() == false);
+        REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
     }
 }
 

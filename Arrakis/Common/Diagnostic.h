@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Common/Macro.h"
+
 #if defined(ARRAKIS_GCC)  // gcc
 
 #    define ARRAKIS_DIAGNOSTIC_PUSH() _Pragma("GCC diagnostic push")
@@ -20,6 +22,7 @@
 #    define ARRAKIS_WARNING_SIGN_CONVERSION
 #    define ARRAKIS_WARNING_IMPLICIT_FALLTHROUGH "-Wimplicit-fallthrough"
 #    define ARRAKIS_WARNING_CAST_ALING
+#    define ARRAKIS_WARNING_UNUSED_FUNCTION
 
 #elif defined(ARRAKIS_CLANG)  // clang
 
@@ -30,7 +33,7 @@
 #    define ARRAKIS_DIAGNOSTIC_IGNORED_MSVC(id)
 #    define ARRAKIS_DIAGNOSTIC_IGNORED_GCC(id)
 #    define ARRAKIS_DIAGNOSTIC_IGNORED_GCC_SINCE7(id)
-#    define ARRAKIS_DIAGNOSTIC_IGNORED_CLANG(id) _Pragma(ARRAKIS_STR(clang diagnostic ignored id))
+#    define ARRAKIS_DIAGNOSTIC_IGNORED_CLANG(id) ARRAKIS_PRAGMA(clang diagnostic ignored id)
 
 #    define ARRAKIS_DIAGNOSTIC_IGNORED(id) ARRAKIS_DIAGNOSTIC_IGNORED_CLANG(id)
 
@@ -38,6 +41,7 @@
 #    define ARRAKIS_WARNING_SIGN_CONVERSION "-Wsign-conversion"
 #    define ARRAKIS_WARNING_IMPLICIT_FALLTHROUGH "-Wimplicit-fallthrough"
 #    define ARRAKIS_WARNING_CAST_ALING "-Wcast-align"
+#    define ARRAKIS_WARNING_UNUSED_FUNCTION "-Wunused-function"
 
 #elif defined(ARRAKIS_MSVC)  // msvc
 
@@ -56,6 +60,7 @@
 #    define ARRAKIS_WARNING_SIGN_CONVERSION
 #    define ARRAKIS_WARNING_IMPLICIT_FALLTHROUGH
 #    define ARRAKIS_WARNING_CAST_ALING
+#    define ARRAKIS_WARNING_UNUSED_FUNCTION
 
 #else
 
