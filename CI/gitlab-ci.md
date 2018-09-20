@@ -8,10 +8,13 @@ Then
 - `$ sudo apt update ; sudo apt upgrade -y`
 - `$ sudo apt install git python cmake -y`
 - `$ lsb_release -a`
-- `$ sudo add-apt-repository "deb http://apt.llvm.org/bionic/ llvm-toolchain-bionic-6.0 main"`
+- `# $ sudo add-apt-repository "deb http://apt.llvm.org/bionic/ llvm-toolchain-bionic-6.0 main"`
+- `$ sudo add-apt-repository "deb http://apt.llvm.org/bionic/ llvm-toolchain-bionic-7 main"`
 - `$ wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key|sudo apt-key add -`
-- `$ sudo apt update`
-- `$ sudo apt install -y clang-6 clang++-6`
+- `$ sudo apt-get update`
+- `# $ sudo apt install -y clang-6 clang++-6`
+- `$ sudo apt install -y clang-7 clang++-7`
+- `$ sudo apt install -y libc++-7-dev libc++abi-7-dev`
 - `$ sudo add-apt-repository universe`
 - `$ sudo apt update`
 - `$ sudo apt install -y libsdl2-dev`
@@ -50,7 +53,7 @@ REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at
   - CMake ^3.10
     - Add CMake to the system PATH for all users
   - ninja (Make sure, that ninja is accessible from the PATH)
-  - clang ^6
+  - clang ^7
     - Add LLVM to the system PATH for all users
   - git
   - python 3 x64
