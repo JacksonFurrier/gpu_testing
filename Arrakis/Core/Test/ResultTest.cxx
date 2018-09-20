@@ -8,81 +8,6 @@
 
 namespace Arrakis::Test
 {
-namespace
-{
-ARRAKIS_DIAGNOSTIC_PUSH()
-ARRAKIS_DIAGNOSTIC_IGNORED(ARRAKIS_WARNING_UNUSED_FUNCTION)
-Result<> returnGivenResult(Result<>& r) {
-    return std::move(r);
-    // return r; sould fail: RVO cant work.
-    //  TODO:MP check it sometimes
-}
-ARRAKIS_DIAGNOSTIC_POP()
-
-struct What
-{
-    enum Type
-    {
-        Constructed,
-        CopyConstructed,
-        MoveConstructed,
-        CopyAssigned,
-        MoveAssigned,
-        CalledAsLeftVal,
-        CalledAsRightVal
-    };
-
-    std::vector<Type> action;
-
-    What() : action({Constructed}) {}
-    What(const What& other) : action(other.action) { action.push_back(CopyConstructed); }
-    What(What&& other) : action(other.action) { action.push_back(MoveConstructed); }
-
-    What& operator=(const What& other) {
-        action = other.action;
-        action.push_back(CopyAssigned);
-        return *this;
-    }
-    What& operator=(What&& other) {
-        action = other.action;
-        action.push_back(MoveAssigned);
-        return *this;
-    }
-
-    void call() & { action.push_back(CalledAsLeftVal); }
-    void call() && { action.push_back(CalledAsRightVal); }
-};
-
-// For nicer error message
-std::ostream& operator<<(std::ostream& os, const What::Type& t) {
-    switch (t) {
-        case What::Constructed:
-            os << "Constructed";
-            return os;
-        case What::CopyConstructed:
-            os << "CopyConstructed";
-            return os;
-        case What::MoveConstructed:
-            os << "MoveConstructed";
-            return os;
-        case What::CopyAssigned:
-            os << "CopyAssigned";
-            return os;
-        case What::MoveAssigned:
-            os << "MoveAssigned";
-            return os;
-        case What::CalledAsLeftVal:
-            os << "CalledAsLeftVal";
-            return os;
-        case What::CalledAsRightVal:
-            os << "CalledAsRightVal";
-            return os;
-    }
-}
-
-using Equals = Catch::Vector::EqualsMatcher<What::Type>;
-}  // namespace
-
 TEST_CASE("Arrakis::Result<>") {
     {
         auto func = []() -> Result<> { return {}; };
@@ -132,13 +57,13 @@ Result<> retunEmptyResultOrError(bool initWithError, bool returnWithError) {
         Result<> res(Error("retunEmptyResultOrError", __FILE__, __LINE__));
         if (!returnWithError)
             res = {};
-        return res;  //RVO
+        return res;
     }
     else {
         Result<> res;
         if (returnWithError)
             res = Error("retunEmptyResultOrError", __FILE__, __LINE__);
-        return res;  //RVO
+        return res;
     }
 }
 
@@ -197,33 +122,18 @@ TEST_CASE("Arrakis::Result<int>") {
     }
 }
 
-TEST_CASE("Arrakis::Result<What>") {
-    {
-        auto func = []() -> Result<What> { return {{}}; };
-        {
-            auto res = func();
-            REQUIRE(res.isError() == false);
-            REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
-        }
-        auto func_return_func = [&]() -> Result<What> { return func(); };
-        auto res = func_return_func();
-        REQUIRE(res.isError() == false);
-        REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
-    }
-}
-
 Result<int> retunIntResultOrError(bool initWithError, bool returnWithError) {
     if (initWithError) {
         Result<int> res(Error("retunIntResultOrError", __FILE__, __LINE__));
         if (!returnWithError)
             res = 3;
-        return res;  //RVO
+        return res;
     }
     else {
         Result<int> res(3);
         if (returnWithError)
             res = Error("retunIntResultOrError", __FILE__, __LINE__);
-        return res;  //RVO
+        return res;
     }
 }
 
@@ -346,13 +256,13 @@ Result<int, bool> retunIntBoolResultOrError(bool initWithError, bool returnWithE
         Result<int, bool> res(Error("retunIntBoolResultOrError", __FILE__, __LINE__));
         if (!returnWithError)
             res = std::make_tuple(3, true);
-        return res;  //RVO
+        return res;
     }
     else {
         Result<int, bool> res{3, true};
         if (returnWithError)
             res = Error("retunIntBoolResultOrError", __FILE__, __LINE__);
-        return res;  //RVO
+        return res;
     }
 }
 
@@ -376,79 +286,6 @@ TEST_CASE("retunIntBoolResultOrError") {
     {
         auto res = retunIntBoolResultOrError(false, true);
         REQUIRE(res.isError() == true);
-    }
-}
-
-TEST_CASE("Result: RETURN_IF_ERROR") {
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> Result<> {
-            overstepped = false;
-            RETURN_IF_ERROR(retunEmptyResultOrError(false, returnWithError));
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> Result<> {
-            overstepped = false;
-            RETURN_IF_ERROR(retunIntResultOrError(false, returnWithError));
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> Result<> {
-            overstepped = false;
-            RETURN_IF_ERROR(retunIntBoolResultOrError(false, returnWithError));
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-}
-
-TEST_CASE("Result: RETURN_OR_CREATE") {
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> Result<> {
-            overstepped = false;
-            RETURN_OR_CREATE(result, retunIntResultOrError(false, returnWithError));
-            REQUIRE(result == 3);
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> Result<int> {
-            overstepped = false;
-            RETURN_OR_CREATE(result, retunIntResultOrError(false, returnWithError));
-            REQUIRE(result == 3);
-            overstepped = true;
-            return 2;
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
     }
 }
 
@@ -511,13 +348,13 @@ SpecResult<TErrCode> retunEmptyResultOrSpecError(bool initWithError, bool return
         SpecResult<TErrCode> res(TError(TErrCode::Err1, __FILE__, __LINE__));
         if (!returnWithError)
             res = {};
-        return res;  //RVO
+        return res;
     }
     else {
         SpecResult<TErrCode> res;
         if (returnWithError)
             res = TError(TErrCode::Err1, __FILE__, __LINE__);
-        return res;  //RVO
+        return res;
     }
 }
 
@@ -598,13 +435,13 @@ SpecResult<TErrCode, int> retunIntResultOrSpecError(bool initWithError, bool ret
         SpecResult<TErrCode, int> res(TError(TErrCode::Err1, __FILE__, __LINE__));
         if (!returnWithError)
             res = 3;
-        return res;  //RVO
+        return res;
     }
     else {
         SpecResult<TErrCode, int> res(3);
         if (returnWithError)
             res = TError(TErrCode::Err1, __FILE__, __LINE__);
-        return res;  //RVO
+        return res;
     }
 }
 
@@ -738,13 +575,13 @@ SpecResult<TErrCode, int, bool> retunIntBoolResultOrSpecError(bool initWithError
         SpecResult<TErrCode, int, bool> res(TError(TErrCode::Err1, __FILE__, __LINE__));
         if (!returnWithError)
             res = std::make_tuple(3, true);
-        return res;  //RVO
+        return res;
     }
     else {
         SpecResult<TErrCode, int, bool> res{3, true};
         if (returnWithError)
             res = TError(TErrCode::Err1, __FILE__, __LINE__);
-        return res;  //RVO
+        return res;
     }
 }
 
@@ -770,79 +607,6 @@ TEST_CASE("retunIntBoolResultOrSpecError") {
         auto res = retunIntBoolResultOrSpecError(false, true);
         REQUIRE(res.isError() == true);
         REQUIRE(res.getError().get() == TErrCode::Err1);
-    }
-}
-
-TEST_CASE("SpecResult: RETURN_IF_ERROR") {
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
-            overstepped = false;
-            RETURN_IF_ERROR(retunEmptyResultOrSpecError(false, returnWithError));
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
-            overstepped = false;
-            RETURN_IF_ERROR(retunIntResultOrSpecError(false, returnWithError));
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
-            overstepped = false;
-            RETURN_IF_ERROR(retunIntBoolResultOrSpecError(false, returnWithError));
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-}
-
-TEST_CASE("SpecResult: RETURN_OR_CREATE") {
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
-            overstepped = false;
-            RETURN_OR_CREATE(result, retunIntResultOrSpecError(false, returnWithError));
-            REQUIRE(result == 3);
-            overstepped = true;
-            return {};
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
-    }
-    {
-        bool overstepped = false;
-        auto func = [&](bool returnWithError) -> SpecResult<TErrCode, int> {
-            overstepped = false;
-            RETURN_OR_CREATE(result, retunIntResultOrSpecError(false, returnWithError));
-            REQUIRE(result == 3);
-            overstepped = true;
-            return 2;
-        };
-        REQUIRE(func(true).isError() == true);
-        REQUIRE(overstepped == false);
-        REQUIRE(func(false).isError() == false);
-        REQUIRE(overstepped == true);
     }
 }
 

@@ -222,10 +222,16 @@ ErrorT addFrame(ErrorT&& err, const char* file, uint32_t line) {
 
 #define _INTERNAL_ADD_FRAME(err) Arrakis::internal::addFrame((err), __FILE__, __LINE__)
 
-//#define RETURN()
-#define RETURN_IF_ERROR(expr)                                     \
+#define RETURN(...)                                           \
+    auto _x = (__VA_ARGS__);                                  \
+    if (_x.isError()) {                                       \
+        return _INTERNAL_ADD_FRAME(std::move(_x.getError())); \
+    }                                                         \
+    return _x;
+
+#define RETURN_IF_ERROR(...)                                      \
     do {                                                          \
-        auto _x = (expr);                                         \
+        auto _x = (__VA_ARGS__);                                  \
         if (_x.isError()) {                                       \
             return _INTERNAL_ADD_FRAME(std::move(_x.getError())); \
         }                                                         \

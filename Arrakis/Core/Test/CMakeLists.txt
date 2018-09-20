@@ -3,6 +3,7 @@ add_executable(Core.Test
     AMLTest.cxx
     ErrorTest.cxx
     ResultTest.cxx
+    ResultMacroTest.cxx
     SmartPointerTest.cxx
     )
 

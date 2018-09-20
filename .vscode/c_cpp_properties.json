@@ -2,8 +2,14 @@
   "configurations": [
     {
       "name": "Win32",
-      "includePath": ["${workspaceFolder}/**"],
-      "defines": ["_DEBUG", "UNICODE", "_UNICODE"],
+      "includePath": ["${workspaceFolder}"],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE",
+        "ARRAKIS_WINDOWS",
+        "ARRAKIS_CLANG"
+      ],
       "windowsSdkVersion": "10.0.17134.0",
       "compilerPath": "C:/Program Files/LLVM/bin/clang-cl.exe",
       "cStandard": "c11",
