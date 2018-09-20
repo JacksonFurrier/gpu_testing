@@ -88,6 +88,9 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
                   else if (*featureevent == SharedEventQueue::Feature::TOGGLE_ROTATE) {
                       mRotating = !mRotating;
                   }
+                  else if (*featureevent == SharedEventQueue::Feature::TOGGLE_TESTDATA) {
+                      vParamBlock.options.w = 1 - vParamBlock.options.w;
+                  }
               }
               else if (auto mouseevent =
                          std::get_if<SharedEventQueue::MouseMovement>(&event.mEvent);

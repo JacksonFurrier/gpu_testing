@@ -13,7 +13,8 @@ class SharedEventQueue
     enum Feature
     {
         TOGGLE_TRANSMITTANCE,
-        TOGGLE_ROTATE
+        TOGGLE_ROTATE,
+        TOGGLE_TESTDATA
     };
     struct ButtonStates
     {
