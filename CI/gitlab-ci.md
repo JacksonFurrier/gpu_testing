@@ -38,6 +38,10 @@ NOTE: @mate.pek has a TEMPLATE which can be easily clonned. This case one can st
 REMARK: The private ssh key should end with 1 enter (not 2 or zero) AND can't be protected. (It is possibly a gitlab bug.)
 REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at least a Reporter for SPIRV-Cross.
 
+### Refreshing
+
+- `$ sudo apt update; sudo apt upgrade`
+
 ## Creating a Window 10 image to be a gitlab-ci slave
 
 - Install Windows 10 Pro (not N) from iso.
