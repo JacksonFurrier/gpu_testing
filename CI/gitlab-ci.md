@@ -41,6 +41,16 @@ NOTE: @mate.pek has a TEMPLATE which can be easily clonned. This case one can st
 REMARK: The private ssh key should end with 1 enter (not 2 or zero) AND can't be protected. (It is possibly a gitlab bug.)
 REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at least a Reporter for SPIRV-Cross.
 
+REMARK: There is an error in clang++ which cause problem to compile `std::variant`.
+`/usr/include/c++/7.3.0/variant` has to patched accoring to
+[stackoverflow discussion](https://stackoverflow.com/questions/46506387/getstring-for-variants-fail-under-clang-but-not-g).
+
+```
+public: using _Base::_M_u;
+```
+
+It seems it is working.
+
 ### Refreshing
 
 - `$ sudo apt update; sudo apt upgrade`
