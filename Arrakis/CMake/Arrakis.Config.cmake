@@ -67,6 +67,8 @@ target_compile_definitions(Arrakis.Config INTERFACE
 if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
     # Before VS 2017 15.8, the member type would non-conformingly have an alignment of only alignof(max_align_t). VS 2017 15.8 was fixed to handle this correctly, but the fix inherently changes layout and breaks binary compatibility (*only* for uses of aligned_storage with extended alignments). Please define either (1) _ENABLE_EXTENDED_ALIGNED_STORAGE to acknowledge that you understand this message and that you actually want a type with an extended alignment, or (2) _DISABLE_EXTENDED_ALIGNED_STORAGE to silence this message and get the old non-conformant behavior.
     target_compile_definitions(Arrakis.Config INTERFACE _ENABLE_EXTENDED_ALIGNED_STORAGE)
+elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
+    target_compile_options(Arrakis.Config INTERFACE "${OS_DEPENDENT_PREFIX}-stdlib=libc++")
 endif()
 
 ###

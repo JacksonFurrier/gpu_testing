@@ -167,7 +167,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
           if (mRotating) {
               auto neyepos =
                 AML::Translate(cameraData.mLookat)
-                * AML::Rotate(static_cast<float>(timediff) * M_PI / 2, AML::vec3(0, 1, 0))
+                * AML::Rotate(static_cast<float>(timediff * M_PI / 2), AML::vec3(0, 1, 0))
                 * AML::Translate(-cameraData.mLookat)
                 * AML::vec4(cameraData.mEyepos.x, cameraData.mEyepos.y, cameraData.mEyepos.z, 1);
               cameraData.mEyepos = AML::vec3(neyepos.x, neyepos.y, neyepos.z);
