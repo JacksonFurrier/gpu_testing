@@ -26,7 +26,7 @@
       "environment": [],
       "externalConsole": true,
       "type": "cppvsdbg",
-      "program": "${workspaceRoot}/Arrakis/build/Debug/CoreTest.exe",
+      "program": "${workspaceRoot}/Arrakis/build/Debug/Core.Test.exe",
       "osx": {
         "type": "cppdbg",
         "MIMode": "lldb",

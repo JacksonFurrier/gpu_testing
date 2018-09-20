@@ -77,7 +77,7 @@ class GeneralResult : public internal::ResultBase<ErrorType>
   public:
     template <typename Arg1, typename... Args>
     constexpr GeneralResult(Arg1&& arg1, Args&&... args) /*TODO: noexcept*/
-      : mResults({std::forward<Arg1>(arg1), std::forward<Args>(args)...}) {}
+      : mResults(std::in_place, std::forward<Arg1>(arg1), std::forward<Args>(args)...) {}
 
     GeneralResult(GeneralResult&& other) noexcept
       : internal::ResultBase<ErrorType>(std::move(other)), mResults(std::move(other.mResults)) {}
@@ -237,18 +237,25 @@ ErrorT addFrame(ErrorT&& err, const char* file, uint32_t line) {
         }                                                         \
     } while (false)
 
-#define _INNER_RETURN_OR_CREATE(var, expr, counter)                      \
-    auto _res##counter = (expr);                                         \
+#define _INNER_RETURN_OR_CREATE(var, counter, ...)                       \
+    auto _res##counter = (__VA_ARGS__);                                  \
     if (_res##counter.isError())                                         \
         return _INTERNAL_ADD_FRAME(std::move(_res##counter.getError())); \
     auto&& var = *_res##counter
 
-#define RETURN_OR_CREATE(var, expr) _INNER_RETURN_OR_CREATE(var, (expr), __COUNTER__)
+#define RETURN_OR_CREATE(var, ...) _INNER_RETURN_OR_CREATE(var, __COUNTER__, __VA_ARGS__)
 
-#define _INNER_RETURN_OR_ASSIGN(var, expr, counter) \
-    _INNER_RETURN_OR_CREATE(_res##counter, (expr)); \
+#define _INNER_RETURN_OR_ASSIGN(var, counter, ...)       \
+    _INNER_RETURN_OR_CREATE(_res##counter, __VA_ARGS__); \
     var = std::move(*_res##counter)
 
-#define RETURN_OR_ASSIGN(var, expr) _INNER_RETURN_OR_ASSIGN(var, (expr), __COUNTER__)
+#define RETURN_OR_ASSIGN(var, ...) _INNER_RETURN_OR_ASSIGN(var, __COUNTER__, __VA_ARGS__)
+
+#define HANDLE_IF_ERROR(var, ...)                 \
+    if (auto _x = (__VA_ARGS__); !_x.isError()) { \
+    }                                             \
+    else if (auto&& var = _x.getError(); false) { \
+    }                                             \
+    else
 
 }  // namespace Arrakis
