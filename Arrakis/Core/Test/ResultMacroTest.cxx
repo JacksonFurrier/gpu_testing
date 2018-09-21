@@ -74,42 +74,30 @@ std::ostream& operator<<(std::ostream& os, const What::Type& t) {
 using Equals = Catch::Vector::EqualsMatcher<What::Type>;
 
 template <typename... Args>
-Result<Args...> returnWith() {
-    return Result<Args...>(Args{}...);
+Result<Args...> returnResultOrError(bool returnWithError) {
+    Result<Args...> res(Args{}...);
+    if (returnWithError)
+        res = Error("returnResultOrError", __FILE__, __LINE__);
+    return res;
 }
 
-template <typename... Args>
-Result<Args...> retunWithOrError(bool initWithError, bool returnWithError) {
-    if (initWithError) {
-        Result<Args...> res(Error("retunWithOrError", __FILE__, __LINE__));
-        if (!returnWithError)
-            if constexpr (sizeof...(Args) < 2) {
-                res = {Args{}...};
-            }
-        // not "else" because clang give stupid warning. test it with 7.0
-        if constexpr (sizeof...(Args) >= 2) {
-            res = std::make_tuple(Args{}...);
-        }
-        return res;
-    }
-    else {
-        Result<Args...> res(Args{}...);
-        if (returnWithError)
-            res = Error("retunWithOrError", __FILE__, __LINE__);
-        return res;
-    }
-}
-
-enum class TErrCode
+enum class Err
 {
     Err1,
     Err2
 };
-using TError = SpecError<TErrCode>;
+
+template <typename... Args>
+SpecResult<Err, Args...> returnSpecResultOrError(bool returnWithError) {
+    SpecResult<Err, Args...> res(Args{}...);
+    if (returnWithError)
+        res = SpecError<Err>(Err::Err1, __FILE__, __LINE__);
+    return res;
+}
 
 }  // namespace
 
-TEST_CASE("Arrakis::Result<What>") {
+TEST_CASE("Result<What>") {
     {
         auto func = []() -> Result<What> { return What(); };
         {
@@ -123,7 +111,7 @@ TEST_CASE("Arrakis::Result<What>") {
         REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
     }
     {
-        auto func = []() -> Result<What> { return returnWith<What>(); };
+        auto func = []() -> Result<What> { return returnResultOrError<What>(false); };
         {
             auto res = func();
             REQUIRE(res.isError() == false);
@@ -136,17 +124,63 @@ TEST_CASE("Arrakis::Result<What>") {
     }
 }
 
+TEST_CASE("SpecResult<What>") {
+    {
+        auto func = []() -> SpecResult<Err, What> { return What(); };
+        {
+            auto res = func();
+            REQUIRE(res.isError() == false);
+            REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
+        }
+        auto func_return_func = [&]() -> SpecResult<Err, What> { return func(); };
+        auto res = func_return_func();
+        REQUIRE(res.isError() == false);
+        REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
+    }
+    {
+        auto func = []() -> SpecResult<Err, What> { return returnSpecResultOrError<What>(false); };
+        {
+            auto res = func();
+            REQUIRE(res.isError() == false);
+            REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
+        }
+        auto func_return_func = [&]() -> SpecResult<Err, What> { return func(); };
+        auto res = func_return_func();
+        REQUIRE(res.isError() == false);
+        REQUIRE_THAT(res.get().action, Equals({What::Constructed, What::MoveConstructed}));
+    }
+}
+
 TEST_CASE("Macro RETURN") {
     SECTION("Result<>") {
         auto func = [&](bool returnWithError) -> Result<> {
-            RETURN(retunWithOrError<>(false, returnWithError));
+            RETURN(returnResultOrError(returnWithError));
+        };
+        SECTION("returnWithError") { CHECK(func(true).isError() == true); }
+        SECTION("!returnWithError") { CHECK(func(false).isError() == false); }
+    }
+    SECTION("SpecResult<Err>") {
+        auto func = [&](bool returnWithError) -> SpecResult<Err> {
+            RETURN(returnSpecResultOrError(returnWithError));
         };
         SECTION("returnWithError") { CHECK(func(true).isError() == true); }
         SECTION("!returnWithError") { CHECK(func(false).isError() == false); }
     }
     SECTION("Result<What>") {
         auto func = [&](bool returnWithError) -> Result<What> {
-            RETURN(retunWithOrError<What>(false, returnWithError));
+            RETURN(returnResultOrError<What>(returnWithError));
+        };
+        SECTION("returnWithError") { CHECK(func(true).isError() == true); }
+        SECTION("!returnWithError") {
+            auto res = func(false);
+            REQUIRE_FALSE(res.isError());
+            CHECK_THAT(res.get().action,
+                       Equals({What::Constructed, What::MoveConstructed, What::MoveConstructed}));
+        }
+    }
+    SECTION("SpecResult<Err, What>") {
+        auto func = [&](bool returnWithError) -> SpecResult<Err, What> {
+            RETURN(returnSpecResultOrError<What>(returnWithError));
         };
         SECTION("returnWithError") { CHECK(func(true).isError() == true); }
         SECTION("!returnWithError") {
@@ -158,7 +192,7 @@ TEST_CASE("Macro RETURN") {
     }
     SECTION("Result<What, What>") {
         auto func = [&](bool returnWithError) -> Result<What, What> {
-            RETURN(retunWithOrError<What, What>(false, returnWithError));
+            RETURN(returnResultOrError<What, What>(returnWithError));
         };
         SECTION("returnWithError") { CHECK(func(true).isError() == true); }
         SECTION("!returnWithError") {
@@ -177,7 +211,7 @@ TEST_CASE("Macro RETURN_IF_ERROR") {
         bool overstepped = false;
         auto func = [&](bool returnWithError) -> Result<> {
             overstepped = false;
-            RETURN_IF_ERROR(retunWithOrError<>(false, returnWithError));
+            RETURN_IF_ERROR(returnResultOrError(returnWithError));
             overstepped = true;
             return {};
         };
@@ -194,7 +228,7 @@ TEST_CASE("Macro RETURN_IF_ERROR") {
         bool overstepped = false;
         auto func = [&](bool returnWithError) -> Result<> {
             overstepped = false;
-            RETURN_IF_ERROR(retunWithOrError<What>(false, returnWithError));
+            RETURN_IF_ERROR(returnResultOrError<What>(returnWithError));
             overstepped = true;
             return {};
         };
@@ -211,7 +245,7 @@ TEST_CASE("Macro RETURN_IF_ERROR") {
         bool overstepped = false;
         auto func = [&](bool returnWithError) -> Result<> {
             overstepped = false;
-            RETURN_IF_ERROR(retunWithOrError<What, What>(false, returnWithError));
+            RETURN_IF_ERROR(returnResultOrError<What, What>(returnWithError));
             overstepped = true;
             return {};
         };
@@ -231,7 +265,7 @@ TEST_CASE("Macro RETURN_OR_CREATE") {
         bool overstepped = false;
         auto func = [&](bool returnWithError) -> Result<> {
             overstepped = false;
-            RETURN_OR_CREATE(result, retunWithOrError<What>(false, returnWithError));
+            RETURN_OR_CREATE(result, returnResultOrError<What>(returnWithError));
             REQUIRE_THAT(result.action, Equals({What::Constructed, What::MoveConstructed}));
             overstepped = true;
             return {};
@@ -249,7 +283,7 @@ TEST_CASE("Macro RETURN_OR_CREATE") {
         bool overstepped = false;
         auto func = [&](bool returnWithError) -> Result<What> {
             overstepped = false;
-            RETURN_OR_CREATE(result, retunWithOrError<What>(false, returnWithError));
+            RETURN_OR_CREATE(result, returnResultOrError<What>(returnWithError));
             REQUIRE_THAT(result.action, Equals({What::Constructed, What::MoveConstructed}));
             overstepped = true;
             return What();
@@ -267,7 +301,7 @@ TEST_CASE("Macro RETURN_OR_CREATE") {
 
 TEST_CASE("HANDLE_IF_ERROR") {
     auto func = [&](bool returnWithError) -> Result<> {
-        return retunWithOrError<>(false, returnWithError);
+        return returnResultOrError(returnWithError);
     };
     SECTION("isError") {
         bool isHandled = false;
@@ -277,7 +311,7 @@ TEST_CASE("HANDLE_IF_ERROR") {
         }
         CHECK(isHandled);
     }
-    SECTION("isError") {
+    SECTION("!isError") {
         bool isHandled = false;
         HANDLE_IF_ERROR(error, func(false)) {
             ARRAKIS_UNUSED(error);
@@ -290,7 +324,7 @@ TEST_CASE("HANDLE_IF_ERROR") {
 //TEST_CASE("SpecResult: RETURN_IF_ERROR") {
 //    {
 //        bool overstepped = false;
-//        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
+//        auto func = [&](bool returnWithError) -> SpecResult<Err> {
 //            overstepped = false;
 //            RETURN_IF_ERROR(retunEmptyResultOrSpecError(false, returnWithError));
 //            overstepped = true;
@@ -303,7 +337,7 @@ TEST_CASE("HANDLE_IF_ERROR") {
 //    }
 //    {
 //        bool overstepped = false;
-//        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
+//        auto func = [&](bool returnWithError) -> SpecResult<Err> {
 //            overstepped = false;
 //            RETURN_IF_ERROR(retunIntResultOrSpecError(false, returnWithError));
 //            overstepped = true;
@@ -316,7 +350,7 @@ TEST_CASE("HANDLE_IF_ERROR") {
 //    }
 //    {
 //        bool overstepped = false;
-//        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
+//        auto func = [&](bool returnWithError) -> SpecResult<Err> {
 //            overstepped = false;
 //            RETURN_IF_ERROR(retunIntBoolResultOrSpecError(false, returnWithError));
 //            overstepped = true;
@@ -332,7 +366,7 @@ TEST_CASE("HANDLE_IF_ERROR") {
 //TEST_CASE("SpecResult: RETURN_OR_CREATE") {
 //    {
 //        bool overstepped = false;
-//        auto func = [&](bool returnWithError) -> SpecResult<TErrCode> {
+//        auto func = [&](bool returnWithError) -> SpecResult<Err> {
 //            overstepped = false;
 //            RETURN_OR_CREATE(result, retunIntResultOrSpecError(false, returnWithError));
 //            REQUIRE(result == 3);
@@ -346,7 +380,7 @@ TEST_CASE("HANDLE_IF_ERROR") {
 //    }
 //    {
 //        bool overstepped = false;
-//        auto func = [&](bool returnWithError) -> SpecResult<TErrCode, int> {
+//        auto func = [&](bool returnWithError) -> SpecResult<Err, int> {
 //            overstepped = false;
 //            RETURN_OR_CREATE(result, retunIntResultOrSpecError(false, returnWithError));
 //            REQUIRE(result == 3);

@@ -135,7 +135,8 @@ class GeneralResult<ErrorType, ResultType> : public internal::ResultBase<ErrorTy
     std::optional<ResultType> mResult;
 
   public:
-    constexpr GeneralResult(ResultType&& val) /*TODO: noexcept*/ : mResult(std::move(val)) {}
+    constexpr GeneralResult(ResultType&& val) /*TODO: noexcept*/
+      : mResult(std::in_place, std::move(val)) {}
 
     GeneralResult(GeneralResult&& other) noexcept
       : internal::ResultBase<ErrorType>(std::move(other)), mResult(std::move(other.mResult)) {}
