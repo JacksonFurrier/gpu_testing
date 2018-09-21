@@ -10,8 +10,8 @@ build:linux:
   variables:
     GIT_STRATEGY: clone
     OUTPUT_DIR: "Arrakis/build/gitlab-ci"
-    CC: clang-6.0
-    CXX: clang++-6.0
+    CC: clang-7
+    CXX: clang++-7
   before_script:
     - "which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )"
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa

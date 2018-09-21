@@ -157,6 +157,10 @@ bool GetRayState(vec3 origin, vec3 dir, float near, float far, inout RayState st
     state.range = hit.y - hit.x;
     state.pos = origin;  //min(max(origin, vec3(0)), innervolume.size.xyz-EPSILON);
     state.node = innervolume.dim.w;
+    state.density = 0;
+    state.materialData = MaterialData(vec3(0), vec3(0));
+    state.gradient = vec3(0, 0, 0);
+    state.distance = 0;
 
     //org /= innervolume.size.xyz;
     //dir = normalize(dir/innervolume.size.xyz);

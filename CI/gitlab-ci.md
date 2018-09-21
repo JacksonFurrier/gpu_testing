@@ -12,10 +12,13 @@ Then
 - `$ sudo apt update ; sudo apt upgrade -y`
 - `$ sudo apt install git python cmake -y`
 - `$ lsb_release -a`
-- `$ sudo add-apt-repository "deb http://apt.llvm.org/bionic/ llvm-toolchain-bionic-6.0 main"`
+- `# $ sudo add-apt-repository "deb http://apt.llvm.org/bionic/ llvm-toolchain-bionic-6.0 main"`
+- `$ sudo add-apt-repository "deb http://apt.llvm.org/bionic/ llvm-toolchain-bionic-7 main"`
 - `$ wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key|sudo apt-key add -`
-- `$ sudo apt update`
-- `$ sudo apt install -y clang-6 clang++-6`
+- `$ sudo apt-get update`
+- `# $ sudo apt install -y clang-6 clang++-6`
+- `$ sudo apt install -y clang-7 clang++-7`
+- `$ sudo apt install -y libc++-7-dev libc++abi-7-dev`
 - `$ sudo add-apt-repository universe`
 - `$ sudo apt update`
 - `$ sudo apt install -y libsdl2-dev`
@@ -42,6 +45,20 @@ NOTE: @mate.pek has a TEMPLATE which can be easily clonned. This case one can st
 REMARK: The private ssh key should end with 1 enter (not 2 or zero) AND can't be protected. (It is possibly a gitlab bug.)
 REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at least a Reporter for SPIRV-Cross.
 
+REMARK: There is an error in clang++ which cause problem to compile `std::variant`.
+`/usr/include/c++/7.3.0/variant` has to patched accoring to
+[stackoverflow discussion](https://stackoverflow.com/questions/46506387/getstring-for-variants-fail-under-clang-but-not-g).
+
+```
+public: using _Base::_M_u;
+```
+
+It seems it is working.
+
+### Refreshing
+
+- `$ sudo apt update; sudo apt upgrade`
+
 ## Creating a Window 10 image to be a gitlab-ci slave
 
 - Install Windows 10 Pro (not N) from iso.
@@ -50,7 +67,7 @@ REMARK: Because of SPIRV-Cross submodule, the SSH_PRIVATE_KEY owner has to be at
   - CMake ^3.10
     - Add CMake to the system PATH for all users
   - ninja (Make sure, that ninja is accessible from the PATH)
-  - clang ^6
+  - clang ^7
     - Add LLVM to the system PATH for all users
   - git
   - python 3 x64

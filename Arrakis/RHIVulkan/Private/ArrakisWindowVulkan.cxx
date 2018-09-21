@@ -95,6 +95,10 @@ bool ArrakisWindowVulkan::HandleEvents(std::shared_ptr<TmpSharedData> aData) {
                 aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
                   SharedEventQueue::Feature::TOGGLE_ROTATE, mButtonStates});
             }
+            else if (e.key.keysym.sym == SDLK_d) {
+                aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
+                  SharedEventQueue::Feature::TOGGLE_TESTDATA, mButtonStates});
+            }
         }
         else if (e.type == SDL_KEYUP) {
             if (auto itr = mKeyboardKeyMap.find(e.key.keysym.sym); itr != mKeyboardKeyMap.end()) {

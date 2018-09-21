@@ -88,6 +88,9 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
                   else if (*featureevent == SharedEventQueue::Feature::TOGGLE_ROTATE) {
                       mRotating = !mRotating;
                   }
+                  else if (*featureevent == SharedEventQueue::Feature::TOGGLE_TESTDATA) {
+                      vParamBlock.options.w = 1 - vParamBlock.options.w;
+                  }
               }
               else if (auto mouseevent =
                          std::get_if<SharedEventQueue::MouseMovement>(&event.mEvent);
@@ -167,7 +170,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
           if (mRotating) {
               auto neyepos =
                 AML::Translate(cameraData.mLookat)
-                * AML::Rotate<float>(static_cast<float>(timediff) * M_PI / 2, AML::vec3(0, 1, 0))
+                * AML::Rotate(static_cast<float>(timediff * M_PI / 2), AML::vec3(0, 1, 0))
                 * AML::Translate(-cameraData.mLookat)
                 * AML::vec4(cameraData.mEyepos.x, cameraData.mEyepos.y, cameraData.mEyepos.z, 1);
               cameraData.mEyepos = AML::vec3(neyepos.x, neyepos.y, neyepos.z);

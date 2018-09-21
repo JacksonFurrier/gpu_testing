@@ -114,8 +114,8 @@ def send_message():
                     is_first_commit = False
                     attachment.update({
                         "fallback": "Job <{CI_JOB_URL}|{CI_JOB_NAME}> has failed on branch <{CI_PROJECT_URL}/commits/{CI_COMMIT_REF_NAME}|{CI_COMMIT_REF_NAME}>".format(**environ),
-                        "pretext": ":no_entry_sign: Job <{CI_JOB_URL}|{CI_JOB_NAME}> has failed on branch <{CI_PROJECT_URL}/commits/{CI_COMMIT_REF_NAME}|{CI_COMMIT_REF_NAME}>\n"
-                                    + "Commits are the following:".format(**environ),
+                        "pretext": ":no_entry_sign: Job <{CI_JOB_URL}|{CI_JOB_NAME}> has failed on branch <{CI_PROJECT_URL}/commits/{CI_COMMIT_REF_NAME}|{CI_COMMIT_REF_NAME}>\n".format(**environ)
+                                    + "Commits are the following:"
                     })
                 payload["attachments"].append(attachment)
             except Exception as e:
