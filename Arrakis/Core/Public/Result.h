@@ -67,8 +67,7 @@ class GeneralResult;
 template <typename ErrorType, typename... ResultTypes>
 class GeneralResult : public internal::ResultBase<ErrorType>
 {
-    explicit GeneralResult(const GeneralResult&) = delete;
-    GeneralResult& operator=(const GeneralResult&) = delete;
+    ARRAKIS_NOT_COPYABLE(GeneralResult);
 
     static_assert(sizeof...(ResultTypes) >= 2);
 
@@ -258,5 +257,14 @@ ErrorT addFrame(ErrorT&& err, const char* file, uint32_t line) {
     else if (auto&& var = _x.getError(); false) { \
     }                                             \
     else
+
+//TODO
+//#define MAP_AND_RETUN_IF_ERROR(newError, ...)
+//do {
+//    auto _x = (__VA_ARGS__);
+//    if (_x.isError()) {
+//        return newError.addCausedBy(_x.getError());
+//    }
+//} while (false)
 
 }  // namespace Arrakis
