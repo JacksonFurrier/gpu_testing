@@ -1,7 +1,6 @@
 #include "Renderer/Public/ArrakisRenderer.h"
 
 #include "Core/Public/Scene/ArrakisScene.h"
-#include "Core/Public/Timer.h"
 #include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHI/Public/ArrakisQueueManager.h"
 #include "RHI/Public/ArrakisRHIContext.h"
@@ -20,7 +19,8 @@ ArrakisRenderer::ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiC
     mSharedData(aSharedData),
     mMeshManager(rhi),
     mQuit(false),
-    mRenderThread() {
+    mRenderThread(),
+    mTimeStat("build/rendering.csv", "build/rendering_persistent.csv") {
 }
 
 void ArrakisRenderer::SetupUp() {
@@ -107,9 +107,24 @@ void ArrakisRenderer::StartJobs() {
       mMeshManager.GenerateCornellBox(AML::vec3(1.05f), AML::vec3(0.5f), 0, 0, 0));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
-    //mVolumeData.LoadBunny();
-    mVolumeData.Load("D:/Models/Generated/small_series-000000");
-    //mVolumeData.Map([](auto val) { return 100 * val; });
+    // mVolumeData.LoadBunny();
+    //mVolumeData.Load("D:/Models/Generated/small_series-000000");
+    // mVolumeData.LoadFromFolder("D:/Models/CT Angiogram/Data/DICOM/PA0/ST0/SE1", 16);
+    // mVolumeData.Map([](auto val) { return 200 * val; });
+
+    // mVolumeData.Filter(
+    //   [](float aDistsquare, ArrakisVolumeData::Density aCurrent,
+    //      ArrakisVolumeData::Density aOther) -> float { return 1 / (1 + aDistsquare); },
+    //   AML::uvec3(2, 2, 2));
+    // mVolumeData.Save("D:/Models/Generated/pta_st0_se1_filtered");
+    // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered");
+    // mVolumeData.Rescale(AML::uvec3(64, 64, 64));
+    // mVolumeData.Save("D:/Models/Generated/pta_st0_se1_filtered_small");
+    // mVolumeData.Save("D:/Models/Generated/pta_st0_se1_small");
+
+    // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_small");
+    mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
+
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
     mVolumeData.GenerateNTree(vTransfer, 0.01);
@@ -120,9 +135,6 @@ void ArrakisRenderer::StartJobs() {
     std::cout << "Volume depth: " << mVolumeData.VolumeDepth() << std::endl;
     std::cout << "Inner nodes: " << mVolumeData.InnerCount() << std::endl;
     std::cout << "Leaf nodes: " << mVolumeData.LeafCount() << std::endl;
-
-    std::shared_ptr<TimeStat> vTimeStat =
-      std::make_shared<TimeStat>("build/rendering.csv", "build/rendering_persistent.csv");
 
     mQueue =
       mRhi->RHIRetriveQueueManager()->GetCommandQueue(ArrakisQueueManager::COMPUTE_BIT, false);

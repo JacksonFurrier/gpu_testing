@@ -59,11 +59,17 @@ bool ArrakisWindowVulkan::HandleEvents(std::shared_ptr<TmpSharedData> aData) {
     std::map<int, uint32_t*> mMouseKeyMap{{SDL_BUTTON_LEFT, &mButtonStates.mLeftMouseButton},
                                           {SDL_BUTTON_RIGHT, &mButtonStates.mRightMouseButton},
                                           {SDL_BUTTON_MIDDLE, &mButtonStates.mMiddleMouseButton}};
-    std::map<int, uint32_t*> mKeyboardKeyMap{{SDLK_1, &mButtonStates.mButton_1},
-                                             {SDLK_2, &mButtonStates.mButton_2},
-                                             {SDLK_3, &mButtonStates.mButton_3},
-                                             {SDLK_LSHIFT, &mButtonStates.mButton_lshift},
-                                             {SDLK_LCTRL, &mButtonStates.mButton_lctrl}};
+    std::map<int, uint32_t*> mKeyboardKeyMap{
+      {SDLK_1, &mButtonStates.mButton_1},
+      {SDLK_2, &mButtonStates.mButton_2},
+      {SDLK_3, &mButtonStates.mButton_3},
+      {SDLK_LSHIFT, &mButtonStates.mButton_lshift},
+      {SDLK_LCTRL, &mButtonStates.mButton_lctrl},
+      {SDLK_UP, &mButtonStates.mButton_uparrow},
+      {SDLK_DOWN, &mButtonStates.mButton_downarrow},
+      {SDLK_LEFT, &mButtonStates.mButton_leftarrow},
+      {SDLK_RIGHT, &mButtonStates.mButton_rightarrow},
+    };
     //mKeyMap[SDL_BUTTON_LEFT] = &mButtonStates.mLeftMouseButton;
     while (SDL_PollEvent(&e) != 0) {
         if (e.type == SDL_QUIT) {
@@ -98,6 +104,14 @@ bool ArrakisWindowVulkan::HandleEvents(std::shared_ptr<TmpSharedData> aData) {
             else if (e.key.keysym.sym == SDLK_d) {
                 aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
                   SharedEventQueue::Feature::TOGGLE_TESTDATA, mButtonStates});
+            }
+            else if (e.key.keysym.sym == SDLK_q) {
+                aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
+                  SharedEventQueue::Feature::TOGGLE_QUALITY, mButtonStates});
+            }
+            else if (e.key.keysym.sym == SDLK_s) {
+                aData->mEventQueue.PushEvent(SharedEventQueue::WindowEvent{
+                  SharedEventQueue::Feature::TOGGLE_SEGMENTATION, mButtonStates});
             }
         }
         else if (e.type == SDL_KEYUP) {

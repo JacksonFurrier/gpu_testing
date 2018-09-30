@@ -7,11 +7,7 @@
       "label": "(Debug) ninja",
       "type": "process",
       "group": "build",
-      "command": "cmd.exe",
-      "args": [
-        "/C",
-        "cd . && vcvarsall.bat amd64 && ninja && cd ."
-      ],
+      "command": "ninja.exe",
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Debug"
       },
@@ -120,7 +116,7 @@
       "command": "cmd.exe",
       "args": [
         "/C",
-        "cd . && mkdir Debug & cd Debug && vcvarsall.bat amd64 && cmake -D CMAKE_BUILD_TYPE=Debug --graphviz=dependency-graph/target-dependency-graph.dot -Wno-dev -G Ninja ../.. && cd ."
+        "cd . && vcvarsall.bat amd64 && cd /d \"${workspaceFolder}\\Arrakis\\build\" && mkdir Debug & cd Debug  && cmake -D CMAKE_BUILD_TYPE=Debug --graphviz=dependency-graph/target-dependency-graph.dot -G Ninja ../.. && cd ."
       ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build"
@@ -138,10 +134,10 @@
       "label": "(Debug) clean rebuild",
       "type": "process",
       "group": "build",
-      "command": "cmd.exe",
+      "command": "ninja.exe",
       "args": [
-        "/C",
-        "cd . && vcvarsall.bat amd64 && ninja -t clean && ninja && cd ."
+        "-t",
+        "clean"
       ],
       "options": {
         "cwd": "${workspaceFolder}/Arrakis/build/Debug"

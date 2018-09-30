@@ -14,7 +14,9 @@ class SharedEventQueue
     {
         TOGGLE_TRANSMITTANCE,
         TOGGLE_ROTATE,
-        TOGGLE_TESTDATA
+        TOGGLE_TESTDATA,
+        TOGGLE_QUALITY,
+        TOGGLE_SEGMENTATION
     };
     struct ButtonStates
     {
@@ -26,6 +28,10 @@ class SharedEventQueue
         uint32_t mButton_3 = 0;
         uint32_t mButton_lctrl = 0;
         uint32_t mButton_lshift = 0;
+        uint32_t mButton_uparrow = 0;
+        uint32_t mButton_downarrow = 0;
+        uint32_t mButton_rightarrow = 0;
+        uint32_t mButton_leftarrow = 0;
     };
     struct MouseMovement
     {

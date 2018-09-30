@@ -2,6 +2,7 @@
 
 #include <thread>
 
+#include "Core/Public/Timer.h"
 #include "RHI/Public/ArrakisCommandQueue.h"
 #include "Renderer/Public/ArrakisFrameGraph.h"
 #include "Renderer/Public/ArrakisMeshManager.h"
@@ -37,10 +38,11 @@ class ARRAKIS_RENDERER_EXPORT ArrakisRenderer
     ArrakisRHIContext* mRhiContext;
     std::shared_ptr<TmpSharedData> mSharedData;
 
-    ArrakisFrameGraph mFrameGraph;
-    ArrakisCommandQueue* mQueue;
+    ArrakisMeshManager mMeshManager;
     bool mQuit;  //TODO: volatile?
     std::thread mRenderThread;
-    ArrakisMeshManager mMeshManager;
+    TimeStat mTimeStat;
+    ArrakisFrameGraph mFrameGraph;
+    ArrakisCommandQueue* mQueue;
     ArrakisVolumeData mVolumeData;
 };

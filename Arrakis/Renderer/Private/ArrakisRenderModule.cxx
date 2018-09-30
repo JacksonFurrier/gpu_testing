@@ -49,10 +49,15 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
     const std::string vModuleName = "Render";
 
     TestFragResources::param_block vParamBlock;  //TODO this should be somewhere else
+    vParamBlock.options.x = 1;
     vParamBlock.options.z = 1;
-    vParamBlock.transfer.roptions = AML::vec4(0.7, 0.01, 20, 0);
-    vParamBlock.transfer.goptions = AML::vec4(0.6, 0.005, 20, 0);
-    vParamBlock.transfer.boptions = AML::vec4(0.5, 0.003, 10, 10);
+    vParamBlock.transfer.roptions = AML::vec4(-105, 15, 0.01, 0);
+    vParamBlock.transfer.goptions = AML::vec4(200, 50, 0.25, 0);
+    vParamBlock.transfer.boptions = AML::vec4(500, 200, 0.999999, 0);
+    vParamBlock.transfer.options = AML::ivec4(0);
+    vParamBlock.transfer.minvalues = AML::vec4(0.45, 0.5, 0.3, 0);
+    vParamBlock.transfer.maxvalues = AML::vec4(0.8, 0.9, 0.7, 100);
+    vParamBlock.raysettings = AML::vec4(0.01, 0.005, 0.05, 0);
 
     auto vperspective = AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f);
 
@@ -90,6 +95,13 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
                   }
                   else if (*featureevent == SharedEventQueue::Feature::TOGGLE_TESTDATA) {
                       vParamBlock.options.w = 1 - vParamBlock.options.w;
+                  }
+                  else if (*featureevent == SharedEventQueue::Feature::TOGGLE_QUALITY) {
+                      vParamBlock.options.x = 1 - vParamBlock.options.x;
+                  }
+                  else if (*featureevent == SharedEventQueue::Feature::TOGGLE_SEGMENTATION) {
+                      vParamBlock.transfer.options.x ^=
+                        TestFragResources::TransferSettings::SEGMENT_BIT;
                   }
               }
               else if (auto mouseevent =
@@ -144,7 +156,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
                       }
                       else {  //set origin
                           float vZoom = mousewheel->mValue;
-                          float vZoomSpeed = 1.1;
+                          float vZoomSpeed = 1.03;
                           options.x = pow(vZoomSpeed, vZoom) * options.x;
                       }
                   };
@@ -156,6 +168,11 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
                   }
                   else if (event.mButtonStates.mButton_3 == 1) {
                       settransfer(vParamBlock.transfer.boptions);
+                  }
+                  else if (event.mButtonStates.mButton_lshift == 1) {
+                      float vZoom = mousewheel->mValue;
+                      float vZoomSpeed = 1.1;
+                      vParamBlock.raysettings *= pow(vZoomSpeed, vZoom);
                   }
                   else {
                       float vZoom = mousewheel->mValue;

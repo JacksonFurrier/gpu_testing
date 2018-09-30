@@ -7,6 +7,7 @@
 #include <istream>
 #include <sstream>
 #include <string>
+#include <thread>
 
 #ifndef ARRAKIS_MACOS
 #    include <experimental/filesystem>
@@ -14,11 +15,20 @@
 namespace fs = std::experimental::filesystem;
 #endif
 
-#include "Renderer/Public/ArrakisShaderTypes.h"
 // #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
 // #include "dcmtk/dcmdata/dcpxitem.h"
 // #include "dcmtk/dcmdata/dctk.h"
 // #include "dcmtk/dcmimgle/dcmimage.h"
+
+#ifdef max
+#    undef max
+#endif
+
+#ifdef min
+#    undef min
+#endif
+
+#include "Renderer/Public/ArrakisShaderTypes.h"
 
 #ifndef M_PI
 #    define M_PI 3.14159265358979323846
@@ -71,7 +81,7 @@ void ArrakisVolumeData::LoadEmpty(const AML::uvec3& aDim) {
     }
 }
 
-void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername) {
+void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername, uint32_t aBitcount) {
 #ifndef ARRAKIS_MACOS
     std::vector<std::string> vFilenames;
     for (auto& p : fs::directory_iterator(aFoldername)) {
@@ -79,7 +89,13 @@ void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername) {
         vStringStream << p;
         vFilenames.push_back(std::string(vStringStream.str()));
     }
-    LoadFromFiles(vFilenames);
+    std::sort(std::begin(vFilenames), std::end(vFilenames),
+              [](const std::string& lhs, const std::string& rhs) {
+                  if (lhs.length() != rhs.length())
+                      return lhs.length() < rhs.length();
+                  return lhs < rhs;
+              });
+    LoadFromFiles(vFilenames, aBitcount);
 #else
     throw "Usupported";
 #endif
@@ -122,7 +138,8 @@ void ArrakisVolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t a
     delete[] buffer;
 }
 
-void ArrakisVolumeData::LoadFromFile(const std::string& aFoldername, const std::string& aFilename) {
+void ArrakisVolumeData::LoadFromFile(const std::string& aFoldername, const std::string& aFilename,
+                                     uint32_t aBitcount) {
     std::ifstream vInFile(aFilename.c_str());
     assert(vInFile.is_open());
     std::string vLine;
@@ -153,10 +170,12 @@ void ArrakisVolumeData::LoadFromFile(const std::string& aFoldername, const std::
         }
     }
     vInFile.close();
-    LoadFromFiles(vFilenames);
+    LoadFromFiles(vFilenames, aBitcount);
 }
 
-void ArrakisVolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames) {  //needs dcmtk
+void ArrakisVolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames,
+                                      uint32_t aBitcount) {  //needs dcmtk
+    assert(aBitcount == 8 || aBitcount == 16);
     // for (uint32_t z = 0; z < aFilenames.size(); ++z) {
     //     std::cout << "Loading file: " << aFilenames[z] << std::endl;
     //     DicomImage vImage(aFilenames[z].c_str());
@@ -164,27 +183,52 @@ void ArrakisVolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames
     //     assert(vResult == EIS_Normal);
     //     if (vImage.isMonochrome()) {
     //         vImage.setMinMaxWindow();
-    //         Uint8* pixelData = (Uint8*)(vImage.getOutputData(8));  //bits
-    //         assert(pixelData != NULL);
     //         uint32_t vHeight = vImage.getHeight();
     //         uint32_t vWidth = vImage.getWidth();
     //         std::cout << vWidth << "x" << vHeight << std::endl;
     //         if (z == 0) {  //set size
     //             SetDimensions(AML::uvec3(vWidth, aFilenames.size(), vHeight));
-    //             std::cout << "Volume size: " << vWidth << "x" << vHeight << "x" << aFilenames.size()
+    //             std::cout << "Volume size: " << vWidth << "x" << aFilenames.size() << "x" << vHeight
     //                       << std::endl;
     //         }
-    //         for (uint32_t x = 0; x < vWidth; ++x) {
-    //             for (uint32_t y = 0; y < vHeight; ++y) {
-    //                 mVolume[x][mDim.y - z - 1][y] =
-    //                   static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
-    //             }
+    //         else {
+    //             assert(mDim.x == vWidth && mDim.z == vHeight);
     //         }
+    //         auto pixelData = vImage.getOutputData(aBitcount);
+    //         assert(pixelData != NULL);
+    //         auto v8bitconverter = [](const auto& aPixelData, uint32_t aIndex) {
+    //             return static_cast<float>(reinterpret_cast<const Uint8*>(aPixelData)[aIndex])
+    //                    / 256.f;
+    //         };
+    //         auto v16bitconverter = [](const auto& aPixelData, uint32_t aIndex) {
+    //             return static_cast<float>(reinterpret_cast<const Uint16*>(aPixelData)[aIndex])
+    //                    / 65536.f;
+    //         };
+    //         auto read = [vWidth, vHeight, z, this, &vImage](auto aConverter,
+    //                                                         const auto& aPixelData) {
+    //             double vMin, vMax;
+    //             vImage.getMinMaxValues(vMin, vMax);
+    //             for (uint32_t x = 0; x < vWidth; ++x) {
+    //                 for (uint32_t y = 0; y < vHeight; ++y) {
+    //                     mVolume[x][mDim.y - z - 1][y] =
+    //                       lerp(static_cast<float>(vMin), static_cast<float>(vMax),
+    //                            aConverter(aPixelData, y * vWidth + x));
+    //                     //static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
+    //                 }
+    //             }
+    //         };
+    //         if (aBitcount == 8)
+    //             read(v8bitconverter, pixelData);
+    //         else if (aBitcount == 16)
+    //             read(v16bitconverter, pixelData);
+    //         else
+    //             assert(false);
     //     }
     //     else {
     //         assert(false);
     //     }
     // }
+    assert(false);
 }
 
 ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(
@@ -207,8 +251,8 @@ ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(
                     Voxel v = vLeaf->at(x, y, z);
                     l->density[x + y * LeafNode_t::sSIZEX
                                + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.density;
-                    l->material[x + y * LeafNode_t::sSIZEX
-                                + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.material;
+                    // l->material[x + y * LeafNode_t::sSIZEX
+                    //             + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.material;
                 }
             }
         }
@@ -634,4 +678,54 @@ constexpr std::array<uint32_t, 1024> ArrakisVolumeData::getBunny() const {
       224u,        0u,          0u,          0u,          0u,          0u,          0u,
       0u,          0u,          0u,          0u,          0u,          0u,          0u,
       0u,          0u};
+}
+
+void ArrakisVolumeData::Filter(const std::function<Density(float, ArrakisVolumeData::Density,
+                                                           ArrakisVolumeData::Density)>& aFunction,
+                               const AML::uvec3& aSize) {
+    assert(mDim != AML::uvec3(0, 0, 0));
+    const auto vOldVolume = mVolume;
+    const auto vFilter = [&vOldVolume, aSize, &aFunction, this](const AML::uvec3& pos) {
+        AML::uvec3 A(std::max(0, static_cast<int32_t>(pos.x) - static_cast<int32_t>(aSize.x)),
+                     std::max(0, static_cast<int32_t>(pos.y) - static_cast<int32_t>(aSize.y)),
+                     std::max(0, static_cast<int32_t>(pos.z) - static_cast<int32_t>(aSize.z)));
+        AML::uvec3 B(
+          std::min(static_cast<int32_t>(mDim.x) - 1, static_cast<int32_t>(pos.x + aSize.x)),
+          std::min(static_cast<int32_t>(mDim.y) - 1, static_cast<int32_t>(pos.y + aSize.y)),
+          std::min(static_cast<int32_t>(mDim.z) - 1, static_cast<int32_t>(pos.z + aSize.z)));
+        Density vValue = 0;
+        float vWeight = 0;
+        for (uint32_t z = A.z; z <= B.z; ++z) {
+            for (uint32_t y = A.y; y <= B.y; ++y) {
+                for (uint32_t x = A.x; x <= B.x; ++x) {
+                    //TODO voxelsize is not included here
+                    AML::vec3 vDiff = AML::vec3(x, y, z) - static_cast<AML::vec3>(pos);
+                    float w = aFunction(AML::sqLength(vDiff), vOldVolume[pos.x][pos.y][pos.z],
+                                        vOldVolume[x][y][z]);
+                    vValue += vOldVolume[x][y][z] * w;
+                    vWeight += w;
+                }
+            }
+        }
+        mVolume[pos.x][pos.y][pos.z] = vWeight > 0 ? (vValue / vWeight) : 0;
+    };
+    const uint32_t vSliceSize = std::max(1u, mDim.x / 16u);
+    const uint32_t vSliceCount = mDim.x / vSliceSize + (mDim.x % vSliceSize == 0 ? 0 : 1);
+    const auto generate_slice = [&vFilter, vSliceSize, this](uint32_t aIndex) {
+        for (uint32_t z = 0; z < mDim.z; ++z) {
+            for (uint32_t y = 0; y < mDim.y; ++y) {
+                for (uint32_t x = aIndex * vSliceSize;
+                     x < std::min(mDim.x, (aIndex + 1) * vSliceSize); ++x) {
+                    vFilter(AML::uvec3(x, y, z));
+                }
+            }
+        }
+    };
+    std::vector<std::thread> vThreads;
+    std::generate_n(
+      std::inserter(vThreads, std::begin(vThreads)), vSliceCount,
+      [&generate_slice, i = 0]() mutable { return std::thread(generate_slice, i++); });
+    for (auto& itr : vThreads) {
+        itr.join();
+    }
 }

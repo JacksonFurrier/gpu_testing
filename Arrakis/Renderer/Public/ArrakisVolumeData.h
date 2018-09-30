@@ -3,6 +3,7 @@
 #include <array>
 #include <climits>
 #include <cstdlib>
+#include <functional>
 #include <limits>
 #include <vector>
 
@@ -63,8 +64,7 @@ class ArrakisVolumeData
     struct LeafNode_gpu
     {
         float density[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
-        uint32_t
-          material[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
+        //uint32_t material[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
         //SphericalHarmonics lighting[8];
         AML::uvec4 lightingData;  //resolution.xyz; offset
         AML::vec4 position;       //(0,0,0) corner position; size
@@ -231,9 +231,10 @@ class ArrakisVolumeData
     }
     void LoadEmpty(const AML::uvec3& aDim);
     void LoadTest(const AML::uvec3& aDim);
-    void LoadFromFiles(const std::vector<std::string>& aFilenames);
-    void LoadFromFile(const std::string& aFoldername, const std::string& aFilename);
-    void LoadFromFolder(const std::string& aFoldername);
+    void LoadFromFiles(const std::vector<std::string>& aFilenames, uint32_t aBitcount);
+    void LoadFromFile(const std::string& aFoldername, const std::string& aFilename,
+                      uint32_t aBitcount);
+    void LoadFromFolder(const std::string& aFoldername, uint32_t aBitcount);
     void LoadFromRawFile(const std::string& aFilename, uint32_t aWidth, uint32_t aHeight,
                          uint32_t aDepth, uint32_t aBits);
     void Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const;
@@ -315,4 +316,9 @@ class ArrakisVolumeData
     const Density& at(float fx, float fy, float fz) const {
         return at((uint32_t)(fx), (uint32_t)(fy), (uint32_t)(fz));
     }
+
+    //Function: distance^2, current value, other value -> weight
+    //It is executed an all values inside the rectangle of size 2*aSize+1 with the current point as origin
+    void Filter(const std::function<Density(float, Density, Density)>& aFunction,
+                const AML::uvec3& aSize);
 };

@@ -36,6 +36,7 @@ target_link_libraries(Renderer
         RHI
     PRIVATE
         Shaders
+        #ThirdParty-dcmtk
     )
 
 arrakis_generate_and_apply_export_header(Renderer)
