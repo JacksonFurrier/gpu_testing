@@ -38,6 +38,7 @@ ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(
     );
 
     return vRenderPassData.mOutput;*/
+    return nullptr;  //TODO
 }
 
 ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(
@@ -59,6 +60,7 @@ ArrakisFrameGraphResource* ArrakisImGuiRenderModule::AddRenderGuiPass(
     );
 
     return vRenderPassData.mOutput;*/
+    return nullptr;  //TODO
 }
 
 //High level description and ordering of draw commands

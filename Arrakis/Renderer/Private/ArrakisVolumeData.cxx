@@ -20,6 +20,11 @@ namespace fs = std::experimental::filesystem;
 // #include "dcmtk/dcmdata/dctk.h"
 // #include "dcmtk/dcmimgle/dcmimage.h"
 
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image.h"
+#include "stb_image_write.h"
+
 #ifdef max
 #    undef max
 #endif
@@ -323,7 +328,7 @@ size_t ArrakisVolumeData::GetLeafBufferSize() const {
 }
 
 void ArrakisVolumeData::Rescale(const AML::uvec3& aDim) {
-    std::vector<std::vector<std::vector<Density> > > vVolume = mVolume;
+    std::vector<std::vector<std::vector<Density>>> vVolume = mVolume;
     ResizeVolume(aDim);
     AML::vec3 vRate(mDim.x, mDim.y, mDim.z);
     vRate /= aDim;
@@ -728,4 +733,93 @@ void ArrakisVolumeData::Filter(const std::function<Density(float, ArrakisVolumeD
     for (auto& itr : vThreads) {
         itr.join();
     }
+}
+
+void ArrakisVolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensityCount,
+                                        uint32_t aGradientCount) const {
+    float densitymin = std::numeric_limits<float>::infinity();
+    float densitymax = -std::numeric_limits<float>::infinity();
+    float gradientmin = std::numeric_limits<float>::infinity();
+    float gradientmax = -std::numeric_limits<float>::infinity();
+    const AML::vec3 voxelsize = AML::vec3(1) / AML::vec3(mDim.x, mDim.y, mDim.z);
+
+    auto getGradientMagnitude = [voxelsize, this](float density, uint32_t aX, uint32_t aY,
+                                                  uint32_t aZ) -> Density {
+        if (aX + 1 < mDim.x && aY + 1 < mDim.y && aZ + 1 < mDim.z) {
+            auto c000 = density;
+            auto c001 = mVolume[aX][aY][aZ + 1];
+            auto c010 = mVolume[aX][aY + 1][aZ];
+            auto c011 = mVolume[aX][aY + 1][aZ + 1];
+            auto c100 = mVolume[aX + 1][aY][aZ];
+            auto c101 = mVolume[aX + 1][aY][aZ + 1];
+            auto c110 = mVolume[aX + 1][aY + 1][aZ];
+            auto c111 = mVolume[aX + 1][aY + 1][aZ + 1];
+
+            const float x = 0;
+            const float y = 0;
+            const float z = 0;
+
+            const auto vGradient =
+              AML::vec3(-c000 * (-y + 1) * (-z + 1) - c001 * z * (-y + 1) - c010 * y * (-z + 1)
+                          - c011 * y * z + c100 * (-y + 1) * (-z + 1) + c101 * z * (-y + 1)
+                          + c110 * y * (-z + 1) + c111 * y * z,
+                        -c000 * (-x + 1) * (-z + 1) - c001 * z * (-x + 1)
+                          + c010 * (-x + 1) * (-z + 1) + c011 * z * (-x + 1) - c100 * x * (-z + 1)
+                          - c101 * x * z + c110 * x * (-z + 1) + c111 * x * z,
+                        -c000 * (-x + 1) * (-y + 1) + c001 * (-x + 1) * (-y + 1)
+                          - c010 * y * (-x + 1) + c011 * y * (-x + 1) - c100 * x * (-y + 1)
+                          + c101 * x * (-y + 1) - c110 * x * y + c111 * x * y)
+              / voxelsize;
+            return AML::dot(vGradient, vGradient);
+        }
+        return 0.f;
+    };
+    auto preprocess = [&getGradientMagnitude, &densitymin, &densitymax, &gradientmin, &gradientmax](
+                        const auto density, uint32_t aX, uint32_t aY, uint32_t aZ) -> Density {
+        if (density < densitymin)
+            densitymin = density;
+        if (density > densitymax)
+            densitymax = density;
+
+        auto vGradientMagnitude = getGradientMagnitude(density, aX, aY, aZ);
+        if (vGradientMagnitude < gradientmin)
+            gradientmin = vGradientMagnitude;
+        if (vGradientMagnitude > gradientmax)
+            gradientmax = vGradientMagnitude;
+        return density;
+    };
+    MapCoordinate(preprocess);
+
+    std::vector<std::vector<float>> vValues(aDensityCount, std::vector<float>(aGradientCount, 0));
+    float vValueMax = 0;
+    auto process = [aDensityCount, aGradientCount, &vValueMax, &vValues, &getGradientMagnitude,
+                    densitymin, densitymax, gradientmin, gradientmax](
+                     const auto density, uint32_t aX, uint32_t aY, uint32_t aZ) -> Density {
+        auto vGradientMagnitude = getGradientMagnitude(density, aX, aY, aZ);
+        uint32_t vDens = (density - densitymin) / (densitymax - densitymin) * (aDensityCount - 1);
+        uint32_t vGrad =
+          (vGradientMagnitude - gradientmin) / (gradientmax - gradientmin) * (aGradientCount - 1);
+        vValues[vDens][vGrad] += 1;
+        if (vValues[vDens][vGrad] > vValueMax && (vDens != 0 || vGrad != 0))
+            vValueMax = vValues[vDens][vGrad];
+        return density;
+    };
+    MapCoordinate(process);
+
+    std::vector<uint32_t> vRawData(aDensityCount * aGradientCount);
+    auto vRawItr = std::begin(vRawData);
+    uint32_t count = 0;
+    for (auto& d : vValues) {
+        for (auto& itr : d) {
+            itr /= vValueMax;
+            uint8_t c = static_cast<uint8_t>(itr * 255);
+            *vRawItr = c + (c << 8) + (c << 16) + ((0xFF) << 24);
+            if (c > 0)
+                count++;
+            vRawItr++;
+        }
+    }
+
+    stbi_write_bmp(aFilename.c_str(), static_cast<int>(aDensityCount),
+                   static_cast<int>(aGradientCount), 4, vRawData.data());
 }

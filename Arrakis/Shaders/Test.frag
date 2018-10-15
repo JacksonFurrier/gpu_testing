@@ -391,7 +391,7 @@ vec3 lerp(vec3 a, vec3 b, float f) {
 //color is in range [0,1] for all components
 MaterialData ToMaterial(vec3 color, float opacity) {
     MaterialData ret;
-    const float width = 1;
+    const float width = 0.01f;
     float value = -log(1 - opacity) / width;
     ret.specular = color;
     ret.albedo = vec3(1) - ret.specular;
@@ -413,14 +413,22 @@ MaterialData Transfer(float density, float gradientMagnitude) {
     vec3 color = lerp(vec3(0.7, 0.6, 0.4), vec3(0.9, 0.8, 0.7), density / 500.f);
     float opacity = 0;
     if (density > params.transfer.roptions.x - params.transfer.roptions.y
-        && density < params.transfer.roptions.x + params.transfer.roptions.y)
+        && density < params.transfer.roptions.x + params.transfer.roptions.y) {
         opacity = max(params.transfer.roptions.z, opacity);
+        color = vec3(0.7, 0.7, 0.0);
+    }
+
     if (density > params.transfer.goptions.x - params.transfer.goptions.y
-        && density < params.transfer.goptions.x + params.transfer.goptions.y)
+        && density < params.transfer.goptions.x + params.transfer.goptions.y) {
         opacity = max(params.transfer.goptions.z, opacity);
+        color = vec3(1.0, 0.0, 0.0);
+    }
+
     if (density > params.transfer.boptions.x - params.transfer.boptions.y
-        && density < params.transfer.boptions.x + params.transfer.boptions.y)
+        && density < params.transfer.boptions.x + params.transfer.boptions.y) {
         opacity = max(params.transfer.boptions.z, opacity);
+        color = vec3(1.0, 1.0, 1.0);
+    }
 
     MaterialData ret = ToMaterial(color, opacity);
     // ret.specular =

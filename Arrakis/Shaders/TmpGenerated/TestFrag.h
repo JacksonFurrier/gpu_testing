@@ -41,16 +41,16 @@ class TestFrag : public ArrakisShaderTransformed
     }
 
     ArrakisBuffer*& getVolumeInnerData() { return mvolumeinner; }
-    ArrakisBuffer const* const& getVolumeInnerData() const { return mvolumeinner; }
+    ArrakisBuffer const* getVolumeInnerData() const { return mvolumeinner; }
 
     ArrakisBuffer*& getVolumeLeafData() { return mvolumeleaves; }
-    ArrakisBuffer const* const& getVolumeLeafData() const { return mvolumeleaves; }
+    ArrakisBuffer const* getVolumeLeafData() const { return mvolumeleaves; }
 
     ArrakisBuffer*& getParamBlock() { return mparamblock; }
-    ArrakisBuffer const* const& getParamBlock() const { return mparamblock; }
+    ArrakisBuffer const* getParamBlock() const { return mparamblock; }
 
     ArrakisBuffer*& getLights() { return mlights; }
-    ArrakisBuffer const* const& getLights() const { return mlights; }
+    ArrakisBuffer const* getLights() const { return mlights; }
 
     ArrakisFrameGraphResource* GetInput() const override { return mparamblock; }
 

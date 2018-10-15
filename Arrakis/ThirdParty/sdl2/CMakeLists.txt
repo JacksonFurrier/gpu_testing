@@ -4,7 +4,7 @@ if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
 
     set_target_properties(ThirdParty.SDL2 PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.lib")
 
-    target_include_directories(ThirdParty.SDL2 INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
+    target_include_directories(ThirdParty.SDL2 SYSTEM INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
 
     add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/SDL2.dll"
         COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.dll" "${CMAKE_BINARY_DIR}/SDL2.dll"
@@ -46,6 +46,6 @@ else()
     add_library(ThirdParty.SDL2
         Fake-SDL2/Fake-SDL2-lib.cxx
     )
-    target_include_directories(ThirdParty.SDL2 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
+    target_include_directories(ThirdParty.SDL2 SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
     
 endif()

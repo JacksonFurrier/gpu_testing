@@ -183,14 +183,18 @@ FUNC_QUALIFIER bool vec<Type, 4>::operator==(const vec<Type, 4>& other) const {
 template <typename Type>
 template <typename Scalar>
 FUNC_QUALIFIER bool vec<Type, 4>::operator==(const Scalar& value) const {
-    return x == value && y == value && z == value && z == value;
+    using T = typename std::common_type<Type, Scalar>::type;
+    return static_cast<T>(x) == static_cast<T>(value) && static_cast<T>(y) == static_cast<T>(value)
+           && static_cast<T>(z) == static_cast<T>(value)
+           && static_cast<T>(w) == static_cast<T>(value);
 }
 
 template <typename Type>
 template <typename OtherType>
 FUNC_QUALIFIER bool vec<Type, 4>::operator==(const vec<OtherType, 4>& other) const {
-    return x == static_cast<Type>(other.x) && y == static_cast<Type>(other.y)
-           && z == static_cast<Type>(other.z) && w == static_cast<Type>(other.w);
+    using T = typename std::common_type<Type, OtherType>::type;
+    return x == static_cast<T>(other.x) && y == static_cast<T>(other.y)
+           && z == static_cast<T>(other.z) && w == static_cast<T>(other.w);
 }
 
 template <typename Type>

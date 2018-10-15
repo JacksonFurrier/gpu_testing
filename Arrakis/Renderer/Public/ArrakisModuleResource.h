@@ -23,7 +23,7 @@ class ArrakisModuleResource
     bool operator<(const ArrakisModuleResource& rhs) const { return get() < rhs.get(); }
 };
 
-struct ArrakisShaderTransformed;
+class ArrakisShaderTransformed;
 
 class ArrakisModuleResources
 {

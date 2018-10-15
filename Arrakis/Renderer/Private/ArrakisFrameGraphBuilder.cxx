@@ -82,7 +82,7 @@ class ArrakisFrameGraphBuilderImpl
     ArrakisFrameGraphBuilder::ModuleData* Build(
       ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
       const std::vector<ArrakisShaderTransformed*>& aShaders) {
-        ArrakisRenderContext* vRenderContext = aContext->getRendererContext();
+        // ArrakisRenderContext* vRenderContext = aContext->getRendererContext();
         //Queue is only used for building, it containes the command pool (might be changed later)
         return CreateResources(aRhi, aContext, aShaders);
     }
@@ -109,8 +109,8 @@ class ArrakisFrameGraphBuilderImpl
         std::vector<ArrakisDescriptorSet*> vDescSets;
         std::vector<ArrakisShaderStageInfo*> vShaderStageInfos;
 
-        bool vHasGraphicsShader = false;  //set them later
-        bool vHasComputeShader = false;   //set them later
+        // bool vHasGraphicsShader = false;  //set them later
+        // bool vHasComputeShader = false;   //set them later
 
         auto vWrites = aRhi->RHICreateDescriptorWrite();
 

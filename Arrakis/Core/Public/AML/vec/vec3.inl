@@ -2,6 +2,7 @@
 #include "Core/Public/AML/simd.h"
 
 #include <cassert>
+#include <type_traits>
 
 #include "Core/Public/AML/setup.hpp"
 
@@ -165,14 +166,17 @@ FUNC_QUALIFIER bool vec<Type, 3>::operator==(const vec<Type, 3>& other) const {
 template <typename Type>
 template <typename Scalar>
 FUNC_QUALIFIER bool vec<Type, 3>::operator==(const Scalar& value) const {
-    return x == value && y == value && z == value;
+    using T = typename std::common_type<Type, Scalar>::type;
+    return static_cast<T>(x) == static_cast<T>(value) && static_cast<T>(y) == static_cast<T>(value)
+           && static_cast<T>(z) == static_cast<T>(value);
 }
 
 template <typename Type>
 template <typename OtherType>
 FUNC_QUALIFIER bool vec<Type, 3>::operator==(const vec<OtherType, 3>& other) const {
-    return x == static_cast<Type>(other.x) && y == static_cast<Type>(other.y)
-           && z == static_cast<Type>(other.z);
+    using T = typename std::common_type<Type, OtherType>::type;
+    return x == static_cast<T>(other.x) && y == static_cast<T>(other.y)
+           && z == static_cast<T>(other.z);
 }
 
 template <typename Type>

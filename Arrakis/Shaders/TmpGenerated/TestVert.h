@@ -33,10 +33,10 @@ class TestVert : public ArrakisShaderTransformed
     }
 
     ArrakisBuffer*& getObjectData() { return mobjectdata; }
-    ArrakisBuffer const* const& getObjectData() const { return mobjectdata; }
+    ArrakisBuffer const* getObjectData() const { return mobjectdata; }
 
     ArrakisBuffer*& getSceneData() { return mscenedata; }
-    ArrakisBuffer const* const& getSceneData() const { return mscenedata; }
+    ArrakisBuffer const* getSceneData() const { return mscenedata; }
 
     ArrakisFrameGraphResource* GetInput() const override { return mscenedata; }
 

@@ -33,7 +33,7 @@ class ArrakisMaterialManager
       const std::string& aName,
       const ArrakisMaterial& aMaterial);  //returns the index of the stored material
     const ArrakisMaterial* GetMaterials() const { return mMaterials.data(); }
-    const ArrakisMaterialHandle GetIndex(const std::string& aName) const {
+    ArrakisMaterialHandle GetIndex(const std::string& aName) const {
         return mMaterialIndices.find(aName)->second;
     }
     uint32_t size() const { return mMaterials.size(); }

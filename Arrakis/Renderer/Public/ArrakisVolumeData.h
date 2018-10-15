@@ -246,6 +246,9 @@ class ArrakisVolumeData
     void Save(const std::string aFilename) const;
     void Load(const std::string aFilename);
 
+    void ExportDataStats(const std::string& aFilename, uint32_t aDensityCount,
+                         uint32_t aGradientCount) const;
+
     uint32_t getIGCount() const {
         assert(mParentNode != nullptr);
         return mParentNode->getLightDataCount();
@@ -284,7 +287,7 @@ class ArrakisVolumeData
     void Rescale(const AML::uvec3& aDim);
 
     template <typename Functor>
-    void Map(Functor aFunctor) {
+    void Map(const Functor& aFunctor) {
         //could be done in threads
         for (uint32_t x = 0; x < mDim.x; ++x) {
             for (uint32_t y = 0; y < mDim.y; ++y) {
@@ -296,12 +299,36 @@ class ArrakisVolumeData
     }
 
     template <typename Functor>
-    void MapCoordinate(Functor aFunctor) {
+    void Map(const Functor& aFunctor) const {
+        //could be done in threads
+        for (uint32_t x = 0; x < mDim.x; ++x) {
+            for (uint32_t y = 0; y < mDim.y; ++y) {
+                for (uint32_t z = 0; z < mDim.z; ++z) {
+                    aFunctor(mVolume[x][y][z]);
+                }
+            }
+        }
+    }
+
+    template <typename Functor>
+    void MapCoordinate(const Functor& aFunctor) {
         //could be done in threads
         for (uint32_t x = 0; x < mDim.x; ++x) {
             for (uint32_t y = 0; y < mDim.y; ++y) {
                 for (uint32_t z = 0; z < mDim.z; ++z) {
                     mVolume[x][y][z] = aFunctor(mVolume[x][y][z], x, y, z);
+                }
+            }
+        }
+    }
+
+    template <typename Functor>
+    void MapCoordinate(const Functor& aFunctor) const {
+        //could be done in threads
+        for (uint32_t x = 0; x < mDim.x; ++x) {
+            for (uint32_t y = 0; y < mDim.y; ++y) {
+                for (uint32_t z = 0; z < mDim.z; ++z) {
+                    aFunctor(mVolume[x][y][z], x, y, z);
                 }
             }
         }

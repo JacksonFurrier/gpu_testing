@@ -55,8 +55,8 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
     vParamBlock.transfer.goptions = AML::vec4(200, 50, 0.25, 0);
     vParamBlock.transfer.boptions = AML::vec4(500, 200, 0.999999, 0);
     vParamBlock.transfer.options = AML::ivec4(0);
-    vParamBlock.transfer.minvalues = AML::vec4(0.45, 0.5, 0.3, 0);
-    vParamBlock.transfer.maxvalues = AML::vec4(0.8, 0.9, 0.7, 100);
+    vParamBlock.transfer.minvalues = AML::vec4(0.5, 0.2, 0.35, 150);
+    vParamBlock.transfer.maxvalues = AML::vec4(0.77, 0.5, 0.65, 155);
     vParamBlock.raysettings = AML::vec4(0.01, 0.005, 0.05, 0);
 
     auto vperspective = AML::Perspective(1920.f / 1080, 60.f * 3.14159265f / 180, 0.1f, 100.f);
@@ -64,7 +64,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
     //TODO Store this better
     //ArrakisFrameGraphBuilder::ModuleData* vModuleData = new ArrakisFrameGraphBuilder::ModuleData;
 
-    const auto& vRenderPassData = aFrameGraph.AddCallBackPass<ArrakisRenderData>(
+    /*const auto& vRenderPassData =*/aFrameGraph.AddCallBackPass<ArrakisRenderData>(
       vModuleName,
       [&vModuleData](ArrakisFrameGraphBuildData& aData)  // Setup - Compile
       {

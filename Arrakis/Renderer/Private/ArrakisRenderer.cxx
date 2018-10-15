@@ -124,6 +124,7 @@ void ArrakisRenderer::StartJobs() {
 
     // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_small");
     mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
+    // mVolumeData.ExportDataStats("datastats.png", 512, 512);
 
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
@@ -148,7 +149,7 @@ void ArrakisRenderer::StartJobs() {
         vData.mSharedData = mSharedData.get();
         while (!mQuit) {
             Timer t(TimerData("render frame", "Renderer", {}));
-            ArrakisRenderPassResource vResource;
+            // ArrakisRenderPassResource vResource;
             mFrameGraph.Execute(vData);
         }
     });
