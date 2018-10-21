@@ -5,9 +5,15 @@
 #include "RHI/export.h"
 
 #include "Core/Public/Classes/ArrakisEvent.h"
+#include "Core/Public/UniquePtr.h"
 #include "RHI/Public/ArrakisBuffer.h"
 #include "RHI/Public/ArrakisPipeline.h"
 #include "RHI/Public/ArrakisShaderTransformed.h"
+
+// #include "ArrakisDescriptorWrite.h"
+#include "ArrakisDescriptorPool.h"
+#include "ArrakisDescriptorSetLayout.h"
+// #include "ArrakisShaderStageInfo.h"
 
 //Interface
 class ARRAKIS_RHI_NO_EXPORT ArrakisComputeContext
@@ -119,7 +125,7 @@ class ArrakisRenderContext : public ArrakisComputeContext
 };
 
 class ArrakisWindow;
-class ArrakisShaderStageInfo;
+// class ArrakisShaderStageInfo;
 class ArrakisPipeline;
 class ArrakisRHIContext;
 class ArrakisDescriptorPool;
@@ -161,39 +167,41 @@ class ARRAKIS_RHI_EXPORT ArrakisDynamicRHI
     virtual ArrakisDescriptorSet* RHICreateDescriptorSet(const ArrakisDescriptorPool* aPool,
                                                          const ArrakisDescriptorSetLayout* aLayout,
                                                          const uint32_t aCount) = 0;
-    virtual ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(
+    virtual UniquePtr<ArrakisDescriptorSetLayout> RHICreateDescriptorSetLayout(
       const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
       const ArrakisShaderStage aStage) = 0;
-    virtual ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) = 0;
-    virtual ArrakisDescriptorWrite* RHICreateDescriptorWrite() = 0;
+    virtual UniquePtr<ArrakisDescriptorPool> RHICreateDescriptorPool(const uint32_t aSize) = 0;
+    virtual UniquePtr<ArrakisDescriptorWrite> RHICreateDescriptorWrite() = 0;
 
-    virtual ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType,
-                                           const uint32_t& aDescriptorIndex,
-                                           const uint32_t& aBindingIndex,
-                                           ArrakisBufferBlock* aBlock, uint64_t aSize = 0) = 0;
+    virtual UniquePtr<ArrakisBuffer> RHICreateBuffer(const ArrakisBufferType& aType,
+                                                     const uint32_t& aDescriptorIndex,
+                                                     const uint32_t& aBindingIndex,
+                                                     ArrakisBufferBlock* aBlock,
+                                                     uint64_t aSize = 0) = 0;
 
-    virtual ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType,
-                                                  const uint32_t& aLocation,
-                                                  ArrakisBufferBlock* aBlock,
-                                                  uint64_t aSize = 0) = 0;
+    virtual UniquePtr<ArrakisBuffer> RHICreateUniformBuffer(const ArrakisBufferType& aType,
+                                                            const uint32_t& aLocation,
+                                                            ArrakisBufferBlock* aBlock,
+                                                            uint64_t aSize = 0) = 0;
 
-    virtual ArrakisCommandBuffer* RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) = 0;
+    virtual UniquePtr<ArrakisCommandBuffer> RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) = 0;
 
-    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(ArrakisDescriptorSetLayout* aLayout) = 0;
-    virtual ArrakisPipelineLayout* RHICreatePipelineLayout(
-      std::vector<ArrakisDescriptorSetLayout*> aLayouts) = 0;
+    virtual UniquePtr<ArrakisPipelineLayout> RHICreatePipelineLayout(
+      ArrakisDescriptorSetLayout* aLayout) = 0;
+    virtual UniquePtr<ArrakisPipelineLayout> RHICreatePipelineLayout(
+      const std::vector<UniquePtr<ArrakisDescriptorSetLayout>>& aLayouts) = 0;
 
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(
+    virtual UniquePtr<ArrakisShaderStageInfo> RHICreateShaderStage(
       const ArrakisShaderTransformed* aShader) = 0;
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) = 0;
-    virtual ArrakisShaderStageInfo* RHICreateShaderStage(
+    virtual UniquePtr<ArrakisShaderStageInfo> RHICreateShaderStage(const char* aSrcPath) = 0;
+    virtual UniquePtr<ArrakisShaderStageInfo> RHICreateShaderStage(
       std::vector<uint32_t>& aSPIRSource) = 0;  //later-on
 
     virtual ArrakisQueueManager* RHIRetriveQueueManager() = 0;
 
-    virtual ArrakisPipeline* RHICreatePipeline(
+    virtual UniquePtr<ArrakisPipeline> RHICreatePipeline(
       ArrakisRHIContext* aContext, ArrakisPipeline::PipelineType aType,
-      ArrakisPipelineLayout* aLayout, const std::vector<ArrakisShaderStageInfo*>& aInfo) = 0;
+      ArrakisPipelineLayout* aLayout, std::vector<UniquePtr<ArrakisShaderStageInfo>>&& aInfo) = 0;
     virtual void RHICreateRenderPass() = 0;
 
     virtual void RHICreateIndexBuffer() = 0;
@@ -210,10 +218,10 @@ class ARRAKIS_RHI_EXPORT ArrakisDynamicRHI
     virtual void RHIUpdateTexture2D() = 0;
     virtual void RHIUpdateTexture3D() = 0;
 
-    virtual ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
-                                           void* aWindow) = 0;
+    virtual UniquePtr<ArrakisWindow> RHICreateWindow(uint32_t aWidth, uint32_t aHeight,
+                                                     const char* aTitle, void* aWindow) = 0;
     virtual void RHIResizeViewport() = 0;  //add functionality for pixel format
-    virtual ArrakisRHIContext* RHISetContext(ArrakisWindow* aWindow) = 0;
+    virtual UniquePtr<ArrakisRHIContext> RHISetContext(ArrakisWindow* aWindow) = 0;
     //TODO: should have tick function?
 
     //For debug and user feeling
@@ -225,11 +233,13 @@ class ARRAKIS_RHI_EXPORT ArrakisDynamicRHI
 
     virtual void RHIExecuteCommandList() = 0;
 
-    virtual ArrakisComputeContext* RHIGetDefaultComputeContext() {
-        ArrakisComputeContext* vComputeContext = RHIGetDefaultContext();
+    virtual UniquePtr<ArrakisComputeContext> RHIGetDefaultComputeContext() {
+        auto vRenderContext = RHIGetDefaultContext();
+        ArrakisComputeContext* ptr = static_cast<ArrakisComputeContext*>(vRenderContext.release());
+        UniquePtr<ArrakisComputeContext> vComputeContext{ptr};
         return vComputeContext;
     }
-    virtual ArrakisRenderContext* RHIGetDefaultContext() = 0;
+    virtual UniquePtr<ArrakisRenderContext> RHIGetDefaultContext() = 0;
 
     //optimization not needed here, since framegraph does it
 };

@@ -22,11 +22,13 @@ class TestVert;
 
 #include "ArrakisFrameGraphBuilder.h"
 
+#include "Core/Public/SharedPtr.h"
+
 namespace ArrakisRenderModule
 {
 struct ArrakisRenderData;
 
 void AddRenderPass(ArrakisFrameGraph& aFrameGraph,
-                   ArrakisFrameGraphBuilder::ModuleData* vModuleData, TestFrag* aTestFrag,
-                   TestVert* aTestVert);
+                   SharedPtr<ArrakisFrameGraphBuilder::ModuleData> vModuleData,
+                   SharedPtr<TestFrag> aTestFrag, SharedPtr<TestVert> aTestVert);
 };  // namespace ArrakisRenderModule

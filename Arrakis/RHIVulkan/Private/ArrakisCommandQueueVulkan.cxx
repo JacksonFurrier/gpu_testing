@@ -44,8 +44,11 @@ ArrakisCommandQueueVulkan::ArrakisCommandQueueVulkan(VkDevice aDevice, VkQueue a
 }
 
 ArrakisCommandQueueVulkan::~ArrakisCommandQueueVulkan() {
-    vkDestroyCommandPool(mDevice, mNormalPool, nullptr);
-    vkDestroyCommandPool(mDevice, mTransientPool, nullptr);
+    //TODO destroy command pools
+    // if (mDevice != VK_NULL_HANDLE) {
+    //     vkDestroyCommandPool(mDevice, mNormalPool, nullptr);
+    //     vkDestroyCommandPool(mDevice, mTransientPool, nullptr);
+    // }
 }
 
 void ArrakisCommandQueueVulkan::setConcurrent(bool aConcurrent) {
@@ -84,3 +87,10 @@ VkCommandPool ArrakisCommandQueueVulkan::ManualGetPool() {
 VkCommandPool ArrakisCommandQueueVulkan::ManualGetTransitPool() {
     return mTransientPool;
 }
+
+// ArrakisCommandQueueVulkan::ArrakisCommandQueueVulkan(ArrakisCommandQueueVulkan&&) {
+// }
+
+// ArrakisCommandQueueVulkan& ArrakisCommandQueueVulkan::operator=(ArrakisCommandQueueVulkan&&) {
+//     return *this;
+// }

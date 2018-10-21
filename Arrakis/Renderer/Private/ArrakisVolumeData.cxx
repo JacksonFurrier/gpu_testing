@@ -117,8 +117,8 @@ void ArrakisVolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t a
     std::ifstream in(aFilename.c_str(), std::ios::binary);
     uint32_t vVoxels = aWidth * aHeight * aDepth;
     uint32_t vSize = vVoxels * (aBits / 8);
-    char* buffer = new char[vSize];
-    in.read(buffer, vSize);
+    std::vector<char> buffer(vSize);
+    in.read(buffer.data(), vSize);
     assert((bool)in);
 
     uint32_t vBytes = aBits / 8;
@@ -140,7 +140,6 @@ void ArrakisVolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t a
             }
         }
     }
-    delete[] buffer;
 }
 
 void ArrakisVolumeData::LoadFromFile(const std::string& aFoldername, const std::string& aFilename,
@@ -274,7 +273,7 @@ ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(
                 for (uint32_t z = 0; z < InnerNode_t::sSIZEZ; ++z) {
                     l.nodes[x + y * InnerNode_t::sSIZEX
                             + z * InnerNode_t::sSIZEX * InnerNode_t::sSIZEY] =
-                      SerialzeInnerNodes(vInnerNode->at(x, y, z), aInnerNodes, aLeafNodes,
+                      SerialzeInnerNodes(vInnerNode->at(x, y, z).get(), aInnerNodes, aLeafNodes,
                                          aInnerLocation, aLeafLocation);
                 }
             }
@@ -292,7 +291,8 @@ void ArrakisVolumeData::Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const {
     LeafNode_gpu* vLeafBuffer = reinterpret_cast<LeafNode_gpu*>(aLeafPtr);
     uint32_t p1, p2;
     p1 = p2 = 0;
-    VolumeIndex vStartingIndex = SerialzeInnerNodes(mParentNode, vBuffer, vLeafBuffer, p1, p2);
+    VolumeIndex vStartingIndex =
+      SerialzeInnerNodes(mParentNode.get(), vBuffer, vLeafBuffer, p1, p2);
 
     (*vDim) = AML::ivec4(mDim.x, mDim.y, mDim.z, vStartingIndex);
     (*vSize) = AML::vec4(mDim.x, mDim.y, mDim.z, 1)
@@ -428,7 +428,7 @@ AML::uvec3 ArrakisVolumeData::GetLightCacheResolution(const TransferFunction& aT
     return AML::uvec3((aTo - aFrom) * (float)MAX_CACHEENTRY_PER_AXIS / AML::vec3(GetDimensions()));
 }
 
-ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(
+UniquePtr<ArrakisVolumeData::Node> ArrakisVolumeData::GenerateNTree(
   const TransferFunction& aTransfer, const AML::vec3& aFrom, const AML::vec3& aTo,
   float aMinDensity) const  //ugly, but simple
 {
@@ -439,7 +439,7 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(
     if ((uint32_t)(aTo.x - aFrom.x) <= LeafNode_t::sSIZEX
         && (uint32_t)(aTo.y - aFrom.y) <= LeafNode_t::sSIZEY
         && (uint32_t)(aTo.z - aFrom.z) <= LeafNode_t::sSIZEZ) {  //leaf
-        LeafNode_t* vLeaf = new LeafNode_t();
+        UniquePtr<LeafNode_t> vLeaf = makeUnique<LeafNode_t>();
         vLeaf->uniform = true;
         vLeaf->position = vPosition;
         auto vRes = GetLightCacheResolution(aTransfer, aFrom, aTo);
@@ -462,22 +462,20 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(
                 }
             }
         }
-        if (empty) {
-            delete vLeaf;
+        if (empty)
             return nullptr;
-        }
         else
             return vLeaf;
     }
     else {  //inner node
-        InnerNode_t* vNode = new InnerNode_t();
+        UniquePtr<InnerNode_t> vNode = makeUnique<InnerNode_t>();
         vNode->position = vPosition;
         bool empty = true;
         bool uniform = true;
         for (uint32_t ix = 0; ix < InnerNode_t::sSIZEX; ++ix) {
             for (uint32_t iy = 0; iy < InnerNode_t::sSIZEY; ++iy) {
                 for (uint32_t iz = 0; iz < InnerNode_t::sSIZEZ; ++iz) {
-                    Node* vChild =
+                    UniquePtr<Node> vChild =
                       GenerateNTree(aTransfer,
                                     lerp(aFrom, aTo,
                                          AML::vec3(ix, iy, iz)
@@ -491,8 +489,9 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(
                     if (vChild != nullptr) {
                         empty = false;
                         if (uniform) {
-                            LeafNode_t* vLeaf = dynamic_cast<LeafNode_t*>(vChild);
-                            LeafNode_t* vFirst = dynamic_cast<LeafNode_t*>(vNode->at(0, 0, 0));
+                            LeafNode_t* vLeaf = dynamic_cast<LeafNode_t*>(vChild.get());
+                            LeafNode_t* vFirst =
+                              dynamic_cast<LeafNode_t*>(vNode->at(0, 0, 0).get());
                             if (vLeaf == nullptr || vFirst == nullptr || !vLeaf->uniform
                                 || !vFirst->uniform
                                 || !aTransfer.IsUniform(vLeaf->at(0, 0, 0), vFirst->at(0, 0, 0))) {
@@ -500,30 +499,28 @@ ArrakisVolumeData::Node* ArrakisVolumeData::GenerateNTree(
                             }
                         }
                     }
-                    vNode->at(ix, iy, iz) = vChild;
+                    vNode->at(ix, iy, iz) = std::move(vChild);
                 }
             }
         }
         if (empty) {
-            delete vNode;
             return nullptr;
         }
         else {
             if (uniform) {
-                LeafNode_t* vLeaf = new LeafNode_t();
+                UniquePtr<LeafNode_t> vLeaf = makeUnique<LeafNode_t>();
                 vLeaf->uniform = true;
                 vLeaf->position = vPosition;
                 for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
                     for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {
                         for (uint32_t iz = 0; iz < LeafNode_t::sSIZEZ; ++iz) {
                             vLeaf->at(ix, iy, iz) =
-                              static_cast<LeafNode_t*>(vNode->at(ix, iy, iz))->at(0, 0, 0);
+                              static_cast<LeafNode_t*>(vNode->at(ix, iy, iz).get())->at(0, 0, 0);
                             if (!aTransfer.IsUniform(vLeaf->at(ix, iy, iz), vLeaf->at(0, 0, 0)))
                                 vLeaf->uniform = false;
                         }
                     }
                 }
-                delete vNode;
                 return vLeaf;
             }
             else {

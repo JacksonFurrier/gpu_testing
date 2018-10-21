@@ -23,7 +23,7 @@ struct ArrakisPhotonTracerData
 
 void ArrakisPhotonTracerModule::AddPhotonTracerPass(
   ArrakisFrameGraph& aFrameGraph, const std::vector<ArrakisShaderTransformed*>& aShaders) {
-    ArrakisModuleResources vResources(aShaders);
+    // ArrakisModuleResources vResources(aShaders);
     const std::string vModuleName = "PhotonTracer";
 
     //TODO Store this better

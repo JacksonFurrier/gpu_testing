@@ -3,6 +3,8 @@
 #include <set>
 #include <vector>
 
+#include "Core/Public/SharedPtr.h"
+
 /*class ArrakisResource {
     virtual const void *get() const = 0;
 public:
@@ -32,7 +34,7 @@ class ArrakisModuleResources
     std::set<ArrakisModuleResource> mOutputs;
     std::set<ArrakisModuleResource> mInouts;
     ArrakisModuleResources() = default;
-    ArrakisModuleResources(const std::vector<ArrakisShaderTransformed*>& aShaders);
+    ArrakisModuleResources(const std::vector<SharedPtr<ArrakisShaderTransformed>>& aShaders);
     ArrakisModuleResources(const std::set<ArrakisModuleResource>& aInputs,
                            const std::set<ArrakisModuleResource>& aOutputs,
                            const std::set<ArrakisModuleResource>& aInouts)

@@ -33,7 +33,7 @@ class ARRAKIS_RHI_EXPORT ArrakisGPUAllocator
     using tHeapIndex = uint32_t;
 
     ArrakisGPUAllocator();
-    ~ArrakisGPUAllocator() = default;
+    virtual ~ArrakisGPUAllocator() = default;
 
     uint32_t Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
                       uint32_t aProperties);

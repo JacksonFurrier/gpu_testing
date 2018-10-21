@@ -11,11 +11,11 @@ void ArrakisDescriptorWriteVulkan::Add(const ArrakisDescriptorSet* aDescSet,
     const ArrakisDescriptorSetVulkan* vSet =
       static_cast<const ArrakisDescriptorSetVulkan*>(aDescSet);
     const ArrakisBufferVulkan* vBufferVulkan = static_cast<const ArrakisBufferVulkan*>(aBuffer);
-    VkDescriptorBufferInfo* vBufferInfo = new VkDescriptorBufferInfo{};
+    UniquePtr<VkDescriptorBufferInfo> vBufferInfo = makeUnique<VkDescriptorBufferInfo>();
     vBufferInfo->offset = 0;
     vBufferInfo->range = VK_WHOLE_SIZE;
     vBufferInfo->buffer = vBufferVulkan->getBuffer();
-    mBufferInfos.push_back(vBufferInfo);
+    mBufferInfos.push_back(std::move(vBufferInfo));
     VkWriteDescriptorSet vDescriptorWrite = {};
     vDescriptorWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
     vDescriptorWrite.dstSet = vSet->getSet();
@@ -29,7 +29,7 @@ void ArrakisDescriptorWriteVulkan::Add(const ArrakisDescriptorSet* aDescSet,
     }
     vDescriptorWrite.pImageInfo = VK_NULL_HANDLE;
     vDescriptorWrite.pTexelBufferView = VK_NULL_HANDLE;
-    vDescriptorWrite.pBufferInfo = mBufferInfos[mBufferInfos.size() - 1];
+    vDescriptorWrite.pBufferInfo = mBufferInfos[mBufferInfos.size() - 1].get();
     mWrites.push_back(vDescriptorWrite);
 }
 
@@ -38,9 +38,6 @@ void ArrakisDescriptorWriteVulkan::Write() const {
 }
 
 void ArrakisDescriptorWriteVulkan::Clear() {
-    for (auto& itr : mBufferInfos) {
-        delete itr;
-    }
     mWrites.clear();
     mBufferInfos.clear();
 }

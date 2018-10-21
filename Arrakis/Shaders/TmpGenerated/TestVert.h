@@ -21,24 +21,24 @@ class TestVert : public ArrakisShaderTransformed
       : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 2, "Shaders/Test.vert.spv"),
         mscenedata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)),
         mobjectdata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)) {
-        mscenedata->mNext = mobjectdata;
+        mscenedata->mNext = mobjectdata.get();
     }
 
-    ArrakisBuffer* mscenedata;
-    ArrakisBuffer* mobjectdata;
+    UniquePtr<ArrakisBuffer> mscenedata;
+    UniquePtr<ArrakisBuffer> mobjectdata;
 
   public:
     void Execute() override {
         //TODO
     }
 
-    ArrakisBuffer*& getObjectData() { return mobjectdata; }
-    ArrakisBuffer const* getObjectData() const { return mobjectdata; }
+    ArrakisBuffer* getObjectData() { return mobjectdata.get(); }
+    ArrakisBuffer const* getObjectData() const { return mobjectdata.get(); }
 
-    ArrakisBuffer*& getSceneData() { return mscenedata; }
-    ArrakisBuffer const* getSceneData() const { return mscenedata; }
+    ArrakisBuffer* getSceneData() { return mscenedata.get(); }
+    ArrakisBuffer const* getSceneData() const { return mscenedata.get(); }
 
-    ArrakisFrameGraphResource* GetInput() const override { return mscenedata; }
+    ArrakisFrameGraphResource* GetInput() const override { return mscenedata.get(); }
 
     ArrakisFrameGraphResource* GetOutput() const override { return nullptr; }
 

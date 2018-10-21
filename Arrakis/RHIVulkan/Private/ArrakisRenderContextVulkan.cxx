@@ -1,6 +1,7 @@
 #include "RHIVulkan/Public/ArrakisRenderContextVulkan.h"
 
 #include <assert.h>
+#include <algorithm>
 #include <iterator>
 #include <vector>
 
@@ -10,6 +11,14 @@
 #include "RHIVulkan/Public/ArrakisPipelineVulkan.h"
 #include "RHIVulkan/Public/ArrakisQueueManagerVulkan.h"
 #include "RHIVulkan/Public/ArrakisWindowVulkan.h"
+
+#ifdef max
+#    undef max
+#endif
+
+#ifdef min
+#    undef min
+#endif
 
 #if defined(NDEBUG) && defined(__GNUC__)
 #    define U_ASSERT_ONLY __attribute__((unused))
@@ -29,11 +38,15 @@ ArrakisRenderContextVulkan::ArrakisRenderContextVulkan(ArrakisDynamicRHIVulkan* 
 
     CreateBackbuffers();
 
-    mTransientBuffers = {new ArrakisBufferVulkan(), new ArrakisBufferVulkan()};
+    mTransientBuffers.push_back(makeUnique<ArrakisBufferVulkan>());
+    mTransientBuffers.push_back(makeUnique<ArrakisBufferVulkan>());
     //mRenderPassCommandBuffer = gDynamicRHI->RHICreateCommandBuffer(mPresentQueue);
 }
 
 ArrakisRenderContextVulkan::~ArrakisRenderContextVulkan() {
+    if (mSwapchain != VK_NULL_HANDLE) {
+        vkDestroySwapchainKHR(mDevice->GetDevice(), mSwapchain, nullptr);
+    }
 }
 
 ArrakisCommandQueue* ArrakisRenderContextVulkan::RHIGetGlobalComputeQueue() const {
@@ -576,18 +589,20 @@ void ArrakisRenderContextVulkan::RHIBeginFrame() {
 
     mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex]->StartRecording(
       ArrakisCommandBuffer::SINGLE_TIME);
-    VkCommandBuffer vCommandBuffer = static_cast<ArrakisCommandBufferVulkan*>(
-                                       mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex])
-                                       ->GetCommandBuffer();
+    VkCommandBuffer vCommandBuffer =
+      static_cast<ArrakisCommandBufferVulkan*>(
+        mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex].get())
+        ->GetCommandBuffer();
     vkCmdBeginRenderPass(vCommandBuffer, &vRenderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
     mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex]->BindPipeline(mPipeline);
 }
 
 void ArrakisRenderContextVulkan::RHIDrawTriangleList(uint32_t aTriangleCount,
                                                      ArrakisBuffer* aBuffer) {
-    VkCommandBuffer vCommandBuffer = static_cast<ArrakisCommandBufferVulkan*>(
-                                       mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex])
-                                       ->GetCommandBuffer();
+    VkCommandBuffer vCommandBuffer =
+      static_cast<ArrakisCommandBufferVulkan*>(
+        mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex].get())
+        ->GetCommandBuffer();
 
     auto vBuffer = static_cast<ArrakisBufferVulkan*>(aBuffer)->getBuffer();
 
@@ -597,9 +612,10 @@ void ArrakisRenderContextVulkan::RHIDrawTriangleList(uint32_t aTriangleCount,
 }
 
 void ArrakisRenderContextVulkan::RHIEndFrame() {
-    VkCommandBuffer vCommandBuffer = static_cast<ArrakisCommandBufferVulkan*>(
-                                       mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex])
-                                       ->GetCommandBuffer();
+    VkCommandBuffer vCommandBuffer =
+      static_cast<ArrakisCommandBufferVulkan*>(
+        mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex].get())
+        ->GetCommandBuffer();
     vkCmdEndRenderPass(vCommandBuffer);
     mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex]->FinishRecording();
 
@@ -627,12 +643,12 @@ void ArrakisRenderContextVulkan::RHIEndFrame() {
 }
 
 ArrakisCommandBuffer* ArrakisRenderContextVulkan::RHIGetFrameCommandBuffer() const {
-    return mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex];
+    return mRenderPassCommandBuffers[mAcquiredBackbuffer.mImageIndex].get();
 }
 
 void ArrakisRenderContextVulkan::RHIResizeAllTransientBuffers(ArrakisCommandBuffer* aCommandBuffer,
                                                               uint32_t aSize) {
-    for (auto vTransientBuffer : mTransientBuffers) {
+    for (auto& vTransientBuffer : mTransientBuffers) {
         vTransientBuffer->Resize(aCommandBuffer, aSize);
     }
 }

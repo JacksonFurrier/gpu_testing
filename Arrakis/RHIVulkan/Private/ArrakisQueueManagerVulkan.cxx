@@ -7,21 +7,12 @@
 ArrakisQueueManagerVulkan::ArrakisQueueManagerVulkan() {
 }
 
-ArrakisQueueManagerVulkan::~ArrakisQueueManagerVulkan() {
-    if (mDevice != VK_NULL_HANDLE) {  //otherwise, it has not been initialized
-        for (auto& family : mQueueFamilies) {
-            for (uint32_t i = 0; i < family.mQueues.size(); ++i) {
-                delete family.mQueues[i];
-            }
-        }
-    }
-}
-
 void ArrakisQueueManagerVulkan::AddQueueFamily(const QueueFamilyData& aFamilyData,
                                                uint32_t aQueueCount, uint32_t aFamilyIndex) {
     assert(aQueueCount > 0);
-    mQueueFamilies.push_back(QueueFamily{aFamilyData.mProps, aFamilyIndex,
-                                         std::vector<ArrakisCommandQueueVulkan*>(aQueueCount)});
+    mQueueFamilies.push_back(
+      QueueFamily{aFamilyData.mProps, aFamilyIndex,
+                  std::vector<UniquePtr<ArrakisCommandQueueVulkan>>(aQueueCount)});
 }
 
 void ArrakisQueueManagerVulkan::QueryQueues(VkDevice aDevice) {
@@ -30,7 +21,8 @@ void ArrakisQueueManagerVulkan::QueryQueues(VkDevice aDevice) {
         for (uint32_t i = 0; i < family.mQueues.size(); ++i) {
             VkQueue vQueue;
             vkGetDeviceQueue(aDevice, family.mIndex, i, &vQueue);
-            family.mQueues[i] = new ArrakisCommandQueueVulkan(mDevice, vQueue, family.mIndex);
+            family.mQueues[i] =
+              makeUnique<ArrakisCommandQueueVulkan>(mDevice, vQueue, family.mIndex);
 
             // This should consider the QueueData
             if (i == 0)
@@ -77,7 +69,7 @@ ArrakisCommandQueue* ArrakisQueueManagerVulkan::GetCommandQueue(QueueProperties 
                 continue;
             for (uint32_t i = 1; i < family.mQueues.size(); ++i) {  // first one is concurrent
                 if (family.mQueues[i]->GetAssignedCount() == 0) {
-                    ret = family.mQueues[0];  //0 is concurrent
+                    ret = family.mQueues[0].get();  //0 is concurrent
                     vBestProps = family.mProperties;
                     break;
                 }
@@ -91,7 +83,7 @@ ArrakisCommandQueue* ArrakisQueueManagerVulkan::GetCommandQueue(QueueProperties 
                 continue;
             // Prefer a dedicated queue
             if (ret == nullptr || vBestProps > family.mProperties) {
-                ret = family.mQueues[0];  //0 is concurrent
+                ret = family.mQueues[0].get();  //0 is concurrent
                 vBestProps = family.mProperties;
             }
         }

@@ -35,7 +35,7 @@ size_t ArrakisMeshManager::GetMeshCount() const {
 }
 
 ArrakisBuffer* ArrakisMeshManager::GetMeshBuffer(size_t aIndex) const {
-    return mMeshes[aIndex].mBuffer;
+    return mMeshes[aIndex].mBuffer.get();
 }
 
 ArrakisMesh* ArrakisMeshManager::GetMesh(size_t aIndex) const {

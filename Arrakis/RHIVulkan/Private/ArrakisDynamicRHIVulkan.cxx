@@ -103,19 +103,22 @@ void ArrakisDynamicRHIVulkan::RHIUpdateTexture2D() {
 void ArrakisDynamicRHIVulkan::RHIUpdateTexture3D() {
 }
 
-ArrakisWindow* ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_t aHeight,
-                                                        const char* aTitle, void* aWindow) {
-    return new ArrakisWindowVulkan(aTitle, aWidth, aHeight);
+UniquePtr<ArrakisWindow> ArrakisDynamicRHIVulkan::RHICreateWindow(uint32_t aWidth, uint32_t aHeight,
+                                                                  const char* aTitle,
+                                                                  void* aWindow) {
+    return makeUnique<ArrakisWindowVulkan>(aTitle, aWidth, aHeight);
 }
 
 void ArrakisDynamicRHIVulkan::RHIResizeViewport() {
 }
 
-ArrakisRHIContext* ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow) {
+UniquePtr<ArrakisRHIContext> ArrakisDynamicRHIVulkan::RHISetContext(ArrakisWindow* aWindow) {
     auto vRenderContext = RHIGetDefaultContext();
-    auto* vContext = new ArrakisRHIContextVulkan(vRenderContext);
-    aWindow->mContext = vContext;
-    vRenderContext->RHISetSurface(aWindow);
+    auto vRenderContext_RawPtr = vRenderContext.get();
+    UniquePtr<ArrakisRHIContext> vContext{
+      static_cast<ArrakisRHIContext*>(new ArrakisRHIContextVulkan(std::move(vRenderContext)))};
+    aWindow->mContext = vContext.get();
+    vRenderContext_RawPtr->RHISetSurface(aWindow);
     return vContext;
 }
 
@@ -140,62 +143,64 @@ ArrakisDescriptorSet* ArrakisDynamicRHIVulkan::RHICreateDescriptorSet(
       static_cast<const ArrakisDescriptorSetLayoutVulkan*>(aLayout), aCount);
 }
 
-ArrakisDescriptorSetLayout* ArrakisDynamicRHIVulkan::RHICreateDescriptorSetLayout(
+UniquePtr<ArrakisDescriptorSetLayout> ArrakisDynamicRHIVulkan::RHICreateDescriptorSetLayout(
   const uint32_t aBindingCount, const std::vector<ArrakisBufferType> aTypes,
   const ArrakisShaderStage aStage) {
-    return new ArrakisDescriptorSetLayoutVulkan(mDevice, aTypes, aBindingCount, aStage);
+    return makeUnique<ArrakisDescriptorSetLayoutVulkan>(mDevice, aTypes, aBindingCount, aStage);
 }
 
-ArrakisDescriptorPool* ArrakisDynamicRHIVulkan::RHICreateDescriptorPool(const uint32_t aSize) {
-    return new ArrakisDescriptorPoolVulkan(mDevice, aSize);
+UniquePtr<ArrakisDescriptorPool> ArrakisDynamicRHIVulkan::RHICreateDescriptorPool(
+  const uint32_t aSize) {
+    return makeUnique<ArrakisDescriptorPoolVulkan>(mDevice, aSize);
 }
 
 void ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize) {
     //do nothing;
 }
 
-ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType& aType,
-                                                        const uint32_t& aDescriptorIndex,
-                                                        const uint32_t& aBindingIndex,
-                                                        ArrakisBufferBlock* aBlock,
-                                                        uint64_t aSize) {
-    return new ArrakisBufferVulkan(mDevice, aType, aDescriptorIndex, aBindingIndex, aBlock, aSize);
+UniquePtr<ArrakisBuffer> ArrakisDynamicRHIVulkan::RHICreateBuffer(const ArrakisBufferType& aType,
+                                                                  const uint32_t& aDescriptorIndex,
+                                                                  const uint32_t& aBindingIndex,
+                                                                  ArrakisBufferBlock* aBlock,
+                                                                  uint64_t aSize) {
+    return makeUnique<ArrakisBufferVulkan>(mDevice, aType, aDescriptorIndex, aBindingIndex, aBlock,
+                                           aSize);
 }
 
-ArrakisBuffer* ArrakisDynamicRHIVulkan::RHICreateUniformBuffer(const ArrakisBufferType& aType,
-                                                               const uint32_t& aLocation,
-                                                               ArrakisBufferBlock* aBlock,
-                                                               uint64_t aSize) {
-    return new ArrakisBufferVulkan(mDevice, aType, aLocation, aBlock, aSize);
+UniquePtr<ArrakisBuffer> ArrakisDynamicRHIVulkan::RHICreateUniformBuffer(
+  const ArrakisBufferType& aType, const uint32_t& aLocation, ArrakisBufferBlock* aBlock,
+  uint64_t aSize) {
+    return makeUnique<ArrakisBufferVulkan>(mDevice, aType, aLocation, aBlock, aSize);
 }
 
-ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(
+UniquePtr<ArrakisPipelineLayout> ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(
   ArrakisDescriptorSetLayout* aLayout) {
-    return new ArrakisPipelineLayoutVulkan(mDevice,
-                                           static_cast<ArrakisDescriptorSetLayoutVulkan*>(aLayout));
+    return makeUnique<ArrakisPipelineLayoutVulkan>(
+      mDevice, static_cast<ArrakisDescriptorSetLayoutVulkan*>(aLayout));
 }
 
-ArrakisPipelineLayout* ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(
-  std::vector<ArrakisDescriptorSetLayout*> aLayouts) {
+UniquePtr<ArrakisPipelineLayout> ArrakisDynamicRHIVulkan::RHICreatePipelineLayout(
+  const std::vector<UniquePtr<ArrakisDescriptorSetLayout>>& aLayouts) {
     std::vector<ArrakisDescriptorSetLayoutVulkan*> vLayouts;  //really dodgy
-    for (auto layout : aLayouts)
-        vLayouts.push_back(static_cast<ArrakisDescriptorSetLayoutVulkan*>(layout));
+    for (const auto& layout : aLayouts)
+        vLayouts.push_back(static_cast<ArrakisDescriptorSetLayoutVulkan*>(layout.get()));
 
-    return new ArrakisPipelineLayoutVulkan(mDevice, vLayouts);
+    return makeUnique<ArrakisPipelineLayoutVulkan>(mDevice, vLayouts);
 }
 
-ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(
+UniquePtr<ArrakisShaderStageInfo> ArrakisDynamicRHIVulkan::RHICreateShaderStage(
   const ArrakisShaderTransformed* aShader) {
-    return new ArrakisShaderStageInfoVulkan(mDevice, aShader);
+    return makeUnique<ArrakisShaderStageInfoVulkan>(mDevice, aShader);
 }
 
-ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(const char* aSrcPath) {
-    return new ArrakisShaderStageInfoVulkan(mDevice, aSrcPath);
+UniquePtr<ArrakisShaderStageInfo> ArrakisDynamicRHIVulkan::RHICreateShaderStage(
+  const char* aSrcPath) {
+    return makeUnique<ArrakisShaderStageInfoVulkan>(mDevice, aSrcPath);
 }
 
-ArrakisShaderStageInfo* ArrakisDynamicRHIVulkan::RHICreateShaderStage(
+UniquePtr<ArrakisShaderStageInfo> ArrakisDynamicRHIVulkan::RHICreateShaderStage(
   std::vector<uint32_t>& aSPIRSource) {
-    return new ArrakisShaderStageInfoVulkan(mDevice, aSPIRSource);
+    return makeUnique<ArrakisShaderStageInfoVulkan>(mDevice, aSPIRSource);
 }
 
 void ArrakisDynamicRHIVulkan::RHICreateRenderPass() {
@@ -207,30 +212,37 @@ void ArrakisDynamicRHIVulkan::RHIGetSupportResolution() {
 void ArrakisDynamicRHIVulkan::RHIExecuteCommandList() {
 }
 
-ArrakisComputeContext* ArrakisDynamicRHIVulkan::RHIGetDefaultComputeContext() {
+UniquePtr<ArrakisComputeContext> ArrakisDynamicRHIVulkan::RHIGetDefaultComputeContext() {
     return nullptr;
 }
 
-ArrakisRenderContext* ArrakisDynamicRHIVulkan::RHIGetDefaultContext() {
-    return new ArrakisRenderContextVulkan(this);
+UniquePtr<ArrakisRenderContext> ArrakisDynamicRHIVulkan::RHIGetDefaultContext() {
+    return makeUnique<ArrakisRenderContextVulkan>(this);
 }
 
-ArrakisPipeline* ArrakisDynamicRHIVulkan::RHICreatePipeline(
+UniquePtr<ArrakisPipeline> ArrakisDynamicRHIVulkan::RHICreatePipeline(
   ArrakisRHIContext* aContext, ArrakisPipeline::PipelineType aType, ArrakisPipelineLayout* aLayout,
-  const std::vector<ArrakisShaderStageInfo*>& aInfo) {
-    std::vector<ArrakisShaderStageInfoVulkan*> vStages;  //really dodgy
-    for (auto layout : aInfo)
-        vStages.push_back(static_cast<ArrakisShaderStageInfoVulkan*>(layout));
-    return new ArrakisPipelineVulkan(mDevice, aContext, aType,
-                                     static_cast<ArrakisPipelineLayoutVulkan*>(aLayout), vStages);
+  std::vector<UniquePtr<ArrakisShaderStageInfo>>&& aInfo) {
+    std::vector<UniquePtr<ArrakisShaderStageInfoVulkan>> vStages(aInfo.size());
+    for (uint32_t i = 0; i < aInfo.size(); ++i) {
+        vStages[i] = UniquePtr<ArrakisShaderStageInfoVulkan>{
+          static_cast<ArrakisShaderStageInfoVulkan*>(aInfo[i].release())};
+    }
+    // for (auto& layout : aInfo)
+    //     vStages.push_back(static_cast<ArrakisShaderStageInfoVulkan*>(layout));
+    return makeUnique<ArrakisPipelineVulkan>(mDevice, aContext, aType,
+                                             static_cast<ArrakisPipelineLayoutVulkan*>(aLayout),
+                                             std::move(vStages));
 }
 
-ArrakisDescriptorWrite* ArrakisDynamicRHIVulkan::RHICreateDescriptorWrite() {
-    return new ArrakisDescriptorWriteVulkan(mDevice);
+UniquePtr<ArrakisDescriptorWrite> ArrakisDynamicRHIVulkan::RHICreateDescriptorWrite() {
+    return makeUnique<ArrakisDescriptorWriteVulkan>(mDevice);
 }
 
-ArrakisCommandBuffer* ArrakisDynamicRHIVulkan::RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) {
-    return new ArrakisCommandBufferVulkan(mDevice, static_cast<ArrakisCommandQueueVulkan*>(aQueue));
+UniquePtr<ArrakisCommandBuffer> ArrakisDynamicRHIVulkan::RHICreateCommandBuffer(
+  ArrakisCommandQueue* aQueue) {
+    return makeUnique<ArrakisCommandBufferVulkan>(mDevice,
+                                                  static_cast<ArrakisCommandQueueVulkan*>(aQueue));
 }
 
 static void FreeVulkanDynamicLibrary(void* vulkanModule) {
@@ -258,7 +270,7 @@ static void LoadBaseVulkanFunctions(void* vulkanModule) {
       GetProcAddress(static_cast<HMODULE>(vulkanModule), "vkGetDeviceProcAddr"));
 #else
     throw "Unsupported";
-#endif      
+#endif
 }
 
 static void* LoadVulkanDynamicLibrary() {
@@ -308,18 +320,21 @@ void ArrakisDynamicRHIVulkan::InitInstance(ArrakisWindow* aWindow) {
         vGPUCount = 1;
         gHasMultiAdapter = true;
 
-        mDevice = new ArrakisDeviceVulkan(gHasMultiAdapter);
+        UniquePtr<ArrakisDeviceVulkan> vDevice = makeUnique<ArrakisDeviceVulkan>(gHasMultiAdapter);
+        vDevice->CreateDevice();
+        mDevices.push_back(std::move(vDevice));
+        mDevice = mDevices[0].get();
         mDevice->CreateDeviceGroup(reinterpret_cast<VkInstance>(mInstance));
 #else
         uint32_t vIndex = 0;
         for (const auto& vPhysDevice : vPhysicalDevices) {
-            ArrakisDeviceVulkan* vDevice = new ArrakisDeviceVulkan(vPhysDevice);
+            UniquePtr<ArrakisDeviceVulkan> vDevice = makeUnique<ArrakisDeviceVulkan>(vPhysDevice);
             vDevice->CreateDevice();
-            mDevices.push_back(vDevice);
+            mDevices.push_back(std::move(vDevice));
             vIndex++;
         }
         if (mDevice == nullptr && mDevices.size() > 0) {
-            mDevice = mDevices[0];
+            mDevice = mDevices[0].get();
         }
 
 #endif
@@ -629,6 +644,9 @@ void ArrakisDynamicRHIVulkan::LoadVulkanFunctions(void* _aInstance) const {
     vkQueuePresentKHR = reinterpret_cast<PFN_vkQueuePresentKHR>(
       vkGetInstanceProcAddr(aInstance, "vkQueuePresentKHR"));
 
+    vkDestroySwapchainKHR = reinterpret_cast<PFN_vkDestroySwapchainKHR>(
+      vkGetInstanceProcAddr(aInstance, "vkDestroySwapchainKHR"));
+
 #else
     throw "Unsupported";
 #endif
@@ -639,4 +657,6 @@ void ArrakisDynamicRHIVulkan::RHIShutdown() {
 
 ArrakisDynamicRHIVulkan::~ArrakisDynamicRHIVulkan() {
     FreeVulkanDynamicLibrary(mVulkanModule);
+    //TODO put this in a wrapper to be deleted after device is deleted
+    // vkDestroyInstance(reinterpret_cast<VkInstance&>(mInstance), nullptr);
 }

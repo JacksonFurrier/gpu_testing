@@ -10,5 +10,7 @@ class ArrakisDescriptorWrite
     virtual void Write() const = 0;
     virtual void Clear() = 0;
 
+    virtual ~ArrakisDescriptorWrite() = default;
+
   private:
 };

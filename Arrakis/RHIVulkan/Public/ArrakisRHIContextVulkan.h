@@ -5,7 +5,7 @@ class ArrakisRHIContextVulkan final : public ArrakisRHIContext
 {
   public:
     ArrakisRHIContextVulkan();
-    ArrakisRHIContextVulkan(ArrakisRenderContext* aRenderContext);
+    ArrakisRHIContextVulkan(UniquePtr<ArrakisRenderContext>&& aRenderContext);
     ~ArrakisRHIContextVulkan();
 
     void AcquireBackBuffer() override;

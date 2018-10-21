@@ -12,13 +12,14 @@
 
 ArrakisPipelineVulkan::ArrakisPipelineVulkan(
   ArrakisDeviceVulkan* aDevice, ArrakisRHIContext* aContext, PipelineType aType,
-  ArrakisPipelineLayoutVulkan* aLayout, const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo)
+  ArrakisPipelineLayoutVulkan* aLayout,
+  std::vector<UniquePtr<ArrakisShaderStageInfoVulkan>>&& aInfo)
   : ArrakisPipeline(aType) {
     if (aType == GRAPHICSPIPELINE) {
-        CreateGraphicsPipeline(aDevice, aContext, aLayout, aInfo);
+        CreateGraphicsPipeline(aDevice, aContext, aLayout, std::move(aInfo));
     }
     else {
-        CreateComputePipeline(aDevice, aLayout, aInfo);
+        CreateComputePipeline(aDevice, aLayout, std::move(aInfo));
     }
 }
 
@@ -27,16 +28,17 @@ ArrakisPipelineVulkan::~ArrakisPipelineVulkan() {
 
 void ArrakisPipelineVulkan::CreateGraphicsPipeline(
   ArrakisDeviceVulkan* aDevice, ArrakisRHIContext* aContext, ArrakisPipelineLayoutVulkan* aLayout,
-  const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo) {
+  std::vector<UniquePtr<ArrakisShaderStageInfoVulkan>>&& aInfo) {
     ArrakisRHIContextVulkan* vContext = static_cast<ArrakisRHIContextVulkan*>(aContext);
     auto vRenderContext = static_cast<ArrakisRenderContextVulkan*>(vContext->getRendererContext());
     VkResult U_ASSERT_ONLY vResult;
 
     // Get Shader stages
     std::vector<VkPipelineShaderStageCreateInfo> vVertShaderStageInfos;
-    std::transform(aInfo.cbegin(), aInfo.cend(),
-                   std::inserter(vVertShaderStageInfos, vVertShaderStageInfos.end()),
-                   [](ArrakisShaderStageInfoVulkan* info) { return info->getStage(); });
+    std::transform(
+      aInfo.cbegin(), aInfo.cend(),
+      std::inserter(vVertShaderStageInfos, vVertShaderStageInfos.end()),
+      [](const UniquePtr<ArrakisShaderStageInfoVulkan>& info) { return info->getStage(); });
 
     // Vertex input info
 
@@ -185,7 +187,7 @@ void ArrakisPipelineVulkan::CreateGraphicsPipeline(
 
 void ArrakisPipelineVulkan::CreateComputePipeline(
   ArrakisDeviceVulkan* aDevice, ArrakisPipelineLayoutVulkan* aLayout,
-  const std::vector<ArrakisShaderStageInfoVulkan*>& aInfo) {
+  std::vector<UniquePtr<ArrakisShaderStageInfoVulkan>>&& aInfo) {
     VkResult U_ASSERT_ONLY vResult;
 
     assert(aInfo.size() == 1);

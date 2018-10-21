@@ -1,6 +1,7 @@
 #pragma once
 
 #include <queue>  //use namespace std{ class queue; } later
+#include "Core/Public/UniquePtr.h"
 #include "RHI/Public/ArrakisRHIContext.h"
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 #include "RHIVulkan/Public/ArrakisDynamicRHIVulkan.h"
@@ -127,13 +128,13 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
         VkRenderPass mRenderPass;
     };
 
-    std::vector<ArrakisBuffer*> mTransientBuffers;
+    std::vector<UniquePtr<ArrakisBuffer>> mTransientBuffers;
     std::queue<ArrakisBackbuffer> mBackbuffers;
     ArrakisBackbuffer mAcquiredBackbuffer;
     uint32_t mBackbufferCount;
     uint32_t mSwapchainSize;
 
-    VkSwapchainKHR mSwapchain;
+    VkSwapchainKHR mSwapchain = VK_NULL_HANDLE;
     std::vector<VkImage> mSwapChainImages;
     std::vector<VkImageView> mSwapChainImageViews;
     std::vector<VkImage> mSwapChainDepthImages;
@@ -155,7 +156,7 @@ class ArrakisRenderContextVulkan final : public ArrakisRenderContext
     //This queue is threadsafe, but has extra overhead
     ArrakisCommandQueueVulkan* mGlobalComputeQueue;
 
-    std::vector<ArrakisCommandBuffer*> mRenderPassCommandBuffers;
+    std::vector<UniquePtr<ArrakisCommandBuffer>> mRenderPassCommandBuffers;
     //ArrakisCommandBuffer* mRenderPassCommandBuffer;
     ArrakisPipeline* mPipeline = nullptr;
 

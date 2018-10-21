@@ -5,16 +5,16 @@
 #include <mutex>
 #include <vector>
 
+#include "Core/Public/UniquePtr.h"
 #include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
+#include "RHIVulkan/Public/ArrakisCommandQueueVulkan.h"
 #include "RHIVulkan/Public/ArrakisConfigurationVulkan.h"
-
-class ArrakisCommandQueueVulkan;
 
 class ArrakisQueueManagerVulkan final : public ArrakisQueueManager
 {
   public:
     ArrakisQueueManagerVulkan();
-    ~ArrakisQueueManagerVulkan() override;
+    // ~ArrakisQueueManagerVulkan() override = default;
 
     void AddQueueFamily(const QueueFamilyData& aFamilyData, uint32_t aQueueCount,
                         uint32_t aFamilyIndex);
@@ -34,7 +34,7 @@ class ArrakisQueueManagerVulkan final : public ArrakisQueueManager
     {
         QueueProperties mProperties;
         uint32_t mIndex;
-        std::vector<ArrakisCommandQueueVulkan*> mQueues;
+        std::vector<UniquePtr<ArrakisCommandQueueVulkan>> mQueues;
     };
     std::vector<QueueFamily> mQueueFamilies;
     mutable std::mutex mQueueQueryMutex;

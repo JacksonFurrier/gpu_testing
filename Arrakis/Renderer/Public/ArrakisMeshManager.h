@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Core/Public/Scene/ArrakisMesh.h"
+#include "Core/Public/UniquePtr.h"
 #include "RHI/Public/ArrakisBuffer.h"
 #include "Renderer/Public/ArrakisShaderTypes.h"
 
@@ -70,9 +71,9 @@ class ArrakisMeshManager
     struct MeshData
     {
         std::unique_ptr<ArrakisMesh> mMesh;
-        ArrakisBuffer* mBuffer;
-        MeshData(std::unique_ptr<ArrakisMesh>&& aMesh, ArrakisBuffer* aBuffer)
-          : mMesh(std::move(aMesh)), mBuffer(aBuffer) {}
+        UniquePtr<ArrakisBuffer> mBuffer;
+        MeshData(std::unique_ptr<ArrakisMesh>&& aMesh, UniquePtr<ArrakisBuffer>&& aBuffer)
+          : mMesh(std::move(aMesh)), mBuffer(std::move(aBuffer)) {}
     };
 
     std::vector<MeshData> mMeshes;

@@ -5,6 +5,6 @@
 ArrakisRHIContext::ArrakisRHIContext() {
 }
 
-ArrakisRHIContext::ArrakisRHIContext(ArrakisRenderContext* aRenderContext)
-  : mRender(aRenderContext) {
+ArrakisRHIContext::ArrakisRHIContext(UniquePtr<ArrakisRenderContext>&& aRenderContext)
+  : mRender(std::move(aRenderContext)) {
 }

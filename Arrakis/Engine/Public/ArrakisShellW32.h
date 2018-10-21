@@ -5,6 +5,7 @@
 
 #include "Engine/Public/ArrakisShell.h"
 
+#include "Core/Public/UniquePtr.h"
 #include "Renderer/Public/TmpSharedData.h"
 
 class ArrakisDynamicRHI;
@@ -23,10 +24,10 @@ class ArrakisShellW32 : public ArrakisShell
     void Run() override;
     void Quit() override;
 
-    std::unique_ptr<ArrakisDynamicRHI> mRhi;
-    std::unique_ptr<ArrakisWindow> mWindow;
-    std::unique_ptr<ArrakisRHIContext> mContext;
-    std::unique_ptr<ArrakisRenderer> mRenderer;
+    UniquePtr<ArrakisDynamicRHI> mRhi;
+    UniquePtr<ArrakisWindow> mWindow;
+    UniquePtr<ArrakisRHIContext> mContext;
+    UniquePtr<ArrakisRenderer> mRenderer;
 
     std::shared_ptr<TmpSharedData> mSharedData;
 

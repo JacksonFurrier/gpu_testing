@@ -16,7 +16,8 @@ ArrakisDeviceVulkan::ArrakisDeviceVulkan(bool aHasMultiAdapter)
 
 ArrakisDeviceVulkan::~ArrakisDeviceVulkan() {
     if (mDevice != VK_NULL_HANDLE) {
-        //implement cleanup function
+        //TODO
+        // vkDestroyDevice(mDevice, nullptr);
         mDevice = VK_NULL_HANDLE;
     }
 }
@@ -99,7 +100,7 @@ void ArrakisDeviceVulkan::CreateDevice() {
     int32_t vComputeQueueFamily = -1;
     int32_t vTransferQueueFamily = -1;*/
 
-    mQueueManager = new ArrakisQueueManagerVulkan;
+    mQueueManager = makeUnique<ArrakisQueueManagerVulkan>();
 
     //std::vector<float> vQueuePriorities(vQueueFamilyCount);
     std::vector<VkDeviceQueueCreateInfo> vQueueInfos(vQueueFamilyCount);
@@ -150,7 +151,7 @@ void ArrakisDeviceVulkan::CreateDevice() {
 
     vkGetPhysicalDeviceMemoryProperties(mPhysDevice, &mMemProperties);
 
-    mAllocator = new ArrakisGPUAllocatorVulkan(this);  //create new allocator PROTO
+    mAllocator = makeUnique<ArrakisGPUAllocatorVulkan>(this);  //create new allocator PROTO
 
 #if VULKAN_HAS_DRAW_MARKERS_ENABLED
 

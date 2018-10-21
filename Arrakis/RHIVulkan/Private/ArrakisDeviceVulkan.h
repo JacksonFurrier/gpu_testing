@@ -3,6 +3,7 @@
 #include <array>
 #include <vector>
 
+#include "Core/Public/UniquePtr.h"
 #include "RHIVulkan/Private/ArrakisRHIVulkanPrivate.h"
 #include "RHIVulkan/Public/ArrakisConfigurationVulkan.h"
 
@@ -36,8 +37,8 @@ class ArrakisDeviceVulkan
 
     const VkPhysicalDeviceMemoryProperties& getMemProperties() const { return mMemProperties; }
 
-    ArrakisQueueManagerVulkan* GetQueueManager() { return mQueueManager; }
-    const ArrakisQueueManagerVulkan* GetQueueManager() const { return mQueueManager; }
+    ArrakisQueueManagerVulkan* GetQueueManager() { return mQueueManager.get(); }
+    const ArrakisQueueManagerVulkan* GetQueueManager() const { return mQueueManager.get(); }
 
     VkFormat FindSupportedFormat(const std::vector<VkFormat>& aCandidates, VkImageTiling aTiling,
                                  VkFormatFeatureFlags aFeatures) const;
@@ -56,8 +57,8 @@ class ArrakisDeviceVulkan
     std::vector<VkQueueFamilyProperties> mQueueProps;
     //std::array<uint32_t, 3> mQueueFamily;
 
-    ArrakisQueueManagerVulkan* mQueueManager;
-    ArrakisGPUAllocator* mAllocator;
+    UniquePtr<ArrakisQueueManagerVulkan> mQueueManager;
+    UniquePtr<ArrakisGPUAllocator> mAllocator;
     const bool mIsDeviceGroup = false;
 
     friend class ArrakisRenderContextVulkan;

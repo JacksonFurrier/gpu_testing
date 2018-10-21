@@ -44,8 +44,9 @@ struct CameraData
 };
 
 void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
-                                        ArrakisFrameGraphBuilder::ModuleData* vModuleData,
-                                        TestFrag* aTestFrag, TestVert* aTestVert) {
+                                        SharedPtr<ArrakisFrameGraphBuilder::ModuleData> vModuleData,
+                                        SharedPtr<TestFrag> aTestFrag,
+                                        SharedPtr<TestVert> aTestVert) {
     const std::string vModuleName = "Render";
 
     TestFragResources::param_block vParamBlock;  //TODO this should be somewhere else
@@ -64,7 +65,8 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
     //TODO Store this better
     //ArrakisFrameGraphBuilder::ModuleData* vModuleData = new ArrakisFrameGraphBuilder::ModuleData;
 
-    /*const auto& vRenderPassData =*/aFrameGraph.AddCallBackPass<ArrakisRenderData>(
+    /*const auto& vRenderPassData =*/aFrameGraph.AddCallBackPass<
+      ArrakisRenderModule::ArrakisRenderData>(
       vModuleName,
       [&vModuleData](ArrakisFrameGraphBuildData& aData)  // Setup - Compile
       {
@@ -72,7 +74,7 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
           vModuleData->mDescriptorWrite->Write();
           ArrakisRenderContext* vContext = aData.mContext->getRendererContext();
           aData.mMeshManager->EnsureUploaded();
-          vContext->RHISetPipeline(vModuleData->mPipeline);
+          vContext->RHISetPipeline(vModuleData->mPipeline.get());
           //vModuleData->mCommandBuffer = gDynamicRHI->RHICreateCommandBuffer(vContext->RHIGet);
           //TODO return a semaphore / fence
       },
@@ -211,8 +213,8 @@ void ArrakisRenderModule::AddRenderPass(ArrakisFrameGraph& aFrameGraph,
           ArrakisCommandBuffer* vCommandBuffer = vContext->RHIGetFrameCommandBuffer();
           //vModuleData->mDescriptorWrite->Write();
           vCommandBuffer->BindDescriptorSets(
-            vModuleData->mPipelineLayout, vModuleData->mDescriptorSets,
-            ArrakisPipeline::GRAPHICSPIPELINE, vModuleData->mDescriptorWrite);
+            vModuleData->mPipelineLayout.get(), vModuleData->mDescriptorSets,
+            ArrakisPipeline::GRAPHICSPIPELINE, vModuleData->mDescriptorWrite.get());
           for (uint32_t i = 0; i < aData.mMeshManager->GetMeshCount(); ++i) {
               vContext->RHIDrawTriangleList(aData.mMeshManager->GetMesh(i)->mVertices.size(),
                                             aData.mMeshManager->GetMeshBuffer(i));

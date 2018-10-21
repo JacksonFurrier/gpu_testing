@@ -12,6 +12,8 @@
 #include "Shaders/TmpGenerated/TestFrag.h"
 #include "Shaders/TmpGenerated/TestVert.h"
 
+#include "Core/Public/SharedPtr.h"
+
 ArrakisRenderer::ArrakisRenderer(ArrakisDynamicRHI* rhi, ArrakisRHIContext* rhiContext,
                                  std::shared_ptr<TmpSharedData> aSharedData)
   : mRhi(rhi),
@@ -38,8 +40,8 @@ void ArrakisRenderer::SetupUp() {
     std::vector<ArrakisShaderTransformed*> vShaders{vPhotonTracer};
     ArrakisPhotonTracerModule::AddPhotonTracerPass(gFrameGraph, vShaders);*/
 
-    auto vTestFrag = new TestFrag(mRhi);
-    auto vTestVert = new TestVert(mRhi);
+    auto vTestFrag = makeShared<TestFrag>(mRhi);
+    auto vTestVert = makeShared<TestVert>(mRhi);
 
     vTestVert->getObjectData()->CreateForType<ArrakisModelData>(1);
     AML::mat4 mat4;
@@ -90,7 +92,7 @@ void ArrakisRenderer::SetupUp() {
     //vEventData->mResources = ArrakisModuleResources({}, {}, {});
     //It should use an other ModuleData object, but there is a bug, it cannot
 
-    std::vector<ArrakisShaderTransformed*> vRenderShaders{vTestVert, vTestFrag};
+    std::vector<SharedPtr<ArrakisShaderTransformed>> vRenderShaders{vTestVert, vTestFrag};
     auto vRenderData = vBuilder.Build(mRhi, mRhiContext, vRenderShaders);
     ArrakisRenderModule::AddRenderPass(mFrameGraph, vRenderData, vTestFrag, vTestVert);
 

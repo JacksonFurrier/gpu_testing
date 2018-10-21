@@ -4,7 +4,7 @@
 #include "RHI/Public/ArrakisShaderTransformed.h"
 
 ArrakisModuleResources::ArrakisModuleResources(
-  const std::vector<ArrakisShaderTransformed*>& aShaders) {
+  const std::vector<SharedPtr<ArrakisShaderTransformed>>& aShaders) {
     for (const auto& shader : aShaders) {
         auto vInputResource = shader->GetInput();
         while (vInputResource != nullptr) {

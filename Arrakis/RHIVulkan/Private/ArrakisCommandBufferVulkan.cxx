@@ -172,6 +172,9 @@ void ArrakisCommandBufferVulkan::Dispatch(uint32_t aGroupCountX, uint32_t aGroup
 void ArrakisCommandBufferVulkan::Clear() {
     if (mCommandBuffer != VK_NULL_HANDLE) {
         assert(mCommandPool != VK_NULL_HANDLE);
+        //TODO wait only for the command buffer
+        //TODO do we need a mutex for the command buffer?
+        vkDeviceWaitIdle(mDevice->GetDevice());
         mQueue->ManualLock();
         vkFreeCommandBuffers(mDevice->GetDevice(), mCommandPool, 1, &mCommandBuffer);
         mQueue->ManualUnlock();

@@ -7,6 +7,9 @@
 #include <limits>
 #include <vector>
 
+#include "Core/Public/SharedPtr.h"
+#include "Core/Public/UniquePtr.h"
+
 #include "Renderer/Public/ArrakisMaterialManager.h"
 #include "Renderer/Public/ArrakisShaderTypes.h"
 #include "Renderer/Public/ArrakisVolumeConfig.h"
@@ -126,23 +129,18 @@ class ArrakisVolumeData
         static const int sSIZEX = SIZEX;
         static const int sSIZEY = SIZEY;
         static const int sSIZEZ = SIZEZ;
-        Node* mNodes[sSize];
+        UniquePtr<Node> mNodes[sSize];
         bool mLeaves[sSize];
         ArrakisMaterial mMaterial;
-        Node*& at(uint32_t x, uint32_t y, uint32_t z) {
+        UniquePtr<Node>& at(uint32_t x, uint32_t y, uint32_t z) {
             return mNodes[x + y * SIZEX + z * SIZEX * SIZEY];
         }
-        const Node*& at(uint32_t x, uint32_t y, uint32_t z) const {
+        const UniquePtr<Node>& at(uint32_t x, uint32_t y, uint32_t z) const {
             return mNodes[x + y * SIZEX + z * SIZEX * SIZEY];
         }
         InnerNode() {
             for (uint32_t i = 0; i < sSize; ++i)
                 mNodes[i] = nullptr;
-        }
-        ~InnerNode() {
-            for (uint32_t i = 0; i < sSize; ++i)
-                if (mNodes[i] != nullptr)
-                    delete mNodes[i];
         }
         uint32_t VoxelCount() const {
             uint32_t vRet = 0;
@@ -193,7 +191,7 @@ class ArrakisVolumeData
 
     AML::uvec3 mDim;
     std::vector<std::vector<std::vector<Density>>> mVolume;
-    Node* mParentNode;
+    UniquePtr<Node> mParentNode;
 
     typedef LeafNode<Voxel, SPACE_PARTITIONING_LEAF> LeafNode_t;
     typedef InnerNode<Voxel, SPACE_PARTITIONING, SPACE_PARTITIONING, SPACE_PARTITIONING, LeafNode_t>
@@ -203,8 +201,8 @@ class ArrakisVolumeData
 
     void ResizeVolume(const AML::uvec3& aDim);
 
-    Node* GenerateNTree(const TransferFunction& aTransfer, const AML::vec3& aFrom,
-                        const AML::vec3& aTo, float aMinDensity) const;
+    UniquePtr<Node> GenerateNTree(const TransferFunction& aTransfer, const AML::vec3& aFrom,
+                                  const AML::vec3& aTo, float aMinDensity) const;
     VolumeIndex SerialzeInnerNodes(Node* aNode, InnerNode_gpu* aInnerNodes,
                                    LeafNode_gpu* aLeafNodes, uint32_t& aInnerLocation,
                                    uint32_t& aLeafLocation) const;
@@ -217,10 +215,6 @@ class ArrakisVolumeData
     }
     ArrakisVolumeData(const AML::uvec3& aDim) : mDim(aDim), mVolume(), mParentNode(nullptr) {
         ResizeVolume(mDim);
-    }
-    ~ArrakisVolumeData() {
-        if (mParentNode != nullptr)
-            delete mParentNode;
     }
 
     AML::uvec3 GetDimensions() const { return mDim; }

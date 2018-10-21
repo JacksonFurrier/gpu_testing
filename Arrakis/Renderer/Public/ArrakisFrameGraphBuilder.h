@@ -5,6 +5,9 @@
 
 #include "ArrakisModuleResource.h"
 
+#include "Core/Public/SharedPtr.h"
+#include "Core/Public/UniquePtr.h"
+
 class ArrakisFrameGraph;
 class ArrakisFrameGraphResource;
 class ArrakisFrameGraphMutableResource;
@@ -31,20 +34,20 @@ class ArrakisFrameGraphBuilder
     struct ModuleData
     {
         ArrakisCommandBuffer* mCommandBuffer;
-        ArrakisPipelineLayout* mPipelineLayout;
-        ArrakisPipeline* mPipeline;
-        ArrakisDescriptorPool* mDescriptorPool;
+        UniquePtr<ArrakisPipelineLayout> mPipelineLayout;
+        UniquePtr<ArrakisPipeline> mPipeline;
+        UniquePtr<ArrakisDescriptorPool> mDescriptorPool;
         //union
         //{
         //    ArrakisDescriptorSetLayout* mDescriptorSetLayout;
-        std::vector<ArrakisDescriptorSetLayout*> mDescriptorSetLayouts;
+        std::vector<UniquePtr<ArrakisDescriptorSetLayout>> mDescriptorSetLayouts;
         //};
         //union
         //{
         //    ArrakisDescriptorSet* mDescriptorSet;
         std::vector<ArrakisDescriptorSet*> mDescriptorSets;
         //};
-        ArrakisDescriptorWrite* mDescriptorWrite;
+        UniquePtr<ArrakisDescriptorWrite> mDescriptorWrite;
         ArrakisModuleResources mResources;
     };
 
@@ -58,12 +61,14 @@ class ArrakisFrameGraphBuilder
       ArrakisFrameGraphMutableResource* aRenderTarget);
 
     //set dependencies in FrameGraph with the help of converted Shaders
-    ArrakisFrameGraphResource* ReadInput(const std::vector<ArrakisShaderTransformed*>& aShaders);
+    ArrakisFrameGraphResource* ReadInput(
+      const std::vector<SharedPtr<ArrakisShaderTransformed>>& aShaders);
     ArrakisFrameGraphMutableResource* UseRenderTarget(
-      const std::vector<ArrakisShaderTransformed*>& aShaders);
+      const std::vector<SharedPtr<ArrakisShaderTransformed>>& aShaders);
 
-    ModuleData* CreateResources(ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
-                                const std::vector<ArrakisShaderTransformed*>& aShaders) const;
+    SharedPtr<ModuleData> CreateResources(
+      ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
+      const std::vector<SharedPtr<ArrakisShaderTransformed>>& aShaders) const;
 
     //interface to create resources for non-automatic creation
     void CreateTexture();
@@ -72,8 +77,8 @@ class ArrakisFrameGraphBuilder
 
     //compile ArrakisFrameGraph
     void Build(const ArrakisFrameGraph& aFrameGraph);  //shall we propagate?
-    ModuleData* Build(ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
-                      const std::vector<ArrakisShaderTransformed*>& aShaders);
+    SharedPtr<ModuleData> Build(ArrakisDynamicRHI* aRhi, ArrakisRHIContext* aContext,
+                                const std::vector<SharedPtr<ArrakisShaderTransformed>>& aShaders);
 
   private:
     tPtr mImpl;

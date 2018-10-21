@@ -149,9 +149,9 @@ void ArrakisDynamicRHIVulkan::GetInstanceLayersAndExtensions(
     }
 
     for (uint32_t i = 0; i < vGlobalLayerProperties.size(); ++i) {
-        ArrakisLayerExtension* vLayer = new ArrakisLayerExtension;
-        vLayer->mLayerProps = vGlobalLayerProperties[i];
-        GetInstanceLayerExtensions(vGlobalLayerProperties[i].layerName, *vLayer);
+        ArrakisLayerExtension vLayer;
+        vLayer.mLayerProps = vGlobalLayerProperties[i];
+        GetInstanceLayerExtensions(vGlobalLayerProperties[i].layerName, vLayer);
     }
 
 #ifdef VULKAN_HAS_DEBUGGING_ENABLED

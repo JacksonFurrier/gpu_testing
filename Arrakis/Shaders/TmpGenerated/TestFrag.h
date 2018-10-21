@@ -24,35 +24,35 @@ class TestFrag : public ArrakisShaderTransformed
     /*moutColor(gDynamicRHI->RHICreateUniformBuffer(ArrakisBufferType::UNIFORM, 0,
                                                       new ArrakisBufferBlockContainer<vec4>()))*/
     {
-        mparamblock->mNext = mvolumeinner;
-        mvolumeinner->mNext = mvolumeleaves;
-        mvolumeleaves->mNext = mlights;
+        mparamblock->mNext = mvolumeinner.get();
+        mvolumeinner->mNext = mvolumeleaves.get();
+        mvolumeleaves->mNext = mlights.get();
     }
 
     //ArrakisBuffer* moutColor;
-    ArrakisBuffer* mparamblock;
-    ArrakisBuffer* mvolumeinner;
-    ArrakisBuffer* mvolumeleaves;
-    ArrakisBuffer* mlights;
+    UniquePtr<ArrakisBuffer> mparamblock;
+    UniquePtr<ArrakisBuffer> mvolumeinner;
+    UniquePtr<ArrakisBuffer> mvolumeleaves;
+    UniquePtr<ArrakisBuffer> mlights;
 
   public:
     void Execute() override {
         //TODO
     }
 
-    ArrakisBuffer*& getVolumeInnerData() { return mvolumeinner; }
-    ArrakisBuffer const* getVolumeInnerData() const { return mvolumeinner; }
+    ArrakisBuffer* getVolumeInnerData() { return mvolumeinner.get(); }
+    ArrakisBuffer const* getVolumeInnerData() const { return mvolumeinner.get(); }
 
-    ArrakisBuffer*& getVolumeLeafData() { return mvolumeleaves; }
-    ArrakisBuffer const* getVolumeLeafData() const { return mvolumeleaves; }
+    ArrakisBuffer* getVolumeLeafData() { return mvolumeleaves.get(); }
+    ArrakisBuffer const* getVolumeLeafData() const { return mvolumeleaves.get(); }
 
-    ArrakisBuffer*& getParamBlock() { return mparamblock; }
-    ArrakisBuffer const* getParamBlock() const { return mparamblock; }
+    ArrakisBuffer* getParamBlock() { return mparamblock.get(); }
+    ArrakisBuffer const* getParamBlock() const { return mparamblock.get(); }
 
-    ArrakisBuffer*& getLights() { return mlights; }
-    ArrakisBuffer const* getLights() const { return mlights; }
+    ArrakisBuffer* getLights() { return mlights.get(); }
+    ArrakisBuffer const* getLights() const { return mlights.get(); }
 
-    ArrakisFrameGraphResource* GetInput() const override { return mparamblock; }
+    ArrakisFrameGraphResource* GetInput() const override { return mparamblock.get(); }
 
     ArrakisFrameGraphResource* GetOutput() const override { return nullptr; }
 

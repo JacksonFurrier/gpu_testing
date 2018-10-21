@@ -4,8 +4,8 @@
 ArrakisRHIContextVulkan::ArrakisRHIContextVulkan() : ArrakisRHIContext() {
 }
 
-ArrakisRHIContextVulkan::ArrakisRHIContextVulkan(ArrakisRenderContext* aRenderContext)
-  : ArrakisRHIContext(aRenderContext) {
+ArrakisRHIContextVulkan::ArrakisRHIContextVulkan(UniquePtr<ArrakisRenderContext>&& aRenderContext)
+  : ArrakisRHIContext(std::move(aRenderContext)) {
 }
 
 ArrakisRHIContextVulkan::~ArrakisRHIContextVulkan() {

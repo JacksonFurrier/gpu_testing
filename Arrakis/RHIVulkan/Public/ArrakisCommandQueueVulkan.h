@@ -11,6 +11,13 @@ class ArrakisCommandQueueVulkan final : public ArrakisCommandQueue
     ArrakisCommandQueueVulkan(VkDevice aDevice, VkQueue aQueue, uint32_t aQueueFamily);
     ~ArrakisCommandQueueVulkan() override;
 
+    ArrakisCommandQueueVulkan(const ArrakisCommandQueueVulkan&) = delete;
+    ArrakisCommandQueueVulkan& operator=(const ArrakisCommandQueueVulkan&) = delete;
+
+    //TODO we could implement these
+    ArrakisCommandQueueVulkan(ArrakisCommandQueueVulkan&&) = delete;
+    ArrakisCommandQueueVulkan& operator=(ArrakisCommandQueueVulkan&&) = delete;
+
     void Execute(ArrakisCommandBuffer* aBuffer) override;
     void WaitForIdle() override;
 

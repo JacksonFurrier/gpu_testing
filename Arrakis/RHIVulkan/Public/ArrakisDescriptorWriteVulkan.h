@@ -4,6 +4,7 @@
 #include <tuple>
 #include <vector>
 
+#include "Core/Public/UniquePtr.h"
 #include "RHI/Public/ArrakisDescriptorWrite.h"
 #include "RHIVulkan/Private/ArrakisDeviceVulkan.h"
 
@@ -23,7 +24,7 @@ class ArrakisDescriptorWriteVulkan final : public ArrakisDescriptorWrite
 
     ArrakisDeviceVulkan* mDevice;
     std::vector<VkWriteDescriptorSet> mWrites;
-    std::vector<VkDescriptorBufferInfo*> mBufferInfos;
+    std::vector<UniquePtr<VkDescriptorBufferInfo>> mBufferInfos;
 
     std::set<OffsetData> mOffsets;
 };

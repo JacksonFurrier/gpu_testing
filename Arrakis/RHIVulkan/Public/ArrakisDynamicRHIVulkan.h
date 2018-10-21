@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "Core/Public/UniquePtr.h"
 #include "RHI/Public/ArrakisDynamicRHI.h"
 #include "RHIVulkan/export.h"
 
@@ -19,6 +20,9 @@ class ARRAKIS_RHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRH
   public:
     ArrakisDynamicRHIVulkan();
     ~ArrakisDynamicRHIVulkan();
+
+    ArrakisDynamicRHIVulkan(const ArrakisDynamicRHIVulkan&) = delete;
+    ArrakisDynamicRHIVulkan& operator=(const ArrakisDynamicRHIVulkan&) = delete;
 
     void RHIInit(ArrakisWindow* aWindow) final override;
     void RHIPostInit() final override {}
@@ -44,40 +48,45 @@ class ARRAKIS_RHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRH
                                                          const ArrakisDescriptorSetLayout* aLayout,
                                                          const uint32_t aCount) final override;
 
-    ArrakisDescriptorSetLayout* RHICreateDescriptorSetLayout(
+    UniquePtr<ArrakisDescriptorSetLayout> RHICreateDescriptorSetLayout(
       const uint32_t aDescriptorCount, const std::vector<ArrakisBufferType> aTypes,
       const ArrakisShaderStage aStage) final override;
 
-    ArrakisDescriptorPool* RHICreateDescriptorPool(const uint32_t aSize) final override;
-    ArrakisDescriptorWrite* RHICreateDescriptorWrite() final override;
+    UniquePtr<ArrakisDescriptorPool> RHICreateDescriptorPool(const uint32_t aSize) final override;
+    UniquePtr<ArrakisDescriptorWrite> RHICreateDescriptorWrite() final override;
 
     void RHICreateBuffer(const ArrakisBuffer& aBuffer, uint64_t aSize = 0) final override;
 
-    ArrakisBuffer* RHICreateBuffer(const ArrakisBufferType& aType, const uint32_t& aDescriptorIndex,
-                                   const uint32_t& aBindingIndex, ArrakisBufferBlock* aBlock,
-                                   uint64_t aSize = 0) final override;
+    UniquePtr<ArrakisBuffer> RHICreateBuffer(const ArrakisBufferType& aType,
+                                             const uint32_t& aDescriptorIndex,
+                                             const uint32_t& aBindingIndex,
+                                             ArrakisBufferBlock* aBlock,
+                                             uint64_t aSize = 0) final override;
 
-    ArrakisBuffer* RHICreateUniformBuffer(const ArrakisBufferType& aType, const uint32_t& aLocation,
-                                          ArrakisBufferBlock* aBlock,
-                                          uint64_t aSize = 0) final override;
-    ArrakisCommandBuffer* RHICreateCommandBuffer(ArrakisCommandQueue* aQueue) final override;
+    UniquePtr<ArrakisBuffer> RHICreateUniformBuffer(const ArrakisBufferType& aType,
+                                                    const uint32_t& aLocation,
+                                                    ArrakisBufferBlock* aBlock,
+                                                    uint64_t aSize = 0) final override;
+    UniquePtr<ArrakisCommandBuffer> RHICreateCommandBuffer(
+      ArrakisCommandQueue* aQueue) final override;
 
     ArrakisQueueManager* RHIRetriveQueueManager() final override;
 
-    ArrakisPipelineLayout* RHICreatePipelineLayout(
+    UniquePtr<ArrakisPipelineLayout> RHICreatePipelineLayout(
       ArrakisDescriptorSetLayout* aLayout) final override;
-    ArrakisPipelineLayout* RHICreatePipelineLayout(
-      std::vector<ArrakisDescriptorSetLayout*> aLayouts) final override;
+    UniquePtr<ArrakisPipelineLayout> RHICreatePipelineLayout(
+      const std::vector<UniquePtr<ArrakisDescriptorSetLayout>>& aLayouts) final override;
 
-    ArrakisShaderStageInfo* RHICreateShaderStage(
+    UniquePtr<ArrakisShaderStageInfo> RHICreateShaderStage(
       const ArrakisShaderTransformed* aShader) final override;
-    ArrakisShaderStageInfo* RHICreateShaderStage(const char* aSrcPath) final override;
-    ArrakisShaderStageInfo* RHICreateShaderStage(std::vector<uint32_t>& aSPIRSource) final override;
+    UniquePtr<ArrakisShaderStageInfo> RHICreateShaderStage(const char* aSrcPath) final override;
+    UniquePtr<ArrakisShaderStageInfo> RHICreateShaderStage(
+      std::vector<uint32_t>& aSPIRSource) final override;
 
-    virtual ArrakisPipeline* RHICreatePipeline(
+    virtual UniquePtr<ArrakisPipeline> RHICreatePipeline(
       ArrakisRHIContext* aContext, ArrakisPipeline::PipelineType aType,
       ArrakisPipelineLayout* aLayout,
-      const std::vector<ArrakisShaderStageInfo*>& aInfo) final override;
+      std::vector<UniquePtr<ArrakisShaderStageInfo>>&& aInfo) final override;
 
     void RHICreateRenderPass() final override;
 
@@ -92,10 +101,10 @@ class ARRAKIS_RHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRH
     void RHIUpdateTexture2D() final override;
     void RHIUpdateTexture3D() final override;
 
-    ArrakisWindow* RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
-                                   void* aWindow) final override;
+    UniquePtr<ArrakisWindow> RHICreateWindow(uint32_t aWidth, uint32_t aHeight, const char* aTitle,
+                                             void* aWindow) final override;
     void RHIResizeViewport() final override;
-    ArrakisRHIContext* RHISetContext(ArrakisWindow* aWindow) final override;
+    UniquePtr<ArrakisRHIContext> RHISetContext(ArrakisWindow* aWindow) final override;
 
     void RHISuspendRendering() final override;
     void RHIResumeRendering() final override;
@@ -103,8 +112,8 @@ class ARRAKIS_RHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRH
     void RHIGetSupportResolution() final override;
     void RHIExecuteCommandList() final override;
 
-    ArrakisComputeContext* RHIGetDefaultComputeContext() final override;
-    ArrakisRenderContext* RHIGetDefaultContext() final override;
+    UniquePtr<ArrakisComputeContext> RHIGetDefaultComputeContext() final override;
+    UniquePtr<ArrakisRenderContext> RHIGetDefaultContext() final override;
 
   protected:
     void* mInstance;
@@ -115,7 +124,7 @@ class ARRAKIS_RHIVULKAN_EXPORT ArrakisDynamicRHIVulkan : public ArrakisDynamicRH
 
     std::vector<ArrkisViewportVulkan*> mViewports;
 
-    std::vector<ArrakisDeviceVulkan*> mDevices;  //god save us all of vector.
+    std::vector<UniquePtr<ArrakisDeviceVulkan>> mDevices;  //god save us all of vector.
     ArrakisDeviceVulkan* mDevice;
 
     std::string mApplicationName;

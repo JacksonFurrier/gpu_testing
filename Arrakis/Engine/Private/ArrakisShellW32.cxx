@@ -18,15 +18,15 @@ void ArrakisShellW32::AddGameTime(float aTime) {
 
 void ArrakisShellW32::InitRenderingEnvironment() {
     mSharedData = std::make_shared<TmpSharedData>();
-    mRhi.reset(new ArrakisDynamicRHIVulkan);
+    mRhi = makeUnique<ArrakisDynamicRHIVulkan>();
 
-    mWindow.reset(mRhi->RHICreateWindow(1920, 1080, "Arrakis", nullptr));
+    mWindow = mRhi->RHICreateWindow(1920, 1080, "Arrakis", nullptr);
 
-    mRhi->RHIInit(mWindow.get());  //TODO smart pointer
+    mRhi->RHIInit(mWindow.get());
 
-    mContext.reset(mRhi->RHISetContext(mWindow.get()));
+    mContext = mRhi->RHISetContext(mWindow.get());
 
-    mRenderer.reset(new ArrakisRenderer(mRhi.get(), mContext.get(), mSharedData));
+    mRenderer = makeUnique<ArrakisRenderer>(mRhi.get(), mContext.get(), mSharedData);
 
     mRenderer->StartJobs();
 }
