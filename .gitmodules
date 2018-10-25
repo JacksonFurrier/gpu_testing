@@ -13,3 +13,7 @@
 [submodule "Arrakis/ThirdParty/SPIRV-Cross/SPIRV-Cross.ZenoVisionLimited.gitlab"]
 	path = Arrakis/ThirdParty/SPIRV-Cross/SPIRV-Cross.ZenoVisionLimited.gitlab
 	url = git@gitlab.com:ZenoVisionLimited/spirv-cross.git
+[submodule "Arrakis/ThirdParty/stb/stb.nothings.github"]
+	path = Arrakis/ThirdParty/stb/stb.nothings.github
+	url = https://github.com/nothings/stb.git
+

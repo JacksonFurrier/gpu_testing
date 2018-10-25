@@ -96,7 +96,7 @@ This will initilize and fetch the repo and it's submodules.
   - `$ git config alias.spush 'push --recurse-submodules=on-demand'`
   - `$ git config alias.supdate 'submodule update --remote --rebase'`
 
-# Contac
+# Contact
 
 - Adam Istvan Szucs
   - szucs.adamistvan.89@gmail.com :subject[Arrakis]
