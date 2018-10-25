@@ -22,15 +22,15 @@
       "request": "launch",
       "args": [],
       "stopAtEntry": false,
-      "cwd": "${workspaceRoot}/Arrakis/build/debug",
+      "cwd": "${workspaceRoot}/Arrakis/build/Debug",
       "environment": [],
       "externalConsole": true,
       "type": "cppvsdbg",
-      "program": "${workspaceRoot}/Arrakis/build/Debug/CoreTest.exe",
+      "program": "${workspaceRoot}/Arrakis/build/Debug/Core.Test.exe",
       "osx": {
         "type": "cppdbg",
         "MIMode": "lldb",
-        "program": "${workspaceRoot}/Arrakis/build/Debug/CoreTest"
+        "program": "${workspaceRoot}/Arrakis/build/Debug/Core.Test"
       }
     }
   ]
