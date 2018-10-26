@@ -5,6 +5,7 @@
 #include <cmath>
 #include <fstream>
 #include <istream>
+#include <regex>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -86,13 +87,20 @@ void ArrakisVolumeData::LoadEmpty(const AML::uvec3& aDim) {
     }
 }
 
-void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername, uint32_t aBitcount) {
+void ArrakisVolumeData::LoadFromFolder(const std::string& aFoldername, const std::string& aRegex,
+                                       uint32_t aBitcount) {
 #ifndef ARRAKIS_MACOS
     std::vector<std::string> vFilenames;
+    std::regex vRegex(aRegex);
     for (auto& p : fs::directory_iterator(aFoldername)) {
+        if (fs::is_directory(p))
+            continue;
         std::stringstream vStringStream;
         vStringStream << p;
-        vFilenames.push_back(std::string(vStringStream.str()));
+        std::string vFilename = std::string(vStringStream.str());
+        if (!std::regex_match(vFilename, vRegex))
+            continue;
+        vFilenames.push_back(vFilename);
     }
     std::sort(std::begin(vFilenames), std::end(vFilenames),
               [](const std::string& lhs, const std::string& rhs) {
@@ -178,61 +186,71 @@ void ArrakisVolumeData::LoadFromFile(const std::string& aFoldername, const std::
 }
 
 void ArrakisVolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames,
-                                      uint32_t aBitcount) {  //needs dcmtk
-    assert(aBitcount == 8 || aBitcount == 16);
-    // for (uint32_t z = 0; z < aFilenames.size(); ++z) {
-    //     std::cout << "Loading file: " << aFilenames[z] << std::endl;
-    //     DicomImage vImage(aFilenames[z].c_str());
-    //     EI_Status vResult = vImage.getStatus();
-    //     assert(vResult == EIS_Normal);
-    //     if (vImage.isMonochrome()) {
-    //         vImage.setMinMaxWindow();
-    //         uint32_t vHeight = vImage.getHeight();
-    //         uint32_t vWidth = vImage.getWidth();
-    //         std::cout << vWidth << "x" << vHeight << std::endl;
-    //         if (z == 0) {  //set size
-    //             SetDimensions(AML::uvec3(vWidth, aFilenames.size(), vHeight));
-    //             std::cout << "Volume size: " << vWidth << "x" << aFilenames.size() << "x" << vHeight
-    //                       << std::endl;
-    //         }
-    //         else {
-    //             assert(mDim.x == vWidth && mDim.z == vHeight);
-    //         }
-    //         auto pixelData = vImage.getOutputData(aBitcount);
-    //         assert(pixelData != NULL);
-    //         auto v8bitconverter = [](const auto& aPixelData, uint32_t aIndex) {
-    //             return static_cast<float>(reinterpret_cast<const Uint8*>(aPixelData)[aIndex])
-    //                    / 256.f;
-    //         };
-    //         auto v16bitconverter = [](const auto& aPixelData, uint32_t aIndex) {
-    //             return static_cast<float>(reinterpret_cast<const Uint16*>(aPixelData)[aIndex])
-    //                    / 65536.f;
-    //         };
-    //         auto read = [vWidth, vHeight, z, this, &vImage](auto aConverter,
-    //                                                         const auto& aPixelData) {
-    //             double vMin, vMax;
-    //             vImage.getMinMaxValues(vMin, vMax);
-    //             for (uint32_t x = 0; x < vWidth; ++x) {
-    //                 for (uint32_t y = 0; y < vHeight; ++y) {
-    //                     mVolume[x][mDim.y - z - 1][y] =
-    //                       lerp(static_cast<float>(vMin), static_cast<float>(vMax),
-    //                            aConverter(aPixelData, y * vWidth + x));
-    //                     //static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
-    //                 }
-    //             }
-    //         };
-    //         if (aBitcount == 8)
-    //             read(v8bitconverter, pixelData);
-    //         else if (aBitcount == 16)
-    //             read(v16bitconverter, pixelData);
-    //         else
-    //             assert(false);
-    //     }
-    //     else {
-    //         assert(false);
-    //     }
-    // }
-    assert(false);
+                                      uint32_t aBitcount) {
+    const auto setSize = [&, this](uint32_t z, uint32_t aWidth, uint32_t aHeight) {
+        if (z == 0) {
+            SetDimensions(AML::uvec3(aWidth, aFilenames.size(), aHeight));
+            std::cout << "Volume size: " << aWidth << "x" << aFilenames.size() << "x" << aHeight
+                      << std::endl;
+        }
+        else {
+            assert(mDim.x == aWidth && mDim.z == aHeight);
+        }
+    };
+    auto v8bitconverter = [](const void* aPixelData, uint32_t aIndex) {
+        return static_cast<float>(reinterpret_cast<const uint32_t*>(aPixelData)[aIndex]) / 256.f;
+    };
+    auto v16bitconverter = [](const void* aPixelData, uint32_t aIndex) {
+        return static_cast<float>(reinterpret_cast<const uint32_t*>(aPixelData)[aIndex]) / 65536.f;
+    };
+    std::regex vTifRegex(".*.tif");
+    for (uint32_t z = 0; z < aFilenames.size(); ++z) {
+        std::cout << "Loading file: " << aFilenames[z] << std::endl;
+        uint32_t vHeight = 0;
+        uint32_t vWidth = 0;
+        uint32_t bitCount = aBitcount;
+        double vMin, vMax;
+        vMin = vMax = 0;
+        void* pixelData;
+        auto read = [vWidth, vHeight, z, this, &vMin, &vMax](auto aConverter,
+                                                             const auto& aPixelData) {
+            for (uint32_t x = 0; x < vWidth; ++x) {
+                for (uint32_t y = 0; y < vHeight; ++y) {
+                    mVolume[x][mDim.y - z - 1][y] =
+                      lerp(static_cast<float>(vMin), static_cast<float>(vMax),
+                           aConverter(aPixelData, y * vWidth + x));
+                    //static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
+                }
+            }
+        };
+        if (std::regex_match(aFilenames[z], vTifRegex)) {
+            //TODO finish this
+            assert(false);
+        }
+        else {  //needs dcmtk
+            assert(aBitcount == 8 || aBitcount == 16);
+            assert(false);
+            // this is not tested since stb loader is added
+            //     DicomImage vImage(aFilenames[z].c_str());
+            //     EI_Status vResult = vImage.getStatus();
+            //     assert(vResult == EIS_Normal);
+            //     if (!vImage.isMonochrome()) assert(false);
+            //         vImage.setMinMaxWindow();
+            //         uint32_t vHeight = vImage.getHeight();
+            //         uint32_t vWidth = vImage.getWidth();
+            // setSize(z, vWidth, vHeight);
+            //         auto pixelData = vImage.getOutputData(aBitcount);
+            //         assert(pixelData != NULL);
+            // vImage.getMinMaxValues(vMin, vMax);
+        }
+        if (bitCount == 8)
+            read(v8bitconverter, pixelData);
+        else if (bitCount == 16)
+            read(v16bitconverter, pixelData);
+        else
+            assert(false);
+    }
+    // assert(false);
 }
 
 ArrakisVolumeData::VolumeIndex ArrakisVolumeData::SerialzeInnerNodes(

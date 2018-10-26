@@ -228,7 +228,8 @@ class ArrakisVolumeData
     void LoadFromFiles(const std::vector<std::string>& aFilenames, uint32_t aBitcount);
     void LoadFromFile(const std::string& aFoldername, const std::string& aFilename,
                       uint32_t aBitcount);
-    void LoadFromFolder(const std::string& aFoldername, uint32_t aBitcount);
+    void LoadFromFolder(const std::string& aFoldername, const std::string& aRegex,
+                        uint32_t aBitcount = 0);
     void LoadFromRawFile(const std::string& aFilename, uint32_t aWidth, uint32_t aHeight,
                          uint32_t aDepth, uint32_t aBits);
     void Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const;

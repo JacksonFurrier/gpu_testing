@@ -128,6 +128,9 @@ void ArrakisRenderer::StartJobs() {
     mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
     // mVolumeData.ExportDataStats("datastats.png", 512, 512);
 
+    // mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/coloc",
+    //                            ".*grp2_final_[0-9]{3}.tif");
+
     ArrakisVolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
     mVolumeData.GenerateNTree(vTransfer, 0.01);
