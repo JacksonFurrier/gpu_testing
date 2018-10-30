@@ -4,57 +4,57 @@
 #include <stdint.h>
 #include <array>
 
-#include "RHI/Public/ArrakisBuffer.h"
-#include "RHI/Public/ArrakisShaderTransformed.h"
+#include "RHI/Public/Buffer.h"
+#include "RHI/Public/ShaderTransformed.h"
 #include "TestFragResources.h"
 //#include "spirv_cross/external_interface.h"
 //#include "spirv_cross/internal_interface.hpp"
 
-#include "Renderer/Public/ArrakisShaderTypes.h"
+#include "Renderer/Public/ShaderTypes.h"
 
-class TestFrag : public ArrakisShaderTransformed
+class TestFrag : public ShaderTransformed
 {
   public:
-    explicit TestFrag(ArrakisDynamicRHI* rhi)
-      : ArrakisShaderTransformed(ArrakisShaderStage::FRAGMENT, 4, "Shaders/Test.frag.spv"),
-        mparamblock(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 1, 0, nullptr)),
-        mvolumeinner(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 1, nullptr)),
-        mvolumeleaves(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 2, nullptr)),
-        mlights(rhi->RHICreateBuffer(ArrakisBufferType::STORAGE, 1, 3, nullptr))
-    /*moutColor(gDynamicRHI->RHICreateUniformBuffer(ArrakisBufferType::UNIFORM, 0,
-                                                      new ArrakisBufferBlockContainer<vec4>()))*/
+    explicit TestFrag(DynamicRHI* rhi)
+      : ShaderTransformed(ShaderStage::FRAGMENT, 4, "Shaders/Test.frag.spv"),
+        mparamblock(rhi->RHICreateBuffer(BufferType::UNIFORM, 1, 0, nullptr)),
+        mvolumeinner(rhi->RHICreateBuffer(BufferType::STORAGE, 1, 1, nullptr)),
+        mvolumeleaves(rhi->RHICreateBuffer(BufferType::STORAGE, 1, 2, nullptr)),
+        mlights(rhi->RHICreateBuffer(BufferType::STORAGE, 1, 3, nullptr))
+    /*moutColor(gDynamicRHI->RHICreateUniformBuffer(BufferType::UNIFORM, 0,
+                                                      new BufferBlockContainer<vec4>()))*/
     {
         mparamblock->mNext = mvolumeinner.get();
         mvolumeinner->mNext = mvolumeleaves.get();
         mvolumeleaves->mNext = mlights.get();
     }
 
-    //ArrakisBuffer* moutColor;
-    UniquePtr<ArrakisBuffer> mparamblock;
-    UniquePtr<ArrakisBuffer> mvolumeinner;
-    UniquePtr<ArrakisBuffer> mvolumeleaves;
-    UniquePtr<ArrakisBuffer> mlights;
+    //Buffer* moutColor;
+    UniquePtr<Buffer> mparamblock;
+    UniquePtr<Buffer> mvolumeinner;
+    UniquePtr<Buffer> mvolumeleaves;
+    UniquePtr<Buffer> mlights;
 
   public:
     void Execute() override {
         //TODO
     }
 
-    ArrakisBuffer* getVolumeInnerData() { return mvolumeinner.get(); }
-    ArrakisBuffer const* getVolumeInnerData() const { return mvolumeinner.get(); }
+    Buffer* getVolumeInnerData() { return mvolumeinner.get(); }
+    Buffer const* getVolumeInnerData() const { return mvolumeinner.get(); }
 
-    ArrakisBuffer* getVolumeLeafData() { return mvolumeleaves.get(); }
-    ArrakisBuffer const* getVolumeLeafData() const { return mvolumeleaves.get(); }
+    Buffer* getVolumeLeafData() { return mvolumeleaves.get(); }
+    Buffer const* getVolumeLeafData() const { return mvolumeleaves.get(); }
 
-    ArrakisBuffer* getParamBlock() { return mparamblock.get(); }
-    ArrakisBuffer const* getParamBlock() const { return mparamblock.get(); }
+    Buffer* getParamBlock() { return mparamblock.get(); }
+    Buffer const* getParamBlock() const { return mparamblock.get(); }
 
-    ArrakisBuffer* getLights() { return mlights.get(); }
-    ArrakisBuffer const* getLights() const { return mlights.get(); }
+    Buffer* getLights() { return mlights.get(); }
+    Buffer const* getLights() const { return mlights.get(); }
 
-    ArrakisFrameGraphResource* GetInput() const override { return mparamblock.get(); }
+    FrameGraphResource* GetInput() const override { return mparamblock.get(); }
 
-    ArrakisFrameGraphResource* GetOutput() const override { return nullptr; }
+    FrameGraphResource* GetOutput() const override { return nullptr; }
 
-    ArrakisFrameGraphResource* GetInout() const override { return nullptr; }
+    FrameGraphResource* GetInout() const override { return nullptr; }
 };

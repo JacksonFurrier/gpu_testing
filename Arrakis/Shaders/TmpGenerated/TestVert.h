@@ -4,43 +4,43 @@
 #include <stdint.h>
 #include <array>
 
-#include "RHI/Public/ArrakisDynamicRHI.h"
-#include "RHI/Public/ArrakisShaderTransformed.h"
+#include "RHI/Public/DynamicRHI.h"
+#include "RHI/Public/ShaderTransformed.h"
 #include "TestVertResources.h"
 //#include "spirv_cross/external_interface.h"
 //#include "spirv_cross/internal_interface.hpp"
 
-#include "Renderer/Public/ArrakisShaderTypes.h"
+#include "Renderer/Public/ShaderTypes.h"
 
-class TestVert : public ArrakisShaderTransformed
+class TestVert : public ShaderTransformed
 {
   public:
     //std::array<vec2, 3> positions;
 
-    explicit TestVert(ArrakisDynamicRHI* rhi)
-      : ArrakisShaderTransformed(ArrakisShaderStage::VERTEX, 2, "Shaders/Test.vert.spv"),
-        mscenedata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 0, nullptr)),
-        mobjectdata(rhi->RHICreateBuffer(ArrakisBufferType::UNIFORM, 0, 1, nullptr)) {
+    explicit TestVert(DynamicRHI* rhi)
+      : ShaderTransformed(ShaderStage::VERTEX, 2, "Shaders/Test.vert.spv"),
+        mscenedata(rhi->RHICreateBuffer(BufferType::UNIFORM, 0, 0, nullptr)),
+        mobjectdata(rhi->RHICreateBuffer(BufferType::UNIFORM, 0, 1, nullptr)) {
         mscenedata->mNext = mobjectdata.get();
     }
 
-    UniquePtr<ArrakisBuffer> mscenedata;
-    UniquePtr<ArrakisBuffer> mobjectdata;
+    UniquePtr<Buffer> mscenedata;
+    UniquePtr<Buffer> mobjectdata;
 
   public:
     void Execute() override {
         //TODO
     }
 
-    ArrakisBuffer* getObjectData() { return mobjectdata.get(); }
-    ArrakisBuffer const* getObjectData() const { return mobjectdata.get(); }
+    Buffer* getObjectData() { return mobjectdata.get(); }
+    Buffer const* getObjectData() const { return mobjectdata.get(); }
 
-    ArrakisBuffer* getSceneData() { return mscenedata.get(); }
-    ArrakisBuffer const* getSceneData() const { return mscenedata.get(); }
+    Buffer* getSceneData() { return mscenedata.get(); }
+    Buffer const* getSceneData() const { return mscenedata.get(); }
 
-    ArrakisFrameGraphResource* GetInput() const override { return mscenedata.get(); }
+    FrameGraphResource* GetInput() const override { return mscenedata.get(); }
 
-    ArrakisFrameGraphResource* GetOutput() const override { return nullptr; }
+    FrameGraphResource* GetOutput() const override { return nullptr; }
 
-    ArrakisFrameGraphResource* GetInout() const override { return nullptr; }
+    FrameGraphResource* GetInout() const override { return nullptr; }
 };
