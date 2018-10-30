@@ -1,5 +1,5 @@
 add_executable(Engine
-    Private/.cxx
+    Private/Arrakis.cxx
     Private/ShellW32.cxx
     Public/Shell.h
     Public/ShellW32.h
@@ -12,4 +12,4 @@ target_link_libraries(Engine PUBLIC
     )
 
 set_target_properties(Engine 
-    PROPERTIES RUNTIME_OUTPUT_NAME "")
+    PROPERTIES RUNTIME_OUTPUT_NAME "Arrakis")

@@ -3,20 +3,20 @@ cmake_minimum_required(VERSION 3.10)
 LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
 
-project( 
+project(Arrakis 
 	VERSION 0.1.0
 	LANGUAGES NONE # being set in Toolchain files
 	)
 
 
-include(.BuildOption) # must precede Toolchain
+include(Arrakis.BuildOption) # must precede Toolchain
 
-include(Functions)
+include(ArrakisFunctions)
 arrakis_include_user_cmake_file() # must precede Toolchain
 
 include(Toolchain) # must precede LANGUAGES: thats why project(... LANGUAGES NONE)
 
-include(.Config)
+include(Arrakis.Config)
 
 enable_testing()
 
