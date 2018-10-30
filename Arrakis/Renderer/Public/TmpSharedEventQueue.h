@@ -4,7 +4,7 @@
 #include <queue>
 #include <variant>
 
-#include "Renderer/Public/ArrakisShaderTypes.h"  //for AML types
+#include "Renderer/Public/ShaderTypes.h"  //for AML types
 
 // The shell pushes the window events to the renderer
 class SharedEventQueue
