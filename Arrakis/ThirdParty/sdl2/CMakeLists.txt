@@ -1,10 +1,12 @@
 if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
 
     add_library(ThirdParty.SDL2 STATIC IMPORTED GLOBAL)
+    add_library(ThirdParty.SDL2.Image STATIC IMPORTED GLOBAL)
 
     set_target_properties(ThirdParty.SDL2 PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.lib")
+    set_target_properties(ThirdParty.SDL2.Image PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2_image.lib" )
 
-    target_include_directories(ThirdParty.SDL2 SYSTEM INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include")
+    target_include_directories(ThirdParty.SDL2 SYSTEM INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/include") #SAME FOR SDL2/SDL2IMAGE
 
     add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/SDL2.dll"
         COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2.dll" "${CMAKE_BINARY_DIR}/SDL2.dll"
@@ -17,6 +19,20 @@ if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
         )
 
     add_dependencies(ThirdParty.SDL2 ThirdParty.SDL2-Copy)
+
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/SDL2_image.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2_image.dll" "${CMAKE_BINARY_DIR}/SDL2_image.dll"
+        MAIN_DEPENDENCY "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/SDL2_image.dll"
+        COMMENT "Copying SDL2_image.dll"
+        )
+
+    add_custom_target(ThirdParty.SDL2.Image-Copy
+        DEPENDS "${CMAKE_BINARY_DIR}/SDL2_image.dll"
+        )
+
+    add_dependencies(ThirdParty.SDL2.Image ThirdParty.SDL2.Image-Copy)
+
+#TODO manage more OS'es
 
 elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
 
