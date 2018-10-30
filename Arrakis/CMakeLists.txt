@@ -21,7 +21,7 @@ include(Arrakis.Config)
 enable_testing()
 
 add_subdirectory(ThirdParty/Catch2)
-#add_subdirectory(ThirdParty/dcmtk)
+add_subdirectory(ThirdParty/dcmtk)
 add_subdirectory(ThirdParty/stb)
 add_subdirectory(ThirdParty/glm)
 add_subdirectory(ThirdParty/glslang)

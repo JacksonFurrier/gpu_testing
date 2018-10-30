@@ -16,4 +16,9 @@
 [submodule "Arrakis/ThirdParty/stb/stb.nothings.github"]
 	path = Arrakis/ThirdParty/stb/stb.nothings.github
 	url = https://github.com/nothings/stb.git
-
+[submodule "Arrakis/ThirdParty/dcmtk/dcmtk.github"]
+	path = Arrakis/ThirdParty/dcmtk/dcmtk.github
+	url = https://github.com/DCMTK/dcmtk.git
+[submodule "Arrakis/ThirdParty/dcmtk/dcmtk.github"]
+	path = Arrakis/ThirdParty/dcmtk/dcmtk.github
+	url = https://github.com/DCMTK/dcmtk.git
