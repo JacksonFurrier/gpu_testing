@@ -15,7 +15,7 @@
 #include "Core/Public/SharedPtr.h"
 
 Renderer::Renderer(DynamicRHI* rhi, RHIContext* rhiContext,
-                                 std::shared_ptr<TmpSharedData> aSharedData)
+                   std::shared_ptr<TmpSharedData> aSharedData)
   : mRhi(rhi),
     mRhiContext(rhiContext),
     mSharedData(aSharedData),
@@ -125,11 +125,11 @@ void Renderer::StartJobs() {
     // mVolumeData.Save("D:/Models/Generated/pta_st0_se1_small");
 
     // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_small");
-    mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
+    // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
     // mVolumeData.ExportDataStats("datastats.png", 512, 512);
 
-    // mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/coloc",
-    //                            ".*grp2_final_[0-9]{3}.tif");
+    mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/coloc",
+                               ".*grp2_final_[0-9]{3}.tif");
 
     VolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;
@@ -142,8 +142,7 @@ void Renderer::StartJobs() {
     std::cout << "Inner nodes: " << mVolumeData.InnerCount() << std::endl;
     std::cout << "Leaf nodes: " << mVolumeData.LeafCount() << std::endl;
 
-    mQueue =
-      mRhi->RHIRetriveQueueManager()->GetCommandQueue(QueueManager::COMPUTE_BIT, false);
+    mQueue = mRhi->RHIRetriveQueueManager()->GetCommandQueue(QueueManager::COMPUTE_BIT, false);
 
     SetupUp();
 

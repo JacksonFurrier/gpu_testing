@@ -26,6 +26,9 @@ namespace fs = std::experimental::filesystem;
 #include "stb_image.h"
 #include "stb_image_write.h"
 
+#include "SDL.h"
+#include "SDL_image.h"
+
 #ifdef max
 #    undef max
 #endif
@@ -88,7 +91,7 @@ void VolumeData::LoadEmpty(const AML::uvec3& aDim) {
 }
 
 void VolumeData::LoadFromFolder(const std::string& aFoldername, const std::string& aRegex,
-                                       uint32_t aBitcount) {
+                                uint32_t aBitcount) {
 #ifndef ARRAKIS_MACOS
     std::vector<std::string> vFilenames;
     std::regex vRegex(aRegex);
@@ -119,8 +122,8 @@ void VolumeData::Load(const VolueConfig& aConfig, const std::string& aName) {
     LoadFromRawFile(data.filename, data.width, data.height, data.depth, data.bits);
 }
 
-void VolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t aWidth,
-                                        uint32_t aHeight, uint32_t aDepth, uint32_t aBits) {
+void VolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t aWidth, uint32_t aHeight,
+                                 uint32_t aDepth, uint32_t aBits) {
     SetDimensions(AML::uvec3(aWidth, aHeight, aDepth));
     std::ifstream in(aFilename.c_str(), std::ios::binary);
     uint32_t vVoxels = aWidth * aHeight * aDepth;
@@ -151,7 +154,7 @@ void VolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t aWidth,
 }
 
 void VolumeData::LoadFromFile(const std::string& aFoldername, const std::string& aFilename,
-                                     uint32_t aBitcount) {
+                              uint32_t aBitcount) {
     std::ifstream vInFile(aFilename.c_str());
     assert(vInFile.is_open());
     std::string vLine;
@@ -185,8 +188,38 @@ void VolumeData::LoadFromFile(const std::string& aFoldername, const std::string&
     LoadFromFiles(vFilenames, aBitcount);
 }
 
-void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames,
-                                      uint32_t aBitcount) {
+//http://sdl.beuc.net/sdl.wiki/Pixel_Access
+Uint32 getpixel(SDL_Surface* surface, int x, int y) {
+    int bpp = surface->format->BytesPerPixel;
+    /* Here p is the address to the pixel we want to retrieve */
+    Uint8* p = (Uint8*)surface->pixels + y * surface->pitch + x * bpp;
+
+    switch (bpp) {
+        case 1:
+            return *p;
+            break;
+
+        case 2:
+            return *(Uint16*)p;
+            break;
+
+        case 3:
+            if (SDL_BYTEORDER == SDL_BIG_ENDIAN)
+                return p[0] << 16 | p[1] << 8 | p[2];
+            else
+                return p[0] | p[1] << 8 | p[2] << 16;
+            break;
+
+        case 4:
+            return *(Uint32*)p;
+            break;
+
+        default:
+            return 0; /* shouldn't happen, but avoids warnings */
+    }
+}
+
+void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames, uint32_t aBitcount) {
     const auto setSize = [&, this](uint32_t z, uint32_t aWidth, uint32_t aHeight) {
         if (z == 0) {
             SetDimensions(AML::uvec3(aWidth, aFilenames.size(), aHeight));
@@ -224,8 +257,35 @@ void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames,
             }
         };
         if (std::regex_match(aFilenames[z], vTifRegex)) {
-            //TODO finish this
-            assert(false);
+            auto deleter = [](SDL_Surface* vsurface) { SDL_FreeSurface(vsurface); };
+            std::unique_ptr<SDL_Surface, decltype(deleter)> vSurface(
+              IMG_Load(aFilenames[z].c_str()), deleter);
+
+            if (vSurface == nullptr) {
+                printf("IMG_Load failed: %s\n", SDL_GetError());
+            }
+            assert(vSurface != nullptr);
+            vHeight = vSurface->h;
+            vWidth = vSurface->w;
+            vMax = 100;
+            setSize(z, vWidth, vHeight);
+            for (uint32_t x = 0; x < vWidth; ++x) {
+                for (uint32_t y = 0; y < vHeight; ++y) {
+                    Uint32 p = getpixel(vSurface.get(), x, y);
+                    Uint8 r, g, b, a;
+                    SDL_GetRGBA(p, vSurface->format, &r, &g, &b, &a);
+                    float f = sqrtf(static_cast<float>(r) * static_cast<float>(r)
+                                    + static_cast<float>(b) * static_cast<float>(b)
+                                    + static_cast<float>(r) * static_cast<float>(b))
+                              / 255;
+                    // if (r > 0 || g > 0 || b > 0) {
+                    //     std::cout << static_cast<uint32_t>(r) << " " << static_cast<uint32_t>(g)
+                    //               << " " << static_cast<uint32_t>(b) << std::endl;
+                    // }
+                    mVolume[x][mDim.y - z - 1][y] =
+                      lerp(static_cast<float>(vMin), static_cast<float>(vMax), f);
+                }
+            }
         }
         else {  //needs dcmtk
             assert(aBitcount == 8 || aBitcount == 16);
@@ -242,20 +302,21 @@ void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames,
             //         auto pixelData = vImage.getOutputData(aBitcount);
             //         assert(pixelData != NULL);
             // vImage.getMinMaxValues(vMin, vMax);
+            if (bitCount == 8)
+                read(v8bitconverter, pixelData);
+            else if (bitCount == 16)
+                read(v16bitconverter, pixelData);
+            else
+                assert(false);
         }
-        if (bitCount == 8)
-            read(v8bitconverter, pixelData);
-        else if (bitCount == 16)
-            read(v16bitconverter, pixelData);
-        else
-            assert(false);
     }
     // assert(false);
 }
 
-VolumeData::VolumeIndex VolumeData::SerialzeInnerNodes(
-  Node* aNode, InnerNode_gpu* aInnerNodes, LeafNode_gpu* aLeafNodes, uint32_t& aInnerLocation,
-  uint32_t& aLeafLocation) const {
+VolumeData::VolumeIndex VolumeData::SerialzeInnerNodes(Node* aNode, InnerNode_gpu* aInnerNodes,
+                                                       LeafNode_gpu* aLeafNodes,
+                                                       uint32_t& aInnerLocation,
+                                                       uint32_t& aLeafLocation) const {
     if (aNode == nullptr) {  //empty
         return 0;
     }
@@ -425,7 +486,7 @@ VolumeData::Voxel VolumeData::TransferFunction::Get(float aValue) const {
 }
 
 bool VolumeData::TransferFunction::IsUniform(const VolumeData::Voxel& v1,
-                                                    const VolumeData::Voxel& v2) const {
+                                             const VolumeData::Voxel& v2) const {
     return v1.material == v2.material && std::abs(v1.density - v2.density) <= mDensityTolerance;
 }
 
@@ -441,14 +502,13 @@ void VolumeData::GenerateNTree(const TransferFunction& aTransfer, float aMinDens
 }
 
 AML::uvec3 VolumeData::GetLightCacheResolution(const TransferFunction& aTransfer,
-                                                      const AML::vec3& aFrom,
-                                                      const AML::vec3& aTo) const {
+                                               const AML::vec3& aFrom, const AML::vec3& aTo) const {
     return AML::uvec3((aTo - aFrom) * (float)MAX_CACHEENTRY_PER_AXIS / AML::vec3(GetDimensions()));
 }
 
-UniquePtr<VolumeData::Node> VolumeData::GenerateNTree(
-  const TransferFunction& aTransfer, const AML::vec3& aFrom, const AML::vec3& aTo,
-  float aMinDensity) const  //ugly, but simple
+UniquePtr<VolumeData::Node> VolumeData::GenerateNTree(const TransferFunction& aTransfer,
+                                                      const AML::vec3& aFrom, const AML::vec3& aTo,
+                                                      float aMinDensity) const  //ugly, but simple
 {
     auto v = aFrom / AML::vec3(GetDimensions());
     AML::vec4 vPosition(v.x, v.y, v.z, (aTo.x - aFrom.x) / GetDimensions().x);
@@ -700,9 +760,9 @@ constexpr std::array<uint32_t, 1024> VolumeData::getBunny() const {
       0u,          0u};
 }
 
-void VolumeData::Filter(const std::function<Density(float, VolumeData::Density,
-                                                           VolumeData::Density)>& aFunction,
-                               const AML::uvec3& aSize) {
+void VolumeData::Filter(
+  const std::function<Density(float, VolumeData::Density, VolumeData::Density)>& aFunction,
+  const AML::uvec3& aSize) {
     assert(mDim != AML::uvec3(0, 0, 0));
     const auto vOldVolume = mVolume;
     const auto vFilter = [&vOldVolume, aSize, &aFunction, this](const AML::uvec3& pos) {
@@ -751,7 +811,7 @@ void VolumeData::Filter(const std::function<Density(float, VolumeData::Density,
 }
 
 void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensityCount,
-                                        uint32_t aGradientCount) const {
+                                 uint32_t aGradientCount) const {
     float densitymin = std::numeric_limits<float>::infinity();
     float densitymax = -std::numeric_limits<float>::infinity();
     float gradientmin = std::numeric_limits<float>::infinity();

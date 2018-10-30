@@ -37,6 +37,8 @@ target_link_libraries(Renderer
     PRIVATE
         Shaders        
         ThirdParty.stb
+        ThirdParty.SDL2.Image
+        ThirdParty.SDL2
     )
 
 arrakis_generate_and_apply_export_header(Renderer)

@@ -32,6 +32,42 @@ if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
 
     add_dependencies(ThirdParty.SDL2.Image ThirdParty.SDL2.Image-Copy)
 
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/libtiff-5.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/libtiff-5.dll" "${CMAKE_BINARY_DIR}/libtiff-5.dll"
+        MAIN_DEPENDENCY "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/libtiff-5.dll"
+        COMMENT "Copying libtiff-5.dll"
+        )
+
+    add_custom_target(ThirdParty.libtiff-Copy
+        DEPENDS "${CMAKE_BINARY_DIR}/libtiff-5.dll"
+        )
+
+    add_dependencies(ThirdParty.SDL2.Image ThirdParty.libtiff-Copy)
+
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/libjpeg-9.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/libjpeg-9.dll" "${CMAKE_BINARY_DIR}/libjpeg-9.dll"
+        MAIN_DEPENDENCY "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/libjpeg-9.dll"
+        COMMENT "Copying libjpeg-9.dll"
+        )
+
+    add_custom_target(ThirdParty.libjpeg-Copy
+        DEPENDS "${CMAKE_BINARY_DIR}/libjpeg-9.dll"
+        )
+
+    add_dependencies(ThirdParty.SDL2.Image ThirdParty.libjpeg-Copy)
+
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/zlib1.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/zlib1.dll" "${CMAKE_BINARY_DIR}/zlib1.dll"
+        MAIN_DEPENDENCY "${CMAKE_CURRENT_SOURCE_DIR}/SDL2-2.0.8/lib/x64/zlib1.dll"
+        COMMENT "Copying zlib1.dll"
+        )
+
+    add_custom_target(ThirdParty.zlib1-Copy
+        DEPENDS "${CMAKE_BINARY_DIR}/zlib1.dll"
+        )
+
+    add_dependencies(ThirdParty.SDL2.Image ThirdParty.zlib1-Copy)
+
 #TODO manage more OS'es
 
 elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
