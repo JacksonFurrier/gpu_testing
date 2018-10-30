@@ -1,5 +1,5 @@
 add_library(Core 
-    Private/Scene/ArrakisMesh.cxx
+    Private/Scene/Mesh.cxx
     Private/Timer.cxx
     Public/AML/aml.hpp
     Public/AML/mat/mat.hpp
@@ -14,12 +14,12 @@ add_library(Core
     Public/AML/vec/vec3.inl
     Public/AML/vec/vec4.hpp
     Public/AML/vec/vec4.inl
-    Public/Classes/ArrakisDelegate.h
-    Public/Classes/ArrakisDelegate.inl
-    Public/Classes/ArrakisDelegateMacros.h
-    Public/Classes/ArrakisEvent.h
+    Public/Classes/Delegate.h
+    Public/Classes/Delegate.inl
+    Public/Classes/DelegateMacros.h
+    Public/Classes/Event.h
     Public/Timer.h
-    Public/Scene/ArrakisMesh.h
+    Public/Scene/Mesh.h
     Public/LibraryUtil.h
     Public/PlatformUtil.h    
 	)
