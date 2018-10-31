@@ -26,15 +26,13 @@ T lerp(const T& a, const T& b, const F& f) {
 class VolumeData
 {
   public:
-    typedef double Density;
+    using Density = double;  //uint32_t;
 
     struct Voxel
     {
         float density;
-        MaterialHandle material;
         Voxel() {}
-        Voxel(float density, MaterialHandle material)
-          : density(density), material(material) {}
+        Voxel(float density) : density(density) {}
     };
 
     class TransferFunction
@@ -44,8 +42,7 @@ class VolumeData
       public:
         std::map<float, MaterialHandle> mMaterials;
         TransferFunction(float aDensityTolerance) : mDensityTolerance(aDensityTolerance) {}
-        TransferFunction(float aDensityTolerance,
-                         const std::map<float, MaterialHandle>& aMaterials)
+        TransferFunction(float aDensityTolerance, const std::map<float, MaterialHandle>& aMaterials)
           : mDensityTolerance(aDensityTolerance), mMaterials(aMaterials) {}
         Voxel Get(float aValue) const;
         bool IsUniform(const Voxel& v1, const Voxel& v2) const;
@@ -201,13 +198,13 @@ class VolumeData
 
     void ResizeVolume(const AML::uvec3& aDim);
 
-    UniquePtr<Node> GenerateNTree(const TransferFunction& aTransfer, const AML::vec3& aFrom,
-                                  const AML::vec3& aTo, float aMinDensity) const;
-    VolumeIndex SerialzeInnerNodes(Node* aNode, InnerNode_gpu* aInnerNodes,
-                                   LeafNode_gpu* aLeafNodes, uint32_t& aInnerLocation,
-                                   uint32_t& aLeafLocation) const;
-    AML::uvec3 GetLightCacheResolution(const TransferFunction& aTransfer, const AML::vec3& aFrom,
-                                       const AML::vec3& aTo) const;
+    UniquePtr<Node> GenerateNTree(const TransferFunction& aTransfer, const AML::uvec3& aFrom,
+                                  const AML::uvec3& aTo, float aMinDensity) const;
+    VolumeIndex SerializeInnerNodes(Node* aNode, InnerNode_gpu* aInnerNodes,
+                                    LeafNode_gpu* aLeafNodes, uint32_t& aInnerLocation,
+                                    uint32_t& aLeafLocation) const;
+    AML::uvec3 GetLightCacheResolution(const TransferFunction& aTransfer, const AML::uvec3& aFrom,
+                                       const AML::uvec3& aTo) const;
 
   public:
     VolumeData() : mDim(AML::uvec3(1, 1, 1)), mVolume(), mParentNode(nullptr) {

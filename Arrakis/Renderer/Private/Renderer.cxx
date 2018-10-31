@@ -125,11 +125,23 @@ void Renderer::StartJobs() {
     // mVolumeData.Save("D:/Models/Generated/pta_st0_se1_small");
 
     // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_small");
-    // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
+    mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
     // mVolumeData.ExportDataStats("datastats.png", 512, 512);
 
-    mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/coloc",
-                               ".*grp2_final_[0-9]{3}.tif");
+    // mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/coloc",
+    //                            ".*grp2_final_[0-9]{3}.tif");
+
+    // AML::uvec3 vSize(4, 4, 4);
+    // mVolumeData.SetDimensions(AML::uvec3(4, 4, 3));
+    // // mVolumeData.SetDimensions(vSize);
+    // mVolumeData.SetVoxel(500, AML::uvec3(1, 1, 1));
+    // mVolumeData.SetVoxel(500, AML::uvec3(1, 1, vSize.z - 2));
+    // mVolumeData.SetVoxel(500, AML::uvec3(1, vSize.y - 2, 1));
+    // mVolumeData.SetVoxel(500, AML::uvec3(1, vSize.y - 2, vSize.z - 2));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, 1, 1));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, 1, vSize.z - 2));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, vSize.y - 2, 1));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, vSize.y - 2, vSize.z - 2));
 
     VolumeData::TransferFunction vTransfer(0.01f);
     std::cout << "Generating volume hierarchi" << std::endl;

@@ -43,6 +43,9 @@ namespace fs = std::experimental::filesystem;
 #    define M_PI 3.14159265358979323846
 #endif
 
+//TODO this should be an input
+const uint32_t gMaxNumThreads = 32;
+
 void VolumeData::ResizeVolume(const AML::uvec3& aDim) {
     //std::vector::resize keeps the original values with index lower than the new size
     mVolume.resize(aDim.x);
@@ -282,8 +285,7 @@ void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames, uint3
                     //     std::cout << static_cast<uint32_t>(r) << " " << static_cast<uint32_t>(g)
                     //               << " " << static_cast<uint32_t>(b) << std::endl;
                     // }
-                    mVolume[x][mDim.y - z - 1][y] =
-                      lerp(static_cast<float>(vMin), static_cast<float>(vMax), f);
+                    mVolume[x][mDim.y - z - 1][y] = (r) + (g << 8) + (b << 16) + (a << 24);
                 }
             }
         }
@@ -313,10 +315,10 @@ void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames, uint3
     // assert(false);
 }
 
-VolumeData::VolumeIndex VolumeData::SerialzeInnerNodes(Node* aNode, InnerNode_gpu* aInnerNodes,
-                                                       LeafNode_gpu* aLeafNodes,
-                                                       uint32_t& aInnerLocation,
-                                                       uint32_t& aLeafLocation) const {
+VolumeData::VolumeIndex VolumeData::SerializeInnerNodes(Node* aNode, InnerNode_gpu* aInnerNodes,
+                                                        LeafNode_gpu* aLeafNodes,
+                                                        uint32_t& aInnerLocation,
+                                                        uint32_t& aLeafLocation) const {
     if (aNode == nullptr) {  //empty
         return 0;
     }
@@ -352,8 +354,8 @@ VolumeData::VolumeIndex VolumeData::SerialzeInnerNodes(Node* aNode, InnerNode_gp
                 for (uint32_t z = 0; z < InnerNode_t::sSIZEZ; ++z) {
                     l.nodes[x + y * InnerNode_t::sSIZEX
                             + z * InnerNode_t::sSIZEX * InnerNode_t::sSIZEY] =
-                      SerialzeInnerNodes(vInnerNode->at(x, y, z).get(), aInnerNodes, aLeafNodes,
-                                         aInnerLocation, aLeafLocation);
+                      SerializeInnerNodes(vInnerNode->at(x, y, z).get(), aInnerNodes, aLeafNodes,
+                                          aInnerLocation, aLeafLocation);
                 }
             }
         }
@@ -371,11 +373,19 @@ void VolumeData::Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const {
     uint32_t p1, p2;
     p1 = p2 = 0;
     VolumeIndex vStartingIndex =
-      SerialzeInnerNodes(mParentNode.get(), vBuffer, vLeafBuffer, p1, p2);
+      SerializeInnerNodes(mParentNode.get(), vBuffer, vLeafBuffer, p1, p2);
 
-    (*vDim) = AML::ivec4(mDim.x, mDim.y, mDim.z, vStartingIndex);
-    (*vSize) = AML::vec4(mDim.x, mDim.y, mDim.z, 1)
-               / static_cast<float>(std::max(mDim.x, std::max(mDim.y, mDim.z)));
+    const AML::uvec3 vInnerSize(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY, InnerNode_t::sSIZEZ);
+    const AML::uvec3 vLeafSize(LeafNode_t::sSIZEX, LeafNode_t::sSIZEY, LeafNode_t::sSIZEZ);
+    AML::uvec3 vVolumeSize = vLeafSize;
+    while (vVolumeSize.x * vInnerSize.x < mDim.x || vVolumeSize.y * vInnerSize.y < mDim.y
+           || vVolumeSize.z * vInnerSize.z < mDim.z)
+        vVolumeSize *= vInnerSize;
+
+    (*vDim) = AML::ivec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, vStartingIndex);
+    (*vSize) =
+      AML::vec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, 1)
+      / static_cast<float>(std::max(vVolumeSize.x, std::max(vVolumeSize.y, vVolumeSize.z)));
 
     /*float *vData = reinterpret_cast<float*>(aPtr + (sizeof(AML::uvec4) + sizeof(AML::uvec4)) / sizeof(uint8_t));
     for (uint32_t x = 0; x < mDim.x; ++x) {
@@ -472,13 +482,11 @@ void VolumeData::Load(const std::string aFilename) {
 
 VolumeData::Voxel VolumeData::TransferFunction::Get(float aValue) const {
     Voxel vRet;
-    vRet.material = 0;
     vRet.density = aValue;
     float vDiff = std::numeric_limits<float>::infinity();
     for (auto& v : mMaterials) {
         if (std::abs(v.first - aValue) < vDiff) {
             vDiff = std::abs(v.first - aValue);
-            vRet.material = v.second;
             //vRet.density = 1;
         }
     }
@@ -487,36 +495,46 @@ VolumeData::Voxel VolumeData::TransferFunction::Get(float aValue) const {
 
 bool VolumeData::TransferFunction::IsUniform(const VolumeData::Voxel& v1,
                                              const VolumeData::Voxel& v2) const {
-    return v1.material == v2.material && std::abs(v1.density - v2.density) <= mDensityTolerance;
+    return std::abs(v1.density - v2.density) <= mDensityTolerance;
 }
 
 void VolumeData::GenerateNTree(const TransferFunction& aTransfer, float aMinDensity) {
     mParentNode =
-      GenerateNTree(aTransfer, AML::vec3(0, 0, 0), AML::vec3(GetDimensions()), aMinDensity);
+      GenerateNTree(aTransfer, AML::uvec3(0, 0, 0), AML::uvec3(GetDimensions()), aMinDensity);
     uint32_t vOffset = 0;
     if (mParentNode != nullptr) {
         mParentNode->InitCache(vOffset);
     }
-    else
+    else {
         std::cout << "The volume is empty" << std::endl;
+        //TODO create an empty volume
+    }
 }
 
 AML::uvec3 VolumeData::GetLightCacheResolution(const TransferFunction& aTransfer,
-                                               const AML::vec3& aFrom, const AML::vec3& aTo) const {
-    return AML::uvec3((aTo - aFrom) * (float)MAX_CACHEENTRY_PER_AXIS / AML::vec3(GetDimensions()));
+                                               const AML::uvec3& aFrom,
+                                               const AML::uvec3& aTo) const {
+    return AML::uvec3((aTo - aFrom) * MAX_CACHEENTRY_PER_AXIS / GetDimensions());
 }
 
 UniquePtr<VolumeData::Node> VolumeData::GenerateNTree(const TransferFunction& aTransfer,
-                                                      const AML::vec3& aFrom, const AML::vec3& aTo,
+                                                      const AML::uvec3& aFrom,
+                                                      const AML::uvec3& aTo,
                                                       float aMinDensity) const  //ugly, but simple
 {
-    auto v = aFrom / AML::vec3(GetDimensions());
+    if (aFrom.x >= aTo.x || aFrom.y >= aTo.y || aFrom.z >= aTo.z || aFrom.x >= mDim.x
+        || aFrom.y >= mDim.y || aFrom.z >= mDim.z)
+        return nullptr;
+    //TODO this should be handled in a job manager
+    static uint32_t sNumThreads = 0;
+    auto v = AML::vec3(aFrom) / AML::vec3(GetDimensions());
     AML::vec4 vPosition(v.x, v.y, v.z, (aTo.x - aFrom.x) / GetDimensions().x);
+    // AML::uvec4 vPosition(aFrom);
     //std::cout<<vPosition.x<<" "<<vPosition.y<<" "<<vPosition.z<<" "<<vPosition.w<<std::endl;
     //AML::vec4 vPosition(0.5f);
-    if ((uint32_t)(aTo.x - aFrom.x) <= LeafNode_t::sSIZEX
-        && (uint32_t)(aTo.y - aFrom.y) <= LeafNode_t::sSIZEY
-        && (uint32_t)(aTo.z - aFrom.z) <= LeafNode_t::sSIZEZ) {  //leaf
+    if (static_cast<uint32_t>(aTo.x - aFrom.x) <= LeafNode_t::sSIZEX
+        && static_cast<uint32_t>(aTo.y - aFrom.y) <= LeafNode_t::sSIZEY
+        && static_cast<uint32_t>(aTo.z - aFrom.z) <= LeafNode_t::sSIZEZ) {  //leaf
         UniquePtr<LeafNode_t> vLeaf = makeUnique<LeafNode_t>();
         vLeaf->uniform = true;
         vLeaf->position = vPosition;
@@ -527,15 +545,21 @@ UniquePtr<VolumeData::Node> VolumeData::GenerateNTree(const TransferFunction& aT
         for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
             for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {
                 for (uint32_t iz = 0; iz < LeafNode_t::sSIZEZ; ++iz) {
-                    Density f = at(lerp(aFrom.x, aTo.x, ((float)(ix) + 0.5f) / LeafNode_t::sSIZEX),
-                                   lerp(aFrom.y, aTo.y, ((float)(iy) + 0.5f) / LeafNode_t::sSIZEY),
-                                   lerp(aFrom.z, aTo.z, ((float)(iz) + 0.5f) / LeafNode_t::sSIZEZ));
-                    vLeaf->at(ix, iy, iz) = aTransfer.Get(f);
+                    Density f = 0;
+                    if (ix < aTo.x - aFrom.x && iy < aTo.y - aFrom.y && iz < aTo.z - aFrom.z
+                        && ix + aFrom.x < mDim.x && iy + aFrom.y < mDim.y
+                        && iz + aFrom.z < mDim.z) {
+                        f = at(aFrom.x + ix, aFrom.y + iy, aFrom.z + iz);
+                    }
+                    // Density f = at(lerp(aFrom.x, aTo.x, ((float)(ix) + 0.5f) / LeafNode_t::sSIZEX),
+                    //                lerp(aFrom.y, aTo.y, ((float)(iy) + 0.5f) / LeafNode_t::sSIZEY),
+                    //                lerp(aFrom.z, aTo.z, ((float)(iz) + 0.5f) / LeafNode_t::sSIZEZ));
+                    vLeaf->at(ix, iy, iz) = f;  //aTransfer.Get(f);
                     //vLeaf->at(ix, iy, iz).material = (ix+iy+iz) % 2 == 0 ? 0 : 1;
                     if (!aTransfer.IsUniform(vLeaf->at(ix, iy, iz), vLeaf->at(0, 0, 0)))
                         vLeaf->uniform = false;
                     //if (vLeaf->at(ix, iy, iz).material != MaterialManager::EmptyMaterial) empty = false;
-                    if (vLeaf->at(ix, iy, iz).density > aMinDensity)
+                    if (f != 0)
                         empty = false;
                 }
             }
@@ -550,36 +574,46 @@ UniquePtr<VolumeData::Node> VolumeData::GenerateNTree(const TransferFunction& aT
         vNode->position = vPosition;
         bool empty = true;
         bool uniform = true;
+        const AML::uvec3 vInnerSize(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY, InnerNode_t::sSIZEZ);
+        const AML::uvec3 vLeafSize(LeafNode_t::sSIZEX, LeafNode_t::sSIZEY, LeafNode_t::sSIZEZ);
+        AML::uvec3 vSize = vLeafSize;
+        while (vSize.x * vInnerSize.x < static_cast<uint32_t>(aTo.x - aFrom.x)
+               || vSize.y * vInnerSize.y < static_cast<uint32_t>(aTo.y - aFrom.y)
+               || vSize.z * vInnerSize.z < static_cast<uint32_t>(aTo.z - aFrom.z))
+            vSize *= vInnerSize;
+        const auto vCore = [&, this](uint32_t ix, uint32_t iy, uint32_t iz) {
+            UniquePtr<Node> vChild =
+              GenerateNTree(aTransfer, aFrom + AML::uvec3(ix, iy, iz) * vSize,
+                            aFrom + AML::uvec3(ix + 1, iy + 1, iz + 1) * vSize, aMinDensity);
+            if (vChild != nullptr) {
+                empty = false;
+                if (uniform) {
+                    LeafNode_t* vLeaf = dynamic_cast<LeafNode_t*>(vChild.get());
+                    LeafNode_t* vFirst = dynamic_cast<LeafNode_t*>(vNode->at(0, 0, 0).get());
+                    if (vLeaf == nullptr || vFirst == nullptr || !vLeaf->uniform || !vFirst->uniform
+                        || !aTransfer.IsUniform(vLeaf->at(0, 0, 0), vFirst->at(0, 0, 0))) {
+                        uniform = false;
+                    }
+                }
+            }
+            vNode->at(ix, iy, iz) = std::move(vChild);
+        };
+        std::vector<std::thread> vThreads;
         for (uint32_t ix = 0; ix < InnerNode_t::sSIZEX; ++ix) {
             for (uint32_t iy = 0; iy < InnerNode_t::sSIZEY; ++iy) {
                 for (uint32_t iz = 0; iz < InnerNode_t::sSIZEZ; ++iz) {
-                    UniquePtr<Node> vChild =
-                      GenerateNTree(aTransfer,
-                                    lerp(aFrom, aTo,
-                                         AML::vec3(ix, iy, iz)
-                                           / AML::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY,
-                                                       InnerNode_t::sSIZEZ)),
-                                    lerp(aFrom, aTo,
-                                         AML::vec3(ix + 1, iy + 1, iz + 1)
-                                           / AML::vec3(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY,
-                                                       InnerNode_t::sSIZEZ)),
-                                    aMinDensity);
-                    if (vChild != nullptr) {
-                        empty = false;
-                        if (uniform) {
-                            LeafNode_t* vLeaf = dynamic_cast<LeafNode_t*>(vChild.get());
-                            LeafNode_t* vFirst =
-                              dynamic_cast<LeafNode_t*>(vNode->at(0, 0, 0).get());
-                            if (vLeaf == nullptr || vFirst == nullptr || !vLeaf->uniform
-                                || !vFirst->uniform
-                                || !aTransfer.IsUniform(vLeaf->at(0, 0, 0), vFirst->at(0, 0, 0))) {
-                                uniform = false;
-                            }
-                        }
+                    if (sNumThreads < gMaxNumThreads) {
+                        vThreads.emplace_back(vCore, ix, iy, iz);
+                        sNumThreads++;
                     }
-                    vNode->at(ix, iy, iz) = std::move(vChild);
+                    else
+                        vCore(ix, iy, iz);
                 }
             }
+        }
+        for (auto& itr : vThreads) {
+            sNumThreads--;
+            itr.join();
         }
         if (empty) {
             return nullptr;

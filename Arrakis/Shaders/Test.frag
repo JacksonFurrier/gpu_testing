@@ -128,8 +128,9 @@ uvec3 getSign(vec3 invDir) {
 
 bool cube(vec3 org, vec3 dir, out float near, out float far) {
     vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
+    vec3 size = innervolume.size.xyz - voxelsize;
     org /= innervolume.size.xyz - voxelsize;
-    dir = normalize(dir / (innervolume.size.xyz - voxelsize));
+    dir = dir / size;
     //org /= SCALE;
     //dir /= SCALE;
     // compute intersection of ray with all six bbox planes
