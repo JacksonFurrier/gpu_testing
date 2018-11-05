@@ -131,19 +131,22 @@ void Renderer::StartJobs() {
     // mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/coloc",
     //                            ".*grp2_final_[0-9]{3}.tif");
 
-    // AML::uvec3 vSize(4, 4, 4);
-    // mVolumeData.SetDimensions(AML::uvec3(4, 4, 3));
-    // // mVolumeData.SetDimensions(vSize);
-    // mVolumeData.SetVoxel(500, AML::uvec3(1, 1, 1));
-    // mVolumeData.SetVoxel(500, AML::uvec3(1, 1, vSize.z - 2));
-    // mVolumeData.SetVoxel(500, AML::uvec3(1, vSize.y - 2, 1));
-    // mVolumeData.SetVoxel(500, AML::uvec3(1, vSize.y - 2, vSize.z - 2));
-    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, 1, 1));
-    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, 1, vSize.z - 2));
-    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, vSize.y - 2, 1));
-    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 2, vSize.y - 2, vSize.z - 2));
+    // AML::uvec3 vSize(8, 8, 8);
+    // // mVolumeData.SetDimensions(AML::uvec3(4, 4, 3));
+    // mVolumeData.SetDimensions(vSize);
+    // mVolumeData.SetVoxel(500, AML::uvec3(3, 3, 3));
+    // mVolumeData.SetVoxel(500, AML::uvec3(0, 0, 0));
+    // mVolumeData.SetVoxel(500, AML::uvec3(0, 0, vSize.z - 1));
+    // mVolumeData.SetVoxel(500, AML::uvec3(0, vSize.y - 1, 0));
+    // mVolumeData.SetVoxel(500, AML::uvec3(0, vSize.y - 1, vSize.z - 1));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 1, 0, 0));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 1, 0, vSize.z - 1));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 1, vSize.y - 1, 0));
+    // mVolumeData.SetVoxel(500, AML::uvec3(vSize.x - 1, vSize.y - 1, vSize.z - 1));
 
     VolumeData::TransferFunction vTransfer(0.01f);
+    std::cout << mVolumeData.GetDimensions().x << ' ' << mVolumeData.GetDimensions().y << ' '
+              << mVolumeData.GetDimensions().z << std::endl;
     std::cout << "Generating volume hierarchi" << std::endl;
     mVolumeData.GenerateNTree(vTransfer, 0.01);
     std::cout << "Voxels: " << mVolumeData.VoxelCount() << " / "

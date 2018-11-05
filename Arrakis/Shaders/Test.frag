@@ -127,9 +127,9 @@ uvec3 getSign(vec3 invDir) {
 }
 
 bool cube(vec3 org, vec3 dir, out float near, out float far) {
-    vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
-    vec3 size = innervolume.size.xyz - voxelsize;
-    org /= innervolume.size.xyz - voxelsize;
+    // vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
+    vec3 size = innervolume.size.xyz;
+    org /= size;
     dir = dir / size;
     //org /= SCALE;
     //dir /= SCALE;
@@ -218,13 +218,18 @@ float EstimateDistance(vec3 spaceposa, vec3 spaceposb, vec3 voxelsize, const Ray
 float SampleVolume(vec3 pos, inout int node, inout vec3 spacepos,
                    inout vec3 spacesize)  //return steps distance
 {
+    // return pos.y * pos.x * pos.z * 500;
+    // if (inside(pos, vec3(0.375), vec3(0.5)))
+    //     return 500;
+    // else
+    //     return 0;
     if (!inside(pos, spacepos, spacepos + spacesize)) {
         spacesize = innervolume.size.xyz;
         spacepos = vec3(0);
         node = innervolume.dim.w;  //starting node
         while (node > 0) {         //existing inner node (not leaf, not nullptr)
-            uvec3 intCoord = uvec3(SPACE_PARTITIONING * (pos - spacepos) / spacesize);
-            intCoord = min(uvec3(SPACE_PARTITIONING - 1), max(intCoord, uvec3(0)));
+            ivec3 intCoord = ivec3(SPACE_PARTITIONING * (pos - spacepos) / spacesize);
+            intCoord = min(ivec3(SPACE_PARTITIONING - 1), max(intCoord, ivec3(0)));
             node = innervolume.blocks[node - 1]
                      .nodes[intCoord.z * SPACE_PARTITIONING * SPACE_PARTITIONING
                             + intCoord.y * SPACE_PARTITIONING + intCoord.x];
@@ -238,9 +243,9 @@ float SampleVolume(vec3 pos, inout int node, inout vec3 spacepos,
     }
     else {
         int lnode = -node - 1;
-        uvec3 intCoord = uvec3(SPACE_PARTITIONING_LEAF * ((pos - spacepos) / spacesize));
-        //uvec3 intCoord = uvec3(1);
-        intCoord = min(uvec3(SPACE_PARTITIONING_LEAF - 1), max(intCoord, uvec3(0)));
+        ivec3 intCoord = ivec3(SPACE_PARTITIONING_LEAF * ((pos - spacepos) / spacesize));
+        //ivec3 intCoord = ivec3(1);
+        intCoord = min(ivec3(SPACE_PARTITIONING_LEAF - 1), max(intCoord, ivec3(0)));
         float density = leafvolume.voxels[lnode]
                           .density[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF
                                    + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
@@ -263,6 +268,7 @@ bool GetSegmentationMask(float density) {
 }
 
 void ReconstructVolume(inout RayState state, vec2 steplimit) {
+    // vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
     vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
     state.distance = params.raysettings.x;
     state.density = 0;
@@ -271,15 +277,19 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
     if (!GetSegmentationMask(state.pos))
         return;
 
-    if (inside(state.pos, vec3(0), innervolume.size.xyz - voxelsize)) {
+    if (inside(state.pos, -voxelsize / 2, innervolume.size.xyz + voxelsize / 2)) {
 #ifdef DEBUG
         state.testdata.y = state.testdata.y + 1;
 #endif
         //state.distance = fixedstepsize;
-        vec3 uvs = state.pos / voxelsize;
+
+        vec3 uvs = state.pos / voxelsize - vec3(0.5f);
+
+        vec3 samplepos = floor(uvs) + vec3(0.5f);
         uvs -= floor(uvs);
 
-        float c000 = SampleVolume(state.pos, state.node, state.spacepos, state.spacesize);
+        float c000 =
+          SampleVolume(samplepos * voxelsize, state.node, state.spacepos, state.spacesize);
 
         //state.density = isLeaf(state.node) ? 1 : 0;
         //state.distance = min(fixedstepsize, state.range);
@@ -287,7 +297,8 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
 
         vec3 sb = state.spacepos + state.spacesize;
         //state.distance = min(fixedstepsize, state.range); //EstimateDistance(state.spacepos, sb, voxelsize, state, steplimit);
-        vec3 p = state.pos + voxelsize;
+        //TODO remove 'true ||' after testing
+        vec3 p = (samplepos + vec3(1, 1, 1)) * voxelsize;
         if (p.x >= sb.x || p.y >= sb.y || p.z >= sb.z
             || isLeaf(state.node)) {  //only interpolate if the other samples might be different
 
@@ -303,19 +314,19 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
             vec3 spacesize = state.spacesize;
             float distance;
             float c001 =
-              SampleVolume(state.pos + vec3(0, 0, 1) * voxelsize, node, spacepos, spacesize);
+              SampleVolume((samplepos + vec3(0, 0, 1)) * voxelsize, node, spacepos, spacesize);
             float c010 =
-              SampleVolume(state.pos + vec3(0, 1, 0) * voxelsize, node, spacepos, spacesize);
+              SampleVolume((samplepos + vec3(0, 1, 0)) * voxelsize, node, spacepos, spacesize);
             float c011 =
-              SampleVolume(state.pos + vec3(0, 1, 1) * voxelsize, node, spacepos, spacesize);
+              SampleVolume((samplepos + vec3(0, 1, 1)) * voxelsize, node, spacepos, spacesize);
             float c100 =
-              SampleVolume(state.pos + vec3(1, 0, 0) * voxelsize, node, spacepos, spacesize);
+              SampleVolume((samplepos + vec3(1, 0, 0)) * voxelsize, node, spacepos, spacesize);
             float c101 =
-              SampleVolume(state.pos + vec3(1, 0, 1) * voxelsize, node, spacepos, spacesize);
+              SampleVolume((samplepos + vec3(1, 0, 1)) * voxelsize, node, spacepos, spacesize);
             float c110 =
-              SampleVolume(state.pos + vec3(1, 1, 0) * voxelsize, node, spacepos, spacesize);
+              SampleVolume((samplepos + vec3(1, 1, 0)) * voxelsize, node, spacepos, spacesize);
             float c111 =
-              SampleVolume(state.pos + vec3(1, 1, 1) * voxelsize, node, spacepos, spacesize);
+              SampleVolume((samplepos + vec3(1, 1, 1)) * voxelsize, node, spacepos, spacesize);
 
             const float x = uvs.x;
             const float y = uvs.y;
@@ -342,6 +353,12 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
 
             state.density = c0 * (1.0 - uvs.z) + c1 * uvs.z;
 
+            // state.density = c000 * (1.0 - uvs.x) + c100 * uvs.x;
+
+            // state.density = c100;
+
+            // state.density = uvs.x * 500;
+
             // c000 * (1-x)*(1-y)*(1-z)
             // c001 * (1-x)*(1-y)*z
             // c010 * (1-x)*y*(1-z)
@@ -367,13 +384,15 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
 }
 
 void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
-    vec3 voxelsize = innervolume.size.xyz / (innervolume.dim.xyz - 1);
+    vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
     state.distance = params.raysettings.x;
     state.density = 0;
     state.gradient = vec3(0, 0, 0);
-    if (!GetSegmentationMask(state.pos))
-        return;
-    vec3 pos = state.pos + vec3(0.5) * voxelsize;
+    // vec3 uvs = state.pos;
+    // uvs /= voxelsize;
+    // uvs += vec3(0.5f);
+    // uvs -= floor(uvs);
+    vec3 pos = state.pos;
     if (inside(pos, vec3(0), innervolume.size.xyz)) {
         state.density = SampleVolume(pos, state.node, state.spacepos, state.spacesize);
     }

@@ -27,6 +27,17 @@ class VolumeData
 {
   public:
     using Density = double;  //uint32_t;
+    // class VoxelValue
+    // {
+    //   private:
+    //     uint32_t data;
+
+    //   public:
+    //     VoxelValue() = default;
+    //     VoxelValue(const AML::vec4& rgba);
+    //     VoxelValue(uint8_t r, uint8_t g, uint8_t b, uint8_t a);
+    //     VoxelValue(float r, float g, float b, float a);
+    // };
 
     struct Voxel
     {

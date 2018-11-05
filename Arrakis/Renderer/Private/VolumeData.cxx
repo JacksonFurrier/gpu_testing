@@ -378,8 +378,8 @@ void VolumeData::Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const {
     const AML::uvec3 vInnerSize(InnerNode_t::sSIZEX, InnerNode_t::sSIZEY, InnerNode_t::sSIZEZ);
     const AML::uvec3 vLeafSize(LeafNode_t::sSIZEX, LeafNode_t::sSIZEY, LeafNode_t::sSIZEZ);
     AML::uvec3 vVolumeSize = vLeafSize;
-    while (vVolumeSize.x * vInnerSize.x < mDim.x || vVolumeSize.y * vInnerSize.y < mDim.y
-           || vVolumeSize.z * vInnerSize.z < mDim.z)
+    while (vVolumeSize.x * vInnerSize.x <= mDim.x || vVolumeSize.y * vInnerSize.y <= mDim.y
+           || vVolumeSize.z * vInnerSize.z <= mDim.z)
         vVolumeSize *= vInnerSize;
 
     (*vDim) = AML::ivec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, vStartingIndex);
