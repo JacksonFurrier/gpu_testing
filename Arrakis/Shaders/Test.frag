@@ -54,7 +54,7 @@ struct InnerNode
 
 struct LeafNode
 {
-    float density[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
+    uint data[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
     //uint material[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
     //SphericalHarmonics lighting[8];
     uvec4 lightingData;
@@ -102,7 +102,7 @@ struct RayState
     vec3 spacepos;
     float distance;
     float range;
-    float density;
+    vec4 volumedata;
     //uint material;
     MaterialData materialData;
     vec3 luminance;
@@ -165,7 +165,7 @@ bool GetRayState(vec3 origin, vec3 dir, float near, float far, out RayState stat
     state.range = hit.y - hit.x;
     state.pos = origin;  //min(max(origin, vec3(0)), innervolume.size.xyz-EPSILON);
     state.node = innervolume.dim.w;
-    state.density = 0;
+    state.volumedata = vec4(0);
     state.materialData = MaterialData(vec3(0), vec3(0), false);
     state.gradient = vec3(0, 0, 0);
     state.distance = 0;
@@ -215,8 +215,8 @@ float EstimateDistance(vec3 spaceposa, vec3 spaceposb, vec3 voxelsize, const Ray
     //return min(steplimit.x, state.range);
 }
 
-float SampleVolume(vec3 pos, inout int node, inout vec3 spacepos,
-                   inout vec3 spacesize)  //return steps distance
+vec4 SampleVolume(vec3 pos, inout int node, inout vec3 spacepos,
+                  inout vec3 spacesize)  //return steps distance
 {
     // return pos.y * pos.x * pos.z * 500;
     // if (inside(pos, vec3(0.375), vec3(0.5)))
@@ -239,19 +239,23 @@ float SampleVolume(vec3 pos, inout int node, inout vec3 spacepos,
     }
     if (node == 0) {  //empty space
         //distance = EstimatePushDistance(spacepos, spacepos+spacesize, state, steplimit);
-        return 0;
+        return vec4(0);
     }
     else {
         int lnode = -node - 1;
         ivec3 intCoord = ivec3(SPACE_PARTITIONING_LEAF * ((pos - spacepos) / spacesize));
         //ivec3 intCoord = ivec3(1);
         intCoord = min(ivec3(SPACE_PARTITIONING_LEAF - 1), max(intCoord, ivec3(0)));
-        float density = leafvolume.voxels[lnode]
-                          .density[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF
-                                   + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
-        //uint material = leafvolume.voxels[lnode].material[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
-        //density = material == 0 ? 0 : density;
-        return density;
+        uint data = leafvolume.voxels[lnode]
+                      .data[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF
+                            + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
+
+        const uint vMask = 255;
+        float r = (data & vMask) / 255.f;
+        float g = ((data >> 8) & vMask) / 255.f;
+        float b = ((data >> 16) & vMask) / 255.f;
+        float a = ((data >> 24) & vMask) / 256.f;
+        return vec4(r, g, b, a);
     }
 }
 
@@ -271,7 +275,7 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
     // vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
     vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
     state.distance = params.raysettings.x;
-    state.density = 0;
+    state.volumedata = vec4(0);
     state.gradient = vec3(0, 0, 0);
     //return;
     if (!GetSegmentationMask(state.pos))
@@ -288,7 +292,7 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
         vec3 samplepos = floor(uvs) + vec3(0.5f);
         uvs -= floor(uvs);
 
-        float c000 =
+        vec4 c000 =
           SampleVolume(samplepos * voxelsize, state.node, state.spacepos, state.spacesize);
 
         //state.density = isLeaf(state.node) ? 1 : 0;
@@ -313,45 +317,45 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
             vec3 spacepos = state.spacepos;
             vec3 spacesize = state.spacesize;
             float distance;
-            float c001 =
+            vec4 c001 =
               SampleVolume((samplepos + vec3(0, 0, 1)) * voxelsize, node, spacepos, spacesize);
-            float c010 =
+            vec4 c010 =
               SampleVolume((samplepos + vec3(0, 1, 0)) * voxelsize, node, spacepos, spacesize);
-            float c011 =
+            vec4 c011 =
               SampleVolume((samplepos + vec3(0, 1, 1)) * voxelsize, node, spacepos, spacesize);
-            float c100 =
+            vec4 c100 =
               SampleVolume((samplepos + vec3(1, 0, 0)) * voxelsize, node, spacepos, spacesize);
-            float c101 =
+            vec4 c101 =
               SampleVolume((samplepos + vec3(1, 0, 1)) * voxelsize, node, spacepos, spacesize);
-            float c110 =
+            vec4 c110 =
               SampleVolume((samplepos + vec3(1, 1, 0)) * voxelsize, node, spacepos, spacesize);
-            float c111 =
+            vec4 c111 =
               SampleVolume((samplepos + vec3(1, 1, 1)) * voxelsize, node, spacepos, spacesize);
 
             const float x = uvs.x;
             const float y = uvs.y;
             const float z = uvs.z;
             state.gradient =
-              vec3(-c000 * (-y + 1) * (-z + 1) - c001 * z * (-y + 1) - c010 * y * (-z + 1)
-                     - c011 * y * z + c100 * (-y + 1) * (-z + 1) + c101 * z * (-y + 1)
-                     + c110 * y * (-z + 1) + c111 * y * z,
-                   -c000 * (-x + 1) * (-z + 1) - c001 * z * (-x + 1) + c010 * (-x + 1) * (-z + 1)
-                     + c011 * z * (-x + 1) - c100 * x * (-z + 1) - c101 * x * z
-                     + c110 * x * (-z + 1) + c111 * x * z,
-                   -c000 * (-x + 1) * (-y + 1) + c001 * (-x + 1) * (-y + 1) - c010 * y * (-x + 1)
-                     + c011 * y * (-x + 1) - c100 * x * (-y + 1) + c101 * x * (-y + 1)
-                     - c110 * x * y + c111 * x * y)
+              vec3(-c000.w * (-y + 1) * (-z + 1) - c001.w * z * (-y + 1) - c010.w * y * (-z + 1)
+                     - c011.w * y * z + c100.w * (-y + 1) * (-z + 1) + c101.w * z * (-y + 1)
+                     + c110.w * y * (-z + 1) + c111.w * y * z,
+                   -c000.w * (-x + 1) * (-z + 1) - c001.w * z * (-x + 1)
+                     + c010.w * (-x + 1) * (-z + 1) + c011.w * z * (-x + 1) - c100.w * x * (-z + 1)
+                     - c101.w * x * z + c110.w * x * (-z + 1) + c111.w * x * z,
+                   -c000.w * (-x + 1) * (-y + 1) + c001.w * (-x + 1) * (-y + 1)
+                     - c010.w * y * (-x + 1) + c011.w * y * (-x + 1) - c100.w * x * (-y + 1)
+                     + c101.w * x * (-y + 1) - c110.w * x * y + c111.w * x * y)
               / voxelsize;
 
-            float c00 = c000 * (1.0 - uvs.x) + c100 * uvs.x;
-            float c01 = c001 * (1.0 - uvs.x) + c101 * uvs.x;
-            float c10 = c010 * (1.0 - uvs.x) + c110 * uvs.x;
-            float c11 = c011 * (1.0 - uvs.x) + c111 * uvs.x;
+            vec4 c00 = c000 * (1.0 - uvs.x) + c100 * uvs.x;
+            vec4 c01 = c001 * (1.0 - uvs.x) + c101 * uvs.x;
+            vec4 c10 = c010 * (1.0 - uvs.x) + c110 * uvs.x;
+            vec4 c11 = c011 * (1.0 - uvs.x) + c111 * uvs.x;
 
-            float c0 = c00 * (1.0 - uvs.y) + c10 * uvs.y;
-            float c1 = c01 * (1.0 - uvs.y) + c11 * uvs.y;
+            vec4 c0 = c00 * (1.0 - uvs.y) + c10 * uvs.y;
+            vec4 c1 = c01 * (1.0 - uvs.y) + c11 * uvs.y;
 
-            state.density = c0 * (1.0 - uvs.z) + c1 * uvs.z;
+            state.volumedata = c0 * (1.0 - uvs.z) + c1 * uvs.z;
 
             // state.density = c000 * (1.0 - uvs.x) + c100 * uvs.x;
 
@@ -375,7 +379,7 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
             //state.density = 0;
             //state.distance = min(fixedstepsize, state.range);
             //return;
-            state.density = c000;
+            state.volumedata = c000;
             state.gradient = vec3(0, 0, 0);
             state.distance =
               min(EstimateDistance(state.spacepos, sb, voxelsize, state, steplimit), state.range);
@@ -386,7 +390,7 @@ void ReconstructVolume(inout RayState state, vec2 steplimit) {
 void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
     vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
     state.distance = params.raysettings.x;
-    state.density = 0;
+    state.volumedata = vec4(0);
     state.gradient = vec3(0, 0, 0);
     // vec3 uvs = state.pos;
     // uvs /= voxelsize;
@@ -394,10 +398,10 @@ void ReconstructVolumeLowQuality(inout RayState state, vec2 steplimit) {
     // uvs -= floor(uvs);
     vec3 pos = state.pos;
     if (inside(pos, vec3(0), innervolume.size.xyz)) {
-        state.density = SampleVolume(pos, state.node, state.spacepos, state.spacesize);
+        state.volumedata = SampleVolume(pos, state.node, state.spacepos, state.spacesize);
     }
     else
-        state.density = 0;
+        state.volumedata = vec4(0);
 }
 
 float showvalueTransfer(float x, float a, float d) {
@@ -451,27 +455,11 @@ MaterialData Transfer(float density, float gradientMagnitude) {
     }
 
     MaterialData ret = ToMaterial(color, opacity);
-    // ret.specular =
-    //   vec3(1, 0, 0)
-    //     * showvalueTransfer(density, params.transfer.roptions.x, params.transfer.roptions.y)
-    //     * params.transfer.roptions.z
-    //   + vec3(0, 1, 0)
-    //       * showvalueTransfer(density, params.transfer.goptions.x, params.transfer.goptions.y)
-    //       * params.transfer.goptions.z
-    //   + vec3(0, 0, 1)
-    //       * showvalueTransfer(density, params.transfer.boptions.x, params.transfer.boptions.y)
-    //       * params.transfer.boptions.z;
-    // ret.albedo =
-    //   vec3(1, 0, 0)
-    //     * showvalueTransfer(density, params.transfer.roptions.x, params.transfer.roptions.y)
-    //     * params.transfer.roptions.w
-    //   + vec3(0, 1, 0)
-    //       * showvalueTransfer(density, params.transfer.goptions.x, params.transfer.goptions.y)
-    //       * params.transfer.goptions.w
-    //   + vec3(0, 0, 1)
-    //       * showvalueTransfer(density, params.transfer.boptions.x, params.transfer.boptions.y)
-    //       * params.transfer.boptions.w;
     return ret;
+}
+
+MaterialData Transfer(vec4 volumedata, float gradientMagnitude) {
+    return ToMaterial(volumedata.xzy, volumedata.w);
 }
 
 vec3 getScattering(const MaterialData material) {
@@ -506,7 +494,7 @@ bool StepState(inout RayState state, vec2 steplimit) {
 #endif
         ReconstructVolume(state, steplimit);
     //state.material = Transfer(state.density);
-    state.materialData = Transfer(state.density, GradientMagnitude(state.gradient));
+    state.materialData = Transfer(state.volumedata, GradientMagnitude(state.gradient));
     //PushPosition(state.pos, state.dir, state.distance, spacepos, spacesize);
     state.pos = state.pos + state.dir * state.distance;
 
@@ -519,7 +507,7 @@ bool StepState(inout RayState state, vec2 steplimit) {
 bool StepStateLowQuality(inout RayState state, vec2 steplimit) {
     ReconstructVolumeLowQuality(state, steplimit);
     //state.material = Transfer(state.density);
-    state.materialData = Transfer(state.density, GradientMagnitude(state.gradient));
+    state.materialData = Transfer(state.volumedata, GradientMagnitude(state.gradient));
     //PushPosition(state.pos, state.dir, state.distance, spacepos, spacesize);
     state.pos = state.pos + state.dir * state.distance;
 
@@ -543,7 +531,7 @@ vec3 getTransmittance(vec3 pos, vec3 dir, float range, bool solid_last) {
     RayState rayState;
     if (GetRayState(pos, dir, 0, range, rayState)) {
         while (!solid && StepStateLowQuality(rayState, shadow_stepsize)) {
-            if (rayState.density == 0)
+            if (rayState.volumedata.w == 0)
                 continue;
             const MaterialData m = rayState.materialData;
             solid = isSolid(m);
@@ -653,7 +641,7 @@ void main() {
     if (GetRayState(r.o, r.d, 0, length(worldpos - r.o), rayState)) {
         while (max(transmittance) > earlyterminationlimit
                && StepState(rayState, params.raysettings.yz)) {
-            if (rayState.density == 0)
+            if (rayState.volumedata.w == 0)
                 continue;
             // if (dot(rayState.materialData.albedo, rayState.materialData.albedo)
             //         + dot(rayState.materialData.specular, rayState.materialData.specular)

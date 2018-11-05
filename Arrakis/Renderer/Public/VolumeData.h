@@ -26,24 +26,23 @@ T lerp(const T& a, const T& b, const F& f) {
 class VolumeData
 {
   public:
-    using Density = double;  //uint32_t;
-    // class VoxelValue
-    // {
-    //   private:
-    //     uint32_t data;
-
-    //   public:
-    //     VoxelValue() = default;
-    //     VoxelValue(const AML::vec4& rgba);
-    //     VoxelValue(uint8_t r, uint8_t g, uint8_t b, uint8_t a);
-    //     VoxelValue(float r, float g, float b, float a);
-    // };
-
-    struct Voxel
+    // using Density = double;
+    class Voxel
     {
-        float density;
-        Voxel() {}
-        Voxel(float density) : density(density) {}
+      public:
+        using VoxelData = uint32_t;
+
+        Voxel() noexcept;
+        Voxel(const AML::vec4& rgba) noexcept;
+        Voxel(uint8_t r, uint8_t g, uint8_t b, uint8_t a) noexcept;
+        Voxel(float r, float g, float b, float a) noexcept;
+        Voxel& operator=(const AML::vec4& rgba) noexcept;
+
+        operator AML::vec4() const noexcept;
+        operator VoxelData() const noexcept;
+
+      private:
+        VoxelData mData;
     };
 
     class TransferFunction
@@ -74,7 +73,8 @@ class VolumeData
 
     struct LeafNode_gpu
     {
-        float density[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
+        Voxel::VoxelData
+          data[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
         //uint32_t material[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
         //SphericalHarmonics lighting[8];
         AML::uvec4 lightingData;  //resolution.xyz; offset
@@ -198,7 +198,8 @@ class VolumeData
     };
 
     AML::uvec3 mDim;
-    std::vector<std::vector<std::vector<Density>>> mVolume;
+    AML::vec3 mVoxelSize = AML::vec3(1);
+    std::vector<std::vector<std::vector<Voxel>>> mVolume;
     UniquePtr<Node> mParentNode;
 
     typedef LeafNode<Voxel, SPACE_PARTITIONING_LEAF> LeafNode_t;
@@ -228,8 +229,8 @@ class VolumeData
     AML::uvec3 GetDimensions() const { return mDim; }
     void SetDimensions(const AML::uvec3& aDim);
     void LoadBunny();
-    void SetVoxel(const Density& aDensity, const AML::uvec3& aPos) {
-        mVolume[aPos.x][aPos.y][aPos.z] = aDensity;
+    void SetVoxel(const Voxel aVoxel, const AML::uvec3& aPos) {
+        mVolume[aPos.x][aPos.y][aPos.z] = aVoxel;
     }
     void LoadEmpty(const AML::uvec3& aDim);
     void LoadTest(const AML::uvec3& aDim);
@@ -251,6 +252,8 @@ class VolumeData
 
     void ExportDataStats(const std::string& aFilename, uint32_t aDensityCount,
                          uint32_t aGradientCount) const;
+
+    void setVoxelSize(const AML::vec3& aSize) noexcept { mVoxelSize = aSize; }
 
     uint32_t getIGCount() const {
         assert(mParentNode != nullptr);
@@ -337,18 +340,18 @@ class VolumeData
         }
     }
 
-    Density& at(uint32_t x, uint32_t y, uint32_t z) { return mVolume[x][y][z]; }
-    const Density& at(uint32_t x, uint32_t y, uint32_t z) const { return mVolume[x][y][z]; }
+    Voxel& at(uint32_t x, uint32_t y, uint32_t z) { return mVolume[x][y][z]; }
+    const Voxel& at(uint32_t x, uint32_t y, uint32_t z) const { return mVolume[x][y][z]; }
 
-    Density& at(float fx, float fy, float fz) {
+    Voxel& at(float fx, float fy, float fz) {
         return at((uint32_t)(fx), (uint32_t)(fy), (uint32_t)(fz));
     }
-    const Density& at(float fx, float fy, float fz) const {
+    const Voxel& at(float fx, float fy, float fz) const {
         return at((uint32_t)(fx), (uint32_t)(fy), (uint32_t)(fz));
     }
 
     //Function: distance^2, current value, other value -> weight
     //It is executed an all values inside the rectangle of size 2*aSize+1 with the current point as origin
-    void Filter(const std::function<Density(float, Density, Density)>& aFunction,
+    void Filter(const std::function<Voxel(float, Voxel, Voxel)>& aFunction,
                 const AML::uvec3& aSize);
 };

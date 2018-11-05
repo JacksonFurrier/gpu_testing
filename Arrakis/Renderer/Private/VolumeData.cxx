@@ -64,7 +64,8 @@ void VolumeData::LoadTest(const AML::uvec3& aDim) {
             for (uint32_t k = 0; k < mDim.z; ++k) {
                 AML::vec3 vPos((float)i / mDim.x, (float)j / mDim.x, (float)k / mDim.x);
                 vPos *= M_PI;
-                mVolume[i][j][k] = sin(vPos.x) * sin(vPos.y) * sin(vPos.z) > 0.5 ? 1 : 0;
+                mVolume[i][j][k] =
+                  AML::vec4(1, 1, 1, sin(vPos.x) * sin(vPos.y) * sin(vPos.z) > 0.5 ? 1 : 0);
             }
         }
     }
@@ -76,7 +77,7 @@ void VolumeData::LoadBunny() {
     for (uint32_t i = 0; i < mDim.x; ++i) {
         for (uint32_t j = 0; j < mDim.y; ++j) {
             for (uint32_t k = 0; k < mDim.z; ++k) {
-                mVolume[i][j][k] = (bunny[i * 32 + k] & (1 << j)) ? 1.0f : 0.0f;
+                mVolume[i][j][k] = AML::vec4((1, 1, 1, bunny[i * 32 + k] & (1 << j)) ? 1.0f : 0.0f);
             }
         }
     }
@@ -87,7 +88,7 @@ void VolumeData::LoadEmpty(const AML::uvec3& aDim) {
     for (uint32_t i = 0; i < mDim.x; ++i) {
         for (uint32_t j = 0; j < mDim.y; ++j) {
             for (uint32_t k = 0; k < mDim.z; ++k) {
-                mVolume[i][j][k] = 0;
+                mVolume[i][j][k] = AML::vec4(0);
             }
         }
     }
@@ -149,7 +150,7 @@ void VolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t aWidth, 
                 }
                 vOffset++;
                 float fvalue = (float)value / vMax;
-                mVolume[x][y][z] = fvalue;
+                mVolume[x][y][z] = AML::vec4(1, 1, 1, fvalue);
                 vMaxValue = std::max(vMaxValue, fvalue);
             }
         }
@@ -252,9 +253,12 @@ void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames, uint3
                                                              const auto& aPixelData) {
             for (uint32_t x = 0; x < vWidth; ++x) {
                 for (uint32_t y = 0; y < vHeight; ++y) {
+                    //TODO transfer function should be applied here
                     mVolume[x][mDim.y - z - 1][y] =
-                      lerp(static_cast<float>(vMin), static_cast<float>(vMax),
-                           aConverter(aPixelData, y * vWidth + x));
+                      AML::vec4(1, 1, 1,
+                                lerp(static_cast<float>(vMin), static_cast<float>(vMax),
+                                     aConverter(aPixelData, y * vWidth + x))
+                                  / vMax);
                     //static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
                 }
             }
@@ -277,15 +281,13 @@ void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames, uint3
                     Uint32 p = getpixel(vSurface.get(), x, y);
                     Uint8 r, g, b, a;
                     SDL_GetRGBA(p, vSurface->format, &r, &g, &b, &a);
-                    float f = sqrtf(static_cast<float>(r) * static_cast<float>(r)
-                                    + static_cast<float>(b) * static_cast<float>(b)
-                                    + static_cast<float>(r) * static_cast<float>(b))
-                              / 255;
-                    // if (r > 0 || g > 0 || b > 0) {
-                    //     std::cout << static_cast<uint32_t>(r) << " " << static_cast<uint32_t>(g)
-                    //               << " " << static_cast<uint32_t>(b) << std::endl;
-                    // }
-                    mVolume[x][mDim.y - z - 1][y] = (r) + (g << 8) + (b << 16) + (a << 24);
+                    //TODO do we need to recalculate the opacity for all files?
+                    uint32_t s = r;
+                    s += g;
+                    s += b;
+                    s /= 3;
+                    a = static_cast<uint8_t>(s);
+                    mVolume[x][mDim.y - z - 1][y] = Voxel(r, g, b, a);
                 }
             }
         }
@@ -334,8 +336,8 @@ VolumeData::VolumeIndex VolumeData::SerializeInnerNodes(Node* aNode, InnerNode_g
             for (uint32_t y = 0; y < LeafNode_t::sSIZEY; ++y) {
                 for (uint32_t z = 0; z < LeafNode_t::sSIZEZ; ++z) {
                     Voxel v = vLeaf->at(x, y, z);
-                    l->density[x + y * LeafNode_t::sSIZEX
-                               + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.density;
+                    l->data[x + y * LeafNode_t::sSIZEX
+                            + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v;
                     // l->material[x + y * LeafNode_t::sSIZEX
                     //             + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.material;
                 }
@@ -383,9 +385,10 @@ void VolumeData::Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const {
         vVolumeSize *= vInnerSize;
 
     (*vDim) = AML::ivec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, vStartingIndex);
-    (*vSize) =
-      AML::vec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, 1)
-      / static_cast<float>(std::max(vVolumeSize.x, std::max(vVolumeSize.y, vVolumeSize.z)));
+    (*vSize) = AML::vec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, 1)
+               / static_cast<float>(std::max(vVolumeSize.x, std::max(vVolumeSize.y, vVolumeSize.z)))
+               * AML::vec4(mVoxelSize.x, mVoxelSize.y, mVoxelSize.z, 1)
+               / static_cast<float>(std::min(mVoxelSize.x, std::min(mVoxelSize.y, mVoxelSize.z)));
 
     /*float *vData = reinterpret_cast<float*>(aPtr + (sizeof(AML::uvec4) + sizeof(AML::uvec4)) / sizeof(uint8_t));
     for (uint32_t x = 0; x < mDim.x; ++x) {
@@ -417,7 +420,7 @@ size_t VolumeData::GetLeafBufferSize() const {
 }
 
 void VolumeData::Rescale(const AML::uvec3& aDim) {
-    std::vector<std::vector<std::vector<Density>>> vVolume = mVolume;
+    const auto vVolume = mVolume;
     ResizeVolume(aDim);
     AML::vec3 vRate(mDim.x, mDim.y, mDim.z);
     vRate /= aDim;
@@ -433,12 +436,14 @@ void VolumeData::Rescale(const AML::uvec3& aDim) {
                 for (uint32_t x2 = vMinPos.x; x2 <= vMaxPos.x; ++x2) {
                     for (uint32_t y2 = vMinPos.y; y2 <= vMaxPos.y; ++y2) {
                         for (uint32_t z2 = vMinPos.z; z2 <= vMaxPos.z; ++z2) {
-                            mVolume[x][y][z] += vVolume[x2][y2][z2];
+                            mVolume[x][y][z] = static_cast<AML::vec4>(mVolume[x][y][z])
+                                               + static_cast<AML::vec4>(vVolume[x2][y2][z2]);
                         }
                     }
                 }
                 AML::uvec3 vSize = AML::uvec3(1) + vMaxPos - vMinPos;
-                mVolume[x][y][z] /= (float)(vSize.x * vSize.y * vSize.z);  //use the average
+                mVolume[x][y][z] = static_cast<AML::vec4>(mVolume[x][y][z])
+                                   / (float)(vSize.x * vSize.y * vSize.z);  //use the average
             }
         }
     }
@@ -481,21 +486,13 @@ void VolumeData::Load(const std::string aFilename) {
 }
 
 VolumeData::Voxel VolumeData::TransferFunction::Get(float aValue) const {
-    Voxel vRet;
-    vRet.density = aValue;
-    float vDiff = std::numeric_limits<float>::infinity();
-    for (auto& v : mMaterials) {
-        if (std::abs(v.first - aValue) < vDiff) {
-            vDiff = std::abs(v.first - aValue);
-            //vRet.density = 1;
-        }
-    }
+    Voxel vRet(AML::vec4(1, 1, 1, aValue));
     return vRet;
 }
 
 bool VolumeData::TransferFunction::IsUniform(const VolumeData::Voxel& v1,
                                              const VolumeData::Voxel& v2) const {
-    return std::abs(v1.density - v2.density) <= mDensityTolerance;
+    return static_cast<Voxel::VoxelData>(v1) == static_cast<Voxel::VoxelData>(v2);
 }
 
 void VolumeData::GenerateNTree(const TransferFunction& aTransfer, float aMinDensity) {
@@ -545,7 +542,7 @@ UniquePtr<VolumeData::Node> VolumeData::GenerateNTree(const TransferFunction& aT
         for (uint32_t ix = 0; ix < LeafNode_t::sSIZEX; ++ix) {
             for (uint32_t iy = 0; iy < LeafNode_t::sSIZEY; ++iy) {
                 for (uint32_t iz = 0; iz < LeafNode_t::sSIZEZ; ++iz) {
-                    Density f = 0;
+                    Voxel f;
                     if (ix < aTo.x - aFrom.x && iy < aTo.y - aFrom.y && iz < aTo.z - aFrom.z
                         && ix + aFrom.x < mDim.x && iy + aFrom.y < mDim.y
                         && iz + aFrom.z < mDim.z) {
@@ -795,7 +792,7 @@ constexpr std::array<uint32_t, 1024> VolumeData::getBunny() const {
 }
 
 void VolumeData::Filter(
-  const std::function<Density(float, VolumeData::Density, VolumeData::Density)>& aFunction,
+  const std::function<Voxel(float, VolumeData::Voxel, VolumeData::Voxel)>& aFunction,
   const AML::uvec3& aSize) {
     assert(mDim != AML::uvec3(0, 0, 0));
     const auto vOldVolume = mVolume;
@@ -807,7 +804,7 @@ void VolumeData::Filter(
           std::min(static_cast<int32_t>(mDim.x) - 1, static_cast<int32_t>(pos.x + aSize.x)),
           std::min(static_cast<int32_t>(mDim.y) - 1, static_cast<int32_t>(pos.y + aSize.y)),
           std::min(static_cast<int32_t>(mDim.z) - 1, static_cast<int32_t>(pos.z + aSize.z)));
-        Density vValue = 0;
+        Voxel vValue;
         float vWeight = 0;
         for (uint32_t z = A.z; z <= B.z; ++z) {
             for (uint32_t y = A.y; y <= B.y; ++y) {
@@ -816,7 +813,8 @@ void VolumeData::Filter(
                     AML::vec3 vDiff = AML::vec3(x, y, z) - static_cast<AML::vec3>(pos);
                     float w = aFunction(AML::sqLength(vDiff), vOldVolume[pos.x][pos.y][pos.z],
                                         vOldVolume[x][y][z]);
-                    vValue += vOldVolume[x][y][z] * w;
+                    vValue = static_cast<AML::vec4>(vValue)
+                             + static_cast<AML::vec4>(vOldVolume[x][y][z] * w);
                     vWeight += w;
                 }
             }
@@ -853,16 +851,16 @@ void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensity
     const AML::vec3 voxelsize = AML::vec3(1) / AML::vec3(mDim.x, mDim.y, mDim.z);
 
     auto getGradientMagnitude = [voxelsize, this](float density, uint32_t aX, uint32_t aY,
-                                                  uint32_t aZ) -> Density {
+                                                  uint32_t aZ) -> float {
         if (aX + 1 < mDim.x && aY + 1 < mDim.y && aZ + 1 < mDim.z) {
             auto c000 = density;
-            auto c001 = mVolume[aX][aY][aZ + 1];
-            auto c010 = mVolume[aX][aY + 1][aZ];
-            auto c011 = mVolume[aX][aY + 1][aZ + 1];
-            auto c100 = mVolume[aX + 1][aY][aZ];
-            auto c101 = mVolume[aX + 1][aY][aZ + 1];
-            auto c110 = mVolume[aX + 1][aY + 1][aZ];
-            auto c111 = mVolume[aX + 1][aY + 1][aZ + 1];
+            auto c001 = static_cast<AML::vec4>(mVolume[aX][aY][aZ + 1]).w;
+            auto c010 = static_cast<AML::vec4>(mVolume[aX][aY + 1][aZ]).w;
+            auto c011 = static_cast<AML::vec4>(mVolume[aX][aY + 1][aZ + 1]).w;
+            auto c100 = static_cast<AML::vec4>(mVolume[aX + 1][aY][aZ]).w;
+            auto c101 = static_cast<AML::vec4>(mVolume[aX + 1][aY][aZ + 1]).w;
+            auto c110 = static_cast<AML::vec4>(mVolume[aX + 1][aY + 1][aZ]).w;
+            auto c111 = static_cast<AML::vec4>(mVolume[aX + 1][aY + 1][aZ + 1]).w;
 
             const float x = 0;
             const float y = 0;
@@ -884,7 +882,7 @@ void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensity
         return 0.f;
     };
     auto preprocess = [&getGradientMagnitude, &densitymin, &densitymax, &gradientmin, &gradientmax](
-                        const auto density, uint32_t aX, uint32_t aY, uint32_t aZ) -> Density {
+                        const auto density, uint32_t aX, uint32_t aY, uint32_t aZ) -> float {
         if (density < densitymin)
             densitymin = density;
         if (density > densitymax)
@@ -903,7 +901,7 @@ void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensity
     float vValueMax = 0;
     auto process = [aDensityCount, aGradientCount, &vValueMax, &vValues, &getGradientMagnitude,
                     densitymin, densitymax, gradientmin, gradientmax](
-                     const auto density, uint32_t aX, uint32_t aY, uint32_t aZ) -> Density {
+                     const auto density, uint32_t aX, uint32_t aY, uint32_t aZ) -> float {
         auto vGradientMagnitude = getGradientMagnitude(density, aX, aY, aZ);
         uint32_t vDens = (density - densitymin) / (densitymax - densitymin) * (aDensityCount - 1);
         uint32_t vGrad =
@@ -931,4 +929,44 @@ void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensity
 
     stbi_write_bmp(aFilename.c_str(), static_cast<int>(aDensityCount),
                    static_cast<int>(aGradientCount), 4, vRawData.data());
+}
+
+VolumeData::Voxel::Voxel() noexcept : mData(0) {
+}
+
+VolumeData::Voxel::Voxel(const AML::vec4& rgba) noexcept : Voxel(rgba.x, rgba.y, rgba.z, rgba.w) {
+}
+
+VolumeData::Voxel::Voxel(uint8_t r, uint8_t g, uint8_t b, uint8_t a) noexcept {
+    mData = a;
+    mData <<= 8;
+    mData += b;
+    mData <<= 8;
+    mData += g;
+    mData <<= 8;
+    mData += r;
+    // mData = (a << 24) + (b << 16) + (g << 8) + r
+}
+
+VolumeData::Voxel::Voxel(float r, float g, float b, float a) noexcept
+  : Voxel(static_cast<uint8_t>(r * 255), static_cast<uint8_t>(g * 255),
+          static_cast<uint8_t>(b * 255), (a < 1 ? static_cast<uint8_t>(a * 256) : 255)) {
+}
+
+VolumeData::Voxel::operator AML::vec4() const noexcept {
+    constexpr uint32_t vMask = 0b11111111;
+    float r = static_cast<float>(mData & vMask) / 255;
+    float g = static_cast<float>((mData >> 8) & vMask) / 255;
+    float b = static_cast<float>((mData >> 16) & vMask) / 255;
+    float a = static_cast<float>((mData >> 24) & vMask) / 256;
+    return AML::vec4(r, g, b, a);
+}
+
+VolumeData::Voxel& VolumeData::Voxel::operator=(const AML::vec4& rgba) noexcept {
+    *this = Voxel(rgba);
+    return *this;
+}
+
+VolumeData::Voxel::operator VoxelData() const noexcept {
+    return mData;
 }

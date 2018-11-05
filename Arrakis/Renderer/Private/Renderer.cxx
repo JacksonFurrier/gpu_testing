@@ -111,13 +111,15 @@ void Renderer::StartJobs() {
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     // mVolumeData.LoadBunny();
     //mVolumeData.Load("D:/Models/Generated/small_series-000000");
-    // mVolumeData.LoadFromFolder("D:/Models/CT Angiogram/Data/DICOM/PA0/ST0/SE1", 16);
+    // mVolumeData.LoadFromFolder("D:/Models/CT Angiogram/Data/DICOM/PA0/ST0/SE1", ".*IM[0-9]{1,3}",
+    //                            16);
     // mVolumeData.Map([](auto val) { return 200 * val; });
 
     // mVolumeData.Filter(
     //   [](float aDistsquare, VolumeData::Density aCurrent,
     //      VolumeData::Density aOther) -> float { return 1 / (1 + aDistsquare); },
     //   AML::uvec3(2, 2, 2));
+    // mVolumeData.Save("D:/Models/Generated/pta_st0_se1");
     // mVolumeData.Save("D:/Models/Generated/pta_st0_se1_filtered");
     // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered");
     // mVolumeData.Rescale(AML::uvec3(64, 64, 64));
@@ -125,11 +127,18 @@ void Renderer::StartJobs() {
     // mVolumeData.Save("D:/Models/Generated/pta_st0_se1_small");
 
     // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_small");
-    mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
+    // mVolumeData.Load("D:/Models/Generated/pta_st0_se1_filtered_small");
     // mVolumeData.ExportDataStats("datastats.png", 512, 512);
 
     // mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/coloc",
     //                            ".*grp2_final_[0-9]{3}.tif");
+
+    // mVolumeData.LoadFromFolder("D:/Models/Micro/grp2/grp2_final_tiff/grn",
+    //                            ".*grp2_final_C0_[0-9]{3}.tif");
+    // mVolumeData.setVoxelSize(AML::vec3(0.014, 0.06, 0.014));
+
+    mVolumeData.LoadFromFolder("D:/Models/Micro", ".*30552.tif");
+    mVolumeData.setVoxelSize(AML::vec3(0.014, 0.06, 0.014));
 
     // AML::uvec3 vSize(8, 8, 8);
     // // mVolumeData.SetDimensions(AML::uvec3(4, 4, 3));
