@@ -1,6 +1,9 @@
 add_library(Core 
+    Private/FileIO/OmeTiffReader.cxx
+    Private/FileIO/VolumeReader.cxx
     Private/Scene/Mesh.cxx
     Private/Timer.cxx
+    Private/FileIO/OmeTiffFormat.cxx
     Public/AML/aml.hpp
     Public/AML/mat/mat.hpp
     Public/AML/mat/mat.inl
@@ -18,10 +21,13 @@ add_library(Core
     Public/Classes/Delegate.inl
     Public/Classes/DelegateMacros.h
     Public/Classes/Event.h
+    Public/FileIO/OmeTiffReader.h
+    Public/FileIO/VolumeReader.h
     Public/Timer.h
     Public/Scene/Mesh.h
     Public/LibraryUtil.h
-    Public/PlatformUtil.h    
+    Public/PlatformUtil.h
+    Public/FileIO/OmeTiffFormat.h
 	)
 
 target_link_libraries(Core PUBLIC Config)

@@ -26,8 +26,8 @@ namespace fs = std::experimental::filesystem;
 #include "stb_image.h"
 #include "stb_image_write.h"
 
-#include "SDL.h"
-#include "SDL_image.h"
+// #include "SDL.h"
+// #include "SDL_image.h"
 
 #ifdef max
 #    undef max
@@ -37,6 +37,7 @@ namespace fs = std::experimental::filesystem;
 #    undef min
 #endif
 
+#include "Core/Public/FileIO/VolumeReader.h"
 #include "Renderer/Public/ShaderTypes.h"
 
 #ifndef M_PI
@@ -77,7 +78,7 @@ void VolumeData::LoadBunny() {
     for (uint32_t i = 0; i < mDim.x; ++i) {
         for (uint32_t j = 0; j < mDim.y; ++j) {
             for (uint32_t k = 0; k < mDim.z; ++k) {
-                mVolume[i][j][k] = AML::vec4((1, 1, 1, bunny[i * 32 + k] & (1 << j)) ? 1.0f : 0.0f);
+                mVolume[i][j][k] = AML::vec4(1, 1, 1, (bunny[i * 32 + k] & (1 << j) ? 1.0f : 0.0f));
             }
         }
     }
@@ -94,228 +95,156 @@ void VolumeData::LoadEmpty(const AML::uvec3& aDim) {
     }
 }
 
-void VolumeData::LoadFromFolder(const std::string& aFoldername, const std::string& aRegex,
-                                uint32_t aBitcount) {
-#ifndef ARRAKIS_MACOS
-    std::vector<std::string> vFilenames;
-    std::regex vRegex(aRegex);
-    for (auto& p : fs::directory_iterator(aFoldername)) {
-        if (fs::is_directory(p))
-            continue;
-        std::stringstream vStringStream;
-        vStringStream << p;
-        std::string vFilename = std::string(vStringStream.str());
-        if (!std::regex_match(vFilename, vRegex))
-            continue;
-        vFilenames.push_back(vFilename);
-    }
-    std::sort(std::begin(vFilenames), std::end(vFilenames),
-              [](const std::string& lhs, const std::string& rhs) {
-                  if (lhs.length() != rhs.length())
-                      return lhs.length() < rhs.length();
-                  return lhs < rhs;
-              });
-    LoadFromFiles(vFilenames, aBitcount);
-#else
-    throw "Usupported";
-#endif
-}
+// void VolumeData::LoadFromFolder(const std::string& aFoldername, const std::string& aRegex) {
+// #ifndef ARRAKIS_MACOS
+//     std::vector<std::string> vFilenames;
+//     std::regex vRegex(aRegex);
+//     for (auto& p : fs::directory_iterator(aFoldername)) {
+//         if (fs::is_directory(p))
+//             continue;
+//         std::stringstream vStringStream;
+//         vStringStream << p;
+//         std::string vFilename = std::string(vStringStream.str());
+//         if (!std::regex_match(vFilename, vRegex))
+//             continue;
+//         vFilenames.push_back(vFilename);
+//     }
+//     std::sort(std::begin(vFilenames), std::end(vFilenames),
+//               [](const std::string& lhs, const std::string& rhs) {
+//                   if (lhs.length() != rhs.length())
+//                       return lhs.length() < rhs.length();
+//                   return lhs < rhs;
+//               });
+//     LoadFromFiles(vFilenames);
+// #else
+//     throw "Usupported";
+// #endif
+// }
 
-void VolumeData::Load(const VolueConfig& aConfig, const std::string& aName) {
-    const VolueConfig::VolumeData data = aConfig[aName];
-    LoadFromRawFile(data.filename, data.width, data.height, data.depth, data.bits);
-}
+// //http://sdl.beuc.net/sdl.wiki/Pixel_Access
+// Uint32 getpixel(SDL_Surface* surface, int x, int y) {
+//     int bpp = surface->format->BytesPerPixel;
+//     /* Here p is the address to the pixel we want to retrieve */
+//     Uint8* p = (Uint8*)surface->pixels + y * surface->pitch + x * bpp;
 
-void VolumeData::LoadFromRawFile(const std::string& aFilename, uint32_t aWidth, uint32_t aHeight,
-                                 uint32_t aDepth, uint32_t aBits) {
-    SetDimensions(AML::uvec3(aWidth, aHeight, aDepth));
-    std::ifstream in(aFilename.c_str(), std::ios::binary);
-    uint32_t vVoxels = aWidth * aHeight * aDepth;
-    uint32_t vSize = vVoxels * (aBits / 8);
-    std::vector<char> buffer(vSize);
-    in.read(buffer.data(), vSize);
-    assert((bool)in);
+//     switch (bpp) {
+//         case 1:
+//             return *p;
+//             break;
 
-    uint32_t vBytes = aBits / 8;
-    uint32_t vMax = 1 << (aBits);
-    float vMaxValue = 0;
-    uint32_t vOffset = 0;
-    for (uint32_t z = 0; z < aDepth; ++z) {
-        for (uint32_t y = 0; y < aHeight; ++y) {
-            for (uint32_t x = 0; x < aWidth; ++x) {
-                uint32_t value = 0;
-                //uint32_t vOffset = x + y*aWidth + z*aWidth*aHeight;
-                for (uint32_t j = 0; j < vBytes; ++j) {
-                    value += (unsigned char)buffer[vOffset * vBytes + vBytes - 1 - j] << (j * 8);
-                }
-                vOffset++;
-                float fvalue = (float)value / vMax;
-                mVolume[x][y][z] = AML::vec4(1, 1, 1, fvalue);
-                vMaxValue = std::max(vMaxValue, fvalue);
-            }
-        }
-    }
-}
+//         case 2:
+//             return *(Uint16*)p;
+//             break;
 
-void VolumeData::LoadFromFile(const std::string& aFoldername, const std::string& aFilename,
-                              uint32_t aBitcount) {
-    std::ifstream vInFile(aFilename.c_str());
-    assert(vInFile.is_open());
-    std::string vLine;
-    std::vector<std::string> vFilenames;
-    while (getline(vInFile, vLine)) {
-        std::stringstream vLineStream(vLine);
-        uint32_t vIndex = -1;
-        std::string vFilename;
-        if (vLineStream >> vIndex) {
-            vLineStream >> vFilename;
-            vIndex--;                             //offset is 0 (1 in the file)
-            vFilename = aFoldername + vFilename;  //WARNING: might not work on other platforms
-            if (
-              vIndex
-              == vFilenames.size()
-                   - 1) {  //this way we don't have to sort the array, but if one index is missing, it will fail
-                vFilenames.push_back(vFilename);
-            }
-            else {
-                if (vFilenames.size() <= vIndex)
-                    vFilenames.resize(vIndex + 1);
-                vFilenames[vIndex] = vFilename;
-            }
-        }
-        else {  //no index before filename
-            vFilename = aFoldername + vLine;
-            vFilenames.push_back(vFilename);
-        }
-    }
-    vInFile.close();
-    LoadFromFiles(vFilenames, aBitcount);
-}
+//         case 3:
+//             if (SDL_BYTEORDER == SDL_BIG_ENDIAN)
+//                 return p[0] << 16 | p[1] << 8 | p[2];
+//             else
+//                 return p[0] | p[1] << 8 | p[2] << 16;
+//             break;
 
-//http://sdl.beuc.net/sdl.wiki/Pixel_Access
-Uint32 getpixel(SDL_Surface* surface, int x, int y) {
-    int bpp = surface->format->BytesPerPixel;
-    /* Here p is the address to the pixel we want to retrieve */
-    Uint8* p = (Uint8*)surface->pixels + y * surface->pitch + x * bpp;
+//         case 4:
+//             return *(Uint32*)p;
+//             break;
 
-    switch (bpp) {
-        case 1:
-            return *p;
-            break;
+//         default:
+//             return 0; /* shouldn't happen, but avoids warnings */
+//     }
+// }
 
-        case 2:
-            return *(Uint16*)p;
-            break;
+// void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames) {
+//     const auto setSize = [&, this](uint32_t z, uint32_t aWidth, uint32_t aHeight) {
+//         if (z == 0) {
+//             SetDimensions(AML::uvec3(aWidth, aFilenames.size(), aHeight));
+//             std::cout << "Volume size: " << aWidth << "x" << aFilenames.size() << "x" << aHeight
+//                       << std::endl;
+//         }
+//         else {
+//             assert(mDim.x == aWidth && mDim.z == aHeight);
+//         }
+//     };
+//     auto v8bitconverter = [](const void* aPixelData, uint32_t aIndex) {
+//         return static_cast<float>(reinterpret_cast<const uint32_t*>(aPixelData)[aIndex]) / 256.f;
+//     };
+//     auto v16bitconverter = [](const void* aPixelData, uint32_t aIndex) {
+//         return static_cast<float>(reinterpret_cast<const uint32_t*>(aPixelData)[aIndex]) / 65536.f;
+//     };
+//     std::regex vTifRegex(".*.tif");
+//     for (uint32_t z = 0; z < aFilenames.size(); ++z) {
+//         std::cout << "Loading file: " << aFilenames[z] << std::endl;
+//         uint32_t vHeight = 0;
+//         uint32_t vWidth = 0;
+//         uint32_t bitCount = aBitcount;
+//         double vMin, vMax;
+//         vMin = vMax = 0;
+//         void* pixelData;
+//         auto read = [vWidth, vHeight, z, this, &vMin, &vMax](auto aConverter,
+//                                                              const auto& aPixelData) {
+//             for (uint32_t x = 0; x < vWidth; ++x) {
+//                 for (uint32_t y = 0; y < vHeight; ++y) {
+//                     //TODO transfer function should be applied here
+//                     mVolume[x][mDim.y - z - 1][y] =
+//                       AML::vec4(1, 1, 1,
+//                                 lerp(static_cast<float>(vMin), static_cast<float>(vMax),
+//                                      aConverter(aPixelData, y * vWidth + x))
+//                                   / vMax);
+//                     //static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
+//                 }
+//             }
+//         };
+//         if (std::regex_match(aFilenames[z], vTifRegex)) {
+//             auto deleter = [](SDL_Surface* vsurface) { SDL_FreeSurface(vsurface); };
+//             std::unique_ptr<SDL_Surface, decltype(deleter)> vSurface(
+//               IMG_Load(aFilenames[z].c_str()), deleter);
 
-        case 3:
-            if (SDL_BYTEORDER == SDL_BIG_ENDIAN)
-                return p[0] << 16 | p[1] << 8 | p[2];
-            else
-                return p[0] | p[1] << 8 | p[2] << 16;
-            break;
-
-        case 4:
-            return *(Uint32*)p;
-            break;
-
-        default:
-            return 0; /* shouldn't happen, but avoids warnings */
-    }
-}
-
-void VolumeData::LoadFromFiles(const std::vector<std::string>& aFilenames, uint32_t aBitcount) {
-    const auto setSize = [&, this](uint32_t z, uint32_t aWidth, uint32_t aHeight) {
-        if (z == 0) {
-            SetDimensions(AML::uvec3(aWidth, aFilenames.size(), aHeight));
-            std::cout << "Volume size: " << aWidth << "x" << aFilenames.size() << "x" << aHeight
-                      << std::endl;
-        }
-        else {
-            assert(mDim.x == aWidth && mDim.z == aHeight);
-        }
-    };
-    auto v8bitconverter = [](const void* aPixelData, uint32_t aIndex) {
-        return static_cast<float>(reinterpret_cast<const uint32_t*>(aPixelData)[aIndex]) / 256.f;
-    };
-    auto v16bitconverter = [](const void* aPixelData, uint32_t aIndex) {
-        return static_cast<float>(reinterpret_cast<const uint32_t*>(aPixelData)[aIndex]) / 65536.f;
-    };
-    std::regex vTifRegex(".*.tif");
-    for (uint32_t z = 0; z < aFilenames.size(); ++z) {
-        std::cout << "Loading file: " << aFilenames[z] << std::endl;
-        uint32_t vHeight = 0;
-        uint32_t vWidth = 0;
-        uint32_t bitCount = aBitcount;
-        double vMin, vMax;
-        vMin = vMax = 0;
-        void* pixelData;
-        auto read = [vWidth, vHeight, z, this, &vMin, &vMax](auto aConverter,
-                                                             const auto& aPixelData) {
-            for (uint32_t x = 0; x < vWidth; ++x) {
-                for (uint32_t y = 0; y < vHeight; ++y) {
-                    //TODO transfer function should be applied here
-                    mVolume[x][mDim.y - z - 1][y] =
-                      AML::vec4(1, 1, 1,
-                                lerp(static_cast<float>(vMin), static_cast<float>(vMax),
-                                     aConverter(aPixelData, y * vWidth + x))
-                                  / vMax);
-                    //static_cast<float>(pixelData[y * vWidth + x]) / 256.f;
-                }
-            }
-        };
-        if (std::regex_match(aFilenames[z], vTifRegex)) {
-            auto deleter = [](SDL_Surface* vsurface) { SDL_FreeSurface(vsurface); };
-            std::unique_ptr<SDL_Surface, decltype(deleter)> vSurface(
-              IMG_Load(aFilenames[z].c_str()), deleter);
-
-            if (vSurface == nullptr) {
-                printf("IMG_Load failed: %s\n", SDL_GetError());
-            }
-            assert(vSurface != nullptr);
-            vHeight = vSurface->h;
-            vWidth = vSurface->w;
-            vMax = 100;
-            setSize(z, vWidth, vHeight);
-            for (uint32_t x = 0; x < vWidth; ++x) {
-                for (uint32_t y = 0; y < vHeight; ++y) {
-                    Uint32 p = getpixel(vSurface.get(), x, y);
-                    Uint8 r, g, b, a;
-                    SDL_GetRGBA(p, vSurface->format, &r, &g, &b, &a);
-                    //TODO do we need to recalculate the opacity for all files?
-                    uint32_t s = r;
-                    s += g;
-                    s += b;
-                    s /= 3;
-                    a = static_cast<uint8_t>(s);
-                    mVolume[x][mDim.y - z - 1][y] = Voxel(r, g, b, a);
-                }
-            }
-        }
-        else {  //needs dcmtk
-            assert(aBitcount == 8 || aBitcount == 16);
-            assert(false);
-            // this is not tested since stb loader is added
-            //     DicomImage vImage(aFilenames[z].c_str());
-            //     EI_Status vResult = vImage.getStatus();
-            //     assert(vResult == EIS_Normal);
-            //     if (!vImage.isMonochrome()) assert(false);
-            //         vImage.setMinMaxWindow();
-            //         uint32_t vHeight = vImage.getHeight();
-            //         uint32_t vWidth = vImage.getWidth();
-            // setSize(z, vWidth, vHeight);
-            //         auto pixelData = vImage.getOutputData(aBitcount);
-            //         assert(pixelData != NULL);
-            // vImage.getMinMaxValues(vMin, vMax);
-            if (bitCount == 8)
-                read(v8bitconverter, pixelData);
-            else if (bitCount == 16)
-                read(v16bitconverter, pixelData);
-            else
-                assert(false);
-        }
-    }
-    // assert(false);
-}
+//             if (vSurface == nullptr) {
+//                 printf("IMG_Load failed: %s\n", SDL_GetError());
+//             }
+//             assert(vSurface != nullptr);
+//             vHeight = vSurface->h;
+//             vWidth = vSurface->w;
+//             vMax = 100;
+//             setSize(z, vWidth, vHeight);
+//             for (uint32_t x = 0; x < vWidth; ++x) {
+//                 for (uint32_t y = 0; y < vHeight; ++y) {
+//                     Uint32 p = getpixel(vSurface.get(), x, y);
+//                     Uint8 r, g, b, a;
+//                     SDL_GetRGBA(p, vSurface->format, &r, &g, &b, &a);
+//                     //TODO do we need to recalculate the opacity for all files?
+//                     uint32_t s = r;
+//                     s += g;
+//                     s += b;
+//                     s /= 3;
+//                     a = static_cast<uint8_t>(s);
+//                     mVolume[x][mDim.y - z - 1][y] = Voxel(r, g, b, a);
+//                 }
+//             }
+//         }
+//         else {  //needs dcmtk
+//             assert(aBitcount == 8 || aBitcount == 16);
+//             assert(false);
+//             // this is not tested since stb loader is added
+//             //     DicomImage vImage(aFilenames[z].c_str());
+//             //     EI_Status vResult = vImage.getStatus();
+//             //     assert(vResult == EIS_Normal);
+//             //     if (!vImage.isMonochrome()) assert(false);
+//             //         vImage.setMinMaxWindow();
+//             //         uint32_t vHeight = vImage.getHeight();
+//             //         uint32_t vWidth = vImage.getWidth();
+//             // setSize(z, vWidth, vHeight);
+//             //         auto pixelData = vImage.getOutputData(aBitcount);
+//             //         assert(pixelData != NULL);
+//             // vImage.getMinMaxValues(vMin, vMax);
+//             if (bitCount == 8)
+//                 read(v8bitconverter, pixelData);
+//             else if (bitCount == 16)
+//                 read(v16bitconverter, pixelData);
+//             else
+//                 assert(false);
+//         }
+//     }
+//     // assert(false);
+// }
 
 VolumeData::VolumeIndex VolumeData::SerializeInnerNodes(Node* aNode, InnerNode_gpu* aInnerNodes,
                                                         LeafNode_gpu* aLeafNodes,
@@ -969,4 +898,15 @@ VolumeData::Voxel& VolumeData::Voxel::operator=(const AML::vec4& rgba) noexcept 
 
 VolumeData::Voxel::operator VoxelData() const noexcept {
     return mData;
+}
+
+void VolumeData::Import(const std::string& aFilename) {
+    auto vReader = VolumeReader::createReader(aFilename);
+    if (vReader == nullptr || VolumeReader::fail()) {
+        std::cerr << VolumeReader::error() << std::endl;
+        assert(false);
+        return;
+    }
+    const auto vDim = vReader->dim();
+    const auto vVoxelSize = vReader->voxelSize();
 }

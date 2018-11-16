@@ -234,16 +234,10 @@ class VolumeData
     }
     void LoadEmpty(const AML::uvec3& aDim);
     void LoadTest(const AML::uvec3& aDim);
-    void LoadFromFiles(const std::vector<std::string>& aFilenames, uint32_t aBitcount);
-    void LoadFromFile(const std::string& aFoldername, const std::string& aFilename,
-                      uint32_t aBitcount);
-    void LoadFromFolder(const std::string& aFoldername, const std::string& aRegex,
-                        uint32_t aBitcount = 0);
-    void LoadFromRawFile(const std::string& aFilename, uint32_t aWidth, uint32_t aHeight,
-                         uint32_t aDepth, uint32_t aBits);
+    // void LoadFromFiles(const std::vector<std::string>& aFilenames);
+    // void LoadFromFolder(const std::string& aFoldername, const std::string& aRegex);
     void Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const;
     void GenerateNTree(const TransferFunction& aTransfer, float aMinDensity);
-    void Load(const VolueConfig& aConfig, const std::string& aName);
     void Export(const std::string& aFilename) const;
     void Import(const std::string& aFilename);
 
