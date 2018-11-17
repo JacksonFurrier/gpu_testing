@@ -9,7 +9,7 @@ std::string VolumeReader::sError = "";
 
 VolumeReader::Ptr VolumeReader::createReader(const std::string& aFilename) {
     std::regex vTifRegex(".*.tif(f)?");  // ...
-    std::ifstream vInput(aFilename.c_str());
+    std::ifstream vInput(aFilename.c_str(), std::fstream::binary);
     if (!vInput.is_open()) {
         sError = "Unable to open file";
         return nullptr;

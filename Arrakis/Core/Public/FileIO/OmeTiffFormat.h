@@ -12,8 +12,15 @@ enum OmeTiffByteOrder : uint16_t
     II = 0x4949   // "II"
 };
 
+enum OmeTiffVersion : uint16_t
+{
+    CLASSIC = 42,
+    BIGTIFF = 43
+};
+
 enum FieldType : uint16_t
 {
+    UNKNOWN = 0,
     BYTE = 1,
     ASCII = 2,
     SHORT = 3,
@@ -25,49 +32,195 @@ enum FieldType : uint16_t
     SLONG = 9,
     SRATIONAL = 10,
     FLOAT = 11,
-    DOUBLE = 12
+    DOUBLE = 12,
+    TIFF_LONG8 = 16,
+    TIFF_SLONG8 = 17,
+    TIFF_IFD8 = 18,
 };
 
 struct OmeTiffHeader
 {
     OmeTiffByteOrder mByteOrder;
-    uint32_t mOffsetOfFirstIFD;
+    OmeTiffVersion mVersion;
+    uint64_t mOffsetOfFirstIFD;
+    uint32_t mOffsetSize = 4;
+};
+
+struct Rational
+{
+    uint32_t mNumerator;
+    uint32_t mDenominator;
+};
+
+struct SRational
+{
+    int32_t mNumerator;
+    int32_t mDenominator;
+};
+
+enum OmeTiffTag : uint16_t
+{
+    PHOTONMETRICINTERPRETATION = 262,
+    COMPRESSION = 259,
+    IMAGELENGTH = 257,
+    IMAGEWIDTH = 256,
+    RESOLUTIONUNIT = 296,
+    XRESOLUTION = 282,
+    YRESOLUTION = 283,
+    ROWSPERSTRIP = 278,
+    STRIPOFFSETS = 273,
+    STRIPBYTECOUNTS = 279,
+    SOFTWARE = 0x0131,
+    DATETIME = 306,
+    BITSPERSAMPLE = 258,
+    COLORMAP = 320,
+    SAMPLESPERPIXEL = 277,
+
+    ARTIST = 315,
+    CELLLENGTH = 265,
+    CELLWIDTH = 264,
+    COPYRIGHT = 33432,
+    EXTRASAMPLES = 338,
+    FILLORDER = 266,
+    FREEBYTECOUNTS = 289,
+    FREEOFFSETS = 288,
+    GRAYRESPONSECURVE = 291,
+    GRAYRESPONSEUNIT = 290  // TODO finish this and conitnue from here (page 33)
 };
 
 struct DirectoryEntry
 {
-    uint16_t mTag;
+    OmeTiffTag mTag;
     FieldType mType;
-    uint32_t mCount;
+    uint64_t mCount;
     union
     {
-        uint32_t mOffset;
-        uint8_t mBytes[4];
-        int8_t mASCII[4];
+        uint64_t mOffset;
+        uint8_t mBytes[8];
+        int8_t mASCII[8];
         uint16_t mShorts[4];
-        uint32_t mLong;
-        int8_t mSBytes[4];
-        uint8_t mUndefined[4];
+        uint32_t mLong[2];
+        int8_t mSBytes[8];
+        uint8_t mUndefined[8];
         uint16_t mSShorts[4];
-        uint32_t mSLong;
-        float mFloat;
+        uint32_t mSLong[2];
+        float mFloat[2];
+        double mDouble[1];
+        Rational mRational[1];
+        SRational mSRational[1];
+        uint64_t mTiffLong[1];
+        int64_t mTiffSLong[1];
+        uint64_t mTiffIFD[1];
     };
+    bool mPointed;
+    bool IsUnsigned() const noexcept;
+    uint64_t ToUnsigned(const OmeTiffHeader& aHeader, std::istream& aIn, size_t aIndex) const;
+    bool IsSigned() const noexcept;
+    uint64_t ToSigned(const OmeTiffHeader& aHeader, std::istream& aIn, size_t aIndex) const;
+    bool IsRational() const noexcept;
+    Rational ToRational(const OmeTiffHeader& aHeader, std::istream& aIn, size_t aIndex) const;
+    bool isSignedRational() const noexcept;
+    SRational ToSignedRational(const OmeTiffHeader& aHeader, std::istream& aIn,
+                               size_t aIndex) const;
+    bool IsChar() const noexcept;
+    char ToChar(const OmeTiffHeader& aHeader, std::istream& aIn, size_t aIndex) const;
+    bool IsString() const noexcept;
+    std::string ToString(const OmeTiffHeader& aHeader, std::istream& aIn, size_t aIndex) const;
+    void MoveToOffset(std::istream& aIn, const size_t aIndex) const;
 };
 
-struct IFD
+enum PhotonmetricInterpretation : uint16_t
 {
-    uint16_t mNum;
+    // Bilevel and grayscale images
+    WHITEISZERO = 0,
+    BLACKISZERO = 1,
+    // Palette-color
+    PALETTECOLOR = 3,
+    // Full rgb
+    RGB = 2
+};
+
+enum Compression : uint16_t
+{
+    NONE = 1,
+    CCITT = 2,
+    PACKBITS = 32773
+};
+
+enum ResolutionUnit : uint16_t
+{
+    NOUNIT = 1,
+    INCH = 2,
+    CENTIMETER = 32773
+};
+
+enum ExtraSamples
+{
+    UNSPECIFIED = 0,
+    ASSOCIATEDALPHA = 1,
+    UNASSOCIATEDALPHA = 2,
+};
+
+class IFD
+{
+  public:
+    uint64_t getNum() const noexcept { return mNum; }
+    uint64_t getNext() const noexcept { return mOffset; }
+
+    static IFD ReadIFD(std::istream& aIn, const OmeTiffHeader& aHeader, uint64_t aOffset);
+
+    PhotonmetricInterpretation GetPhotonmetricInterpretation(std::istream& aIn) const;
+    Compression GetCompression(std::istream& aIn) const;
+    uint64_t GetImageLength(std::istream& aIn) const;
+    uint64_t GetImageWidth(std::istream& aIn) const;
+    ResolutionUnit GetResolutionUnit(std::istream& aIn) const;
+    Rational GetXResolution(std::istream& aIn) const;
+    Rational GetYResolution(std::istream& aIn) const;
+    uint64_t GetRowsPerStrip(std::istream& aIn) const;
+    std::vector<uint64_t> GetStripOffsets(std::istream& aIn) const;
+    std::vector<uint64_t> GetStripByteCounts(std::istream& aIn) const;
+    std::string GetSoftware(std::istream& aIn) const;
+    std::string GetDateTime(std::istream& aIn) const;
+    uint16_t GetBitsPerSample(std::istream& aIn, uint16_t aSampleIndex) const;
+    uint16_t GetSamplesPerPixel(std::istream& aIn) const;
+    std::string GetArtist(std::istream& aIn) const;
+    uint16_t GetCellLength(std::istream& aIn) const;
+    uint16_t GetCellWidth(std::istream& aIn) const;
+    std::string GetCopyright(std::istream& aIn) const;
+    std::vector<ExtraSamples> GetExtraSampleData(std::istream& aIn) const;
+    uint16_t GetFillOrder(std::istream& aIn) const;
+    uint64_t GetFreeByteCountsSize(std::istream& aIn) const;
+    std::vector<uint64_t> GetFreeByteCounts(std::istream& aIn) const;
+    uint64_t GetFreeOffsetsSize(std::istream& aIn) const;
+    std::vector<uint64_t> GetFreeOffsets(std::istream& aIn) const;
+
+    bool HasField(const OmeTiffTag aField) const noexcept;
+
+  private:
+    static constexpr size_t sNotFound = static_cast<size_t>(-1);
+    OmeTiffHeader mHeader;
+    uint64_t mNum;
     std::vector<DirectoryEntry> mEntries;
-    uint32_t mOffset;
+    uint64_t mOffset;
+
+    size_t Find(uint16_t aTag) const noexcept;
+    const DirectoryEntry& FindAndAssert(uint16_t aTag) const;
+
+    std::string GetString(const OmeTiffTag aTag, std::istream& aIn,
+                          const std::string& aDeafult) const;
+
+    //aRequiredCount = 0 means no requirement
+    uint64_t GetUnsigned(const OmeTiffTag aTag, std::istream& aIn, size_t aRequiredCount = 0) const;
+    int64_t GetSigned(const OmeTiffTag aTag, std::istream& aIn, size_t aRequiredCount = 0) const;
 };
 
 // Not neccessary
 // static_assert(sizeof(DirectoryEntry) == 12);
 
-uint32_t ReadInt(std::istream& aIn, const OmeTiffByteOrder aOrder, uint8_t aLength);
+uint64_t ReadInt(std::istream& aIn, const OmeTiffByteOrder aOrder, uint8_t aLength);
+uint64_t ReadOffset(std::istream& aIn, const OmeTiffHeader& aHeader);
 
 OmeTiffHeader ReadHeader(std::istream& aIn);
-IFD ReadIFD(std::istream& aIn, const OmeTiffByteOrder aOrder, uint32_t aOffset);
-DirectoryEntry ReadDirectoryEntry(std::istream& aIn, const OmeTiffByteOrder aOrder);
+DirectoryEntry ReadDirectoryEntry(std::istream& aIn, const OmeTiffHeader& aHeader);
 size_t getDataSize(const FieldType aField);
 }  // namespace OmeTiffFormat

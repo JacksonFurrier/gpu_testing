@@ -138,9 +138,9 @@ void Renderer::StartJobs() {
     // mVolumeData.setVoxelSize(AML::vec3(0.014, 0.06, 0.014));
 
     // mVolumeData.LoadFromFolder("D:/Models/Micro", ".*30552.tif");
-    // mVolumeData.Import("D:/Models/Micro/30552.tif");
+    mVolumeData.Import("D:/Models/Micro/30552.tif");
     // mVolumeData.Import("D:/Models/Micro/102003ARGBcombined.tiff");
-    mVolumeData.Import("D:/Models/Micro/FLIM-ModuloAlongC.ome.tiff");
+    // mVolumeData.Import("D:/Models/Micro/FLIM-ModuloAlongC.ome.tiff");
     mVolumeData.setVoxelSize(AML::vec3(0.014, 0.06, 0.014));
 
     // AML::uvec3 vSize(8, 8, 8);
