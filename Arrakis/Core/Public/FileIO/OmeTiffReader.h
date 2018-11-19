@@ -6,7 +6,9 @@
  * + Reading on OmeVector, where the data is not pointed to
  * + Are all fields working?
  * + Are unkwown fields skipped properly?
+ * + Are undefined fields skipped properly?
  * 
+ * TODO add better error handling
  */
 
 #include "VolumeReader.h"

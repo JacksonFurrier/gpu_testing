@@ -5,7 +5,10 @@
 #include <iostream>
 #include <vector>
 
+#include "Core/Public/FileIO/OmeBitStream.h"
+#include "Core/Public/FileIO/OmeBitStreamConnecter.h"
 #include "Core/Public/FileIO/OmeByteVector.h"
+#include "Core/Public/FileIO/OmeComponentStream.h"
 
 namespace OmeTiffFormat
 {
@@ -279,6 +282,8 @@ class IFD
     OmeUint64Vec GetStripOffsets(std::istream& aIn) const;
     OmeUint64Vec GetStripByteCounts(std::istream& aIn) const;
 
+    OmeComponentStream GetComponentStream(std::istream& aIn) const;
+
     bool HasField(const OmeTiffTag aField) const noexcept;
 
   private:
@@ -321,6 +326,14 @@ class IFD
             return VecType(aIn, vEntry.mOwnOffset, sCacheSize, getDataSize(vEntry.mType),
                            vEntry.mCount, mHeader.mOffsetOfFirstIFD == MM);
     }
+
+    UniquePtr<OmeBitStream> GetComponentStreamChunky(std::istream& aIn) const;
+    UniquePtr<OmeBitStream> GetComponentStreamChunky(std::istream& aIn, uint64_t aStripIndex) const;
+
+    UniquePtr<OmeBitStream> GetComponentStreamPlanar(std::istream& aIn,
+                                                     uint64_t aComponentIndex) const;
+    UniquePtr<OmeBitStream> GetComponentStreamPlanar(std::istream& aIn, uint64_t aComponentIndex,
+                                                     uint64_t aStripIndex) const;
 };
 
 // Not neccessary

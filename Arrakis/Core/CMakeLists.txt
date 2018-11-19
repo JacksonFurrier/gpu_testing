@@ -3,7 +3,10 @@ add_library(Core
     Private/FileIO/VolumeReader.cxx
     Private/Scene/Mesh.cxx
     Private/Timer.cxx
+    Private/FileIO/OmeBitStream.cxx
+    Private/FileIO/OmeBitStreamConnecter.cxx
     Private/FileIO/OmeByteVector.cxx
+    Private/FileIO/OmeComponentStream.cxx
     Private/FileIO/OmeTiffFormat.cxx
     Public/AML/aml.hpp
     Public/AML/mat/mat.hpp
@@ -28,7 +31,10 @@ add_library(Core
     Public/Scene/Mesh.h
     Public/LibraryUtil.h
     Public/PlatformUtil.h
+    Public/FileIO/OmeBitStream.h
+    Public/FileIO/OmeBitStreamConnecter.h
     Public/FileIO/OmeByteVector.h
+    Public/FileIO/OmeComponentStream.h
     Public/FileIO/OmeTiffFormat.h
 	)
 

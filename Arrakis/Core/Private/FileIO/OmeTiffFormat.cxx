@@ -80,6 +80,7 @@ size_t getDataSize(const FieldType aField) {
         default:
             assert(false);
     }
+    return 0;
 }
 
 uint64_t ReadOffset(std::istream& aIn, const OmeTiffHeader& aHeader) {
@@ -178,6 +179,9 @@ DirectoryEntry ReadDirectoryEntry(std::istream& aIn, const OmeTiffHeader& aHeade
                     break;
                 case TIFF_IFD8:
                     vRet.mTiffIFD[i] = ReadInt(aIn, aHeader.mByteOrder, vSize);
+                    break;
+                case UNKNOWN:
+                    vRet.mBytes[i] = static_cast<uint8_t>(ReadInt(aIn, aHeader.mByteOrder, vSize));
                     break;
             }
         }
@@ -561,6 +565,7 @@ uint64_t DirectoryEntry::ToUnsigned(const OmeTiffHeader& aHeader, std::istream& 
         default:
             assert(false);
     }
+    return 0;
 }
 
 bool DirectoryEntry::IsSigned() const noexcept {
@@ -590,6 +595,7 @@ uint64_t DirectoryEntry::ToSigned(const OmeTiffHeader& aHeader, std::istream& aI
         default:
             assert(false);
     }
+    return 0;
 }
 
 bool DirectoryEntry::IsRational() const noexcept {
@@ -664,5 +670,26 @@ std::string DirectoryEntry::ToString(const OmeTiffHeader& aHeader, std::istream&
         vRet += cc;
     return vRet;
 }
+
+OmeComponentStream IFD::GetComponentStream(std::istream& aIn) const {
+    PlanarConfiguration vPlanarConfig = GetPlanarConfiguration(aIn);
+    auto vCompontentSizes = GetBitsPerSample(aIn);
+    switch (vPlanarConfig) {
+        case CHUNKY:
+            return OmeComponentStream(vCompontentSizes, sCacheSize, GetComponentStreamChunky(aIn));
+        case PLANAR:
+            std::vector<UniquePtr<OmeBitStream>> vStreams;
+            const auto vCount = GetSamplesPerPixel(aIn);
+            for (uint32_t i = 0; i < vCount; ++i) {
+                vStreams.push_back(GetComponentStreamPlanar(aIn, i));
+            }
+            return OmeComponentStream(vCompontentSizes, sCacheSize, std::move(vStreams));
+    }
+}
+
+// UniquePtr<OmeBitStream> IFD::GetComponentStreamChunky(std::istream& aIn) const {
+//     //TODO
+//     return nullptr;
+// }
 
 }  // namespace OmeTiffFormat
