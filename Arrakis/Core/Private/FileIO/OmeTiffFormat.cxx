@@ -1,6 +1,7 @@
 #include "Core/Public/FileIO/OmeTiffFormat.h"
 
 #include <cassert>
+#include <limits>
 
 namespace OmeTiffFormat
 {
@@ -261,7 +262,15 @@ Rational IFD::GetYResolution(std::istream& aIn) const {
 }
 
 uint64_t IFD::GetRowsPerStrip(std::istream& aIn) const {
+    if (!HasField(ROWSPERSTRIP))
+        return std::numeric_limits<uint32_t>::max();
     return GetUnsigned(ROWSPERSTRIP, aIn, 1);
+}
+
+uint64_t IFD::GetStripsPerImage(std::istream& aIn) const {
+    const auto vImageLength = GetImageLength(aIn);
+    const auto vRowsPerStrip = GetRowsPerStrip(aIn);
+    return (vImageLength + vRowsPerStrip - 1) / vRowsPerStrip;
 }
 
 std::vector<uint64_t> IFD::GetStripOffsets(std::istream& aIn) const {
@@ -314,11 +323,47 @@ std::string IFD::GetCopyright(std::istream& aIn) const {
     return GetString(COPYRIGHT, aIn, "");
 }
 
-uint16_t IFD::GetBitsPerSample(std::istream& aIn, uint16_t aSampleIndex) const {
-    return GetUnsigned(BITSPERSAMPLE, aIn, GetSamplesPerPixel(aIn));
+std::string IFD::GetComputer(std::istream& aIn) const {
+    return GetString(HOSTCOMPUTER, aIn, "");
+}
+
+std::string IFD::GetImageDescription(std::istream& aIn) const {
+    return GetString(IMAGEDESCRIPTION, aIn, "");
+}
+
+std::string IFD::GetMake(std::istream& aIn) const {
+    return GetString(MAKE, aIn, "");
+}
+
+std::string IFD::GetModel(std::istream& aIn) const {
+    return GetString(MODEL, aIn, "");
+}
+
+std::vector<uint64_t> IFD::GetBitsPerSample(std::istream& aIn) const {
+    const auto vRet = GetUnsigneds(BITSPERSAMPLE, aIn);
+    assert(vRet.size() == GetSamplesPerPixel(aIn));
+    return vRet;
+}
+
+uint64_t IFD::GetNewSubfileType(std::istream& aIn) const {
+    if (!HasField(NEWSUBFFILETYPE))
+        return 0;
+    return GetUnsigned(NEWSUBFFILETYPE, aIn, 1);
+}
+
+SubfileType IFD::GetSubfileType(std::istream& aIn) const {
+    return ReadIntoEnum<SubfileType, uint16_t>(SUBFILETYPE, aIn);
+}
+
+Thresholding IFD::GetThresholding(std::istream& aIn) const {
+    if (!HasField(THRESHOLDING))
+        return NO_DITHERING_OR_HALFTONING;
+    return ReadIntoEnum<Thresholding, uint16_t>(THRESHOLDING, aIn);
 }
 
 uint16_t IFD::GetSamplesPerPixel(std::istream& aIn) const {
+    if (!HasField(SAMPLESPERPIXEL))
+        return 1;
     return GetUnsigned(SAMPLESPERPIXEL, aIn, 1);
 }
 
@@ -343,13 +388,65 @@ uint64_t IFD::GetFreeByteCountsSize(std::istream& aIn) const {
         return mEntries[Find(FREEBYTECOUNTS)].mCount;
 }
 
+std::vector<uint64_t> IFD::GetMaxSampleValue(std::istream& aIn) const {
+    if (HasField(MAXSAMPLEVALUE)) {
+        std::vector<uint64_t> vRet(GetSamplesPerPixel(aIn));
+        const auto vBitsPerSample = GetBitsPerSample(aIn);
+        for (uint32_t i = 0; i < vRet.size(); ++i) {
+            vRet[i] = (1u << vBitsPerSample[i]) - 1;
+        }
+        return vRet;
+    }
+    else {
+        auto vRet = GetUnsigneds(MAXSAMPLEVALUE, aIn);
+        assert(vRet.size() == GetSamplesPerPixel(aIn));
+        return vRet;
+    }
+}
+
+std::vector<uint64_t> IFD::GetMinSampleValue(std::istream& aIn) const {
+    if (HasField(MINSAMPLEVALUE)) {
+        return std::vector<uint64_t>(GetSamplesPerPixel(aIn), 0);
+    }
+    else {
+        auto vRet = GetUnsigneds(MINSAMPLEVALUE, aIn);
+        assert(vRet.size() == GetSamplesPerPixel(aIn));
+        return vRet;
+    }
+}
+
 std::vector<uint64_t> IFD::GetFreeByteCounts(std::istream& aIn) const {
+    // TODO implement cacher
     std::vector<uint64_t> vRet;
     if (!HasField(FREEBYTECOUNTS))
         return vRet;
     const DirectoryEntry& vEntry = mEntries[Find(FREEBYTECOUNTS)];
     for (uint32_t i = 0; i < vEntry.mCount; ++i) {
         vRet[i] = vEntry.ToUnsigned(mHeader, aIn, i);
+    }
+    return vRet;
+}
+
+std::vector<uint64_t> IFD::GetUnsigneds(const OmeTiffTag aTag, std::istream& aIn) const {
+    std::vector<uint64_t> vRet;
+    if (!HasField(aTag))
+        return vRet;
+    const DirectoryEntry& vEntry = mEntries[Find(aTag)];
+    vRet.resize(vEntry.mCount);
+    for (uint32_t i = 0; i < vEntry.mCount; ++i) {
+        vRet[i] = vEntry.ToUnsigned(mHeader, aIn, i);
+    }
+    return vRet;
+}
+
+std::vector<int64_t> IFD::GetSigneds(const OmeTiffTag aTag, std::istream& aIn) const {
+    std::vector<int64_t> vRet;
+    if (!HasField(aTag))
+        return vRet;
+    const DirectoryEntry& vEntry = mEntries[Find(aTag)];
+    vRet.resize(vEntry.mCount);
+    for (uint32_t i = 0; i < vEntry.mCount; ++i) {
+        vRet[i] = vEntry.ToSigned(mHeader, aIn, i);
     }
     return vRet;
 }
@@ -384,6 +481,30 @@ std::vector<ExtraSamples> IFD::GetExtraSampleData(std::istream& aIn) const {
           static_cast<uint16_t>(vEntry.ToUnsigned(mHeader, aIn, i));
     }
     return vRet;
+}
+
+GrayResponseUnit IFD::GetGrayResponseUnit(std::istream& aIn) const {
+    if (!HasField(GRAYRESPONSEUNIT))
+        return HUNDREDTH;
+    const DirectoryEntry& vEntry = FindAndAssert(GRAYRESPONSEUNIT);
+    assert(vEntry.IsUnsigned());
+    uint16_t vValue = vEntry.ToUnsigned(mHeader, aIn, 1);
+    GrayResponseUnit vRet;
+    assert(vValue >= 1 && vValue <= 5);
+    reinterpret_cast<uint16_t&>(vRet) = vValue;
+    return vRet;
+}
+
+Orientation IFD::GetOrientation(std::istream& aIn) const {
+    if (!HasField(ORIENTATION))
+        return TOP_LEFT;
+    return ReadIntoEnum<Orientation, uint16_t>(ORIENTATION, aIn);
+}
+
+PlanarConfiguration IFD::GetPlanarConfiguration(std::istream& aIn) const {
+    if (!HasField(PLANARCONFIGURATION))
+        return CHUNKY;
+    return ReadIntoEnum<PlanarConfiguration, uint16_t>(PLANARCONFIGURATION, aIn);
 }
 
 uint64_t IFD::GetUnsigned(const OmeTiffTag aTag, std::istream& aIn, size_t aRequiredCount) const {

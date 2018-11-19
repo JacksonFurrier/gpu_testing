@@ -24,11 +24,9 @@ OmeTiffReader::OmeTiffReader(std::ifstream&& aInput) : mInput(std::move(aInput))
         const auto vDateTime = vIFD.GetDateTime(mInput);
         uint16_t vSamplePerPixel =
           vIFD.HasField(SAMPLESPERPIXEL) ? vIFD.GetSamplesPerPixel(mInput) : 0;
-        std::vector<uint16_t> vBitsPerSample(vSamplePerPixel);
-        for (uint32_t i = 0; i < vSamplePerPixel; ++i) {
-            vBitsPerSample[i] = vIFD.GetBitsPerSample(mInput, i);
-        }
+        std::vector<uint64_t> vBitsPerSample = vIFD.GetBitsPerSample(mInput);
         const auto vExtraSamples = vIFD.GetExtraSampleData(mInput);
+        const std::string vDescription = vIFD.GetImageDescription(mInput);
         vOffset = vIFD.getNext();
     }
 }

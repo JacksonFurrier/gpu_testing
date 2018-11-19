@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <cstdint>
 #include <iostream>
 #include <vector>
@@ -70,7 +71,7 @@ enum OmeTiffTag : uint16_t
     ROWSPERSTRIP = 278,
     STRIPOFFSETS = 273,
     STRIPBYTECOUNTS = 279,
-    SOFTWARE = 0x0131,
+    SOFTWARE = 305,
     DATETIME = 306,
     BITSPERSAMPLE = 258,
     COLORMAP = 320,
@@ -85,7 +86,18 @@ enum OmeTiffTag : uint16_t
     FREEBYTECOUNTS = 289,
     FREEOFFSETS = 288,
     GRAYRESPONSECURVE = 291,
-    GRAYRESPONSEUNIT = 290  // TODO finish this and conitnue from here (page 33)
+    GRAYRESPONSEUNIT = 290,
+    HOSTCOMPUTER = 316,
+    IMAGEDESCRIPTION = 270,
+    MAKE = 271,
+    MAXSAMPLEVALUE = 281,
+    MINSAMPLEVALUE = 280,
+    MODEL = 272,
+    NEWSUBFFILETYPE = 254,
+    ORIENTATION = 274,
+    PLANARCONFIGURATION = 284,
+    SUBFILETYPE = 255,
+    THRESHOLDING = 263
 };
 
 struct DirectoryEntry
@@ -137,7 +149,8 @@ enum PhotonmetricInterpretation : uint16_t
     // Palette-color
     PALETTECOLOR = 3,
     // Full rgb
-    RGB = 2
+    RGB = 2,
+    TRANSPARENCYMASK = 4
 };
 
 enum Compression : uint16_t
@@ -154,11 +167,61 @@ enum ResolutionUnit : uint16_t
     CENTIMETER = 32773
 };
 
-enum ExtraSamples
+enum ExtraSamples : uint16_t
 {
     UNSPECIFIED = 0,
     ASSOCIATEDALPHA = 1,
     UNASSOCIATEDALPHA = 2,
+};
+
+enum GrayResponseUnit : uint16_t
+{
+    TENTH = 1,
+    HUNDREDTH = 2,
+    THOUSANDTH = 3,
+    TEN_THOUSANDTH = 4,
+    HUNDREDTH_THOUSANDTH = 5
+};
+
+// bit = 1 -> true
+enum NewSubfileTypeBit : uint64_t
+{
+    REDUCED_RESOLUTION_BIT = 1 << 0,
+    SINGLE_PAGE_BIT = 1 << 1,
+    TRANSPARENCY_BIT = 1 << 2
+};
+
+enum SubfileType : uint16_t
+{
+    FULL_RESOLUTION = 1,
+    REDUCED_RESOLUTION = 2,
+    SINGLE_PAGE = 3,
+};
+
+enum Orientation : uint16_t
+{
+    // [0th row represents]_[0th coloumn represents]
+    TOP_LEFT = 1,
+    TOP_RIGHT = 2,
+    BOTTOM_RIGHT = 3,
+    BOTTOM_LEFT = 4,
+    LEFT_TOP = 5,
+    RIGHT_TOP = 6,
+    RIGHT_BOTTOM = 7,
+    LEFT_BOTTOM = 8,
+};
+
+enum PlanarConfiguration : uint16_t
+{
+    CHUNKY = 1,
+    PLANAR = 2
+};
+
+enum Thresholding : uint16_t
+{
+    NO_DITHERING_OR_HALFTONING = 1,
+    DITHERING_OR_HALFTONING = 2,
+    RANDOMIZED = 3
 };
 
 class IFD
@@ -181,7 +244,7 @@ class IFD
     std::vector<uint64_t> GetStripByteCounts(std::istream& aIn) const;
     std::string GetSoftware(std::istream& aIn) const;
     std::string GetDateTime(std::istream& aIn) const;
-    uint16_t GetBitsPerSample(std::istream& aIn, uint16_t aSampleIndex) const;
+    std::vector<uint64_t> GetBitsPerSample(std::istream& aIn) const;
     uint16_t GetSamplesPerPixel(std::istream& aIn) const;
     std::string GetArtist(std::istream& aIn) const;
     uint16_t GetCellLength(std::istream& aIn) const;
@@ -193,6 +256,19 @@ class IFD
     std::vector<uint64_t> GetFreeByteCounts(std::istream& aIn) const;
     uint64_t GetFreeOffsetsSize(std::istream& aIn) const;
     std::vector<uint64_t> GetFreeOffsets(std::istream& aIn) const;
+    GrayResponseUnit GetGrayResponseUnit(std::istream& aIn) const;
+    std::string GetComputer(std::istream& aIn) const;
+    std::string GetImageDescription(std::istream& aIn) const;
+    std::string GetMake(std::istream& aIn) const;
+    std::vector<uint64_t> GetMaxSampleValue(std::istream& aIn) const;
+    std::vector<uint64_t> GetMinSampleValue(std::istream& aIn) const;
+    std::string GetModel(std::istream& aIn) const;
+    uint64_t GetNewSubfileType(std::istream& aIn) const;
+    Orientation GetOrientation(std::istream& aIn) const;
+    PlanarConfiguration GetPlanarConfiguration(std::istream& aIn) const;
+    uint64_t GetStripsPerImage(std::istream& aIn) const;
+    SubfileType GetSubfileType(std::istream& aIn) const;
+    Thresholding GetThresholding(std::istream& aIn) const;
 
     bool HasField(const OmeTiffTag aField) const noexcept;
 
@@ -212,6 +288,19 @@ class IFD
     //aRequiredCount = 0 means no requirement
     uint64_t GetUnsigned(const OmeTiffTag aTag, std::istream& aIn, size_t aRequiredCount = 0) const;
     int64_t GetSigned(const OmeTiffTag aTag, std::istream& aIn, size_t aRequiredCount = 0) const;
+    std::vector<uint64_t> GetUnsigneds(const OmeTiffTag aTag, std::istream& aIn) const;
+    std::vector<int64_t> GetSigneds(const OmeTiffTag aTag, std::istream& aIn) const;
+
+    template <typename Enum, typename BaseType>
+    Enum ReadIntoEnum(const OmeTiffTag aTag, std::istream& aIn) const {
+        const DirectoryEntry& vEntry = FindAndAssert(aTag);
+        assert(vEntry.IsUnsigned());
+        const BaseType vValue = vEntry.ToUnsigned(mHeader, aIn, 1);
+        Enum vRet;
+        // assert(vValue >= 1 && vValue <= 5);
+        reinterpret_cast<BaseType&>(vRet) = vValue;
+        return vRet;
+    }
 };
 
 // Not neccessary
