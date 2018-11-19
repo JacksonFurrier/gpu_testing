@@ -1,5 +1,14 @@
 #pragma once
 
+/*
+ * TODO test the following
+ * + Endianness
+ * + Reading on OmeVector, where the data is not pointed to
+ * + Are all fields working?
+ * + Are unkwown fields skipped properly?
+ * 
+ */
+
 #include "VolumeReader.h"
 
 #include <fstream>

@@ -5,6 +5,8 @@
 #include <iostream>
 #include <vector>
 
+#include "Core/Public/FileIO/OmeByteVector.h"
+
 namespace OmeTiffFormat
 {
 enum OmeTiffByteOrder : uint16_t
@@ -124,6 +126,7 @@ struct DirectoryEntry
         int64_t mTiffSLong[1];
         uint64_t mTiffIFD[1];
     };
+    uint64_t mOwnOffset;
     bool mPointed;
     bool IsUnsigned() const noexcept;
     uint64_t ToUnsigned(const OmeTiffHeader& aHeader, std::istream& aIn, size_t aIndex) const;
@@ -224,9 +227,12 @@ enum Thresholding : uint16_t
     RANDOMIZED = 3
 };
 
+size_t getDataSize(const FieldType aField);
+
 class IFD
 {
   public:
+    static constexpr size_t sCacheSize = 64 << 10;  //64kb
     uint64_t getNum() const noexcept { return mNum; }
     uint64_t getNext() const noexcept { return mOffset; }
 
@@ -240,8 +246,8 @@ class IFD
     Rational GetXResolution(std::istream& aIn) const;
     Rational GetYResolution(std::istream& aIn) const;
     uint64_t GetRowsPerStrip(std::istream& aIn) const;
-    std::vector<uint64_t> GetStripOffsets(std::istream& aIn) const;
-    std::vector<uint64_t> GetStripByteCounts(std::istream& aIn) const;
+    // std::vector<uint64_t> GetStripOffsets(std::istream& aIn) const;
+    // std::vector<uint64_t> GetStripByteCounts(std::istream& aIn) const;
     std::string GetSoftware(std::istream& aIn) const;
     std::string GetDateTime(std::istream& aIn) const;
     std::vector<uint64_t> GetBitsPerSample(std::istream& aIn) const;
@@ -269,6 +275,9 @@ class IFD
     uint64_t GetStripsPerImage(std::istream& aIn) const;
     SubfileType GetSubfileType(std::istream& aIn) const;
     Thresholding GetThresholding(std::istream& aIn) const;
+
+    OmeUint64Vec GetStripOffsets(std::istream& aIn) const;
+    OmeUint64Vec GetStripByteCounts(std::istream& aIn) const;
 
     bool HasField(const OmeTiffTag aField) const noexcept;
 
@@ -301,6 +310,17 @@ class IFD
         reinterpret_cast<BaseType&>(vRet) = vValue;
         return vRet;
     }
+
+    template <typename VecType>
+    VecType GetOmeVector(const OmeTiffTag aTag, std::istream& aIn) const {
+        const DirectoryEntry& vEntry = FindAndAssert(aTag);
+        if (vEntry.mPointed)
+            return VecType(aIn, vEntry.mOffset, sCacheSize, getDataSize(vEntry.mType),
+                           vEntry.mCount, mHeader.mOffsetOfFirstIFD == MM);
+        else
+            return VecType(aIn, vEntry.mOwnOffset, sCacheSize, getDataSize(vEntry.mType),
+                           vEntry.mCount, mHeader.mOffsetOfFirstIFD == MM);
+    }
 };
 
 // Not neccessary
@@ -311,5 +331,4 @@ uint64_t ReadOffset(std::istream& aIn, const OmeTiffHeader& aHeader);
 
 OmeTiffHeader ReadHeader(std::istream& aIn);
 DirectoryEntry ReadDirectoryEntry(std::istream& aIn, const OmeTiffHeader& aHeader);
-size_t getDataSize(const FieldType aField);
 }  // namespace OmeTiffFormat

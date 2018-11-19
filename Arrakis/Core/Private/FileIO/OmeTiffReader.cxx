@@ -18,8 +18,8 @@ OmeTiffReader::OmeTiffReader(std::ifstream&& aInput) : mInput(std::move(aInput))
         Rational vXRes = vIFD.GetXResolution(mInput);
         Rational vYRes = vIFD.GetYResolution(mInput);
         uint64_t vRowsPerStrip = vIFD.GetRowsPerStrip(mInput);
-        const auto vStripOffsets = vIFD.GetStripOffsets(mInput);
-        const auto vStripByteCounts = vIFD.GetStripByteCounts(mInput);
+        auto vStripOffsets = vIFD.GetStripOffsets(mInput);
+        auto vStripByteCounts = vIFD.GetStripByteCounts(mInput);
         const auto vSoftware = vIFD.GetSoftware(mInput);
         const auto vDateTime = vIFD.GetDateTime(mInput);
         uint16_t vSamplePerPixel =
@@ -27,6 +27,14 @@ OmeTiffReader::OmeTiffReader(std::ifstream&& aInput) : mInput(std::move(aInput))
         std::vector<uint64_t> vBitsPerSample = vIFD.GetBitsPerSample(mInput);
         const auto vExtraSamples = vIFD.GetExtraSampleData(mInput);
         const std::string vDescription = vIFD.GetImageDescription(mInput);
+        std::vector<uint64_t> vStripOffsets2;
+        for (uint32_t i = 0; i < vStripOffsets.size(); ++i) {
+            vStripOffsets2.push_back(vStripOffsets[i]);
+        }
+        std::vector<uint64_t> vStripByteCounts2;
+        for (uint32_t i = 0; i < vStripByteCounts.size(); ++i) {
+            vStripByteCounts2.push_back(vStripByteCounts[i]);
+        }
         vOffset = vIFD.getNext();
     }
 }

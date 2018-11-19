@@ -88,6 +88,7 @@ uint64_t ReadOffset(std::istream& aIn, const OmeTiffHeader& aHeader) {
 
 DirectoryEntry ReadDirectoryEntry(std::istream& aIn, const OmeTiffHeader& aHeader) {
     DirectoryEntry vRet;
+    vRet.mOwnOffset = aIn.tellg();
     reinterpret_cast<uint16_t&>(vRet.mTag) =
       static_cast<uint16_t>(ReadInt(aIn, aHeader.mByteOrder, 2));
     uint16_t vType = static_cast<uint16_t>(ReadInt(aIn, aHeader.mByteOrder, 2));
@@ -273,28 +274,12 @@ uint64_t IFD::GetStripsPerImage(std::istream& aIn) const {
     return (vImageLength + vRowsPerStrip - 1) / vRowsPerStrip;
 }
 
-std::vector<uint64_t> IFD::GetStripOffsets(std::istream& aIn) const {
-    const DirectoryEntry& vEntry = FindAndAssert(STRIPOFFSETS);
-    assert(vEntry.IsUnsigned());
-    assert(vEntry.mCount > 0);
-    std::vector<uint64_t> vRet(vEntry.mCount);
-    for (uint32_t i = 0; i < vRet.size(); ++i) {
-        //TODO do not set use seekg for every item
-        vRet[i] = vEntry.ToUnsigned(mHeader, aIn, i);
-    }
-    return vRet;
+OmeUint64Vec IFD::GetStripOffsets(std::istream& aIn) const {
+    return GetOmeVector<OmeUint64Vec>(STRIPOFFSETS, aIn);
 }
 
-std::vector<uint64_t> IFD::GetStripByteCounts(std::istream& aIn) const {
-    const DirectoryEntry& vEntry = FindAndAssert(STRIPBYTECOUNTS);
-    assert(vEntry.IsUnsigned());
-    assert(vEntry.mCount > 0);
-    std::vector<uint64_t> vRet(vEntry.mCount);
-    for (uint32_t i = 0; i < vRet.size(); ++i) {
-        //TODO do not set use seekg for every item
-        vRet[i] = vEntry.ToUnsigned(mHeader, aIn, i);
-    }
-    return vRet;
+OmeUint64Vec IFD::GetStripByteCounts(std::istream& aIn) const {
+    return GetOmeVector<OmeUint64Vec>(STRIPBYTECOUNTS, aIn);
 }
 
 std::string IFD::GetString(const OmeTiffTag aTag, std::istream& aIn,
