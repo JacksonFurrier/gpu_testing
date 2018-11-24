@@ -12,6 +12,7 @@ OmeTiffReader::OmeTiffReader(std::ifstream&& aInput) : mInput(std::move(aInput))
 
         PhotonmetricInterpretation vPI = vIFD.GetPhotonmetricInterpretation(mInput);
         Compression vComp = vIFD.GetCompression(mInput);
+        assert(vComp == NONE);
         uint64_t vILength = vIFD.GetImageLength(mInput);
         uint64_t vImageWidth = vIFD.GetImageWidth(mInput);
         ResolutionUnit vResUnit = vIFD.GetResolutionUnit(mInput);
@@ -34,6 +35,11 @@ OmeTiffReader::OmeTiffReader(std::ifstream&& aInput) : mInput(std::move(aInput))
         std::vector<uint64_t> vStripByteCounts2;
         for (uint32_t i = 0; i < vStripByteCounts.size(); ++i) {
             vStripByteCounts2.push_back(vStripByteCounts[i]);
+        }
+        auto vComponents = vIFD.GetComponentStream<uint32_t>(mInput);
+        uint32_t vNum = 0;
+        while (vComponents.Next()) {
+            vNum++;
         }
         vOffset = vIFD.getNext();
     }

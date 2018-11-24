@@ -7,6 +7,8 @@
  * + Are all fields working?
  * + Are unkwown fields skipped properly?
  * + Are undefined fields skipped properly?
+ * + Planar configuration
+ * + Non-whole byte data
  * 
  * TODO add better error handling
  */

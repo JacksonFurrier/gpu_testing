@@ -9,6 +9,7 @@
 #include "Core/Public/FileIO/OmeBitStreamConnecter.h"
 #include "Core/Public/FileIO/OmeByteVector.h"
 #include "Core/Public/FileIO/OmeComponentStream.h"
+#include "Core/Public/FileIO/OmeStream.h"
 
 namespace OmeTiffFormat
 {
@@ -282,7 +283,25 @@ class IFD
     OmeUint64Vec GetStripOffsets(std::istream& aIn) const;
     OmeUint64Vec GetStripByteCounts(std::istream& aIn) const;
 
-    OmeComponentStream GetComponentStream(std::istream& aIn) const;
+    // Type is not restricted here to integers
+    // This allows later implementation for types like floats using tempalte specialization
+    template <typename Type>
+    OmeComponentStream<Type> GetComponentStream(std::istream& aIn) const {
+        PlanarConfiguration vPlanarConfig = GetPlanarConfiguration(aIn);
+        auto vCompontentSizes = GetBitsPerSample(aIn);
+        switch (vPlanarConfig) {
+            case CHUNKY:
+                return OmeComponentStream<Type>(vCompontentSizes, GetComponentStreamChunky(aIn),
+                                                GetImageWidth(aIn), mHeader.mByteOrder == MM);
+            case PLANAR:
+                std::vector<UniquePtr<OmeStream<uint8_t>>> vStream(vCompontentSizes.size());
+                for (uint32_t i = 0; i < vCompontentSizes.size(); ++i) {
+                    vStream[i] = GetComponentStreamPlanar(aIn, i);
+                }
+                return OmeComponentStream<Type>(vCompontentSizes, std::move(vStream),
+                                                GetImageWidth(aIn), mHeader.mByteOrder == MM);
+        }
+    }
 
     bool HasField(const OmeTiffTag aField) const noexcept;
 
@@ -327,13 +346,18 @@ class IFD
                            vEntry.mCount, mHeader.mOffsetOfFirstIFD == MM);
     }
 
-    UniquePtr<OmeBitStream> GetComponentStreamChunky(std::istream& aIn) const;
-    UniquePtr<OmeBitStream> GetComponentStreamChunky(std::istream& aIn, uint64_t aStripIndex) const;
+    UniquePtr<OmeStream<uint8_t>> GetComponentStreamChunky(std::istream& aIn) const;
+    UniquePtr<OmeStream<uint8_t>> GetComponentStreamChunky(std::istream& aIn, uint64_t aStripIndex,
+                                                           OmeUint64Vec& aOffsets,
+                                                           OmeUint64Vec& aCounts) const;
 
-    UniquePtr<OmeBitStream> GetComponentStreamPlanar(std::istream& aIn,
-                                                     uint64_t aComponentIndex) const;
-    UniquePtr<OmeBitStream> GetComponentStreamPlanar(std::istream& aIn, uint64_t aComponentIndex,
-                                                     uint64_t aStripIndex) const;
+    UniquePtr<OmeStream<uint8_t>> GetComponentStreamPlanar(std::istream& aIn,
+                                                           uint64_t aComponentIndex) const;
+    UniquePtr<OmeStream<uint8_t>> GetComponentStreamPlanar(std::istream& aIn,
+                                                           uint64_t aComponentIndex,
+                                                           uint64_t aStripIndex,
+                                                           OmeUint64Vec& aOffsets,
+                                                           OmeUint64Vec& aCounts) const;
 };
 
 // Not neccessary

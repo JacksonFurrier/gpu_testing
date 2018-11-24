@@ -671,25 +671,45 @@ std::string DirectoryEntry::ToString(const OmeTiffHeader& aHeader, std::istream&
     return vRet;
 }
 
-OmeComponentStream IFD::GetComponentStream(std::istream& aIn) const {
-    PlanarConfiguration vPlanarConfig = GetPlanarConfiguration(aIn);
-    auto vCompontentSizes = GetBitsPerSample(aIn);
-    switch (vPlanarConfig) {
-        case CHUNKY:
-            return OmeComponentStream(vCompontentSizes, sCacheSize, GetComponentStreamChunky(aIn));
-        case PLANAR:
-            std::vector<UniquePtr<OmeBitStream>> vStreams;
-            const auto vCount = GetSamplesPerPixel(aIn);
-            for (uint32_t i = 0; i < vCount; ++i) {
-                vStreams.push_back(GetComponentStreamPlanar(aIn, i));
-            }
-            return OmeComponentStream(vCompontentSizes, sCacheSize, std::move(vStreams));
-    }
+UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamChunky(std::istream& aIn) const {
+    const auto vStrips = GetStripsPerImage(aIn);
+    auto nextStrip = [&, vStrips, mOffsets = GetStripOffsets(aIn), mSizes = GetStripByteCounts(aIn),
+                      i = 0]() mutable -> UniquePtr<OmeStream<uint8_t>> {
+        if (i >= vStrips)
+            return nullptr;
+        return GetComponentStreamChunky(aIn, i++, mOffsets, mSizes);
+    };
+    return makeUnique<OmeBitStreamConnecter<decltype(nextStrip)>>(std::move(nextStrip));
 }
 
-// UniquePtr<OmeBitStream> IFD::GetComponentStreamChunky(std::istream& aIn) const {
-//     //TODO
-//     return nullptr;
-// }
+UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamChunky(std::istream& aIn, uint64_t aStripIndex,
+                                                            OmeUint64Vec& aOffsets,
+                                                            OmeUint64Vec& aCounts) const {
+    //TODO this vector could be stored in the lambda and reused
+    return makeUnique<OmeBitStream>(
+      OmeByteVector(aIn, aOffsets[aStripIndex], sCacheSize, aCounts[aStripIndex]));
+}
+
+UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamPlanar(std::istream& aIn,
+                                                            uint64_t aComponentIndex) const {
+    const auto vStrips = GetStripsPerImage(aIn);
+    auto nextStrip = [&, vStrips, aComponentIndex, mOffsets = GetStripOffsets(aIn), i = 0,
+                      mSizes = GetStripByteCounts(aIn)]() mutable -> UniquePtr<OmeStream<uint8_t>> {
+        if (i >= vStrips)
+            return nullptr;
+        return GetComponentStreamPlanar(aIn, aComponentIndex, i++, mOffsets, mSizes);
+    };
+    return makeUnique<OmeBitStreamConnecter<decltype(nextStrip)>>(std::move(nextStrip));
+}
+
+UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamPlanar(std::istream& aIn,
+                                                            uint64_t aComponentIndex,
+                                                            uint64_t aStripIndex,
+                                                            OmeUint64Vec& aOffsets,
+                                                            OmeUint64Vec& aCounts) const {
+    return makeUnique<OmeBitStream>(
+      OmeByteVector(aIn, aOffsets[aStripIndex + aComponentIndex * aOffsets.size()], sCacheSize,
+                    aCounts[aStripIndex + aComponentIndex * aOffsets.size()]));
+}
 
 }  // namespace OmeTiffFormat

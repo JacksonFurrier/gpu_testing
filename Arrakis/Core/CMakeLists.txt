@@ -4,9 +4,7 @@ add_library(Core
     Private/Scene/Mesh.cxx
     Private/Timer.cxx
     Private/FileIO/OmeBitStream.cxx
-    Private/FileIO/OmeBitStreamConnecter.cxx
     Private/FileIO/OmeByteVector.cxx
-    Private/FileIO/OmeComponentStream.cxx
     Private/FileIO/OmeTiffFormat.cxx
     Public/AML/aml.hpp
     Public/AML/mat/mat.hpp
