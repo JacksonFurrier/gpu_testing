@@ -25,6 +25,7 @@ class ARRAKIS_CORE_EXPORT VolumeReader
     virtual SizeVec voxelSize() = 0;
 
   protected:
-  private:
     static std::string sError;
+
+  private:
 };

@@ -17,6 +17,7 @@
 
 #include <fstream>
 #include <string>
+#include <vector>
 
 class OmeTiffReader final : public VolumeReader
 {
@@ -28,5 +29,28 @@ class OmeTiffReader final : public VolumeReader
 
   protected:
   private:
+    struct TiffData
+    {
+        uint32_t mIFD;
+        uint32_t mFirstZ;
+        uint32_t mFirstT;
+        uint32_t mFirstC;
+        uint32_t mPlaneCount;
+    };
+    struct OmeXmlData
+    {
+        SizeVec mSize;
+        DimVec mDim;
+        uint32_t mDimC;
+        uint32_t mDimT;
+        std::string mPixelType;
+        std::string mDimensionOrder;
+        bool mBigEndian;
+        std::vector<TiffData> mTiffData;
+    };
+
     std::ifstream mInput;
+    OmeXmlData mXmlData;
+
+    bool ProcessXmlData(const std::string& aString);
 };

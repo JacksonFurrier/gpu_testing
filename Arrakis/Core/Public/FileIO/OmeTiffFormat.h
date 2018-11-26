@@ -5,6 +5,7 @@
 #include <iostream>
 #include <vector>
 
+#include "Core/Public/FileIO/Compressions/OmeCompression.h"
 #include "Core/Public/FileIO/OmeBitStream.h"
 #include "Core/Public/FileIO/OmeBitStreamConnecter.h"
 #include "Core/Public/FileIO/OmeByteVector.h"
@@ -294,7 +295,7 @@ class IFD
                 return OmeComponentStream<Type>(vCompontentSizes, GetComponentStreamChunky(aIn),
                                                 GetImageWidth(aIn), mHeader.mByteOrder == MM);
             case PLANAR:
-                std::vector<UniquePtr<OmeStream<uint8_t>>> vStream(vCompontentSizes.size());
+                std::vector<UniquePtr<OmeCompression>> vStream(vCompontentSizes.size());
                 for (uint32_t i = 0; i < vCompontentSizes.size(); ++i) {
                     vStream[i] = GetComponentStreamPlanar(aIn, i);
                 }
@@ -346,18 +347,21 @@ class IFD
                            vEntry.mCount, mHeader.mOffsetOfFirstIFD == MM);
     }
 
-    UniquePtr<OmeStream<uint8_t>> GetComponentStreamChunky(std::istream& aIn) const;
+    UniquePtr<OmeCompression> GetComponentStreamChunky(std::istream& aIn) const;
     UniquePtr<OmeStream<uint8_t>> GetComponentStreamChunky(std::istream& aIn, uint64_t aStripIndex,
                                                            OmeUint64Vec& aOffsets,
                                                            OmeUint64Vec& aCounts) const;
 
-    UniquePtr<OmeStream<uint8_t>> GetComponentStreamPlanar(std::istream& aIn,
-                                                           uint64_t aComponentIndex) const;
+    UniquePtr<OmeCompression> GetComponentStreamPlanar(std::istream& aIn,
+                                                       uint64_t aComponentIndex) const;
     UniquePtr<OmeStream<uint8_t>> GetComponentStreamPlanar(std::istream& aIn,
                                                            uint64_t aComponentIndex,
                                                            uint64_t aStripIndex,
                                                            OmeUint64Vec& aOffsets,
                                                            OmeUint64Vec& aCounts) const;
+
+    UniquePtr<OmeCompression> GetCompression(std::istream& aIn,
+                                             UniquePtr<OmeStream<uint8_t>>&& aStream) const;
 };
 
 // Not neccessary

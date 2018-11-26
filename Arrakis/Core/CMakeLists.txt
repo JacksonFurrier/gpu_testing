@@ -1,4 +1,6 @@
 add_library(Core 
+    Private/FileIO/Compressions/OmeCompression.cxx
+    Private/FileIO/Compressions/OmeCompressionNone.cxx
     Private/FileIO/OmeTiffReader.cxx
     Private/FileIO/VolumeReader.cxx
     Private/Scene/Mesh.cxx
@@ -29,6 +31,8 @@ add_library(Core
     Public/Scene/Mesh.h
     Public/LibraryUtil.h
     Public/PlatformUtil.h
+    Public/FileIO/Compressions/OmeCompression.h
+    Public/FileIO/Compressions/OmeCompressionNone.h
     Public/FileIO/OmeBitStream.h
     Public/FileIO/OmeBitStreamConnecter.h
     Public/FileIO/OmeByteVector.h

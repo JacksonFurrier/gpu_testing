@@ -3,6 +3,8 @@
 #include <cassert>
 #include <limits>
 
+#include "Core/Public/FileIO/Compressions/OmeCompressionNone.h"
+
 namespace OmeTiffFormat
 {
 uint64_t ReadInt(std::istream& aIn, const OmeTiffByteOrder aOrder, uint8_t aLength) {
@@ -671,7 +673,7 @@ std::string DirectoryEntry::ToString(const OmeTiffHeader& aHeader, std::istream&
     return vRet;
 }
 
-UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamChunky(std::istream& aIn) const {
+UniquePtr<OmeCompression> IFD::GetComponentStreamChunky(std::istream& aIn) const {
     const auto vStrips = GetStripsPerImage(aIn);
     auto nextStrip = [&, vStrips, mOffsets = GetStripOffsets(aIn), mSizes = GetStripByteCounts(aIn),
                       i = 0]() mutable -> UniquePtr<OmeStream<uint8_t>> {
@@ -679,7 +681,9 @@ UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamChunky(std::istream& aIn) c
             return nullptr;
         return GetComponentStreamChunky(aIn, i++, mOffsets, mSizes);
     };
-    return makeUnique<OmeBitStreamConnecter<decltype(nextStrip)>>(std::move(nextStrip));
+    UniquePtr<OmeStream<uint8_t>> vStream =
+      makeUnique<OmeBitStreamConnecter<decltype(nextStrip)>>(std::move(nextStrip));
+    return GetCompression(aIn, std::move(vStream));
 }
 
 UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamChunky(std::istream& aIn, uint64_t aStripIndex,
@@ -690,8 +694,8 @@ UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamChunky(std::istream& aIn, u
       OmeByteVector(aIn, aOffsets[aStripIndex], sCacheSize, aCounts[aStripIndex]));
 }
 
-UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamPlanar(std::istream& aIn,
-                                                            uint64_t aComponentIndex) const {
+UniquePtr<OmeCompression> IFD::GetComponentStreamPlanar(std::istream& aIn,
+                                                        uint64_t aComponentIndex) const {
     const auto vStrips = GetStripsPerImage(aIn);
     auto nextStrip = [&, vStrips, aComponentIndex, mOffsets = GetStripOffsets(aIn), i = 0,
                       mSizes = GetStripByteCounts(aIn)]() mutable -> UniquePtr<OmeStream<uint8_t>> {
@@ -699,7 +703,9 @@ UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamPlanar(std::istream& aIn,
             return nullptr;
         return GetComponentStreamPlanar(aIn, aComponentIndex, i++, mOffsets, mSizes);
     };
-    return makeUnique<OmeBitStreamConnecter<decltype(nextStrip)>>(std::move(nextStrip));
+    UniquePtr<OmeStream<uint8_t>> vStream =
+      makeUnique<OmeBitStreamConnecter<decltype(nextStrip)>>(std::move(nextStrip));
+    return GetCompression(aIn, std::move(vStream));
 }
 
 UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamPlanar(std::istream& aIn,
@@ -710,6 +716,21 @@ UniquePtr<OmeStream<uint8_t>> IFD::GetComponentStreamPlanar(std::istream& aIn,
     return makeUnique<OmeBitStream>(
       OmeByteVector(aIn, aOffsets[aStripIndex + aComponentIndex * aOffsets.size()], sCacheSize,
                     aCounts[aStripIndex + aComponentIndex * aOffsets.size()]));
+}
+
+UniquePtr<OmeCompression> IFD::GetCompression(std::istream& aIn,
+                                              UniquePtr<OmeStream<uint8_t>>&& aStream) const {
+    Compression vCompression = GetCompression(aIn);
+    switch (vCompression) {
+        case NONE:
+            return makeUnique<OmeCompressionNone>(std::move(aStream));
+        case CCITT:
+            assert(false);
+        case PACKBITS:
+            assert(false);
+    }
+    // This code should never be reached
+    return nullptr;
 }
 
 }  // namespace OmeTiffFormat

@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "Core/Public/FileIO/Compressions/OmeCompression.h"
 #include "Core/Public/FileIO/OmeBitStream.h"
 #include "Core/Public/FileIO/OmeByteVector.h"
 #include "Core/Public/FileIO/OmeStream.h"
@@ -14,7 +15,7 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
 {
   public:
     OmeComponentStream(const std::vector<uint64_t>& aBitsCounts,
-                       UniquePtr<OmeStream<uint8_t>>&& aSingleStream, const size_t aRowLength,
+                       UniquePtr<OmeCompression>&& aSingleStream, const size_t aRowLength,
                        const bool aBigEndian)
       : mBitsCounts(aBitsCounts),
         mSingleStream(std::move(aSingleStream)),
@@ -22,8 +23,8 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
         mRowLength(aRowLength),
         mBigEndian(aBigEndian) {}
     OmeComponentStream(const std::vector<uint64_t>& aBitsCounts,
-                       std::vector<UniquePtr<OmeStream<uint8_t>>>&& aStreams,
-                       const size_t aRowLength, const bool aBigEndian)
+                       std::vector<UniquePtr<OmeCompression>>&& aStreams, const size_t aRowLength,
+                       const bool aBigEndian)
       : mBitsCounts(aBitsCounts),
         mStreams(std::move(aStreams)),
         mStreamOffsets(mStreams.size(), 0),
@@ -54,9 +55,9 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
 
   private:
     const std::vector<uint64_t> mBitsCounts;
-    UniquePtr<OmeStream<uint8_t>> mSingleStream = nullptr;
+    UniquePtr<OmeCompression> mSingleStream = nullptr;
     uint8_t mSingleBitOffset = 0;
-    std::vector<UniquePtr<OmeStream<uint8_t>>> mStreams;
+    std::vector<UniquePtr<OmeCompression>> mStreams;
     std::vector<uint8_t> mStreamOffsets;
     const size_t mRowLength;
     const bool mBigEndian;
@@ -64,7 +65,7 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
 
     std::vector<Type> mCurrent;
 
-    bool Read(OmeStream<uint8_t>& aStream, uint32_t aComponentIndex, uint8_t& aBitOffset) {
+    bool Read(OmeCompression& aStream, uint32_t aComponentIndex, uint8_t& aBitOffset) {
         // return false;
         const uint32_t vBitCount = static_cast<uint32_t>(mBitsCounts[aComponentIndex]);
         uint32_t vBit = 0;
@@ -77,8 +78,13 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
             uint8_t vProcessedBits =
               std::min(static_cast<uint32_t>(8 - aBitOffset), vBitCount - vBit);
             uint8_t vData = aStream.Get();
-            // vData >>= aBitOffset;
-            //TODO do something with data
+            vData = ((vData >> aBitOffset) & ((1 << vProcessedBits) - 1));
+            if (mBigEndian) {
+                mCurrent[aComponentIndex] = (mCurrent[aComponentIndex] << vProcessedBits) + vData;
+            }
+            else {
+                mCurrent[aComponentIndex] = mCurrent[aComponentIndex] + (vData << vBit);
+            }
             vBit += vProcessedBits;
             aBitOffset = (vProcessedBits + aBitOffset) % 8;
         }
