@@ -24,6 +24,20 @@ class ARRAKIS_CORE_EXPORT VolumeReader
     virtual DimVec dim() = 0;
     virtual SizeVec voxelSize() = 0;
 
+    struct Slice
+    {
+        DimVec mIndex;
+        size_t mIndexC;
+        size_t mIndexT;
+
+        size_t mImageLength;
+        size_t mImageWidth;
+    };
+
+    virtual bool HasSlice() const = 0;
+
+    virtual Slice GetSlice() = 0;
+
   protected:
     static std::string sError;
 

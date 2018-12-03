@@ -19,16 +19,37 @@
 #include <string>
 #include <vector>
 
+#include "Core/Public/FileIO/OmeTiffFormat.h"
+
 class OmeTiffReader final : public VolumeReader
 {
   public:
+    // struct Slice
+    // {
+    //     DimVec mIndex;
+    //     size_t mIndexC;
+    //     size_t mIndexT;
+
+    //     size_t mImageLength;
+    //     size_t mImageWidth;
+    //     // OmeTiffFormat::Rational mXRes;
+    //     // OmeTiffFormat::Rational mYRes;
+
+    //     // std::vector<uint64_t> mBitsPerSample;
+    //     // std::vector<OmeTiffFormat::ExtraSamples> mExtraSamples;
+    // };
+
     OmeTiffReader(std::ifstream&& aInput);
 
     DimVec dim() override;
     SizeVec voxelSize() override;
 
+    bool HasSlice() const override;
+    Slice GetSlice() override;
+
   protected:
   private:
+    static constexpr uint32_t sDefault = std::numeric_limits<int>::max();  //use int because of atoi
     struct TiffData
     {
         uint32_t mIFD;
@@ -51,6 +72,18 @@ class OmeTiffReader final : public VolumeReader
 
     std::ifstream mInput;
     OmeXmlData mXmlData;
+    OmeTiffFormat::OmeTiffHeader mHeader;
+    uint64_t mOffset;
+    uint32_t mTiffDataIndex = 0;
+    uint32_t mIFDIndex = 0;
 
     bool ProcessXmlData(const std::string& aString);
+
+    OmeTiffFormat::IFD mCurrentIFD;
+    std::string mDescription;
+    OmeTiffFormat::PhotonmetricInterpretation mPhotonmetricInterpolation;
+    std::string mSoftware;
+    std::string mDateTime;
+
+    void SkipUnused();
 };

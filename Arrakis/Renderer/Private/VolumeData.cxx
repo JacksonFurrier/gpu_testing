@@ -909,4 +909,11 @@ void VolumeData::Import(const std::string& aFilename) {
     }
     const auto vDim = vReader->dim();
     const auto vVoxelSize = vReader->voxelSize();
+    ResizeVolume(static_cast<AML::uvec3>(vDim));
+    while (vReader->HasSlice()) {
+        VolumeReader::Slice vSlice = vReader->GetSlice();
+        std::cout << vSlice.mIndex.x << " " << vSlice.mIndex.y << " " << vSlice.mIndex.z << " - "
+                  << vSlice.mIndexC << " " << vSlice.mIndexT << std::endl;
+    }
+    std::cout << "done" << std::endl;
 }
