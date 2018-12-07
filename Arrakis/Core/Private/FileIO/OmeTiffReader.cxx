@@ -97,6 +97,10 @@ VolumeReader::Slice OmeTiffReader::GetSlice() {
     }
     assert(vSetZ && vSetC && vSetT);
 
+    vRet.mStream = makeUnique<OmeRgbaStream<ColorBaseType>>(
+      mCurrentIFD.GetComponentStream<ColorBaseType>(mInput), vRet.mIndex.z,
+      mXmlData.mDimensionOrder, mXmlData.mDim.x, mXmlData.mDim.y, mPhotonmetricInterpolation);
+
     mOffset = mCurrentIFD.getNext();
     if (mOffset != 0) {
         mIFDIndex++;
@@ -118,6 +122,7 @@ void OmeTiffReader::SkipUnused() {
 // Really simple xml reader to extract important data
 bool OmeTiffReader::ProcessXmlData(const std::string& aString) {
     // std::regex vCommentRe("<!--(.*)-->");
+    // std::cout << aString << std::endl;
     std::smatch vBaseMatch;
     bool vRet = true;
     const auto extract = [&](const std::string& aStr, const std::string& aRe, uint32_t aMatchIndex,
@@ -137,7 +142,7 @@ bool OmeTiffReader::ProcessXmlData(const std::string& aString) {
     mXmlData.mDim.z = std::atoi(extract(aString, "SizeZ=\"([0-9]+)\"", 1, true).c_str());
     mXmlData.mDimC = std::atoi(extract(aString, "SizeC=\"([0-9]+)\"", 1, false, "1").c_str());
     mXmlData.mDimT = std::atoi(extract(aString, "SizeT=\"([0-9]+)\"", 1, false, "1").c_str());
-    mXmlData.mPixelType = extract(aString, "PixelType=\"([0-9a-zA-Z]+)\"", 1, true);
+    mXmlData.mPixelType = extract(aString, "PixelType=\"([0-9a-zA-Z]+)\"", 1, false, "missing");
     mXmlData.mDimensionOrder = extract(aString, "DimensionOrder=\"([A-Z]+)\"", 1, true);
     mXmlData.mBigEndian = extract(aString, "BigEndian=\"(true|false)\"", 1, true) == "true";
     assert(mXmlData.mDimensionOrder.length() >= 2

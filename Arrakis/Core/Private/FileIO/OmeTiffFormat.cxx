@@ -366,10 +366,10 @@ uint16_t IFD::GetCellWidth(std::istream& aIn) const {
     return GetUnsigned(CELLLENGTH, aIn, 1);
 }
 
-uint16_t IFD::GetFillOrder(std::istream& aIn) const {
+FillOrder IFD::GetFillOrder(std::istream& aIn) const {
     if (!HasField(FILLORDER))
-        return 1;
-    return GetUnsigned(FILLORDER, aIn, 1);
+        return HIGHTTOLOW;
+    return ReadIntoEnum<FillOrder, uint16_t>(FILLORDER, aIn);
 }
 
 uint64_t IFD::GetFreeByteCountsSize(std::istream& aIn) const {

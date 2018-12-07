@@ -10,6 +10,7 @@
 class ARRAKIS_CORE_EXPORT VolumeReader
 {
   public:
+    using ColorBaseType = uint32_t;
     using DimVec = AML::vec<size_t, 3>;
     using SizeVec = AML::vec<float, 3>;
 
@@ -24,14 +25,32 @@ class ARRAKIS_CORE_EXPORT VolumeReader
     virtual DimVec dim() = 0;
     virtual SizeVec voxelSize() = 0;
 
+    template <typename BaseType>
+    class RgbaStream
+    {
+      public:
+        virtual ~RgbaStream() = default;
+
+        virtual bool Next() = 0;
+        virtual AML::vec<BaseType, 4> Get() const = 0;
+        virtual DimVec GetCurrentPosition() const noexcept = 0;
+        virtual BaseType GetMaxValue(const uint32_t aComponentIndex) const = 0;
+        virtual AML::vec<BaseType, 4> GetMaxValues() const noexcept = 0;
+
+      protected:
+      private:
+    };
+
     struct Slice
     {
         DimVec mIndex;
-        size_t mIndexC;
-        size_t mIndexT;
+        size_t mIndexC = 0;
+        size_t mIndexT = 0;
 
-        size_t mImageLength;
-        size_t mImageWidth;
+        size_t mImageLength = 0;
+        size_t mImageWidth = 0;
+
+        UniquePtr<RgbaStream<ColorBaseType>> mStream = nullptr;
     };
 
     virtual bool HasSlice() const = 0;

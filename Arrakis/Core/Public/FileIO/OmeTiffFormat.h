@@ -232,6 +232,12 @@ enum Thresholding : uint16_t
     RANDOMIZED = 3
 };
 
+enum FillOrder : uint16_t
+{
+    HIGHTTOLOW = 1,
+    LOWTOHIGHT = 2
+};
+
 size_t getDataSize(const FieldType aField);
 
 class IFD
@@ -262,7 +268,7 @@ class IFD
     uint16_t GetCellWidth(std::istream& aIn) const;
     std::string GetCopyright(std::istream& aIn) const;
     std::vector<ExtraSamples> GetExtraSampleData(std::istream& aIn) const;
-    uint16_t GetFillOrder(std::istream& aIn) const;
+    FillOrder GetFillOrder(std::istream& aIn) const;
     uint64_t GetFreeByteCountsSize(std::istream& aIn) const;
     std::vector<uint64_t> GetFreeByteCounts(std::istream& aIn) const;
     uint64_t GetFreeOffsetsSize(std::istream& aIn) const;
@@ -289,18 +295,21 @@ class IFD
     template <typename Type>
     OmeComponentStream<Type> GetComponentStream(std::istream& aIn) const {
         PlanarConfiguration vPlanarConfig = GetPlanarConfiguration(aIn);
+        FillOrder vFillOrder = GetFillOrder(aIn);
         auto vCompontentSizes = GetBitsPerSample(aIn);
         switch (vPlanarConfig) {
             case CHUNKY:
                 return OmeComponentStream<Type>(vCompontentSizes, GetComponentStreamChunky(aIn),
-                                                GetImageWidth(aIn), mHeader.mByteOrder == MM);
+                                                GetImageWidth(aIn), mHeader.mByteOrder == MM,
+                                                vFillOrder == HIGHTTOLOW);
             case PLANAR:
                 std::vector<UniquePtr<OmeCompression>> vStream(vCompontentSizes.size());
                 for (uint32_t i = 0; i < vCompontentSizes.size(); ++i) {
                     vStream[i] = GetComponentStreamPlanar(aIn, i);
                 }
                 return OmeComponentStream<Type>(vCompontentSizes, std::move(vStream),
-                                                GetImageWidth(aIn), mHeader.mByteOrder == MM);
+                                                GetImageWidth(aIn), mHeader.mByteOrder == MM,
+                                                vFillOrder == HIGHTTOLOW);
         }
     }
 
@@ -329,7 +338,7 @@ class IFD
     Enum ReadIntoEnum(const OmeTiffTag aTag, std::istream& aIn) const {
         const DirectoryEntry& vEntry = FindAndAssert(aTag);
         assert(vEntry.IsUnsigned());
-        const BaseType vValue = vEntry.ToUnsigned(mHeader, aIn, 1);
+        const BaseType vValue = vEntry.ToUnsigned(mHeader, aIn, 0);
         Enum vRet;
         // assert(vValue >= 1 && vValue <= 5);
         reinterpret_cast<BaseType&>(vRet) = vValue;

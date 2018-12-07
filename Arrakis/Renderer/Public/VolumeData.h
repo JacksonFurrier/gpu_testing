@@ -41,6 +41,8 @@ class VolumeData
         operator AML::vec4() const noexcept;
         operator VoxelData() const noexcept;
 
+        bool isBlack() const noexcept;
+
       private:
         VoxelData mData;
     };
@@ -348,4 +350,6 @@ class VolumeData
     //It is executed an all values inside the rectangle of size 2*aSize+1 with the current point as origin
     void Filter(const std::function<Voxel(float, Voxel, Voxel)>& aFunction,
                 const AML::uvec3& aSize);
+
+    void TransformBlackToTransparent();
 };

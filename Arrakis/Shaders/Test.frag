@@ -21,6 +21,9 @@ const float STEPSIZE_SHADOW = 0.05;
 const float photonrange = 0.003f;
 const float earlyterminationlimit = 0.01f;
 
+const float maxAbsorption = 2000;
+const float maxSpecular = 1000;
+
 layout(location = 0) out vec4 outColor;
 
 layout(location = 0) in vec3 fragColor;
@@ -458,8 +461,17 @@ MaterialData Transfer(float density, float gradientMagnitude) {
     return ret;
 }
 
+MaterialData ChannelsToOpacity(const vec4 rgba) {
+    MaterialData ret;
+    ret.solid = false;
+    ret.albedo = maxAbsorption * rgba.xyz * rgba.w;
+    ret.specular = maxSpecular * rgba.xyz * rgba.w;
+    return ret;
+}
+
 MaterialData Transfer(vec4 volumedata, float gradientMagnitude) {
-    return ToMaterial(volumedata.xzy, volumedata.w);
+    // return ToMaterial(volumedata.xzy, volumedata.w);
+    return ChannelsToOpacity(volumedata);
 }
 
 vec3 getScattering(const MaterialData material) {
@@ -677,6 +689,8 @@ void main() {
                 transmittance *= tr;
             }
         }
+        if (max(transmittance) <= earlyterminationlimit)
+            transmittance = vec3(0);
 #ifdef DEBUG
         if (params.options.w == 1) {
             outColor = vec4(vec3(0.01) * rayState.testdata.xyz, 1);
