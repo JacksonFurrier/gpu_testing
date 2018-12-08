@@ -231,9 +231,8 @@ class VolumeData
     AML::uvec3 GetDimensions() const { return mDim; }
     void SetDimensions(const AML::uvec3& aDim);
     void LoadBunny();
-    void SetVoxel(const Voxel aVoxel, const AML::uvec3& aPos) {
-        mVolume[aPos.x][aPos.y][aPos.z] = aVoxel;
-    }
+    Voxel GetVoxel(const AML::uvec3& aPos) const;
+    void SetVoxel(const Voxel aVoxel, const AML::uvec3& aPos);
     void LoadEmpty(const AML::uvec3& aDim);
     void LoadTest(const AML::uvec3& aDim);
     // void LoadFromFiles(const std::vector<std::string>& aFilenames);

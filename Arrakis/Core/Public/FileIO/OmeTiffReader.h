@@ -117,10 +117,10 @@ class OmeTiffReader final : public VolumeReader
             AML::vec<BaseType, 4> vRet;
             switch (mPhotonmetricInterpolation) {
                 case WHITEISZERO:
-                    vRet[0] = vRet[1] = vRet[2] = GetMaxValue(0) - vVal[0];
+                    vRet[0] = vRet[1] = vRet[2] = vRet[3] = GetMaxValue(0) - vVal[0];
                     break;
                 case BLACKISZERO:
-                    vRet[0] = vRet[1] = vRet[2] = vVal[0];
+                    vRet[0] = vRet[1] = vRet[2] = vRet[3] = vVal[0];
                     break;
                 case PALETTECOLOR:
                     // TODO implement this
@@ -130,6 +130,7 @@ class OmeTiffReader final : public VolumeReader
                     vRet[0] = vVal[0];
                     vRet[1] = vVal[1];
                     vRet[2] = vVal[2];
+                    vRet[3] = 1;
                     break;
                 case TRANSPARENCYMASK:
                     vRet[3] = vVal[0];

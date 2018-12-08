@@ -50,6 +50,8 @@ class ARRAKIS_CORE_EXPORT VolumeReader
         size_t mImageLength = 0;
         size_t mImageWidth = 0;
 
+        AML::vec<float, 4> mColourMask;
+
         UniquePtr<RgbaStream<ColorBaseType>> mStream = nullptr;
     };
 

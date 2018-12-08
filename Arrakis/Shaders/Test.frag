@@ -21,8 +21,8 @@ const float STEPSIZE_SHADOW = 0.05;
 const float photonrange = 0.003f;
 const float earlyterminationlimit = 0.01f;
 
-const float maxAbsorption = 2000;
-const float maxSpecular = 1000;
+const float maxAbsorption = 40000;
+const float maxSpecular = 20000;
 
 layout(location = 0) out vec4 outColor;
 
@@ -464,8 +464,10 @@ MaterialData Transfer(float density, float gradientMagnitude) {
 MaterialData ChannelsToOpacity(const vec4 rgba) {
     MaterialData ret;
     ret.solid = false;
-    ret.albedo = maxAbsorption * rgba.xyz * rgba.w;
-    ret.specular = maxSpecular * rgba.xyz * rgba.w;
+    vec3 mask =
+      vec3(params.transfer.roptions.w, params.transfer.goptions.w, params.transfer.boptions.w);
+    ret.albedo = maxAbsorption * rgba.xyz * rgba.w * mask;
+    ret.specular = maxSpecular * rgba.xyz * rgba.w * mask;
     return ret;
 }
 

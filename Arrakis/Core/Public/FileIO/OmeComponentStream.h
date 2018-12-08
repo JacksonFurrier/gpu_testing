@@ -99,10 +99,10 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
                 vData = reverse_byte(vData);
             vData = ((vData >> (8 - aBitOffset - vProcessedBits)) & ((1 << vProcessedBits) - 1));
             if (mBigEndian) {
-                mCurrent[aComponentIndex] = (mCurrent[aComponentIndex] << vProcessedBits) + vData;
+                mCurrent[aComponentIndex] = (mCurrent[aComponentIndex] << vProcessedBits) | vData;
             }
             else {
-                mCurrent[aComponentIndex] = mCurrent[aComponentIndex] + (vData << vBit);
+                mCurrent[aComponentIndex] = mCurrent[aComponentIndex] | (vData << vBit);
             }
             vBit += vProcessedBits;
             aBitOffset = (vProcessedBits + aBitOffset) % 8;
@@ -110,6 +110,7 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
         mIndex++;
         if (mIndex % mRowLength == 0)
             BindToByte();
+        mCurrent[aComponentIndex] = (mCurrent[aComponentIndex] & 255) << 8;
         return true;
     }
 

@@ -44,17 +44,19 @@ struct CameraData
 };
 
 void RenderModule::AddRenderPass(FrameGraph& aFrameGraph,
-                                        SharedPtr<FrameGraphBuilder::ModuleData> vModuleData,
-                                        SharedPtr<TestFrag> aTestFrag,
-                                        SharedPtr<TestVert> aTestVert) {
+                                 SharedPtr<FrameGraphBuilder::ModuleData> vModuleData,
+                                 SharedPtr<TestFrag> aTestFrag, SharedPtr<TestVert> aTestVert) {
     const std::string vModuleName = "Render";
 
     TestFragResources::param_block vParamBlock;  //TODO this should be somewhere else
     vParamBlock.options.x = 1;
     vParamBlock.options.z = 1;
-    vParamBlock.transfer.roptions = AML::vec4(-105, 15, 0.01, 0);
-    vParamBlock.transfer.goptions = AML::vec4(200, 50, 0.25, 0);
-    vParamBlock.transfer.boptions = AML::vec4(500, 200, 0.999999, 0);
+    // vParamBlock.transfer.roptions = AML::vec4(-105, 15, 0.01, 0);
+    // vParamBlock.transfer.goptions = AML::vec4(200, 50, 0.25, 0);
+    // vParamBlock.transfer.boptions = AML::vec4(500, 200, 0.999999, 0);
+    vParamBlock.transfer.roptions = AML::vec4(0, 0, 0, 1);
+    vParamBlock.transfer.goptions = AML::vec4(0, 0, 0, 1);
+    vParamBlock.transfer.boptions = AML::vec4(0, 0, 0, 1);
     vParamBlock.transfer.options = AML::ivec4(0);
     vParamBlock.transfer.minvalues = AML::vec4(0.5, 0.2, 0.35, 150);
     vParamBlock.transfer.maxvalues = AML::vec4(0.77, 0.5, 0.65, 155);
@@ -65,8 +67,7 @@ void RenderModule::AddRenderPass(FrameGraph& aFrameGraph,
     //TODO Store this better
     //FrameGraphBuilder::ModuleData* vModuleData = new FrameGraphBuilder::ModuleData;
 
-    /*const auto& vRenderPassData =*/aFrameGraph.AddCallBackPass<
-      RenderModule::RenderData>(
+    /*const auto& vRenderPassData =*/aFrameGraph.AddCallBackPass<RenderModule::RenderData>(
       vModuleName,
       [&vModuleData](FrameGraphBuildData& aData)  // Setup - Compile
       {
@@ -151,16 +152,19 @@ void RenderModule::AddRenderPass(FrameGraph& aFrameGraph,
               else if (auto mousewheel = std::get_if<SharedEventQueue::MouseWheel>(&event.mEvent);
                        mousewheel != nullptr) {
                   auto settransfer = [&event, mousewheel](AML::vec4& options) {
-                      if (event.mButtonStates.mButton_lctrl == 1) {  //set width
-                          float vZoom = mousewheel->mValue;
-                          float vZoomSpeed = 1.01;
-                          options.y = pow(vZoomSpeed, vZoom) * options.y;
-                      }
-                      else {  //set origin
-                          float vZoom = mousewheel->mValue;
-                          float vZoomSpeed = 1.03;
-                          options.x = pow(vZoomSpeed, vZoom) * options.x;
-                      }
+                      //   if (event.mButtonStates.mButton_lctrl == 1) {  //set width
+                      //       float vZoom = mousewheel->mValue;
+                      //       float vZoomSpeed = 1.01;
+                      //       options.y = pow(vZoomSpeed, vZoom) * options.y;
+                      //   }
+                      //   else {  //set origin
+                      //       float vZoom = mousewheel->mValue;
+                      //       float vZoomSpeed = 1.03;
+                      //       options.x = pow(vZoomSpeed, vZoom) * options.x;
+                      //   }
+                      float vZoom = mousewheel->mValue;
+                      float vZoomSpeed = 1.1;
+                      options.w = pow(vZoomSpeed, vZoom) * options.w;
                   };
                   if (event.mButtonStates.mButton_1 == 1) {
                       settransfer(vParamBlock.transfer.roptions);

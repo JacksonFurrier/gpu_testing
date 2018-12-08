@@ -96,6 +96,18 @@ VolumeReader::Slice OmeTiffReader::GetSlice() {
         }
     }
     assert(vSetZ && vSetC && vSetT);
+    if (mXmlData.mDimC == 1) {
+        vRet.mColourMask = AML::vec<float, 4>(1, 1, 1, 1);
+    }
+    else if (mXmlData.mDimC <= 4) {
+        vRet.mColourMask = AML::vec<float, 4>(0, 0, 0, 0);
+        vRet.mColourMask[vRet.mIndexC] = 1;
+    }
+    else {
+        vRet.mColourMask = AML::vec<float, 4>(0, 0, 0, 0);
+        if (vRet.mIndexC < 4)
+            vRet.mColourMask[vRet.mIndexC] = 1;
+    }
 
     vRet.mStream = makeUnique<OmeRgbaStream<ColorBaseType>>(
       mCurrentIFD.GetComponentStream<ColorBaseType>(mInput), vRet.mIndex.z,
@@ -122,7 +134,8 @@ void OmeTiffReader::SkipUnused() {
 // Really simple xml reader to extract important data
 bool OmeTiffReader::ProcessXmlData(const std::string& aString) {
     // std::regex vCommentRe("<!--(.*)-->");
-    // std::cout << aString << std::endl;
+    std::ofstream out("imagexmldata.html");
+    out << aString << std::endl;
     std::smatch vBaseMatch;
     bool vRet = true;
     const auto extract = [&](const std::string& aStr, const std::string& aRe, uint32_t aMatchIndex,

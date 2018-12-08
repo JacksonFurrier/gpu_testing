@@ -906,6 +906,14 @@ VolumeData::Voxel::operator VoxelData() const noexcept {
     return mData;
 }
 
+VolumeData::Voxel VolumeData::GetVoxel(const AML::uvec3& aPos) const {
+    return mVolume[aPos.x][aPos.y][aPos.z];
+}
+
+void VolumeData::SetVoxel(const Voxel aVoxel, const AML::uvec3& aPos) {
+    mVolume[aPos.x][aPos.y][aPos.z] = aVoxel;
+}
+
 void VolumeData::Import(const std::string& aFilename) {
     auto vReader = VolumeReader::createReader(aFilename);
     if (vReader == nullptr || VolumeReader::fail()) {
@@ -916,18 +924,21 @@ void VolumeData::Import(const std::string& aFilename) {
     const auto vDim = vReader->dim();
     const auto vVoxelSize = vReader->voxelSize();
     SetDimensions(static_cast<AML::uvec3>(vDim));
-    std::set<uint32_t> vMissingZSlices;
-    std::generate_n(std::inserter(vMissingZSlices, std::begin(vMissingZSlices)), vDim.z,
-                    [i = 0]() mutable { return i++; });
+    // std::set<uint32_t> vMissingZSlices;
+    // std::generate_n(std::inserter(vMissingZSlices, std::begin(vMissingZSlices)), vDim.z,
+    //                 [i = 0]() mutable { return i++; });
+    Map([](const Voxel& v) { return Voxel(AML::vec4(0, 0, 0, 1)); });
     while (vReader->HasSlice()) {
         VolumeReader::Slice vSlice = vReader->GetSlice();
         // std::cout << vSlice.mIndex.x << " " << vSlice.mIndex.y << " " << vSlice.mIndex.z << " - "
         //           << vSlice.mIndexC << " " << vSlice.mIndexT << std::endl;
+        // if (vSlice.mIndexC >= 4)
+        //     continue;
         if (vSlice.mIndexC != 0)
             continue;
         if (vSlice.mIndexT != 0)
             continue;
-        vMissingZSlices.erase(vSlice.mIndex.z);
+        // vMissingZSlices.erase(vSlice.mIndex.z);
         const auto vMax = vSlice.mStream->GetMaxValues();
         while (vSlice.mStream->Next()) {
             const auto vRgba = vSlice.mStream->Get();
@@ -937,19 +948,21 @@ void VolumeData::Import(const std::string& aFilename) {
             //           << static_cast<uint32_t>(vRgba.x) << " " << static_cast<uint32_t>(vRgba.y)
             //           << " " << static_cast<uint32_t>(vRgba.z) << std::endl;
             AML::vec4 vVecVal = static_cast<AML::vec4>(vRgba) / static_cast<AML::vec4>(vMax);
-            vVecVal.w = 1;
+            // vVecVal.w = 1;
             // if ()
             // vVecVal = AML::vec4(0.5);
+            Voxel vVoxel = GetVoxel(vInd);
+            vVecVal = vVecVal * vSlice.mColourMask + static_cast<AML::vec4>(vVoxel);
             SetVoxel(Voxel(vVecVal), vInd);
         }
     }
-    if (!vMissingZSlices.empty()) {
-        // TODO should we read another subspace instead?
-        std::cerr << "Ome tiff file did not contain all slices for C=0,T=0 subspace" << std::endl;
-        assert(false);
-        return;
-    }
-    std::cout << "done" << std::endl;
+    // if (!vMissingZSlices.empty()) {
+    //     // TODO should we read another subspace instead?
+    //     std::cerr << "Ome tiff file did not contain all slices for C=0,T=0 subspace" << std::endl;
+    //     assert(false);
+    //     return;
+    // }
+    // std::cout << "done" << std::endl;
 }
 
 void VolumeData::TransformBlackToTransparent() {
