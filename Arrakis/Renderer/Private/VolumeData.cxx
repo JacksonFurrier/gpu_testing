@@ -870,11 +870,11 @@ VolumeData::Voxel::Voxel(const AML::vec4& rgba) noexcept : Voxel(rgba.x, rgba.y,
 VolumeData::Voxel::Voxel(uint8_t r, uint8_t g, uint8_t b, uint8_t a) noexcept {
     mData = a;
     mData <<= 8;
-    mData += b;
+    mData |= b;
     mData <<= 8;
-    mData += g;
+    mData |= g;
     mData <<= 8;
-    mData += r;
+    mData |= r;
     // mData = (a << 24) + (b << 16) + (g << 8) + r
 }
 
@@ -934,12 +934,14 @@ void VolumeData::Import(const std::string& aFilename) {
         //           << vSlice.mIndexC << " " << vSlice.mIndexT << std::endl;
         // if (vSlice.mIndexC >= 4)
         //     continue;
-        if (vSlice.mIndexC != 0)
-            continue;
+        // if (vSlice.mIndexC != 0)
+        //     continue;
         if (vSlice.mIndexT != 0)
             continue;
         // vMissingZSlices.erase(vSlice.mIndex.z);
         const auto vMax = vSlice.mStream->GetMaxValues();
+        // float mx = -std::numeric_limits<float>::infinity();
+        // AML::uvec3 mxloc;
         while (vSlice.mStream->Next()) {
             const auto vRgba = vSlice.mStream->Get();
             AML::uvec3 vInd = static_cast<AML::uvec3>(vSlice.mStream->GetCurrentPosition());
@@ -948,13 +950,32 @@ void VolumeData::Import(const std::string& aFilename) {
             //           << static_cast<uint32_t>(vRgba.x) << " " << static_cast<uint32_t>(vRgba.y)
             //           << " " << static_cast<uint32_t>(vRgba.z) << std::endl;
             AML::vec4 vVecVal = static_cast<AML::vec4>(vRgba) / static_cast<AML::vec4>(vMax);
+            // if (vVecVal.x > mx) {
+            //     mx = vVecVal.x;
+            //     mxloc = vInd;
+            // }
+            // if (vInd.y < vDim.y / 4) {
+            //     vVecVal = AML::lerp(AML::vec4(0, 0, 0, 1), AML::vec4(1, 1, 1, 1),
+            //                         static_cast<float>(vInd.x) / vDim.x);
+            // }
+            // else if (vInd.y < vDim.y / 2) {
+            //     vVecVal = static_cast<AML::vec4>(1 << (16 * vInd.x / vDim.x))
+            //               / static_cast<AML::vec4>(vMax);
+            //     vVecVal.w = 1;
+            // }
+            // vVecVal.y = 0.00392157;
             // vVecVal.w = 1;
             // if ()
             // vVecVal = AML::vec4(0.5);
             Voxel vVoxel = GetVoxel(vInd);
             vVecVal = vVecVal * vSlice.mColourMask + static_cast<AML::vec4>(vVoxel);
-            SetVoxel(Voxel(vVecVal), vInd);
+            vVoxel = Voxel(vVecVal);
+            // if (vSlice.mIndexC == 0)
+            //     std::cout << vVecVal.x << " " << static_cast<AML::vec4>(vVoxel).x << std::endl;
+            SetVoxel(vVoxel, vInd);
         }
+        // std::cout << vSlice.mIndexC << ": " << mx << std::endl;
+        // std::cout << "asd " << std::endl;
     }
     // if (!vMissingZSlices.empty()) {
     //     // TODO should we read another subspace instead?

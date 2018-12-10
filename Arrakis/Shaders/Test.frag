@@ -461,7 +461,12 @@ MaterialData Transfer(float density, float gradientMagnitude) {
     return ret;
 }
 
-MaterialData ChannelsToOpacity(const vec4 rgba) {
+MaterialData ChannelsToOpacity(vec4 rgba) {
+    // rgba = rgba * rgba * rgba * rgba * rgba;
+    rgba = (exp(rgba) - 1) / (exp(1) - 1);
+    rgba = rgba * rgba * rgba * rgba;
+    // rgba = (exp(rgba) - 1) / (exp(1) - 1);
+    // rgba = (exp(rgba) - 1) / (exp(1) - 1);
     MaterialData ret;
     ret.solid = false;
     vec3 mask =

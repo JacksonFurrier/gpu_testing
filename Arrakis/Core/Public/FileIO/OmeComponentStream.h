@@ -110,7 +110,15 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
         mIndex++;
         if (mIndex % mRowLength == 0)
             BindToByte();
-        mCurrent[aComponentIndex] = (mCurrent[aComponentIndex] & 255) << 8;
+        // mCurrent[aComponentIndex] = mCurrent[aComponentIndex] & (255 << 8);
+        // mCurrent[aComponentIndex] &= 0b1111'1111'1000'0001;
+        // std::cout << mCurrent[aComponentIndex] << " "
+        //           << (mCurrent[aComponentIndex] & 0b0000'0001'0000'0000) << " "
+        //           << (mCurrent[aComponentIndex] & 0b0000'0000'0000'0001) << " "
+        //           << (mCurrent[aComponentIndex] & 0b0000'0001'0000'0001) << std::endl;
+        // mCurrent[aComponentIndex] &= 0b0000'0010'0000'0000;
+        // mCurrent[aComponentIndex] = 0b0000'0001'0000'0000;
+        mCurrent[aComponentIndex] <<= 6;
         return true;
     }
 
