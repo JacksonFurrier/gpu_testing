@@ -67,6 +67,7 @@ struct LeafNode
 layout(std430, set = 1, binding = 1) readonly buffer InnerVolumeBlock {
     ivec4 dim;  //dim.xyz, starting index: 0->none, (+)->inner node, (-)->leafnode
     vec4 size;
+    vec4 contentsize;
     InnerNode blocks[];
 }
 innervolume;
@@ -131,7 +132,7 @@ uvec3 getSign(vec3 invDir) {
 
 bool cube(vec3 org, vec3 dir, out float near, out float far) {
     // vec3 voxelsize = innervolume.size.xyz / innervolume.dim.xyz;
-    vec3 size = innervolume.size.xyz;
+    vec3 size = innervolume.contentsize.xyz;
     org /= size;
     dir = dir / size;
     //org /= SCALE;

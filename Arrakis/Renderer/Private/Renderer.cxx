@@ -139,7 +139,11 @@ void Renderer::StartJobs() {
 
     // mVolumeData.LoadFromFolder("D:/Models/Micro", ".*30552.tif");
     // mVolumeData.Import("D:/Models/Micro/30552.tif");
-    mVolumeData.Import("D:/Models/Micro/30568.tif");
+    // mVolumeData.Import("D:/Models/Micro/30568.tif");
+    // mVolumeData.Import("D:/Models/Micro/35161.tif");
+    // mVolumeData.Import("D:/Models/Micro/30567.tif");
+    // mVolumeData.Import("D:/Models/Micro/13607.tif");
+    mVolumeData.Import("D:/Models/Micro/13383.tif");
     // mVolumeData.TransformBlackToTransparent();
     // mVolumeData.Import("D:/Models/Micro/102003ARGBcombined.tiff");
     // mVolumeData.Import("D:/Models/Micro/14_242A_SOX9_1_Wholeslide_Default_Extended.tif");

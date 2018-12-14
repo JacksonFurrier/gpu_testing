@@ -298,10 +298,13 @@ VolumeData::VolumeIndex VolumeData::SerializeInnerNodes(Node* aNode, InnerNode_g
 
 void VolumeData::Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const {
     AML::ivec4* vDim = reinterpret_cast<AML::ivec4*>(aInnerPtr);
-    AML::vec4* vSize =
-      reinterpret_cast<AML::vec4*>(aInnerPtr + sizeof(AML::ivec4) / sizeof(uint8_t));
-    InnerNode_gpu* vBuffer = reinterpret_cast<InnerNode_gpu*>(
-      aInnerPtr + (sizeof(AML::ivec4) / sizeof(uint8_t)) + (sizeof(AML::vec4) / sizeof(uint8_t)));
+    AML::vec4& vSize =
+      *reinterpret_cast<AML::vec4*>(aInnerPtr + sizeof(AML::ivec4) / sizeof(uint8_t));
+    AML::vec4& vContentSize = *reinterpret_cast<AML::vec4*>(aInnerPtr + sizeof(AML::ivec4)
+                                                            + sizeof(AML::vec4) / sizeof(uint8_t));
+    InnerNode_gpu* vBuffer =
+      reinterpret_cast<InnerNode_gpu*>(aInnerPtr + (sizeof(AML::ivec4) / sizeof(uint8_t))
+                                       + 2 * (sizeof(AML::vec4) / sizeof(uint8_t)));
     LeafNode_gpu* vLeafBuffer = reinterpret_cast<LeafNode_gpu*>(aLeafPtr);
     uint32_t p1, p2;
     p1 = p2 = 0;
@@ -316,11 +319,13 @@ void VolumeData::Write(uint8_t* aInnerPtr, uint8_t* aLeafPtr) const {
         vVolumeSize *= vInnerSize;
 
     (*vDim) = AML::ivec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, vStartingIndex);
-    (*vSize) = AML::vec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, 1)
-               / static_cast<float>(std::max(vVolumeSize.x, std::max(vVolumeSize.y, vVolumeSize.z)))
-               * AML::vec4(mVoxelSize.x, mVoxelSize.y, mVoxelSize.z, 1)
-               / static_cast<float>(std::min(mVoxelSize.x, std::min(mVoxelSize.y, mVoxelSize.z)));
-
+    vContentSize =
+      AML::vec4(mDim.x, mDim.y, mDim.z, 1) * AML::vec4(mVoxelSize.x, mVoxelSize.y, mVoxelSize.z, 1);
+    vSize = AML::vec4(vVolumeSize.x, vVolumeSize.y, vVolumeSize.z, 1)
+            * AML::vec4(mVoxelSize.x, mVoxelSize.y, mVoxelSize.z, 1);
+    const float vMaxSize = std::max(vContentSize.x, std::max(vContentSize.y, vContentSize.z));
+    vContentSize /= vMaxSize;
+    vSize /= vMaxSize;
     /*float *vData = reinterpret_cast<float*>(aPtr + (sizeof(AML::uvec4) + sizeof(AML::uvec4)) / sizeof(uint8_t));
     for (uint32_t x = 0; x < mDim.x; ++x) {
         for (uint32_t y = 0; y < mDim.y; ++y) {
