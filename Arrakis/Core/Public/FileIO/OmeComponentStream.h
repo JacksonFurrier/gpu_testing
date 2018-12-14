@@ -118,7 +118,7 @@ class OmeComponentStream final : OmeStream<std::vector<Type>>
         //           << (mCurrent[aComponentIndex] & 0b0000'0001'0000'0001) << std::endl;
         // mCurrent[aComponentIndex] &= 0b0000'0010'0000'0000;
         // mCurrent[aComponentIndex] = 0b0000'0001'0000'0000;
-        mCurrent[aComponentIndex] <<= 6;
+        // mCurrent[aComponentIndex] <<= 6;
         return true;
     }
 

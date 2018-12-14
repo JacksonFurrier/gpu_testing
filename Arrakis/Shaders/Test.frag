@@ -57,7 +57,7 @@ struct InnerNode
 
 struct LeafNode
 {
-    uint data[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
+    int data[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * 2];
     //uint material[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
     //SphericalHarmonics lighting[8];
     uvec4 lightingData;
@@ -249,15 +249,17 @@ vec4 SampleVolume(vec3 pos, inout int node, inout vec3 spacepos,
         ivec3 intCoord = ivec3(SPACE_PARTITIONING_LEAF * ((pos - spacepos) / spacesize));
         //ivec3 intCoord = ivec3(1);
         intCoord = min(ivec3(SPACE_PARTITIONING_LEAF - 1), max(intCoord, ivec3(0)));
-        uint data = leafvolume.voxels[lnode]
-                      .data[intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF
-                            + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x];
+        uint index = intCoord.z * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF
+                     + intCoord.y * SPACE_PARTITIONING_LEAF + intCoord.x;
+        int datax = leafvolume.voxels[lnode].data[2 * index];
+        int datay = leafvolume.voxels[lnode].data[2 * index + 1];
 
-        const uint vMask = 255;
-        float r = (data & vMask) / 255.f;
-        float g = ((data >> 8) & vMask) / 255.f;
-        float b = ((data >> 16) & vMask) / 255.f;
-        float a = ((data >> 24) & vMask) / 256.f;
+        const uint vBitCount = 16;
+        const uint vMask = (1 << vBitCount) - 1;
+        float r = (datay & vMask) / float((vMask));
+        float g = ((datay >> vBitCount) & vMask) / float((vMask));
+        float b = (datax & vMask) / float((vMask));
+        float a = ((datax >> vBitCount) & vMask) / float((vMask));
         return vec4(r, g, b, a);
     }
 }
@@ -464,7 +466,8 @@ MaterialData Transfer(float density, float gradientMagnitude) {
 MaterialData ChannelsToOpacity(vec4 rgba) {
     // rgba = rgba * rgba * rgba * rgba * rgba;
     rgba = (exp(rgba) - 1) / (exp(1) - 1);
-    rgba = rgba * rgba * rgba * rgba;
+    // rgba = rgba * rgba * rgba * rgba;
+    rgba = pow(rgba * (1 << 4), vec4(4));
     // rgba = (exp(rgba) - 1) / (exp(1) - 1);
     // rgba = (exp(rgba) - 1) / (exp(1) - 1);
     MaterialData ret;

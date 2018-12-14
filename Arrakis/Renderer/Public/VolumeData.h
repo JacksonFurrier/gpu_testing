@@ -30,18 +30,28 @@ class VolumeData
     class Voxel
     {
       public:
-        using VoxelData = uint32_t;
+        struct VoxelData
+        {
+            uint32_t x;
+            uint32_t y;
+            friend bool operator==(const VoxelData& lhs, const VoxelData& rhs) noexcept;
+        };
+        // using VoxelData = AML::ivec2;
+        using VoxelBaseValue = uint16_t;
+        static constexpr uint8_t sBitCount = 16;
+        static constexpr uint32_t sVoxelMaxValue = (1 << sBitCount) - 1;
 
         Voxel() noexcept;
         Voxel(const AML::vec4& rgba) noexcept;
-        Voxel(uint8_t r, uint8_t g, uint8_t b, uint8_t a) noexcept;
+        Voxel(VoxelBaseValue r, VoxelBaseValue g, VoxelBaseValue b, VoxelBaseValue a) noexcept;
         Voxel(float r, float g, float b, float a) noexcept;
         Voxel& operator=(const AML::vec4& rgba) noexcept;
 
         operator AML::vec4() const noexcept;
-        operator VoxelData() const noexcept;
+        explicit operator VoxelData() const noexcept;
 
         bool isBlack() const noexcept;
+        friend bool operator==(const Voxel& lhs, const Voxel& rhs) noexcept;
 
       private:
         VoxelData mData;
@@ -75,6 +85,7 @@ class VolumeData
 
     struct LeafNode_gpu
     {
+        static_assert(sizeof(Voxel::VoxelData) == 8);  //change on the shaderside as well
         Voxel::VoxelData
           data[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
         //uint32_t material[SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF * SPACE_PARTITIONING_LEAF];
@@ -347,7 +358,7 @@ class VolumeData
 
     //Function: distance^2, current value, other value -> weight
     //It is executed an all values inside the rectangle of size 2*aSize+1 with the current point as origin
-    void Filter(const std::function<Voxel(float, Voxel, Voxel)>& aFunction,
+    void Filter(const std::function<float(float, Voxel, Voxel)>& aFunction,
                 const AML::uvec3& aSize);
 
     void TransformBlackToTransparent();

@@ -267,7 +267,8 @@ VolumeData::VolumeIndex VolumeData::SerializeInnerNodes(Node* aNode, InnerNode_g
                 for (uint32_t z = 0; z < LeafNode_t::sSIZEZ; ++z) {
                     Voxel v = vLeaf->at(x, y, z);
                     l->data[x + y * LeafNode_t::sSIZEX
-                            + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v;
+                            + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] =
+                      static_cast<Voxel::VoxelData>(v);
                     // l->material[x + y * LeafNode_t::sSIZEX
                     //             + z * LeafNode_t::sSIZEX * LeafNode_t::sSIZEY] = v.material;
                 }
@@ -420,9 +421,18 @@ VolumeData::Voxel VolumeData::TransferFunction::Get(float aValue) const {
     return vRet;
 }
 
+bool operator==(const VolumeData::Voxel::VoxelData& lhs,
+                const VolumeData::Voxel::VoxelData& rhs) noexcept {
+    return lhs.x == rhs.x && lhs.y == rhs.y;
+}
+
+bool operator==(const VolumeData::Voxel& lhs, const VolumeData::Voxel& rhs) noexcept {
+    return lhs.mData == rhs.mData;
+}
+
 bool VolumeData::TransferFunction::IsUniform(const VolumeData::Voxel& v1,
                                              const VolumeData::Voxel& v2) const {
-    return static_cast<Voxel::VoxelData>(v1) == static_cast<Voxel::VoxelData>(v2);
+    return v1 == v2;
 }
 
 void VolumeData::GenerateNTree(const TransferFunction& aTransfer, float aMinDensity) {
@@ -486,7 +496,7 @@ UniquePtr<VolumeData::Node> VolumeData::GenerateNTree(const TransferFunction& aT
                     if (!aTransfer.IsUniform(vLeaf->at(ix, iy, iz), vLeaf->at(0, 0, 0)))
                         vLeaf->uniform = false;
                     //if (vLeaf->at(ix, iy, iz).material != MaterialManager::EmptyMaterial) empty = false;
-                    if (f != 0)
+                    if (const auto v = static_cast<Voxel::VoxelData>(f); v.x != 0 || v.y != 0)
                         empty = false;
                 }
             }
@@ -722,7 +732,7 @@ constexpr std::array<uint32_t, 1024> VolumeData::getBunny() const {
 }
 
 void VolumeData::Filter(
-  const std::function<Voxel(float, VolumeData::Voxel, VolumeData::Voxel)>& aFunction,
+  const std::function<float(float, VolumeData::Voxel, VolumeData::Voxel)>& aFunction,
   const AML::uvec3& aSize) {
     assert(mDim != AML::uvec3(0, 0, 0));
     const auto vOldVolume = mVolume;
@@ -744,12 +754,12 @@ void VolumeData::Filter(
                     float w = aFunction(AML::sqLength(vDiff), vOldVolume[pos.x][pos.y][pos.z],
                                         vOldVolume[x][y][z]);
                     vValue = static_cast<AML::vec4>(vValue)
-                             + static_cast<AML::vec4>(vOldVolume[x][y][z] * w);
+                             + static_cast<AML::vec4>(vOldVolume[x][y][z]) * w;
                     vWeight += w;
                 }
             }
         }
-        mVolume[pos.x][pos.y][pos.z] = vWeight > 0 ? (vValue / vWeight) : 0;
+        mVolume[pos.x][pos.y][pos.z] = vWeight > 0 ? (static_cast<AML::vec4>(vValue) / vWeight) : 0;
     };
     const uint32_t vSliceSize = std::max(1u, mDim.x / 16u);
     const uint32_t vSliceCount = mDim.x / vSliceSize + (mDim.x % vSliceSize == 0 ? 0 : 1);
@@ -772,7 +782,7 @@ void VolumeData::Filter(
     }
 }
 
-void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensityCount,
+/*void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensityCount,
                                  uint32_t aGradientCount) const {
     float densitymin = std::numeric_limits<float>::infinity();
     float densitymax = -std::numeric_limits<float>::infinity();
@@ -859,42 +869,44 @@ void VolumeData::ExportDataStats(const std::string& aFilename, uint32_t aDensity
 
     stbi_write_bmp(aFilename.c_str(), static_cast<int>(aDensityCount),
                    static_cast<int>(aGradientCount), 4, vRawData.data());
-}
+}*/
 
-VolumeData::Voxel::Voxel() noexcept : mData(0) {
+VolumeData::Voxel::Voxel() noexcept : mData{0, 0} {
 }
 
 VolumeData::Voxel::Voxel(const AML::vec4& rgba) noexcept : Voxel(rgba.x, rgba.y, rgba.z, rgba.w) {
 }
 
-VolumeData::Voxel::Voxel(uint8_t r, uint8_t g, uint8_t b, uint8_t a) noexcept {
-    mData = a;
-    mData <<= 8;
-    mData |= b;
-    mData <<= 8;
-    mData |= g;
-    mData <<= 8;
-    mData |= r;
-    // mData = (a << 24) + (b << 16) + (g << 8) + r
+VolumeData::Voxel::Voxel(VoxelBaseValue r, VoxelBaseValue g, VoxelBaseValue b,
+                         VoxelBaseValue a) noexcept {
+    mData.x = a;
+    mData.x <<= sBitCount;
+    mData.x |= b;
+    // mData[0] <<= 8;
+    mData.y = g;
+    mData.y <<= sBitCount;
+    mData.y |= r;
 }
 
 VolumeData::Voxel::Voxel(float r, float g, float b, float a) noexcept
-  : Voxel(static_cast<uint8_t>(r * 255), static_cast<uint8_t>(g * 255),
-          static_cast<uint8_t>(b * 255), (a < 1 ? static_cast<uint8_t>(a * 256) : 255)) {
+  : Voxel(static_cast<VoxelBaseValue>(r * sVoxelMaxValue),
+          static_cast<VoxelBaseValue>(g * sVoxelMaxValue),
+          static_cast<VoxelBaseValue>(b * sVoxelMaxValue),
+          static_cast<VoxelBaseValue>(a * sVoxelMaxValue)) {
 }
 
 VolumeData::Voxel::operator AML::vec4() const noexcept {
-    constexpr uint32_t vMask = 0b11111111;
-    float r = static_cast<float>(mData & vMask) / 255;
-    float g = static_cast<float>((mData >> 8) & vMask) / 255;
-    float b = static_cast<float>((mData >> 16) & vMask) / 255;
-    float a = static_cast<float>((mData >> 24) & vMask) / 256;
+    constexpr uint32_t vMask = sVoxelMaxValue;
+    float r = static_cast<float>(mData.y & vMask) / sVoxelMaxValue;
+    float g = static_cast<float>((mData.y >> sBitCount) & vMask) / sVoxelMaxValue;
+    float b = static_cast<float>(mData.x & vMask) / sVoxelMaxValue;
+    float a = static_cast<float>((mData.x >> sBitCount) & vMask) / sVoxelMaxValue;
     return AML::vec4(r, g, b, a);
 }
 
 bool VolumeData::Voxel::isBlack() const noexcept {
-    constexpr uint32_t vMask = 0b11111111;
-    return (mData & (~(static_cast<uint32_t>(vMask) << 24))) == 0;
+    constexpr uint32_t vMask = sVoxelMaxValue;
+    return mData.y == 0 && (mData.x & (~(static_cast<uint32_t>(vMask) << sBitCount))) == 0;
 }
 
 VolumeData::Voxel& VolumeData::Voxel::operator=(const AML::vec4& rgba) noexcept {
@@ -949,7 +961,7 @@ void VolumeData::Import(const std::string& aFilename) {
             // std::cout << vInd.x << " " << vInd.y << " " << vInd.z << ": "
             //           << static_cast<uint32_t>(vRgba.x) << " " << static_cast<uint32_t>(vRgba.y)
             //           << " " << static_cast<uint32_t>(vRgba.z) << std::endl;
-            AML::vec4 vVecVal = static_cast<AML::vec4>(vRgba) / static_cast<AML::vec4>(vMax);
+            AML::vec4 vVecVal = static_cast<AML::vec4>(vRgba) / static_cast<AML::vec4>(vMax + 1);
             // if (vVecVal.x > mx) {
             //     mx = vVecVal.x;
             //     mxloc = vInd;
