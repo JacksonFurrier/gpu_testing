@@ -348,7 +348,7 @@ void VolumeData::SetDimensions(const AML::uvec3& aDim) {
 }*/
 
 size_t VolumeData::GetInnerBufferSize() const {
-    return sizeof(AML::uvec4) + sizeof(AML::vec4) + InnerCount() * sizeof(InnerNode_gpu);
+    return sizeof(AML::uvec4) + 2 * sizeof(AML::vec4) + InnerCount() * sizeof(InnerNode_gpu);
 }
 
 size_t VolumeData::GetLeafBufferSize() const {
@@ -960,7 +960,7 @@ void VolumeData::Import(const std::string& aFilename) {
         // float mx = -std::numeric_limits<float>::infinity();
         // AML::uvec3 mxloc;
         while (vSlice.mStream->Next()) {
-            const auto vRgba = vSlice.mStream->Get();
+            const AML::uvec4 vRgba = vSlice.mStream->Get();
             AML::uvec3 vInd = static_cast<AML::uvec3>(vSlice.mStream->GetCurrentPosition());
             // if (vRgba != decltype(vRgba)(0))
             // std::cout << vInd.x << " " << vInd.y << " " << vInd.z << ": "

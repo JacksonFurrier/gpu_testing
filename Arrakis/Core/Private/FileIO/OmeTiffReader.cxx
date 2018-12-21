@@ -11,6 +11,10 @@ OmeTiffReader::OmeTiffReader(std::ifstream&& aInput) : mInput(std::move(aInput))
     mCurrentIFD = IFD::ReadIFD(mInput, mHeader, mOffset);
     mDescription = mCurrentIFD.GetImageDescription(mInput);
     assert(ProcessXmlData(mDescription));
+    if (mXmlData.mDim.x == 0) {
+        mXmlData.mDim.x = mCurrentIFD.GetImageWidth(mInput);
+        mXmlData.mDim.y = mCurrentIFD.GetImageLength(mInput);
+    }
 
     mPhotonmetricInterpolation = mCurrentIFD.GetPhotonmetricInterpretation(mInput);
     // Compression vComp = mCurrentIFD.GetCompression(mInput);
@@ -150,14 +154,15 @@ bool OmeTiffReader::ProcessXmlData(const std::string& aString) {
             return aDefault;
         }
     };
-    mXmlData.mDim.x = std::atoi(extract(aString, "SizeX=\"([0-9]+)\"", 1, true).c_str());
-    mXmlData.mDim.y = std::atoi(extract(aString, "SizeY=\"([0-9]+)\"", 1, true).c_str());
-    mXmlData.mDim.z = std::atoi(extract(aString, "SizeZ=\"([0-9]+)\"", 1, true).c_str());
+    mXmlData.mDim.x = std::atoi(extract(aString, "SizeX=\"([0-9]+)\"", 1, false, "0").c_str());
+    mXmlData.mDim.y = std::atoi(extract(aString, "SizeY=\"([0-9]+)\"", 1, false, "0").c_str());
+    mXmlData.mDim.z = std::atoi(extract(aString, "SizeZ=\"([0-9]+)\"", 1, false, "1").c_str());
     mXmlData.mDimC = std::atoi(extract(aString, "SizeC=\"([0-9]+)\"", 1, false, "1").c_str());
     mXmlData.mDimT = std::atoi(extract(aString, "SizeT=\"([0-9]+)\"", 1, false, "1").c_str());
     mXmlData.mPixelType = extract(aString, "PixelType=\"([0-9a-zA-Z]+)\"", 1, false, "missing");
-    mXmlData.mDimensionOrder = extract(aString, "DimensionOrder=\"([A-Z]+)\"", 1, true);
-    mXmlData.mBigEndian = extract(aString, "BigEndian=\"(true|false)\"", 1, true) == "true";
+    mXmlData.mDimensionOrder = extract(aString, "DimensionOrder=\"([A-Z]+)\"", 1, false, "XYZTC");
+    mXmlData.mBigEndian =
+      extract(aString, "BigEndian=\"(true|false)\"", 1, false, "true") == "true";
     assert(mXmlData.mDimensionOrder.length() >= 2
            && (mXmlData.mDimensionOrder.substr(0, 2) == "XY"
                || mXmlData.mDimensionOrder.substr(0, 2) == "YX"));
@@ -186,6 +191,9 @@ bool OmeTiffReader::ProcessXmlData(const std::string& aString) {
             vTiffData.mIFD = 0;
         mXmlData.mTiffData.push_back(vTiffData);
         vSearchStart += vBaseMatch.position() + vBaseMatch.length();
+    }
+    if (mXmlData.mTiffData.size() == 0) {
+        mXmlData.mTiffData.push_back(TiffData{});
     }
 
     std::sort(std::begin(mXmlData.mTiffData), std::end(mXmlData.mTiffData),

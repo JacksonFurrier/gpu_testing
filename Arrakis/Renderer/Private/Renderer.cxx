@@ -105,8 +105,8 @@ void Renderer::SetupUp() {
 void Renderer::StartJobs() {
     mMeshManager.Clear();
     mMeshManager.AddVertices(mMeshManager.GenerateBoundingBox(50, AML::vec3(0.7f)));
-    // mMeshManager.AddVertices(
-    //   mMeshManager.GenerateCornellBox(AML::vec3(1.05f), AML::vec3(0.5f), 0, 0, 0));
+    mMeshManager.AddVertices(
+      mMeshManager.GenerateCornellBox(AML::vec3(1.05f), AML::vec3(0.5f), 0, 0, 0));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     //mMeshManager.AddVertices(mMeshManager.Load("-"));
     // mVolumeData.LoadBunny();
@@ -138,14 +138,16 @@ void Renderer::StartJobs() {
     // mVolumeData.setVoxelSize(AML::vec3(0.014, 0.06, 0.014));
 
     // mVolumeData.LoadFromFolder("D:/Models/Micro", ".*30552.tif");
-    // mVolumeData.Import("D:/Models/Micro/30552.tif");
+    mVolumeData.Import("D:/Models/Micro/30552.tif");
     // mVolumeData.Import("D:/Models/Micro/30568.tif");
     // mVolumeData.Import("D:/Models/Micro/35161.tif");
     // mVolumeData.Import("D:/Models/Micro/30567.tif");
     // mVolumeData.Import("D:/Models/Micro/13607.tif");
-    mVolumeData.Import("D:/Models/Micro/13383.tif");
+    // mVolumeData.Import("D:/Models/Micro/13383.tif");
+    // mVolumeData.Import("D:/Models/Micro/samples/tubhiswt-2D/tubhiswt_C0.ome.tif");
     // mVolumeData.TransformBlackToTransparent();
     // mVolumeData.Import("D:/Models/Micro/102003ARGBcombined.tiff");
+    // mVolumeData.Import("D:/Models/Micro/grp2/grp2_final_tiff/coloc/grp2_final_032.tif");
     // mVolumeData.Import("D:/Models/Micro/14_242A_SOX9_1_Wholeslide_Default_Extended.tif");
     // mVolumeData.Import("D:/Models/Micro/FLIM-ModuloAlongC.ome.tiff");
     // mVolumeData.Import("D:/Models/Micro/BT19BR2_GFAP-1_N.tif");

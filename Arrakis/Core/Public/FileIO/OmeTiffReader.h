@@ -59,11 +59,11 @@ class OmeTiffReader final : public VolumeReader
     static constexpr uint32_t sDefault = std::numeric_limits<int>::max();  //use int because of atoi
     struct TiffData
     {
-        uint32_t mIFD;
-        uint32_t mFirstZ;
-        uint32_t mFirstT;
-        uint32_t mFirstC;
-        uint32_t mPlaneCount;
+        uint32_t mIFD = 0;
+        uint32_t mFirstZ = 0;
+        uint32_t mFirstT = 0;
+        uint32_t mFirstC = 0;
+        uint32_t mPlaneCount = sDefault;
     };
     struct OmeXmlData
     {
