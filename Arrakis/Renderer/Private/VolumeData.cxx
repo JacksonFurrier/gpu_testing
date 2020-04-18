@@ -12,9 +12,10 @@
 #include <thread>
 
 #ifndef ARRAKIS_MACOS
-#    include <experimental/filesystem>
+#    include <filesystem>
 
-namespace fs = std::experimental::filesystem;
+
+namespace fs = std::filesystem;
 #endif
 
 // #include "dcmtk/config/osconfig.h" /* make sure OS specific configuration is included first */
