@@ -8,8 +8,12 @@ endif()
 
 
 target_compile_options(Config.Common INTERFACE 
+    #"/Zc:twoPhase"
     "${OS_DEPENDENT_PREFIX}-std=c++17"
     "${OS_DEPENDENT_PREFIX}-fcolor-diagnostics"
+    #"${OS_DEPENDENT_PREFIX}-stdlib=libc++"
+    #
+    #"${OS_DEPENDENT_PREFIX}-Wmicrosoft-template"
     #"-ferror-limit=10" #something is wrong with this, does not need prefix
     )
 

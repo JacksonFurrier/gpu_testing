@@ -138,13 +138,8 @@ void Renderer::StartJobs() {
     // mVolumeData.setVoxelSize(AML::vec3(0.014, 0.06, 0.014));
 
     // mVolumeData.LoadFromFolder("D:/Models/Micro", ".*30552.tif");
-    mVolumeData.Import("D:/Models/Micro/30552.tif");
-    // mVolumeData.Import("D:/Models/Micro/30568.tif");
-    // mVolumeData.Import("D:/Models/Micro/35161.tif");
-    // mVolumeData.Import("D:/Models/Micro/30567.tif");
-    // mVolumeData.Import("D:/Models/Micro/13607.tif");
-    // mVolumeData.Import("D:/Models/Micro/13383.tif");
-    // mVolumeData.Import("D:/Models/Micro/samples/tubhiswt-2D/tubhiswt_C0.ome.tif");
+    // mVolumeData.Import("I:/Models/Micro/13378.tif");
+    mVolumeData.Import("I:/Models/Micro/13378.tif");
     // mVolumeData.TransformBlackToTransparent();
     // mVolumeData.Import("D:/Models/Micro/102003ARGBcombined.tiff");
     // mVolumeData.Import("D:/Models/Micro/grp2/grp2_final_tiff/coloc/grp2_final_032.tif");

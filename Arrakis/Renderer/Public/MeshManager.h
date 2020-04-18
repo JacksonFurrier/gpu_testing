@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "Core/Public/Scene/Mesh.h"
 #include "Core/Public/UniquePtr.h"
