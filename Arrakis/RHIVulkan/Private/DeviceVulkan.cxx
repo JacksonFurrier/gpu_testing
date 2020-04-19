@@ -199,7 +199,7 @@ uint32_t DeviceVulkan::FindMemoryType(uint32_t aTypeFilter,
     assert(false);
 }
 
-uint32_t DeviceVulkan::Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
+uint64_t DeviceVulkan::Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
                                        uint32_t aProperties) {
     return mAllocator->Allocate(aMemoryType, aSize, aAlignment, aProperties);
 }

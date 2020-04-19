@@ -35,7 +35,7 @@ class ARRAKIS_RHI_EXPORT GPUAllocator
     GPUAllocator();
     virtual ~GPUAllocator() = default;
 
-    uint32_t Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
+    uint64_t Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
                       uint32_t aProperties);
     void Deallocate(const uint32_t aHandle);
 
@@ -45,7 +45,7 @@ class ARRAKIS_RHI_EXPORT GPUAllocator
   protected:
     //specific sized allocations
 
-    virtual uint32_t AllocateAPISpecific(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
+    virtual uint64_t AllocateAPISpecific(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
                                          uint32_t aProperties) = 0;
 
     virtual uint32_t AllocateSmall() = 0;

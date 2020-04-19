@@ -14,7 +14,6 @@
 #ifndef ARRAKIS_MACOS
 #    include <filesystem>
 
-
 namespace fs = std::filesystem;
 #endif
 

@@ -8,7 +8,7 @@ class GPUAllocatorVulkan final : public GPUAllocator
     ~GPUAllocatorVulkan();
 
   private:
-    virtual uint32_t AllocateAPISpecific(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
+    virtual uint64_t AllocateAPISpecific(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
                                          uint32_t aProperties) override;
     uint32_t AllocateSmall() override;
     uint32_t AllocateNormal() override;

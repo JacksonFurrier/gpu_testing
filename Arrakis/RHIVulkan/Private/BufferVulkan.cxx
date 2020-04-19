@@ -16,37 +16,29 @@
 //the shader resources will have been bound
 
 BufferVulkan::BufferVulkan(DeviceVulkan* aDevice, BufferType aType,
-                                         const uint32_t& aDescriptorIndex,
-                                         const uint32_t& aBindingIndex, BufferBlock* aBlock,
-                                         uint64_t aSize)
+                           const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
+                           BufferBlock* aBlock, uint64_t aSize)
   : Buffer(aType, aDescriptorIndex, aBindingIndex, aBlock),
     mDevice(aDevice),
     mDuration(StorageDuration::TRANSIENT) {
     Create(std::forward<uint64_t>(aSize));
 }
 
-BufferVulkan::BufferVulkan(DeviceVulkan* aDevice, BufferType aType,
-                                         const uint32_t aLocation, BufferBlock* aBlock,
-                                         uint64_t aSize)
-  : Buffer(aType, aLocation, aBlock),
-    mDevice(aDevice),
-    mDuration(StorageDuration::TRANSIENT) {
+BufferVulkan::BufferVulkan(DeviceVulkan* aDevice, BufferType aType, const uint32_t aLocation,
+                           BufferBlock* aBlock, uint64_t aSize)
+  : Buffer(aType, aLocation, aBlock), mDevice(aDevice), mDuration(StorageDuration::TRANSIENT) {
     Create(std::forward<uint64_t>(aSize));
 }
 
 BufferVulkan::BufferVulkan(DeviceVulkan* aDevice, BufferType aType,
-                                         const uint32_t& aDescriptorIndex,
-                                         const uint32_t& aBindingIndex, BufferBlock* aBlock,
-                                         const StorageDuration aDuration, uint64_t aSize)
-  : Buffer(aType, aDescriptorIndex, aBindingIndex, aBlock),
-    mDevice(aDevice),
-    mDuration(aDuration) {
+                           const uint32_t& aDescriptorIndex, const uint32_t& aBindingIndex,
+                           BufferBlock* aBlock, const StorageDuration aDuration, uint64_t aSize)
+  : Buffer(aType, aDescriptorIndex, aBindingIndex, aBlock), mDevice(aDevice), mDuration(aDuration) {
     Create(std::forward<uint64_t>(aSize));
 }
 
-BufferVulkan::BufferVulkan(DeviceVulkan* aDevice, BufferType aType,
-                                         const uint32_t aLocation, BufferBlock* aBlock,
-                                         const StorageDuration aDuration, uint64_t aSize)
+BufferVulkan::BufferVulkan(DeviceVulkan* aDevice, BufferType aType, const uint32_t aLocation,
+                           BufferBlock* aBlock, const StorageDuration aDuration, uint64_t aSize)
   : Buffer(aType, aLocation, aBlock), mDevice(aDevice), mDuration(aDuration) {
     Create(std::forward<uint64_t>(aSize));
 }
@@ -65,7 +57,7 @@ uint64_t BufferVulkan::MapBufferType(const BufferType& aType) const {
 }
 
 void BufferVulkan::Bind(const DeviceVulkan* aDevice, VkDeviceMemory aMemory,
-                               const VkDeviceSize aOffset) const {
+                        const VkDeviceSize aOffset) const {
     VkResult U_ASSERT_ONLY vResult;
     vResult = vkBindBufferMemory(aDevice->GetDevice(), mBuffer, aMemory, aOffset);
     assert(vResult == VK_SUCCESS);
@@ -106,8 +98,7 @@ void BufferVulkan::Create(uint64_t aSize) {
         assert(vResult == VK_SUCCESS);
 
         VkMemoryRequirements vMemRequirements;
-        Memory::GetBufferMemoryRequirements(mDevice->GetDevice(), mBuffer,
-                                                   &vMemRequirements);
+        Memory::GetBufferMemoryRequirements(mDevice->GetDevice(), mBuffer, &vMemRequirements);
 
         uint32_t vMemoryPropFlags = 0;
         if (mDuration == StorageDuration::PERMANENT) {
@@ -124,14 +115,14 @@ void BufferVulkan::Create(uint64_t aSize) {
             // OLD IMPLEMENTATION : VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
         }
 
-        uint32_t vMemory = mDevice->Allocate(vMemRequirements.memoryTypeBits, vMemRequirements.size,
+        uint64_t vMemory = mDevice->Allocate(vMemRequirements.memoryTypeBits, vMemRequirements.size,
                                              vMemRequirements.alignment, vMemoryPropFlags);
 
         mMemory = reinterpret_cast<VkDeviceMemory>(vMemory);
         //mMemory.Allocate(mDevice, &vMemRequirements);
         //vkGetBufferMemoryRequirements(mDevice->GetDevice(), mBuffer, &mMemRequirements);
         //mMemory.Bind(mDevice, mBuffer, 0);
-        Bind(mDevice, reinterpret_cast<VkDeviceMemory>(vMemory),
+        Bind(mDevice, mMemory,
              0);  // TODO: clever packing of pointers
     }
     else {
@@ -153,8 +144,7 @@ VkBuffer BufferVulkan::CreateBufferHandle(uint64_t aSize, VkBufferUsageFlags aFl
         assert(vResult == VK_SUCCESS);
 
         VkMemoryRequirements vMemRequirements;
-        Memory::GetBufferMemoryRequirements(mDevice->GetDevice(), mBuffer,
-                                                   &vMemRequirements);
+        Memory::GetBufferMemoryRequirements(mDevice->GetDevice(), mBuffer, &vMemRequirements);
 
         uint32_t vMemoryPropFlags = 0;
         if (mDuration == StorageDuration::PERMANENT) {

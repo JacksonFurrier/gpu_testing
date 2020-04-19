@@ -8,8 +8,7 @@
 //WTF?!?!?!
 #undef max
 
-GPUAllocatorVulkan::GPUAllocatorVulkan(const DeviceVulkan* aDevice)
-  : mDevice(aDevice) {
+GPUAllocatorVulkan::GPUAllocatorVulkan(const DeviceVulkan* aDevice) : mDevice(aDevice) {
     const auto& vMemProperties = aDevice->getMemProperties();
 
     for (auto vHeap : vMemProperties.memoryHeaps) {
@@ -34,8 +33,8 @@ GPUAllocatorVulkan::GPUAllocatorVulkan(const DeviceVulkan* aDevice)
 GPUAllocatorVulkan::~GPUAllocatorVulkan() {
 }
 
-uint32_t GPUAllocatorVulkan::AllocateAPISpecific(uint32_t aMemoryType, uint32_t aSize,
-                                                        uint32_t aAlignment, uint32_t aProperties) {
+uint64_t GPUAllocatorVulkan::AllocateAPISpecific(uint32_t aMemoryType, uint32_t aSize,
+                                                 uint32_t aAlignment, uint32_t aProperties) {
     using tMemType = GPUAllocator::tMemType;
     using tHeapType = GPUAllocator::tHeapIndex;
 

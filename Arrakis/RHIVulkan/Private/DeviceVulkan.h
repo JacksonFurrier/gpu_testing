@@ -44,7 +44,7 @@ class DeviceVulkan
                                  VkFormatFeatureFlags aFeatures) const;
     uint32_t FindMemoryType(uint32_t aTypeFilter, VkMemoryPropertyFlags aProperties) const;
 
-    uint32_t Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
+    uint64_t Allocate(uint32_t aMemoryType, uint32_t aSize, uint32_t aAlignment,
                       uint32_t aProperties);
 
   private:
