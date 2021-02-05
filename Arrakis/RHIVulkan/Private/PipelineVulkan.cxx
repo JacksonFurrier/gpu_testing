@@ -4,6 +4,7 @@
 #include "RHIVulkan/Public/PipelineVulkan.h"
 
 #include <cassert>
+#include <iterator>
 
 #include "RHIVulkan/Public/PipelineLayoutVulkan.h"
 #include "RHIVulkan/Public/RHIContextVulkan.h"
